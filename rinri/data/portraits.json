@@ -1,0 +1,1138 @@
+{
+ "socrates": {
+  "name": "ソクラテス",
+  "field": "greek",
+  "image": "img/socrates.jpg",
+  "credit": "ソクラテス像（ルーヴル美術館、ローマ時代の模刻）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "「よく生きる」ために魂への配慮を説き、問答によって相手に自らの無知を自覚させた",
+    "真の実在であるイデアと現象界を分け、哲学者が統治する国家を理想とした",
+    "両極端を避ける中庸を、習慣づけによって身につく倫理的徳とした",
+    "肉体の苦痛と心の動揺のない平静な状態（アタラクシア）を幸福とした"
+   ],
+   "answer": 0,
+   "explanation": "プラトン、アリストテレス、エピクロスの説明が混ざっている。ソクラテスは著作を残さず、問答（助産術）で探究した。"
+  }
+ },
+ "plato": {
+  "name": "プラトン",
+  "field": "greek",
+  "image": "img/plato.jpg",
+  "credit": "プラトン像（カピトリーノ美術館）撮影：Marie-Lan Nguyen／CC BY 2.5",
+  "quiz": {
+   "choices": [
+    "魂は想起によって真の実在であるイデアを知るとし、哲学者が統治する国家を理想とした",
+    "問答によって相手に無知を自覚させ、魂への配慮を説いた",
+    "人間はポリス的動物であるとし、中庸を倫理的徳とした",
+    "人間は万物の尺度であり、真理は人によって異なるとした"
+   ],
+   "answer": 0,
+   "explanation": "ソクラテス、アリストテレス、プロタゴラスの説明が混ざっている。"
+  }
+ },
+ "aristotle": {
+  "name": "アリストテレス",
+  "field": "greek",
+  "image": "img/aristotle.jpg",
+  "credit": "アリストテレス像（アルテンプス宮、リュシッポス作の模刻）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "人間はポリス的動物であるとし、両極端を避ける中庸を倫理的徳とした",
+    "真の実在であるイデアを、魂が想起によって知ると説いた",
+    "自らの無知を自覚することが、真の知への出発点だとした",
+    "理性に従い、自然と一致して生きることを説いた"
+   ],
+   "answer": 0,
+   "explanation": "プラトン、ソクラテス、ストア派の説明が混ざっている。アリストテレスはプラトンのイデア論を批判した。"
+  }
+ },
+ "confucius": {
+  "name": "孔子",
+  "field": "china",
+  "image": "img/confucius.jpg",
+  "credit": "孔子像（伝 呉道子）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "内面の徳である仁と、それが形に表れた礼を重んじ、徳によって民を導く徳治主義を説いた",
+    "人には生まれつき四端が備わっているとして性善説を説いた",
+    "作為を捨てて自然のままに生きる無為自然を説いた",
+    "君主は法と術によって国を治めるべきだとし、信賞必罰を説いた"
+   ],
+   "answer": 0,
+   "explanation": "孟子、老子、韓非子の説明が混ざっている。"
+  }
+ },
+ "augustine": {
+  "name": "アウグスティヌス",
+  "field": "rel",
+  "image": "img/augustine.jpg",
+  "credit": "フィリップ・ド・シャンパーニュ画／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "原罪を負う人間は神の恩寵によってのみ救われるとし、信仰・希望・愛を三元徳とした",
+    "信仰と理性の調和をはかり、スコラ哲学を大成した",
+    "律法を守ることによって神に義とされると説いた",
+    "聖書のみを信仰のよりどころとし、万人司祭主義を説いた"
+   ],
+   "answer": 0,
+   "explanation": "トマス・アクィナス、ユダヤ教、ルターの説明が混ざっている。"
+  }
+ },
+ "aquinas": {
+  "name": "トマス・アクィナス",
+  "field": "rel",
+  "image": "img/aquinas.jpg",
+  "credit": "カルロ・クリヴェッリ画（1476年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "信仰と理性の調和をはかり、スコラ哲学を大成した",
+    "原罪を負う人間は神の恩寵によってのみ救われるとし、『神の国』を著した",
+    "救われる者はあらかじめ神によって定められているとする予定説を説いた",
+    "人は律法の行いではなく、信仰によって義とされると説いた"
+   ],
+   "answer": 0,
+   "explanation": "アウグスティヌス、カルヴァン、パウロの説明が混ざっている。"
+  }
+ },
+ "luther": {
+  "name": "ルター",
+  "field": "west1",
+  "image": "img/luther.jpg",
+  "credit": "ルーカス・クラナッハ（父）画（1528年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "聖書のみを信仰のよりどころとし、すべての信者は神の前で等しく司祭であると説いた",
+    "救われる者はあらかじめ神によって定められているとする予定説を説いた",
+    "人間は自由意志によって自らのあり方を選べる点に尊厳があるとした",
+    "君主は国家を守るために、道徳に反する手段を用いてもよいとした"
+   ],
+   "answer": 0,
+   "explanation": "カルヴァン、ピコ・デラ・ミランドラ、マキャヴェリの説明が混ざっている。"
+  }
+ },
+ "pascal": {
+  "name": "パスカル",
+  "field": "west1",
+  "image": "img/pascal.jpg",
+  "credit": "作者不詳（F.ケネルの原画の模写、1690年頃）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "人間は考える葦であり、無限と虚無のあいだの中間者として悲惨さと偉大さをあわせもつとした",
+    "「私は何を知っているか（ク・セ・ジュ）」と問い、独断を戒めた",
+    "方法的懐疑によって「われ思う、ゆえにわれあり」に至った",
+    "神と自然を同一とする汎神論を説いた"
+   ],
+   "answer": 0,
+   "explanation": "モンテーニュ、デカルト、スピノザの説明が混ざっている。"
+  }
+ },
+ "descartes": {
+  "name": "デカルト",
+  "field": "west1",
+  "image": "img/descartes.jpg",
+  "credit": "フランス・ハルスの原画にもとづく（1649年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "すべてを疑う方法的懐疑の末に「われ思う、ゆえにわれあり」を第一原理とし、物心二元論を説いた",
+    "観察と実験から一般法則を導く帰納法を重んじ、「知は力なり」と述べた",
+    "人間は考える葦であり、中間者であるとした",
+    "心は生まれたとき白紙（タブラ・ラサ）であるとした"
+   ],
+   "answer": 0,
+   "explanation": "ベーコン、パスカル、ロックの説明が混ざっている。"
+  }
+ },
+ "spinoza": {
+  "name": "スピノザ",
+  "field": "west1",
+  "image": "img/spinoza.jpg",
+  "credit": "作者不詳（1665年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "神と自然を同一とする「神即自然」を説き、物事を永遠の相のもとに見ることを求めた",
+    "世界は無数のモナドからなり、神によって予定調和が保たれているとした",
+    "方法的懐疑によって確実な第一原理を見いだした",
+    "因果関係は経験の繰り返しによる習慣にすぎないとした"
+   ],
+   "answer": 0,
+   "explanation": "ライプニッツ、デカルト、ヒュームの説明が混ざっている。"
+  }
+ },
+ "hobbes": {
+  "name": "ホッブズ",
+  "field": "west1",
+  "image": "img/hobbes.jpg",
+  "credit": "ジョン・マイケル・ライト画／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "自然状態は「万人の万人に対する闘争」であり、人々は自然権を主権者に譲渡して国家をつくるとした",
+    "政府が信託に反したときには、人民に抵抗権があるとした",
+    "一般意志にもとづく人民主権を説いた",
+    "国家権力を立法・行政・司法に分け、互いに抑制させるべきだとした"
+   ],
+   "answer": 0,
+   "explanation": "ロック、ルソー、モンテスキューの説明が混ざっている。主著は『リヴァイアサン』。"
+  }
+ },
+ "locke": {
+  "name": "ロック",
+  "field": "west1",
+  "image": "img/locke.jpg",
+  "credit": "ゴドフリー・ネラー画（1697年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "心は生まれたとき白紙であるとし、政府が信託に反したときは人民に抵抗権があるとした",
+    "自然状態は「万人の万人に対する闘争」であるとした",
+    "一般意志にもとづく人民主権を説いた",
+    "「存在するとは知覚されることである」とした"
+   ],
+   "answer": 0,
+   "explanation": "ホッブズ、ルソー、バークリーの説明が混ざっている。"
+  }
+ },
+ "rousseau": {
+  "name": "ルソー",
+  "field": "west1",
+  "image": "img/rousseau.jpg",
+  "credit": "モーリス・カンタン・ド・ラ・トゥール画／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "文明と私有財産が不平等を生んだと批判し、一般意志にもとづく人民主権を説いた",
+    "自然状態は「万人の万人に対する闘争」であるとした",
+    "政府が信託に反したときには、人民に抵抗権があるとした",
+    "永遠平和のために、諸国家による国際的な連合をつくるべきだとした"
+   ],
+   "answer": 0,
+   "explanation": "ホッブズ、ロック、カントの説明が混ざっている。「自然に帰れ」の言葉で知られる。"
+  }
+ },
+ "kant": {
+  "name": "カント",
+  "field": "west1",
+  "image": "img/kant.jpg",
+  "credit": "作者不詳（1790年頃）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "道徳法則は定言命法の形で示されるとし、人格を互いに目的として尊重しあう「目的の国」を理想とした",
+    "「最大多数の最大幸福」を道徳と立法の原理とした",
+    "家族・市民社会・国家の三段階で人倫が完成するとした",
+    "因果関係は経験の繰り返しによる習慣にすぎないとした"
+   ],
+   "answer": 0,
+   "explanation": "ベンサム、ヘーゲル、ヒュームの説明が混ざっている。"
+  }
+ },
+ "hegel": {
+  "name": "ヘーゲル",
+  "field": "west1",
+  "image": "img/hegel.jpg",
+  "credit": "ヤーコプ・シュレジンガー画（1831年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "対立を止揚して発展する弁証法によって世界をとらえ、国家を人倫の完成態とした",
+    "道徳法則は定言命法の形で示されるとした",
+    "経済的な下部構造が上部構造を規定するとした",
+    "神の前に立つ単独者として信仰を選ぶ宗教的実存を説いた"
+   ],
+   "answer": 0,
+   "explanation": "カント、マルクス、キルケゴールの説明が混ざっている。"
+  }
+ },
+ "bentham": {
+  "name": "ベンサム",
+  "field": "west2",
+  "image": "img/bentham.jpg",
+  "credit": "ヘンリー・ウィリアム・ピカーズギル画／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "快楽は量として計算できるとし、「最大多数の最大幸福」を道徳と立法の原理とした",
+    "快楽には質の違いがあり、良心による内的制裁を重視した",
+    "道徳法則は定言命法の形で示されるとした",
+    "不平等は最も恵まれない人の境遇を改善する場合にのみ認められるとした"
+   ],
+   "answer": 0,
+   "explanation": "ミル、カント、ロールズの説明が混ざっている。"
+  }
+ },
+ "mill": {
+  "name": "ミル",
+  "field": "west2",
+  "image": "img/mill.jpg",
+  "credit": "ロンドン・ステレオスコピック社撮影（1870年頃）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "快楽には質の違いがあるとし、「満足した豚よりも不満足な人間のほうがよい」と述べた",
+    "快楽は量として計算できるとし、快楽計算を説いた",
+    "「神は死んだ」と述べ、超人を理想とした",
+    "知性は問題解決の道具であるとする道具主義を説いた"
+   ],
+   "answer": 0,
+   "explanation": "ベンサム、ニーチェ、デューイの説明が混ざっている。主著『自由論』で他者危害原則を説いた。"
+  }
+ },
+ "kierkegaard": {
+  "name": "キルケゴール",
+  "field": "west2",
+  "image": "img/kierkegaard.jpg",
+  "credit": "ニールス・クリスチャン・キェルケゴール画（1840年頃）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "美的・倫理的実存を経て、神の前に立つ単独者として信仰を選ぶ宗教的実存に至るとした",
+    "「神は死んだ」と述べ、新しい価値を創造する超人を理想とした",
+    "死や苦悩などの限界状況に直面して包括者に出会うとした",
+    "「実存は本質に先立つ」とし、社会参加を説いた"
+   ],
+   "answer": 0,
+   "explanation": "ニーチェ、ヤスパース、サルトルの説明が混ざっている。"
+  }
+ },
+ "nietzsche": {
+  "name": "ニーチェ",
+  "field": "west2",
+  "image": "img/nietzsche.jpg",
+  "credit": "F.H.ハルトマン撮影（1875年頃）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "「神は死んだ」と述べ、ニヒリズムを引き受けて新しい価値を創造する超人を理想とした",
+    "神の前に立つ単独者として信仰を選ぶ宗教的実存を説いた",
+    "人間は自由の刑に処せられており、社会に参加すべきだとした",
+    "経済的な下部構造が上部構造を規定するとした"
+   ],
+   "answer": 0,
+   "explanation": "キルケゴール、サルトル、マルクスの説明が混ざっている。"
+  }
+ },
+ "marx": {
+  "name": "マルクス",
+  "field": "west2",
+  "image": "img/marx.jpg",
+  "credit": "J.J.E.メイオール撮影（1875年）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "経済的な下部構造が法や政治などの上部構造を規定するとし、資本主義のもとでの労働の疎外を批判した",
+    "対立を止揚して発展する弁証法で世界をとらえ、国家を人倫の完成態とした",
+    "「最大多数の最大幸福」を道徳と立法の原理とした",
+    "近代の理性は自然と人間を支配する道具的理性になったと批判した"
+   ],
+   "answer": 0,
+   "explanation": "ヘーゲル、ベンサム、ホルクハイマーとアドルノの説明が混ざっている。"
+  }
+ },
+ "shotoku": {
+  "name": "聖徳太子",
+  "field": "jp1",
+  "image": "img/shotoku.jpg",
+  "credit": "伝 聖徳太子像（唐本御影、8世紀）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "十七条憲法で「和」を重んじ、人はみな欲望にとらわれた凡夫であると説いた",
+    "すべての生きものは仏になる素質をもつ（一切衆生悉有仏性）と説いた",
+    "この身のままで仏になれる（即身成仏）と説いた",
+    "身分の上下を天地の上下になぞらえる上下定分の理を説いた"
+   ],
+   "answer": 0,
+   "explanation": "最澄、空海、林羅山の説明が混ざっている。肖像は「伝」聖徳太子像で、本人を描いたかどうかには諸説ある。"
+  }
+ },
+ "genshin": {
+  "name": "源信",
+  "field": "jp1",
+  "image": "img/genshin.jpg",
+  "credit": "源信像（谷文晁らの模写）／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "『往生要集』で厭離穢土・欣求浄土を説き、念仏による極楽往生を勧めた",
+    "ひたすら坐禅に打ち込む只管打坐を説いた",
+    "法華経の題目を唱えることを説いた",
+    "この身のままで仏になる即身成仏を説いた"
+   ],
+   "answer": 0,
+   "explanation": "道元、日蓮、空海の説明が混ざっている。"
+  }
+ },
+ "kukai": {
+  "name": "空海",
+  "field": "jp1",
+  "image": "img/kukai.jpg",
+  "credit": "空海像／パブリックドメイン",
+  "quiz": {
+   "choices": [
+    "真言宗を開き、この身のままで仏になる即身成仏を説いた",
+    "比叡山に延暦寺を開き、一切衆生悉有仏性を説いた",
+    "『往生要集』で浄土への往生を説いた",
+    "法華経の題目を唱えることを説いた"
+   ],
+   "answer": 0,
+   "explanation": "最澄、源信、日蓮の説明が混ざっている。"
+  }
+ },
+ "shinran": {
+  "name": "親鸞",
+  "field": "jp1",
+  "image": "img/shinran.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "dogen": {
+  "name": "道元",
+  "field": "jp1",
+  "image": "img/dogen.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "eisai": {
+  "name": "栄西",
+  "field": "jp1",
+  "image": "img/eisai.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "norinaga": {
+  "name": "本居宣長",
+  "field": "jp1",
+  "image": "img/norinaga.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "mabuchi": {
+  "name": "賀茂真淵",
+  "field": "jp1",
+  "image": "img/mabuchi.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "atsutane": {
+  "name": "平田篤胤",
+  "field": "jp1",
+  "image": "img/atsutane.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "razan": {
+  "name": "林羅山",
+  "field": "jp1",
+  "image": "img/razan.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "toju": {
+  "name": "中江藤樹",
+  "field": "jp1",
+  "image": "img/toju.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "soko": {
+  "name": "山鹿素行",
+  "field": "jp1",
+  "image": "img/soko.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "sontoku": {
+  "name": "二宮尊徳",
+  "field": "jp1",
+  "image": "img/sontoku.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "shozan": {
+  "name": "佐久間象山",
+  "field": "jp2",
+  "image": "img/shozan.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "fukuzawa": {
+  "name": "福沢諭吉",
+  "field": "jp2",
+  "image": "img/fukuzawa.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "chomin": {
+  "name": "中江兆民",
+  "field": "jp2",
+  "image": "img/chomin.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "kotoku": {
+  "name": "幸徳秋水",
+  "field": "jp2",
+  "image": "img/kotoku.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "yoshino": {
+  "name": "吉野作造",
+  "field": "jp2",
+  "image": "img/yoshino.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "akiko": {
+  "name": "与謝野晶子",
+  "field": "jp2",
+  "image": "img/akiko.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "yanagita": {
+  "name": "柳田国男",
+  "field": "jp2",
+  "image": "img/yanagita.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "minakata": {
+  "name": "南方熊楠",
+  "field": "jp2",
+  "image": "img/minakata.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "kenji": {
+  "name": "宮沢賢治",
+  "field": "jp2",
+  "image": "img/kenji.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "uchimura": {
+  "name": "内村鑑三",
+  "field": "jp2",
+  "image": "img/uchimura.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "soseki": {
+  "name": "夏目漱石",
+  "field": "jp2",
+  "image": "img/soseki.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "hume": {
+  "name": "ヒューム",
+  "field": "west1",
+  "image": "img/hume.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "mencius": {
+  "name": "孟子",
+  "field": "china",
+  "image": "img/mencius.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "zhuangzi": {
+  "name": "荘子",
+  "field": "china",
+  "image": "img/zhuangzi.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "montaigne": {
+  "name": "モンテーニュ",
+  "field": "west1",
+  "image": "img/montaigne.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "pico": {
+  "name": "ピコ",
+  "field": "west1",
+  "image": "img/pico.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "leibniz": {
+  "name": "ライプニッツ",
+  "field": "west1",
+  "image": "img/leibniz.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "laozi": {
+  "name": "老子",
+  "field": "china",
+  "image": "img/laozi.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "heraclitus": {
+  "name": "ヘラクレイトス",
+  "field": "greek",
+  "image": "img/heraclitus.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "pythagoras": {
+  "name": "ピタゴラス",
+  "field": "greek",
+  "image": "img/pythagoras.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "epicurus": {
+  "name": "エピクロス",
+  "field": "greek",
+  "image": "img/epicurus.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "plotinus": {
+  "name": "プロティノス",
+  "field": "greek",
+  "image": "img/plotinus.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "jesus": {
+  "name": "イエス",
+  "field": "rel",
+  "image": "img/jesus.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "buddha": {
+  "name": "ブッダ",
+  "field": "india",
+  "image": "img/buddha.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "machiavelli": {
+  "name": "マキャヴェリ",
+  "field": "west1",
+  "image": "img/machiavelli.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "erasmus": {
+  "name": "エラスムス",
+  "field": "west1",
+  "image": "img/erasmus.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "more": {
+  "name": "トマス・モア",
+  "field": "west1",
+  "image": "img/more.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "bacon": {
+  "name": "ベーコン",
+  "field": "west1",
+  "image": "img/bacon.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "montesquieu": {
+  "name": "モンテスキュー",
+  "field": "west1",
+  "image": "img/montesquieu.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "smith": {
+  "name": "アダム・スミス",
+  "field": "west1",
+  "image": "img/smith.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "grotius": {
+  "name": "グロティウス",
+  "field": "west1",
+  "image": "img/grotius.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "peirce": {
+  "name": "パース",
+  "field": "west2",
+  "image": "img/peirce.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "wjames": {
+  "name": "ジェームズ",
+  "field": "west2",
+  "image": "img/wjames.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "dewey": {
+  "name": "デューイ",
+  "field": "west2",
+  "image": "img/dewey.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "comte": {
+  "name": "コント",
+  "field": "west2",
+  "image": "img/comte.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "spencer": {
+  "name": "スペンサー",
+  "field": "west2",
+  "image": "img/spencer.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "darwin": {
+  "name": "ダーウィン",
+  "field": "west2",
+  "image": "img/darwin.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "freud": {
+  "name": "フロイト",
+  "field": "seinen",
+  "image": "img/freud.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "jung": {
+  "name": "ユング",
+  "field": "seinen",
+  "image": "img/jung.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "weber": {
+  "name": "ウェーバー",
+  "field": "west2",
+  "image": "img/weber.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "gandhi": {
+  "name": "ガンディー",
+  "field": "west2",
+  "image": "img/gandhi.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "king": {
+  "name": "キング",
+  "field": "west2",
+  "image": "img/king.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "tolstoy": {
+  "name": "トルストイ",
+  "field": "west2",
+  "image": "img/tolstoy.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "carson": {
+  "name": "カーソン",
+  "field": "modern",
+  "image": "img/carson.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "saussure": {
+  "name": "ソシュール",
+  "field": "west2",
+  "image": "img/saussure.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "wittgenstein": {
+  "name": "ウィトゲンシュタイン",
+  "field": "west2",
+  "image": "img/wittgenstein.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "bergson": {
+  "name": "ベルクソン",
+  "field": "west2",
+  "image": "img/bergson.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "schweitzer": {
+  "name": "シュヴァイツァー",
+  "field": "modern",
+  "image": "img/schweitzer.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "sartre": {
+  "name": "サルトル",
+  "field": "west2",
+  "image": "img/sartre.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "beauvoir": {
+  "name": "ボーヴォワール",
+  "field": "west2",
+  "image": "img/beauvoir.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "calvin": {
+  "name": "カルヴァン",
+  "field": "west1",
+  "image": "img/calvin.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "democritus": {
+  "name": "デモクリトス",
+  "field": "greek",
+  "image": "img/democritus.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "berkeley": {
+  "name": "バークリー",
+  "field": "west1",
+  "image": "img/berkeley.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "ogai": {
+  "name": "森鷗外",
+  "field": "jp2",
+  "image": "img/ogai.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "nitobe": {
+  "name": "新渡戸稲造",
+  "field": "jp2",
+  "image": "img/nitobe.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "zhuxi": {
+  "name": "朱子学",
+  "field": "china",
+  "image": "img/zhuxi.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "arendt": {
+  "name": "アーレント",
+  "field": "west2",
+  "image": "img/arendt.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "lippmann": {
+  "name": "リップマン",
+  "field": "modern",
+  "image": "img/lippmann.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "zeno": {
+  "name": "ゼノン",
+  "field": "greek",
+  "image": "img/zeno.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "thales": {
+  "name": "タレス",
+  "field": "greek",
+  "image": "img/thales.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "honen": {
+  "name": "法然",
+  "field": "jp1",
+  "image": "img/honen.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "ekken": {
+  "name": "貝原益軒",
+  "field": "jp1",
+  "image": "img/ekken.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "niijima": {
+  "name": "新島襄",
+  "field": "jp2",
+  "image": "img/niijima.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "raicho": {
+  "name": "平塚らいてう",
+  "field": "jp2",
+  "image": "img/raicho.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "okakura": {
+  "name": "岡倉天心",
+  "field": "jp2",
+  "image": "img/okakura.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "minobe": {
+  "name": "美濃部達吉",
+  "field": "jp2",
+  "image": "img/minobe.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "ansai": {
+  "name": "山崎闇斎",
+  "field": "jp1",
+  "image": "img/ansai.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "shigeki": {
+  "name": "西村茂樹",
+  "field": "jp2",
+  "image": "img/shigeki.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "jaspers": {
+  "name": "ヤスパース",
+  "field": "west2",
+  "image": "img/jaspers.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "piaget": {
+  "name": "ピアジェ",
+  "field": "seinen",
+  "image": "img/piaget.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "erikson": {
+  "name": "エリクソン",
+  "field": "seinen",
+  "image": "img/erikson.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "hall": {
+  "name": "ホール",
+  "field": "seinen",
+  "image": "img/hall.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "fromm": {
+  "name": "フロム",
+  "field": "west2",
+  "image": "img/fromm.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "habermas": {
+  "name": "ハーバーマス",
+  "field": "west2",
+  "image": "img/habermas.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "levistrauss": {
+  "name": "レヴィ＝ストロース",
+  "field": "west2",
+  "image": "img/levistrauss.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "sen": {
+  "name": "セン",
+  "field": "west2",
+  "image": "img/sen.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "singer": {
+  "name": "シンガー",
+  "field": "modern",
+  "image": "img/singer.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "mcluhan": {
+  "name": "マクルーハン",
+  "field": "modern",
+  "image": "img/mcluhan.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "frankl": {
+  "name": "フランクル",
+  "field": "modern",
+  "image": "img/frankl.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "benjamin": {
+  "name": "ベンヤミン",
+  "field": "west2",
+  "image": "img/benjamin.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "boorstin": {
+  "name": "ブーアスティン",
+  "field": "modern",
+  "image": "img/boorstin.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "galtung": {
+  "name": "ガルトゥング",
+  "field": "modern",
+  "image": "img/galtung.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "heidegger": {
+  "name": "ハイデガー",
+  "field": "west2",
+  "image": "img/heidegger.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "mahavira": {
+  "name": "ジャイナ教",
+  "field": "india",
+  "image": "img/mahavira.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "nichiren": {
+  "name": "日蓮",
+  "field": "jp1",
+  "image": "img/nichiren.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "saicho": {
+  "name": "最澄",
+  "field": "jp1",
+  "image": "img/saicho.jpg",
+  "credit": "Wikimedia Commons（作者・ライセンスはリンク先のファイルページを参照）"
+ },
+ "protagoras": {
+  "name": "プロタゴラス",
+  "field": "greek",
+  "image": "img/protagoras.jpg",
+  "credit": "ホセ・デ・リベーラ画《プロタゴラス》（1637年、想像による肖像）／パブリックドメイン"
+ },
+ "paul": {
+  "name": "パウロ",
+  "field": "rel",
+  "image": "img/paul.jpg",
+  "credit": "レンブラント画《使徒パウロ》（1659年頃、ロンドン・ナショナル・ギャラリー）／パブリックドメイン"
+ },
+ "xunzi": {
+  "name": "荀子",
+  "field": "china",
+  "image": "img/xunzi.jpg",
+  "credit": "『至聖先賢半身像』より荀況（後世の想像による肖像）／パブリックドメイン"
+ },
+ "wangyangming": {
+  "name": "王陽明",
+  "field": "china",
+  "image": "img/wangyangming.jpg",
+  "credit": "王守仁（王陽明）像／パブリックドメイン"
+ },
+ "vasubandhu": {
+  "name": "世親",
+  "field": "india",
+  "image": "img/vasubandhu.jpg",
+  "credit": "世親像（運慶ら作、興福寺北円堂）／パブリックドメイン"
+ },
+ "banzan": {
+  "name": "熊沢蕃山",
+  "field": "jp1",
+  "image": "img/banzan.jpg",
+  "credit": "熊沢蕃山像／パブリックドメイン"
+ },
+ "jinsai": {
+  "name": "伊藤仁斎",
+  "field": "jp1",
+  "image": "img/jinsai.jpg",
+  "credit": "伊藤仁斎像／パブリックドメイン"
+ },
+ "sorai": {
+  "name": "荻生徂徠",
+  "field": "jp1",
+  "image": "img/sorai.jpg",
+  "credit": "荻生徂徠の肖像（版本）／パブリックドメイン"
+ },
+ "nishida": {
+  "name": "西田幾多郎",
+  "field": "jp2",
+  "image": "img/nishida.jpg",
+  "credit": "西田幾多郎の肖像写真／パブリックドメイン"
+ },
+ "watsuji": {
+  "name": "和辻哲郎",
+  "field": "jp2",
+  "image": "img/watsuji.jpg",
+  "credit": "和辻哲郎の写真／パブリックドメイン"
+ },
+ "orikuchi": {
+  "name": "折口信夫",
+  "field": "jp2",
+  "image": "img/orikuchi.jpg",
+  "credit": "折口信夫の写真／パブリックドメイン"
+ },
+ "yanagi": {
+  "name": "柳宗悦",
+  "field": "jp2",
+  "image": "img/yanagi.jpg",
+  "credit": "柳宗悦（田村茂撮影）／パブリックドメイン"
+ },
+ "kuki": {
+  "name": "九鬼周造",
+  "field": "jp2",
+  "image": "img/kuki.jpg",
+  "credit": "九鬼周造（書類に貼付された肖像写真）撮影：Kyle Chayka／CC BY-SA 4.0"
+ },
+ "ango": {
+  "name": "坂口安吾",
+  "field": "jp2",
+  "image": "img/ango.jpg",
+  "credit": "坂口安吾の写真（部分）／パブリックドメイン"
+ },
+ "maruyama": {
+  "name": "丸山真男",
+  "field": "jp2",
+  "image": "img/maruyama.jpg",
+  "credit": "丸山真男（1950年）／パブリックドメイン"
+ },
+ "katoshuichi": {
+  "name": "加藤周一",
+  "field": "jp2",
+  "image": "img/katoshuichi.jpg",
+  "credit": "加藤周一（1942年頃）／パブリックドメイン"
+ },
+ "spranger": {
+  "name": "シュプランガー",
+  "field": "seinen",
+  "image": "img/spranger.jpg",
+  "credit": "エドゥアルト・シュプランガー 撮影：Muesse／CC BY 3.0"
+ },
+ "levinas": {
+  "name": "レヴィナス",
+  "field": "west2",
+  "image": "img/levinas.jpg",
+  "credit": "エマニュエル・レヴィナス 撮影：Bracha L. Ettinger／CC BY-SA 2.5"
+ },
+ "rawls": {
+  "name": "ロールズ",
+  "field": "west2",
+  "image": "img/rawls.jpg",
+  "credit": "ジョン・ロールズ（1971年）／パブリックドメイン"
+ },
+ "nozick": {
+  "name": "ノージック",
+  "field": "west2",
+  "image": "img/nozick.jpg",
+  "credit": "ロバート・ノージック（『Libertarian Review』1977年12月号表紙より）／パブリックドメイン"
+ },
+ "macintyre": {
+  "name": "マッキンタイア",
+  "field": "west2",
+  "image": "img/macintyre.jpg",
+  "credit": "アラスデア・マッキンタイア 撮影：Sean O'Connor／CC BY 2.0"
+ },
+ "hardin": {
+  "name": "ハーディン",
+  "field": "modern",
+  "image": "img/hardin.jpg",
+  "credit": "ギャレット・ハーディン（1959年の著書の著者写真）／パブリックドメイン"
+ },
+ "hanfei": {
+  "name": "韓非子",
+  "field": "china",
+  "image": "img/hanfei.jpg",
+  "credit": "韓非像（現代の彫像）撮影：Sabinowitz／CC BY-SA 4.0"
+ },
+ "nagarjuna": {
+  "name": "竜樹",
+  "field": "india",
+  "image": "img/nagarjuna.jpg",
+  "credit": "竜樹像（スコットランド、サムイェ・リン僧院）／著作権者による自由利用の許諾"
+ },
+ "hollingworth": {
+  "name": "ホリングワース",
+  "field": "seinen",
+  "image": "img/hollingworth.jpg",
+  "credit": "レタ・ホリングワース（1915年の新聞挿絵）／パブリックドメイン"
+ },
+ "horkheimer": {
+  "name": "ホルクハイマー",
+  "field": "west2",
+  "image": "img/horkheimer.jpg",
+  "credit": "マックス・ホルクハイマー 撮影：Jeremy J. Shapiro／CC BY-SA 3.0"
+ },
+ "leopold": {
+  "name": "レオポルド",
+  "field": "modern",
+  "image": "img/leopold.jpg",
+  "credit": "アルド・レオポルド（1946年、部分）／パブリックドメイン"
+ },
+ "keichu": {
+  "name": "契沖",
+  "field": "jp1",
+  "image": "img/keichu.jpg",
+  "credit": "契沖像／パブリックドメイン"
+ },
+ "lewin": {
+  "name": "レヴィン",
+  "field": "seinen",
+  "image": "img/lewin.jpg",
+  "credit": "クルト・レヴィンを記念するレリーフ（2011年）撮影：Pko／CC BY-SA 4.0"
+ },
+ "foucault": {
+  "name": "フーコー",
+  "field": "west2",
+  "image": "img/foucault.jpg",
+  "credit": "ミシェル・フーコー（1968年頃）／パブリックドメイン"
+ },
+ "sandel": {
+  "name": "サンデル",
+  "field": "west2",
+  "image": "img/sandel.jpg",
+  "credit": "マイケル・サンデル 撮影：Stephanie Mitchell／CC BY-SA 4.0"
+ },
+ "ippen": {
+  "name": "一遍",
+  "field": "jp1",
+  "image": "img/ippen.jpg",
+  "credit": "一遍像（鎌倉・光触寺）撮影：Twkz0731／CC BY-SA 4.0"
+ }
+}
