@@ -372,7 +372,7 @@ function home(){
  <p class="sub">${sel.size}単元を選択中${lk.length?`　🔒ロック中${lk.length}問（最短あと${lkm}分）`:''}</p>
  <button class="go" onclick="start()">10問はじめる</button>
  ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}</section>
-${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
+${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinGarden()">思想の庭</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinBattleMenu()">思想家バトル</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
  ${subj()==='nihon'?grp('歴史総合',39,41,'var(--g5)')+grp('日本史',42,51,'var(--g6)'):subj()==='sekai'?grp('歴史総合',39,41,'var(--g5)')+grp('世界史',52,63,'var(--g7)'):grp('公共',23,25,'var(--g3)')+(subj()==='rinri'?grp('倫理',26,38,'var(--g4)'):grp('政治',1,10,'var(--g1)')+grp('経済',11,22,'var(--g2)'))}`;
 }
 function tg(u){sel.has(u)?(sel.size>1&&sel.delete(u)):sel.add(u);home()}
@@ -414,8 +414,9 @@ function ans(c){
  let v=ok?(combo>=3?combo+'連続。調子に乗るな、まだ序の口だ。':pick1(OK)):pick1(NG);
  if(ok&&c===0)v='勘で当たっただけだ。身についていない。';
  if(!ok&&c===2)v='切腹だ。確実と言い切って間違いとは、一番危ない穴だ。';
+ const gh=ok?rgHTML(rgGrowItem(d)):'';
  const last=i===deck.length-1;
- $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><p class="v">${v}</p><p><b>【${d.n}】</b>${ok?'':'正解は「'+d.a+'」。'}<br>${d.e}</p><p class="sub" style="margin:0 0 12px;font-size:13px">自信：${CF[c]}　難易度${'★'.repeat(+D[d.id])+'☆'.repeat(3-D[d.id])}（目安）<br>この問題の記録：${st.n}回出題・${st.c}回正解</p>${dchips([d.q,...d.o,d.e].join(' '))}<button class="nx" onclick="nx()">${last?'結果を見る':'次の問題'}</button></div>`;
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><p class="v">${v}</p><p><b>【${d.n}】</b>${ok?'':'正解は「'+d.a+'」。'}<br>${d.e}</p>${gh}<p class="sub" style="margin:0 0 12px;font-size:13px">自信：${CF[c]}　難易度${'★'.repeat(+D[d.id])+'☆'.repeat(3-D[d.id])}（目安）<br>この問題の記録：${st.n}回出題・${st.c}回正解</p>${dchips([d.q,...d.o,d.e].join(' '))}<button class="nx" onclick="nx()">${last?'結果を見る':'次の問題'}</button></div>`;
  $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function nx(){i++;locked=false;i>=deck.length?result():quiz()}
@@ -2414,8 +2415,10 @@ const RINRI_QJ=[{"id":"s1","field":"seinen","type":"図解","frequency":3,"quest
 const RIN_U={seinen:26,greek:27,rel:28,india:29,china:30,jp1:31,jp2:33,west1:34,west2:36,modern:38};
 const RIN_CN=['①','②','③','④','⑤','⑥','⑦','⑧'];
 const RIN_DIR='rinri/';
+const RIN_NAMES=["タレス", "ヘラクレイトス", "ピタゴラス", "デモクリトス", "プロタゴラス", "ソフィスト", "ソクラテス", "プラトン", "アリストテレス", "エピクロス", "ストア派", "ゼノン", "プロティノス", "ヤハウェ", "ユダヤ教", "イエス", "パウロ", "アウグスティヌス", "トマス・アクィナス", "ムハンマド", "イスラーム", "ブッダ", "バラモン", "ジャイナ教", "竜樹", "世親", "大乗仏教", "上座部仏教", "孔子", "孟子", "荀子", "老子", "荘子", "墨子", "韓非子", "朱子学", "王陽明", "聖徳太子", "最澄", "空海", "源信", "法然", "親鸞", "一遍", "栄西", "道元", "日蓮", "林羅山", "中江藤樹", "熊沢蕃山", "山鹿素行", "伊藤仁斎", "荻生徂徠", "貝原益軒", "富永仲基", "契沖", "賀茂真淵", "本居宣長", "平田篤胤", "石田梅岩", "安藤昌益", "二宮尊徳", "佐久間象山", "福沢諭吉", "中江兆民", "内村鑑三", "新渡戸稲造", "新島襄", "幸徳秋水", "夏目漱石", "西田幾多郎", "和辻哲郎", "柳田国男", "折口信夫", "南方熊楠", "柳宗悦", "宮沢賢治", "吉野作造", "美濃部達吉", "平塚らいてう", "与謝野晶子", "岡倉天心", "九鬼周造", "坂口安吾", "丸山真男", "加藤周一", "ピコ", "マキャヴェリ", "エラスムス", "トマス・モア", "ルター", "カルヴァン", "モンテーニュ", "パスカル", "ベーコン", "デカルト", "スピノザ", "ライプニッツ", "ロック", "バークリー", "ヒューム", "ホッブズ", "ルソー", "モンテスキュー", "アダム・スミス", "カント", "ヘーゲル", "ベンサム", "ミル", "キルケゴール", "ニーチェ", "ヤスパース", "ハイデガー", "サルトル", "ボーヴォワール", "マルクス", "パース", "ジェームズ", "デューイ", "コント", "スペンサー", "ダーウィン", "フロイト", "ユング", "レヴィン", "エリクソン", "ホリングワース", "ホール", "マズロー", "シュプランガー", "ピアジェ", "コールバーグ", "ギリガン", "ボウルビィ", "フェスティンガー", "ホルクハイマー", "フロム", "ハーバーマス", "ソシュール", "レヴィ＝ストロース", "フーコー", "ウィトゲンシュタイン", "レヴィナス", "アーレント", "ロールズ", "ノージック", "サンデル", "マッキンタイア", "セン", "ベルクソン", "ウェーバー", "ガンディー", "キング", "シュヴァイツァー", "シンガー", "レオポルド", "ヨナス", "カーソン", "ハーディン", "リースマン", "ブーアスティン", "リップマン", "マクルーハン", "サイード", "ガルトゥング", "グロティウス", "森鷗外", "ボールディング", "ベンヤミン", "山崎闇斎", "西村茂樹", "トルストイ", "フランクル"];
 const RINDATA={};
 async function rinLoad(f){if(!RINDATA[f])RINDATA[f]=await (await fetch(RIN_DIR+'data/'+f)).json();return RINDATA[f]}
+rinLoad('thinkers.json').catch(()=>{});
 // 1問をアプリの形に変換する。選択肢は「正解・誤答（元の順）」の並びで持ち、誤答理由（WR）もその並びに合わせる。
 function rinItem(qq){
  const ch=qq.choices||[],ans=qq.answer|0,kp=!!qq.keep_order,txt=ch.map((c,j)=>kp?`${RIN_CN[j]}　${c}`:c);
@@ -2426,9 +2429,129 @@ function rinItem(qq){
  const src=qq.source?`<div class="rsrc">${qq.source.replace(/\n/g,'<br>')}${qq.source_by?`<br><small>出典：${qq.source_by}</small>`:''}</div>`:'';
  return{u:RIN_U[qq.field]||26,n:(qq.keywords&&qq.keywords[0])||qq.type||'倫理',c:'倫理',
   q:`<span class="kd">${qq.type||'倫理'}</span><br>${src}${(qq.question||'').replace(/\n/g,'<br>')}${qq.figure_svg||''}`,
-  a:txt[ans],o:[txt[ans],...oth.map(j=>txt[j])],kp:kp?txt:null,e,wr,p:qq.points||0};
+  a:txt[ans],o:[txt[ans],...oth.map(j=>txt[j])],kp:kp?txt:null,e,wr,p:qq.points||0,tn:rgNamesOf((qq.question||'')+' '+(qq.source||'')+' '+(qq.explanation||'')+' '+(qq.keywords||[]).join(' '))};
 }
-RINRI_QJ.forEach(qq=>{const it=rinItem(qq);Q.push({n:it.n,q:it.q,a:it.a,o:it.o,e:it.e,id:Q.length,u:it.u,c:'倫理',kp:it.kp});WR.push(it.wr)});
+RINRI_QJ.forEach(qq=>{const it=rinItem(qq);Q.push({n:it.n,q:it.q,a:it.a,o:it.o,e:it.e,id:Q.length,u:it.u,c:'倫理',kp:it.kp,tn:it.tn});WR.push(it.wr)});
+// ----- 思想の庭（育成）：本家の数値に準じる -----
+const RG_NEED=[0,1,20,45,80,130],RG_STAGES=['未発見','萌芽','青年期','主著','学派','古典'],RG_UNLOCK=['','生没年と地域','思想の要点','主著と対比される人物','名言','周辺知識・金の光輪'],RG_WILT=7,RB_TL=12;
+const rgDay=s=>{const [y,m,d]=String(s).split('-').map(Number);return Date.UTC(y,m-1,d)/864e5};
+const rgExp=n=>(RG.p[n]||{}).x||0;
+const rgStage=n=>{const x=rgExp(n);let s=0;RG_NEED.forEach((v,i)=>{if(x>=v)s=i});return s};
+const rgWilted=n=>{const r=RG.p[n];return !!(r&&r.x>0&&rgDay(dk())-rgDay(r.d)>RG_WILT)};
+const rgTh=()=>(RINDATA['thinkers.json']||{});
+function rgNamesOf(t){return RIN_NAMES.filter(n=>String(t).includes(n)).slice(0,3)}
+function rgBonus(n){let m=1,why='';if(RG.partner===n){m*=2;why='相棒×2'}
+  const R=(rgTh()[n]||{}).roots,from=(R&&R.from)||[];
+  const inh=from.some(f=>f.relation!=='批判'&&rgStage(f.name)>=3),riv=from.some(f=>f.relation==='批判'&&rgStage(f.name)>=3);
+  if(inh){m*=1.5;why+=(why?'・':'')+'師の教え×1.5'}else if(riv){m*=1.3;why+=(why?'・':'')+'論敵×1.3'}
+  return [m,why]}
+function rgAdd(n,base,E){if(!RIN_NAMES.includes(n))return;const r=RG.p[n]=RG.p[n]||{x:0,d:dk(),c:0};
+  const s0=rgStage(n),was=rgWilted(n),[m,why]=rgBonus(n);let gain=Math.round(base*m),rev=false;
+  if(was){gain+=10;rev=true;RG.rev=(RG.rev||0)+1}
+  r.x+=gain;r.c=(r.c||0)+1;r.d=dk();const s1=rgStage(n);if(s1>s0)RG.evo=(RG.evo||0)+(s1-s0);
+  E.push({n,gain,why,s0,s1,rev})}
+// 正解の基礎点：同じ問題は当日10、別の日6、同じ日の再解答2。特訓は5。
+function rgBase(it){if(it.gb)return it.gb;if(it.id===undefined)return 10;const d=RG.qd[it.id];RG.qd[it.id]=dk();return !d?10:(d!==dk()?6:2)}
+function rgGrowItem(it){const tn=it.tn||rgNamesOf(String(it.q)+' '+String(it.ex||it.e||''));if(!tn.length)return[];const b=rgBase(it),E=[];tn.forEach(n=>rgAdd(n,b,E));rgSave();return E}
+const rgHTML=E=>E.length?`<div class="growbox"><span class="label">思想の庭</span>${E.map(e=>`<p>${e.n} ＋${e.gain}${e.why?`（${e.why}）`:''}${e.rev?'　水やり＋10':''}${e.s1>e.s0?`　→ <b>${RG_STAGES[e.s1]}</b>に成長（${RG_UNLOCK[e.s1]}を解放）`:''}</p>`).join('')}</div>`:'';
+function rgRel(a,b){const R=(rgTh()[a]||{}).roots,f=(R&&R.from)||[];if(f.some(x=>x.relation==='批判'&&x.name===b))return'crit';if(f.some(x=>x.relation!=='批判'&&x.name===b))return'master';return''}
+function rgRivals(n){const out=[];const add=(m,k)=>{if(m!==n&&rgTh()[m]&&!out.find(r=>r[0]===m))out.push([m,k])};
+  const R=(rgTh()[n]||{}).roots;if(R){(R.from||[]).forEach(f=>add(f.name,f.relation==='批判'?'論敵（批判した相手）':'師（受け継いだ相手）'));(R.influenced||[]).forEach(m=>add(m,'後継（影響を与えた）'))}
+  Object.entries(rgTh()).forEach(([m,x])=>{if(x.roots&&(x.roots.from||[]).some(f=>f.name===n))add(m,'後継・論敵（この人を挙げた）')});return out}
+// ----- 思想の庭の画面 -----
+async function rinGarden(){tab='play';nav(true);await Promise.all(['thinkers.json','portraits.json','sayings.json','debates.json'].map(rinLoad));
+  const th=rgTh(),names=Object.keys(th).sort((a,b)=>rgExp(b)-rgExp(a));
+  const disc=names.filter(n=>rgStage(n)>=1).length,max=names.reduce((a,n)=>a+rgStage(n),0);
+  $('#app').innerHTML=`<h1 class="ttl">思想の庭<small>発見 ${disc}/${names.length}人</small></h1>
+  <section class="card"><p class="sub" style="margin:0">格 ${max}</p><ul class="g-rules" style="padding-left:1.2em;font-size:13px;line-height:1.7">
+  <li>正解1回で＋10（同じ問題の2回目以降は、別の日なら＋6、同じ日なら＋2）。特訓は＋5。</li>
+  <li><b>相棒</b>は成長2倍。<b>師の教え</b>：受け継いだ源流の思想家が「主著」以上なら1.5倍、<b>論敵</b>：批判した相手が「主著」以上なら1.3倍。</li>
+  <li>${RG_WILT}日触れないと<b>しおれる</b>。正解すると水やりボーナス＋10で復活。</li></ul></section>
+  ${names.map(n=>{const s=rgStage(n),w=rgWilted(n),x=rgExp(n),nx=RG_NEED[s+1];return`<section class="card"><div class="gh"><b>${s?n:'？？？'}</b><span class="sub" style="margin:0">${RG_STAGES[s]}${w?'・しおれ':''}${RG.partner===n?'・相棒':''}</span></div>
+  ${s<5?`<div class="gbar"><i style="width:${(x-RG_NEED[s])/(nx-RG_NEED[s])*100}%"></i></div><small>育成値 ${x}　次の「${RG_STAGES[s+1]}」まで ${nx-x}</small>`:'<small>最終段階「古典」に到達</small>'}
+  <div style="margin-top:8px">${s?`<button class="mini" onclick="rinTrain('${n}')">特訓（5点）</button> <button class="mini" onclick="RG.partner='${n}';rgSave();rinGarden()">相棒にする</button> <button class="mini" onclick="rinBattleMenu('${n}')">対戦させる</button>`:''}</div>
+  ${s?`<details><summary>${n}（${s>=1?RINDATA['thinkers.json'][n].era:''}）</summary><p>${s>=1?(th[n].summary||''):''}</p>${s>=2?`<p class="sub">主著：${th[n].works||'—'}</p>`:''}</details>`:''}</section>`}).join('')}
+  <button class="ghost" onclick="go('play')">演習へ戻る</button>`;
+}
+// ----- 特訓：人物データから3種類の問題を作る（本家の gen に準じる） -----
+function rgGen(n){const th=rgTh(),p=th[n],out=[],mask=t=>String(t).split(n).join('〇〇');
+  const others=k=>{const same=shuffle(Object.keys(th).filter(x=>x!==n&&th[x].field===p.field)),rest=shuffle(Object.keys(th).filter(x=>x!==n&&th[x].field!==p.field));return same.concat(rest).slice(0,k)};
+  const base={tn:[n],gb:5,k:'rc',p:0};
+  const oa=others(3);out.push({...base,q:`次の説明に当てはまる人物として最も適当なものを選べ。<br>「${mask(p.summary)}」`,o0:n,c:[n,...oa]});
+  const ob=others(3);out.push({...base,q:`${n}の説明として最も適当なものを選べ。`,o0:mask(p.summary),c:[mask(p.summary),...ob.map(d=>mask(th[d].summary))]});
+  if(p.works&&!/^[（—]/.test(p.works)){const ow=others(6).filter(d=>th[d].works&&!/^[（—]/.test(th[d].works)).slice(0,3);if(ow.length===3)out.push({...base,q:`「${p.works.split(/[、,]/)[0]}」で知られる人物として最も適当なものを選べ。`,o0:n,c:[n,...ow]})}
+  return out.map(it=>{const cs=it.c,opts=shuffle(cs);return{u:RIN_U[p.field]||26,tn:it.tn,gb:5,k:'rc',p:0,q:it.q,ex:`${n}（${p.era||''}）：${p.summary||''}`,a:opts.indexOf(it.o0),o:opts,fin:()=>`<p>${p.summary||''}</p>`}})}
+async function rinTrain(n){await Promise.all(['thinkers.json'].map(rinLoad));const th=rgTh();
+  const pool=Q.filter(q=>q.c==='倫理'&&rgNamesOf(q.q+' '+q.e).includes(n));
+  const qs=shuffle(pool).slice(0,2).map(q=>{const o=shuffle(q.o);return{u:q.u,tn:[n],gb:5,k:'rc',p:0,q:q.q,ex:q.e,a:o.indexOf(q.a),o,fin:()=>`<p>${q.e}</p>`}});
+  const items=shuffle([...rgGen(n).slice(0,3),...qs]).slice(0,10);
+  if(!items.length)return;xStart('rtrain',items,{again:()=>rinTrain(n)})}
+function rgSave(){try{localStorage.setItem('seikeiRG',JSON.stringify(RG));localStorage.setItem('seikeiRBS',JSON.stringify(RBS))}catch(e){}}
+// ----- 思想家バトル（本家の対戦ルールに準じる：HP・論点反論・必殺ゲージ・論敵と師の補正） -----
+let RB=null,RB_T=null;
+const rbMask=(t,names)=>{let s=String(t);names.forEach(x=>{s=s.split(x).join('〇〇')});return s};
+function rbFacts(n,o){const th=rgTh(),p=th[n],q=th[o]||{},mk=t=>rbMask(t,[n,o]),out=[];
+  String(p.summary||'').split('。').map(s=>s.trim()).filter(s=>s.length>=10).forEach(s=>out.push({k:'主張',t:mk(s)+'。',o:n}));
+  (p.keywords||[]).filter(t=>t.length>=2&&t.length<=12&&!String(q.summary||'').includes(t)).slice(0,4).forEach(t=>out.push({k:'用語',t:`「${t}」`,o:n}));
+  if(p.works&&!/^[（—]/.test(p.works)){const b=String(p.works).split(/[、,]/)[0].trim();if(b&&!String(q.summary||'').includes(b))out.push({k:'主著',t:mk(b),o:n})}
+  return out}
+function rbHud(){const B=RB;return`<div class="rbhud"><span>${B.me}　HP ${B.hp.me}/${B.max.me}</span><span>${B.foe}　HP ${B.hp.foe}/${B.max.foe}</span><span>必殺 ${B.gauge}/3</span><button class="mini" onclick="rbEnd(false,true)">降参</button></div>`}
+function rbTimer(fn,sec){clearTimeout(RB_T);RB_T=setTimeout(fn,sec*1000)}
+async function rinBattleMenu(me){tab='play';nav(true);await Promise.all(['thinkers.json','debates.json','sayings.json'].map(rinLoad));
+  const th=rgTh();
+  if(!me){$('#app').innerHTML=`<h1 class="ttl">思想家バトル</h1><p class="sub">萌芽以上に育った思想家から1人を選ぶ。勝つと思想の庭が育つ。</p>${Object.keys(th).filter(n=>rgStage(n)>=1).map(n=>`<button class="chip" onclick="rinBattleMenu('${n}')">${n}<small> ${RG_STAGES[rgStage(n)]}</small></button>`).join('')||'<p class="sub">まだ育っていない。演習で正解して思想家を育てよう。</p>'}<p class="sub">戦績：${RBS.w}勝${RBS.l}敗（最高連勝 ${RBS.best}）</p><button class="ghost" onclick="go('play')">演習へ戻る</button>`;return}
+  const rv=rgRivals(me),rest=Object.keys(th).filter(n=>n!==me&&!rv.some(r=>r[0]===n));
+  $('#app').innerHTML=`<h1 class="ttl">${me}の対戦相手</h1><p class="sub">論敵・師（系譜でつながる人）が上に出る。</p>${rv.map(([n,k])=>`<button class="chip" onclick="rinBattleStart('${me}','${n}')">${n}<small> ${k}</small></button>`).join('')}<p class="lab">そのほか</p>${rest.map(n=>`<button class="chip" onclick="rinBattleStart('${me}','${n}')">${n}</button>`).join('')}<button class="ghost" onclick="rinBattleMenu()">選び直す</button>`}
+async function rinBattleStart(me,foe){await Promise.all(['thinkers.json','debates.json','sayings.json'].map(rinLoad));
+  const th=rgTh(),L1=Math.max(1,rgStage(me)),L2=Math.max(1,Math.min(5,rgStage(foe)||L1)),mh=100+12*L1,fh=140+20*L2;
+  const d=RINDATA['debates.json'].find(x=>(x.a===me&&x.b===foe)||(x.a===foe&&x.b===me));
+  const deb=d?d.rounds.map(r=>d.a===me?{t:r.topic,me:r.a,foe:r.b}:{t:r.topic,me:r.b,foe:r.a}):null;
+  const sy=RINDATA['sayings.json'].filter(s=>s.by===me||s.by===foe).map(s=>({k:'名言',t:`「${rbMask(s.saying,[me,foe])}」`,o:s.by}));
+  const pool=shuffle([...rbFacts(me,foe),...rbFacts(foe,me),...sy]);
+  RB={me,foe,L1,L2,hp:{me:mh,foe:fh},max:{me:mh,foe:fh},deb,ri:0,turn:0,ok:0,ng:0,combo:0,gauge:0,pool,pi:0,dmg:0,miss:[],rel:rgRel(me,foe),relr:rgRel(foe,me),cur:null,lock:false};
+  rbIntro()}
+function rbIntro(){const B=RB,D=B.deb,rel=B.rel==='crit'?`${B.me}は${B.foe}を批判した論敵：与えるダメージ1.3倍`:B.relr==='crit'?`${B.foe}は${B.me}を批判した論敵：受けるダメージ1.3倍`:B.rel==='master'?`${B.foe}は${B.me}の師：師弟対決`:B.relr==='master'?`${B.me}は${B.foe}の師：師弟対決`:'';
+  $('#app').innerHTML=`<h1 class="ttl">思想家バトル<small>${B.me} 対 ${B.foe}</small></h1>${rel?`<p class="sub">${rel}</p>`:''}
+  <section class="card"><p class="lab">${D?'この2人の論点':'それぞれの考え'}</p>${D?D.map(r=>`<p><b>${r.t}</b><br>${B.me}：${r.me}<br>${B.foe}：${r.foe}</p>`).join(''):[B.me,B.foe].map(n=>`<p><b>${n}</b>　${rgTh()[n].summary||''}</p>`).join('')}
+  <p class="sub">${D?'論点は、戦いの途中で「反論を選ぶ」ターンとして出る。':''}</p><button class="go" onclick="rbNext()">はじめる</button></section>
+  <button class="ghost" onclick="rinBattleMenu()">相手を選び直す</button>`;window.scrollTo(0,0)}
+function rbNext(){const B=RB;if(!B)return;B.lock=false;B.turn++;
+  if(B.deb&&(B.ri<B.deb.length?B.turn%2===0:B.turn%3===0))return rbRebut();
+  if(B.pi>=B.pool.length){B.pool=shuffle(B.pool);B.pi=0}
+  const f=B.cur=B.pool[B.pi++],opts=shuffle([B.me,B.foe]),what=f.k==='名言'?'言葉':f.k==='主著'?'著作':f.k==='用語'?'キーワード':'主張';
+  $('#app').innerHTML=rbHud()+`<section class="card"><p class="lab">第${B.turn}ターン　${f.k}</p><p class="bt-text">${f.t}</p><p class="sub">この${what}はどっちの思想家？</p><div class="rbopts">${opts.map(n=>`<button class="go" onclick="rbAns('${n}')">${n}</button>`).join('')}</div><p class="sub">${RB_TL}秒以内に選べ</p></section>`;
+  rbTimer(()=>rbAns(null),RB_TL)}
+function rbResult(html,next){window.RB_NEXT=next;$('#app').innerHTML=rbHud()+`<section class="card">${html}<button class="go" onclick="RB_NEXT()">次へ</button></section>`;window.scrollTo(0,0)}
+function rbAns(n){const B=RB;if(!B||B.lock)return;B.lock=true;clearTimeout(RB_T);const f=B.cur,ok=n===f.o,sum=(rgTh()[f.o]||{}).summary||'';
+  if(ok){B.ok++;B.combo++;B.gauge=Math.min(3,B.gauge+1);const special=B.gauge>=3&&B.combo>=3,crit=Math.random()<.15;
+    let d=(15+3*B.L1)*(1+.12*Math.min(B.combo-1,5))*(B.rel==='crit'?1.3:1)*(special?2:1)*(crit?1.5:1)*(.9+Math.random()*.2);d=Math.round(d);
+    if(special)B.gauge=0;B.hp.foe=Math.max(0,B.hp.foe-d);
+    return rbResult(`<p class="v">○ ${special?'必殺！':''}${crit?'会心！ ':''}${f.o}に -${d}</p><p>${f.o}：${sum}</p>`,B.hp.foe<=0?()=>rbEnd(true):rbNext)}
+  B.ng++;B.combo=0;B.gauge=Math.max(0,B.gauge-1);const d=Math.round((15+3*B.L2)*(B.relr==='crit'?1.3:1)*(.9+Math.random()*.2));
+  B.hp.me=Math.max(0,B.hp.me-d);B.dmg+=d;B.miss.push(f);
+  return rbResult(`<p class="v">× 正解は ${f.o}（${n?'':'時間切れ・'}あなたに -${d}）</p><p>${f.o}：${sum}</p>`,B.hp.me<=0?()=>rbEnd(false):rbNext)}
+function rbRebut(){const B=RB;B.lock=false;const r=B.deb[B.ri++%B.deb.length];B.ri;B.cur=r;
+  const others=B.deb.filter(x=>x.t!==r.t),d1=others.length?{t:others[0].foe,ok:0}:{t:(rgTh()[B.foe]||{}).summary||'',ok:0};
+  const pool=[];RINDATA['debates.json'].forEach(d=>{if([d.a,d.b].includes(B.me)||[d.a,d.b].includes(B.foe))return;d.rounds.forEach(x=>{pool.push({t:x.a,ok:0});pool.push({t:x.b,ok:0})})});
+  const d2=pool.length?pool[Math.floor(Math.random()*pool.length)]:{t:'…',ok:0};
+  const opts=shuffle([{t:r.me,ok:1},d1,d2]);B.opts=opts;
+  $('#app').innerHTML=rbHud()+`<section class="card"><p class="lab">反論　論点「${r.t}」</p><p class="bt-text">${B.foe}がこう主張してきた：「${r.foe}」</p><p>${B.me}なら、どう言い返す？</p><div class="rbopts">${opts.map((o,i)=>`<button class="go" onclick="rbReb(${i})">「${o.t}」</button>`).join('')}</div><p class="sub">${RB_TL+8}秒以内に選べ</p></section>`;
+  rbTimer(()=>rbReb(-1),RB_TL+8)}
+function rbReb(i){const B=RB;if(!B||B.lock)return;B.lock=true;clearTimeout(RB_T);const r=B.cur,o=i>=0?B.opts[i]:null,ok=!!(o&&o.ok);
+  if(ok){B.ok++;B.combo++;B.gauge=Math.min(3,B.gauge+1);const d=Math.round((24+4*B.L1)*(1+.12*Math.min(B.combo-1,5))*(.9+Math.random()*.2));B.hp.foe=Math.max(0,B.hp.foe-d);
+    return rbResult(`<p class="v">○ 論破　-${d}</p><p>${B.me}：${r.me}</p>`,B.hp.foe<=0?()=>rbEnd(true):rbNext)}
+  B.ng++;B.combo=0;B.gauge=Math.max(0,B.gauge-1);const d=Math.round((15+3*B.L2)*(.9+Math.random()*.2));B.hp.me=Math.max(0,B.hp.me-d);B.dmg+=d;B.miss.push({o:B.me,t:`論点「${r.t}」への答え：${r.me}`});
+  return rbResult(`<p class="v">× 反論失敗　あなたに -${d}</p><p>${B.me}ならこう返す：「${r.me}」</p>`,B.hp.me<=0?()=>rbEnd(false):rbNext)}
+function rbEnd(win,quit){const B=RB;if(!B)return;clearTimeout(RB_T);RB=null;
+  if(win){RBS.w++;RBS.streak=(RBS.streak||0)+1;RBS.best=Math.max(RBS.best||0,RBS.streak);RBS.beat[B.foe]=(RBS.beat[B.foe]||0)+1;if(B.dmg===0)RBS.perfect=(RBS.perfect||0)+1}
+  else if(!quit){RBS.l++;RBS.streak=0}
+  const E=[];if(win){rgAdd(B.me,8,E);rgAdd(B.foe,4,E)}rgSave();
+  const acc=B.ok+B.ng?Math.round(B.ok/(B.ok+B.ng)*100):0;
+  $('#app').innerHTML=`<h1 class="ttl">${win?'勝利':quit?'降参':'敗北'}</h1><section class="card"><p>${win?(B.dmg===0?'無傷の完全勝利。':`${B.foe}を論破した。`):quit?'次は最後まで戦おう。':`${B.foe}に押し切られた。`}</p><p class="sub">見分けた ${B.ok}/${B.ok+B.ng}（正答率 ${acc}%）</p>${win?`<p class="sub">思想の庭：${B.me} ＋8、${B.foe} ＋4</p>`:''}${E.length&&win?rgHTML(E):''}</section>
+  ${B.miss.length?`<section class="card"><p class="lab">取り違えたもの（試験で狙われる）</p><ul>${B.miss.map(f=>`<li><b>${f.o}</b>　${f.t}</li>`).join('')}</ul></section>`:''}
+  ${B.deb?`<section class="card"><p class="lab">論戦のまとめ</p><table class="mtable"><tr><th>論点</th><th>${B.me}</th><th>${B.foe}</th></tr>${B.deb.map(r=>`<tr><td>${r.t}</td><td>${r.me}</td><td>${r.foe}</td></tr>`).join('')}</table></section>`:''}
+  <div><button class="go" onclick="rinBattleStart('${B.me}','${B.foe}')">もう一度戦う</button> <button class="ghost" onclick="rinBattleMenu('${B.me}')">相手を選び直す</button> <button class="ghost" onclick="go('play')">演習へ戻る</button></div>`;window.scrollTo(0,0)}
+
 
 // ----- 模試（センター形式・60分・100点） -----
 async function rinMock(){
@@ -2444,7 +2567,7 @@ async function rinStartMock(i){
  const ms=await rinLoad('mocks.json'),m=ms[i],sec={};m.sections.forEach(s=>sec[s.no]=s);
  const d=m.questions.map(qq=>{
   const it=rinItem(qq),s=sec[qq.section]||{title:'',intro:''},opts=it.kp?it.kp.slice():shuffle(it.o);
-  return{u:it.u,k:'rc',p:qq.points||0,a:opts.indexOf(it.a),o:opts,
+  return{u:it.u,tn:it.tn,k:'rc',p:qq.points||0,a:opts.indexOf(it.a),o:opts,
    q:`<details class="rintro"><summary>大問${s.no||''}：${s.title||''}（導入文）</summary>${(s.intro||'').replace(/\n/g,'<br>')}</details>${it.q}`,
    fin:()=>`<p>${it.e.replace(/\n/g,'<br>')}</p>`};
  });
@@ -2685,7 +2808,7 @@ function acLocalOut(){AK=null;acc.st='out';try{localStorage.removeItem('seikeiAc
 async function acOut(){
  clearTimeout(svT);if(acc.st==='on')await saveNow();
  acLocalOut();acc.t=0;
- M={};S={};G={};DS={};SM={};CS={};MK=[];DY={};PF={};EXL={};RMK=[];missed=[];persistLocal();subInit();
+ M={};S={};G={};DS={};SM={};CS={};MK=[];DY={};PF={};EXL={};RMK=[];RG={p:{},partner:null,qd:{},rev:0,evo:0};RBS={w:0,l:0,beat:{},perfect:0,streak:0,best:0};missed=[];persistLocal();subInit();
  tab==='gen'?gen():home();showSubPick();
 }
 async function acInit(){
@@ -3377,9 +3500,9 @@ const STS=ST.map(([u,t],i)=>({i,u,c:FLD(u),ok:!t.includes('{'),
 
 // ===== 保存 =====
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
-let SM=ld('seikeiSM',{}),CS=ld('seikeiCS',{}),MK=ld('seikeiMK',[]),DY=ld('seikeiDY',{}),PF=ld('seikeiPF',{}),EXL=ld('seikeiEXL',{}),RMK=ld('seikeiRMK',[]);
+let SM=ld('seikeiSM',{}),CS=ld('seikeiCS',{}),MK=ld('seikeiMK',[]),DY=ld('seikeiDY',{}),PF=ld('seikeiPF',{}),EXL=ld('seikeiEXL',{}),RMK=ld('seikeiRMK',[]),RG=ld('seikeiRG',{p:{},partner:null,qd:{},rev:0,evo:0}),RBS=ld('seikeiRBS',{w:0,l:0,beat:{},perfect:0,streak:0,best:0});
 let qmode='new',xf='all',xu=0;
-function saveX(){try{localStorage.setItem('seikeiSM',JSON.stringify(SM));localStorage.setItem('seikeiCS',JSON.stringify(CS));localStorage.setItem('seikeiMK',JSON.stringify(MK));localStorage.setItem('seikeiDY',JSON.stringify(DY));localStorage.setItem('seikeiPF',JSON.stringify(PF));localStorage.setItem('seikeiEXL',JSON.stringify(EXL));localStorage.setItem('seikeiRMK',JSON.stringify(RMK))}catch(e){}}
+function saveX(){try{localStorage.setItem('seikeiSM',JSON.stringify(SM));localStorage.setItem('seikeiCS',JSON.stringify(CS));localStorage.setItem('seikeiMK',JSON.stringify(MK));localStorage.setItem('seikeiDY',JSON.stringify(DY));localStorage.setItem('seikeiPF',JSON.stringify(PF));localStorage.setItem('seikeiEXL',JSON.stringify(EXL));localStorage.setItem('seikeiRMK',JSON.stringify(RMK));localStorage.setItem('seikeiRG',JSON.stringify(RG));localStorage.setItem('seikeiRBS',JSON.stringify(RBS))}catch(e){}}
 function mergeX(c){
  const sm=c.SM||{};for(const k in sm)if(!SM[k]||sm[k].t>SM[k].t)SM[k]=sm[k];
  const cs=c.CS||{};for(const k in cs)if(!CS[k]||(cs[k].t||0)>(CS[k].t||0))CS[k]=cs[k];
@@ -3551,6 +3674,7 @@ function xNext(){X.i++;X.i>=X.d.length?xEnd():xq()}
 function xQuit(){if(X.m==='exam'){if(!confirm('途中でやめると、未解答は0点で記録され、今日はもう受けられない。やめるか？'))return;xEnd();return}clearInterval(XT);go(X.back&&X.back!=='play'?X.back:'play')}
 function xEnd(){
  clearInterval(XT);nav(false);dayDone(X.m);
+ const GE=(X.m==='rmock'||X.m==='rtrain')?X.d.flatMap((it,k)=>X.lg[k]&&X.lg[k].ok?rgGrowItem(it):[]):[];
  const n=X.lg.filter(l=>l.ok).length,tot=X.d.length,mock=X.m==='mock';
  let head;
  if(X.m==='exam'){const pts=X.d.reduce((s,it,k)=>s+(X.lg[k]&&X.lg[k].ok?it.p:0),0),sec=Math.round((Date.now()-X.t0)/1000),E=EXL[X.key]||(EXL[X.key]={t:Date.now(),s:null});
@@ -3564,7 +3688,7 @@ function xEnd(){
  else if(X.m==='rmock'){const pts=X.d.reduce((s,it,k)=>s+(X.lg[k]&&X.lg[k].ok?it.p:0),0),sec=Math.round((Date.now()-X.t0)/1000);RMK.push({t:Date.now(),s:pts,sec,no:X.no});RMK=RMK.slice(-30);saveX();dirty();head=`<div class="big">${pts}<small>/100点</small></div><p class="rank">${pts>=80?'高得点。落とした問題の解説を読め。':pts>=60?'平均点は超えている。正誤の細部で落としている。':'基礎の取りこぼしが多い。解説を読み直せ。'}</p><p class="sub">第${X.no}回　解答時間 ${mmss(sec)}（制限${Math.round(X.lim/60)}分）／未解答 ${tot-X.lg.length}問</p>`}
  else head=`<div class="big">${n}<small>/${tot}</small></div><p class="rank">${n===tot?'全問正解。次の範囲へ進め。':n/tot>=.8?'悪くない。間違えた記述は×の理由まで言えるようにしろ。':'間違いが多い。下の解説で「どこが誤りか」を確認しろ。'}</p>`;
  const rv=X.d.map((it,k)=>{const l=X.lg[k];return`<details class="rv2 ${l?(l.ok?'ok':'ng'):'ng'}"><summary>${l?(l.ok?'○':'×'):'—'} ${k+1}. ${KN[it.k]}｜${UN[it.u-1]}</summary><div class="q sm">${it.q}</div><p class="sub">正解：${it.o[it.a]}${l?`　あなた：${it.o[l.k]}`:''}</p>${l?l.ex:it.fin?'':''}</details>`}).join('');
- $('#app').innerHTML=`<h1 class="ttl">${X.m==='exam'?'共通テスト模試の結果':X.m==='rmock'?'倫理模試の結果':mock?'本番演習の結果':'結果'}</h1>${head}
+ $('#app').innerHTML=`<h1 class="ttl">${X.m==='exam'?'共通テスト模試の結果':X.m==='rmock'?'倫理模試の結果':mock?'本番演習の結果':'結果'}</h1>${head}${rgHTML(GE)}
  ${X.again?`<button class="go" onclick="X.again()">もう一セット</button>`:''}<button class="ghost" onclick="go('play')">演習へ戻る</button>
  <p class="lab" style="margin-top:18px">見直し（${mock?'全問':'タップで解説'}）</p>${rv}`;
  window.scrollTo(0,0);
