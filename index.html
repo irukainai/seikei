@@ -1809,7 +1809,7 @@ function acIn(){
  const t=acc.t?new Date(acc.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'',er=acc.err?`<p class="aer">${hesc(acc.err)}</p>`:'';
  if(acc.st==='init')return `<p class="lab">アカウント</p><p class="sub" style="margin:0">確認中…</p>`;
  if(acc.st==='nodb')return `<p class="lab">アカウント</p><p class="sub" style="margin:0">この表示ではアカウント機能を使えない。記録はこの端末にだけ保存される。</p>`;
- if(acc.st==='on')return `<div class="gh"><p class="lab" style="margin:0">アカウント</p><button class="mini" onclick="saveNow()">今すぐ保存</button></div><p class="sub" style="margin:0 0 10px">ログイン中：<b>${hesc(acc.name)}</b>　${svBusy?'保存中…':t?'最終保存 '+t:'保存の準備ができた'}</p>${er}<label class="rkop"><input type="checkbox" ${rkOn()?'checked':''} onchange="rkToggle(this.checked)"> ランキングと忘却曲線を公開する</label><button class="ghost" style="margin:0" onclick="acOut()">ログアウト（この端末の記録を消す）</button>${bkIn()}`;
+ if(acc.st==='on')return `<div class="gh"><p class="lab" style="margin:0">アカウント</p><button class="mini" onclick="saveNow()">今すぐ保存</button></div><p class="sub" style="margin:0 0 10px">ログイン中：<b>${hesc(acc.name)}</b>　${svBusy?'保存中…':t?'最終保存 '+t:'保存の準備ができた'}</p>${er}<label class="rkop"><input type="checkbox" ${rkOn()?'checked':''} onchange="rkToggle(this.checked)"> ランキングと忘却曲線を公開する</label>${rkOn()?`<p class="note" style="margin:0 0 6px">ランキングに載せる科目（2つまで）</p><div class="chips" style="margin-bottom:10px">${SUBK.map(x=>{const on=rkSubs().includes(x);return`<button class="chip ${on?'on':''}" style="--cc:${RKL[x][1]}" onclick="rkSubT('${x}',${!on})">${SUBN[x]}</button>`}).join('')}</div>`:''}<button class="ghost" style="margin:0" onclick="acOut()">ログアウト（この端末の記録を消す）</button>${bkIn()}`;
  const busy=acc.st==='busy'?' disabled':'';
  return `<p class="lab">アカウント</p><p class="sub">ユーザー名と合言葉で、記録を別の端末と同期できる。未ログインでは、この端末にだけ保存される。</p>
  <form onsubmit="event.preventDefault()"><input class="in" id="acn" placeholder="ユーザー名" autocomplete="username" maxlength="24" value="${hesc(acc.name||'')}"><input class="in" id="acp" type="password" placeholder="合言葉（8文字以上）" autocomplete="current-password" maxlength="64">
@@ -1853,7 +1853,7 @@ async function acGo(reg){
  if(reg){const sc=(document.getElementById('acs').value||'').trim(),gl=+document.getElementById('acg').value;
   if(!sc){acc.err='新規登録では志望校を入れろ。';acRefresh();return}
   if(!(gl>=50&&gl<=100)){acc.err='目標点は50〜100の数字で入れろ。';acRefresh();return}
-  PF={sc:sc.slice(0,30),gl:Math.round(gl),np:PF.np||0,sub:PF.sub,t:Date.now()};saveX()}
+  PF={sc:sc.slice(0,30),gl:Math.round(gl),np:PF.np||0,sub:PF.sub,rs:PF.rs,t:Date.now()};saveX()}
  acc.st='busy';acRefresh();
  try{
   const id=await acId(n),salt0=await rpc('acc_salt',{p_id:id});let raw;
@@ -2480,7 +2480,7 @@ function mergeX(c){
  const cs=c.CS||{};for(const k in cs)if(!CS[k]||(cs[k].t||0)>(CS[k].t||0))CS[k]=cs[k];
  const have=new Set(MK.map(m=>m.t));(c.MK||[]).forEach(m=>{if(!have.has(m.t))MK.push(m)});MK.sort((a,b)=>a.t-b.t);
  const dy=c.DY||{};for(const k in dy){const a=dy[k]||{},b=DY[k]||{},o={...a,...b};for(const f of ['nw','rv'])o[f]=Math.max(a[f]||0,b[f]||0);DY[k]=o}
- if(c.PF&&typeof c.PF==='object'&&(c.PF.t||0)>(PF.t||0))PF={sc:String(c.PF.sc||'').slice(0,30),gl:Math.min(100,Math.max(50,+c.PF.gl||0))||0,np:Math.min(100,Math.max(0,Math.round(+c.PF.np||0))),t:c.PF.t,sub:SUBK.includes(c.PF.sub)?c.PF.sub:undefined};
+ if(c.PF&&typeof c.PF==='object'&&(c.PF.t||0)>(PF.t||0))PF={sc:String(c.PF.sc||'').slice(0,30),gl:Math.min(100,Math.max(50,+c.PF.gl||0))||0,np:Math.min(100,Math.max(0,Math.round(+c.PF.np||0))),t:c.PF.t,sub:SUBK.includes(c.PF.sub)?c.PF.sub:undefined,rs:Array.isArray(c.PF.rs)?c.PF.rs.filter(x=>SUBK.includes(x)).slice(0,2):undefined};
  if(c.PF&&typeof c.PF==='object'){if(!PF.sc&&c.PF.sc)PF.sc=String(c.PF.sc).slice(0,30);if(!PF.gl&&+c.PF.gl>=50)PF.gl=Math.min(100,Math.round(+c.PF.gl));if(!PF.np&&+c.PF.np>0)PF.np=Math.min(100,Math.round(+c.PF.np));if(!PF.sub&&SUBK.includes(c.PF.sub))PF.sub=c.PF.sub}
 }
 const dk=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -3147,10 +3147,10 @@ function cvEnc(){const o={};for(const k in M){const m=M[k];if(m&&m.t&&m.s)o[k]=[
 function cvDec(cv){const o={};if(!cv||typeof cv!=='object')return o;for(const k in cv){const v=cv[k];const id=+k;
  if(!Number.isInteger(id)||!Q[id]||!Array.isArray(v))continue;const [t,s,r]=v.map(Number);
  if(isFinite(t)&&t>0&&isFinite(s)&&s>0&&isFinite(r)&&r>=0&&r<=1)o[id]={t,s,r}}return o}
-function ucurve(id){
+function ucurve(id,sb){
  const r=(RK.rows||[]).find(x=>x.id===id);if(!r)return;
  const m=cvDec(r.cv),n=Object.keys(m).length;
- VW={n:r.n,M:m,sub:subOk(r.cv&&r.cv._s)};hl=null;bd=null;tab='rk';nav(true);window.scrollTo(0,0);
+ VW={n:r.n,M:m,sub:subOk(sb||(r.cv&&r.cv._s))};hl=null;bd=null;tab='rk';nav(true);window.scrollTo(0,0);
  const back=`<button class="mini" style="margin-bottom:12px" onclick="go('rk')">← ランキングへ</button>`;
  if(!n){$('#app').innerHTML=back+`<h1 class="ttl">${hesc(r.n)}の忘却曲線</h1><section class="card"><p class="sub" style="margin:0">まだ忘却曲線のデータが公開されていない。本人が次に問題を解いて保存すると見られるようになる。</p></section>`;return}
  $('#app').innerHTML=back+`<h1 class="ttl">${hesc(r.n)}の忘却曲線<small>最終更新 ${r.t?ago(Date.now()-r.t):'—'}・正解${+r.c||0}問</small></h1>
@@ -3185,8 +3185,8 @@ async function bkGo(){
 
 
 // ===== 現実 =====
-function proj2(){
- const qs=QS(),N=qs.length,dl=daysLeft(),isP=q=>isCom(q.u),pub=qs.filter(isP),main=qs.filter(q=>!isP(q));
+function proj2(s){
+ const qs=QS(s),N=qs.length,dl=daysLeft(),isP=q=>isCom(q.u),pub=qs.filter(isP),main=qs.filter(q=>!isP(q));
  const pr=q=>M[q.id]?Math.max(.25,Math.min(1,ret(q.id))):.25,mean=a=>a.reduce((x,q)=>x+pr(q),0)/(a.length||1);
  const lq=qs.filter(q=>M[q.id]),learned=lq.length,left=N-learned;
  const a=qs.reduce((x,q)=>x+((S[q.id]||{}).n||0),0);
@@ -3205,7 +3205,7 @@ function goalSave(){
  if(!sc){m.textContent='志望校を入れろ。';return}
  if(!(gl>=50&&gl<=100)){m.textContent='目標点は50〜100で入れろ。';return}
  if(np!==''&&!(+np>=1&&+np<=100)){m.textContent='1日の新しい問題数は1〜100で入れろ（空欄ならおすすめの量）。';return}
- PF={sc:sc.slice(0,30),gl:Math.round(gl),np:np===''?0:Math.round(+np),sub:PF.sub,t:Date.now()};saveX();dirty();gen()}
+ PF={sc:sc.slice(0,30),gl:Math.round(gl),np:np===''?0:Math.round(+np),sub:PF.sub,rs:PF.rs,t:Date.now()};saveX();dirty();gen()}
 function npRec(n){const e=document.getElementById('gn');if(e)e.value=n}
 function gen(){
  tab='gen';VW=null;nav(true);
@@ -3243,10 +3243,21 @@ function gen(){
  draw();
 }
 // ===== ランキング =====
-let RK={so:'e',rows:null,err:'',busy:false},rkLast='';
+let RK={so:'e',sb:'all',rows:null,err:'',busy:false},rkLast='';
 const rkOn=()=>{try{return localStorage.getItem('seikeiRk')!=='0'}catch(e){return true}};
-function rkStats(){const qs=QS(),v=qs.map(q=>S[q.id]).filter(Boolean),a=v.reduce((s,x)=>s+(x.n||0),0),c=v.reduce((s,x)=>s+(x.c||0),0);
- return{c,a,m:qs.filter(q=>M[q.id]&&ret(q.id)>=.75).length,z:qs.filter(q=>seen(q.id)).length,cv:{...cvEnc(),_p:proj2().sc,_s:subj()}}}
+const RKMAX=2;
+function rkSubs(){const a=(Array.isArray(PF.rs)?PF.rs:[]).filter((x,i,l)=>SUBK.includes(x)&&l.indexOf(x)===i).slice(0,RKMAX);return a.length?a:[subj()]}
+function rkSubT(sb,on){let a=rkSubs().filter(x=>x!==sb);if(on){if(a.length>=RKMAX){acc.err='ランキングに載せられるのは2科目まで。どれかを外してから選べ。';acRefresh();return}a.push(sb)}
+ if(!a.length){acc.err='少なくとも1科目は選べ。';acRefresh();return}
+ acc.err='';PF={...PF,rs:a,t:Date.now()};saveX();dirty();rkLast='';RK.stale=true;acRefresh();rkPush()}
+function rkSt1(sb){const qs=QS(sb),v=qs.map(q=>S[q.id]).filter(Boolean),a=v.reduce((s,x)=>s+(x.n||0),0),c=v.reduce((s,x)=>s+(x.c||0),0);
+ return{c,a,m:qs.filter(q=>M[q.id]&&ret(q.id)>=.75).length,z:qs.filter(q=>seen(q.id)).length,p:proj2(sb).sc}}
+function rkStats(){const ss=rkSubs(),pr=ss.includes(subj())?subj():ss[0],r={};ss.forEach(x=>r[x]=rkSt1(x));const t=r[pr];
+ return{c:t.c,a:t.a,m:t.m,z:t.z,cv:{...cvEnc(),_p:t.p,_s:pr,_r:r}}}
+function rkRows(rows){const o=[];(rows||[]).forEach(r=>{const cv=r.cv&&typeof r.cv==='object'?r.cv:null,rr=cv&&cv._r&&typeof cv._r==='object'?cv._r:null;
+ const ks=rr?Object.keys(rr).filter(k=>SUBK.includes(k)&&rr[k]&&typeof rr[k]==='object').slice(0,RKMAX):[];
+ if(!ks.length){o.push({...r,sb:subOk(cv&&cv._s)});return}
+ ks.forEach(k=>{const x=rr[k],n=v=>Math.max(0,Math.round(+v||0));o.push({...r,c:n(x.c),a:n(x.a),m:n(x.m),z:n(x.z),cv:{...cv,_p:+x.p||0,_s:k},sb:k})})});return o}
 async function rkPush(){
  if(acc.st!=='on'||!AK)return;
  try{
@@ -3260,7 +3271,7 @@ const RKS=[['e','予想点','今この瞬間に共通テストを受けたとき
 const RKL={seikei:['政経','var(--g1)'],rinri:['倫理','var(--g4)'],nihon:['日本史','var(--g6)']};
 const rkP=r=>{const v=r&&r.cv&&+r.cv._p;return v>=1&&v<=100?Math.round(v):0};
 const rkVal=(r,k)=>k==='e'?(rkP(r)||-1):k==='p'?(r.a>=30?r.c/r.a:-1):(+r[k]||0);
-const rkFmt=(r,k)=>k==='e'?rkP(r)+'点':k==='p'?(r.a>=30?(r.c/r.a*100).toFixed(1)+'%':'—'):(+r[k]||0)+(k==='z'?'/'+QS().length:'問');
+const rkFmt=(r,k)=>k==='e'?rkP(r)+'点':k==='p'?(r.a>=30?(r.c/r.a*100).toFixed(1)+'%':'—'):(+r[k]||0)+(k==='z'?'/'+QS(r.sb||subj()).length:'問');
 async function rkLoad(){
  if(!DB){RK.err=acc.st==='init'?'読み込み中…':'この表示ではランキングを使えない。';rkDraw();return}
  RK.busy=true;RK.err='';rkDraw();
@@ -3275,20 +3286,21 @@ function rkDraw(){
  const k=RK.so,me=AK&&AK.id;
  if(RK.err&&!RK.rows){el.innerHTML=`<p class="sub">${hesc(RK.err)}</p>`;return}
  if(!RK.rows){el.innerHTML='<p class="sub">読み込み中…</p>';return}
- const L=RK.rows.filter(r=>rkVal(r,k)>=0).sort((a,b)=>rkVal(b,k)-rkVal(a,k)||(b.t||0)-(a.t||0));
+ const L=rkRows(RK.rows).filter(r=>(RK.sb==='all'||r.sb===RK.sb)&&rkVal(r,k)>=0).sort((a,b)=>rkVal(b,k)-rkVal(a,k)||(b.t||0)-(a.t||0));
  let pr=null,rn=0;const rows=L.map((r,i)=>{const v=rkVal(r,k);if(v!==pr){rn=i+1;pr=v}return{...r,rn}});
- const mine=rows.find(r=>r.id===me),top=rows.slice(0,100);
+ const mines=rows.filter(r=>r.id===me),mine=mines[0],top=rows.slice(0,100);
  const vs=rows.map(r=>rkVal(r,k)),mu=vs.reduce((s,x)=>s+x,0)/(vs.length||1),sd=Math.sqrt(vs.reduce((s,x)=>s+(x-mu)**2,0)/(vs.length||1));
  const dev=mine?(rows.length<2?null:sd>0?50+10*(rkVal(mine,k)-mu)/sd:50):null;
- el.innerHTML=`${RK.err?`<p class="aer">${hesc(RK.err)}</p>`:''}${mine?`<div class="rkme"><span>あなた</span><b>${mine.rn}位</b><small>${rows.length}人中・${rkFmt(mine,k)}</small><span class="dev">偏差値<b>${dev==null?'—':dev.toFixed(1)}</b></span></div>${mine&&rows.length<2?'<p class="note" style="margin:-4px 0 10px">偏差値は2人以上載ると出る。</p>':''}`:''}
- ${top.length?top.map(r=>`<button class="row rk rkb${r.id===me?' me':''}" onclick="ucurve('${hesc(r.id)}')"><span class="rn${r.rn<=3?' m'+r.rn:''}">${r.rn}</span><span>${hesc(r.n)}<small class="rks" style="color:${RKL[subOk(r.cv&&r.cv._s)][1]}">${RKL[subOk(r.cv&&r.cv._s)][0]}</small>${k!=='e'&&rkP(r)?`<small class="rkp">予想${rkP(r)}点</small>`:''}</span><b>${rkFmt(r,k)}</b><i class="ar">›</i></button>`).join(''):'<p class="sub">まだ誰も載っていない。</p>'}`;
+ el.innerHTML=`${RK.err?`<p class="aer">${hesc(RK.err)}</p>`:''}${mines.map(mine=>{const dv=rows.length<2?null:sd>0?50+10*(rkVal(mine,k)-mu)/sd:50;return`<div class="rkme"><span>あなた${mines.length>1?`<small class="rks" style="color:${RKL[mine.sb][1]}">${RKL[mine.sb][0]}</small>`:''}</span><b>${mine.rn}位</b><small>${rows.length}件中・${rkFmt(mine,k)}</small><span class="dev">偏差値<b>${dv==null?'—':dv.toFixed(1)}</b></span></div>`}).join('')}${mine?`${mine&&rows.length<2?'<p class="note" style="margin:-4px 0 10px">偏差値は2人以上載ると出る。</p>':''}`:''}
+ ${top.length?top.map(r=>`<button class="row rk rkb${r.id===me?' me':''}" onclick="ucurve('${hesc(r.id)}','${r.sb}')"><span class="rn${r.rn<=3?' m'+r.rn:''}">${r.rn}</span><span>${hesc(r.n)}<small class="rks" style="color:${RKL[r.sb][1]}">${RKL[r.sb][0]}</small>${k!=='e'&&rkP(r)?`<small class="rkp">予想${rkP(r)}点</small>`:''}</span><b>${rkFmt(r,k)}</b><i class="ar">›</i></button>`).join(''):'<p class="sub">まだ誰も載っていない。</p>'}`;
 }
 function rank(){
  tab='rk';nav(true);
  const st=acc.st==='on'?(rkOn()?`<b>${hesc(acc.name)}</b> として表示中。保存のたびに更新される。`:'表示しない設定になっている。「現実」タブのアカウント欄で変えられる。'):'ランキングに載るには、「現実」タブの下でアカウントを登録・ログインしろ。';
  $('#app').innerHTML=`<h1 class="ttl">ランキング</h1><section class="card"><p class="sub" style="margin:0 0 12px">${st}</p>
  <div class="chips">${RKS.map(([v,t])=>`<button class="chip ${RK.so===v?'on':''}" style="--cc:var(--acc)" onclick="RK.so='${v}';rank()">${t}</button>`).join('')}</div>
- <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。政経・倫理・日本史の人をまとめて比べる（名前の横に選択科目を表示）。名前をタップすると、その人の忘却曲線を見られる。</p></section>
+ <div class="chips" style="margin-top:8px">${[['all','全科目','#b9c7da'],...SUBK.map(x=>[x,RKL[x][0],RKL[x][1]])].map(([v,t,c])=>`<button class="chip ${RK.sb===v?'on':''}" style="--cc:${c}" onclick="RK.sb='${v}';rank()">${t}</button>`).join('')}</div>
+ <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。1人2科目まで載せられ、科目ごとに1件として並ぶ（名前の横に科目を表示）。下の科目ボタンで絞り込める。載せる科目は「現実」タブのアカウント欄で選べ。名前をタップすると、その人の忘却曲線を見られる。</p></section>
  <section class="card"><div class="gh"><p class="lab" style="margin:0">順位</p><button class="mini" onclick="rkLoad()">更新</button></div><div id="rkl"></div></section>`;
  if(RK.rows)rkDraw();if(!RK.busy&&(!RK.rows||RK.stale!==false))rkLoad();RK.stale=false;
 }
