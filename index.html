@@ -2527,7 +2527,7 @@ async function acKdf(pass,salt){
 const acKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 async function acEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},AK.key,te.encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
 async function acDec(d){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},AK.key,ub64(d.ct));return JSON.parse(td8.decode(pt))}
-const acData=()=>({M,S,G,DS,SM,CS,MK,DY,PF});
+const acData=()=>({M,S,G,DS,SM,CS,MK,DY,PF,EXL});
 function acIn(){
  const t=acc.t?new Date(acc.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'',er=acc.err?`<p class="aer">${hesc(acc.err)}</p>`:'';
  if(acc.st==='init')return `<p class="lab">アカウント</p><p class="sub" style="margin:0">確認中…</p>`;
@@ -2601,7 +2601,7 @@ function acLocalOut(){AK=null;acc.st='out';try{localStorage.removeItem('seikeiAc
 async function acOut(){
  clearTimeout(svT);if(acc.st==='on')await saveNow();
  acLocalOut();acc.t=0;
- M={};S={};G={};DS={};SM={};CS={};MK=[];DY={};PF={};missed=[];persistLocal();subInit();
+ M={};S={};G={};DS={};SM={};CS={};MK=[];DY={};PF={};EXL={};missed=[];persistLocal();subInit();
  tab==='gen'?gen():home();showSubPick();
 }
 async function acInit(){
@@ -3293,13 +3293,14 @@ const STS=ST.map(([u,t],i)=>({i,u,c:FLD(u),ok:!t.includes('{'),
 
 // ===== 保存 =====
 const ld=(k,d)=>{try{return JSON.parse(localStorage.getItem(k)||'null')||d}catch(e){return d}};
-let SM=ld('seikeiSM',{}),CS=ld('seikeiCS',{}),MK=ld('seikeiMK',[]),DY=ld('seikeiDY',{}),PF=ld('seikeiPF',{});
+let SM=ld('seikeiSM',{}),CS=ld('seikeiCS',{}),MK=ld('seikeiMK',[]),DY=ld('seikeiDY',{}),PF=ld('seikeiPF',{}),EXL=ld('seikeiEXL',{});
 let qmode='new',xf='all',xu=0;
-function saveX(){try{localStorage.setItem('seikeiSM',JSON.stringify(SM));localStorage.setItem('seikeiCS',JSON.stringify(CS));localStorage.setItem('seikeiMK',JSON.stringify(MK));localStorage.setItem('seikeiDY',JSON.stringify(DY));localStorage.setItem('seikeiPF',JSON.stringify(PF))}catch(e){}}
+function saveX(){try{localStorage.setItem('seikeiSM',JSON.stringify(SM));localStorage.setItem('seikeiCS',JSON.stringify(CS));localStorage.setItem('seikeiMK',JSON.stringify(MK));localStorage.setItem('seikeiDY',JSON.stringify(DY));localStorage.setItem('seikeiPF',JSON.stringify(PF));localStorage.setItem('seikeiEXL',JSON.stringify(EXL))}catch(e){}}
 function mergeX(c){
  const sm=c.SM||{};for(const k in sm)if(!SM[k]||sm[k].t>SM[k].t)SM[k]=sm[k];
  const cs=c.CS||{};for(const k in cs)if(!CS[k]||(cs[k].t||0)>(CS[k].t||0))CS[k]=cs[k];
  const have=new Set(MK.map(m=>m.t));(c.MK||[]).forEach(m=>{if(!have.has(m.t))MK.push(m)});MK.sort((a,b)=>a.t-b.t);
+ const ex=c.EXL||{};for(const k in ex){if(!EXL[k]||(EXL[k].s==null&&ex[k].s!=null))EXL[k]=ex[k]}
  const dy=c.DY||{};for(const k in dy){const a=dy[k]||{},b=DY[k]||{},o={...a,...b};for(const f of ['nw','rv'])o[f]=Math.max(a[f]||0,b[f]||0);DY[k]=o}
  if(c.PF&&typeof c.PF==='object'&&(c.PF.t||0)>(PF.t||0))PF={sc:String(c.PF.sc||'').slice(0,30),gl:Math.min(100,Math.max(50,+c.PF.gl||0))||0,np:Math.min(100,Math.max(0,Math.round(+c.PF.np||0))),t:c.PF.t,sub:SUBK.includes(c.PF.sub)?c.PF.sub:undefined,rs:Array.isArray(c.PF.rs)?c.PF.rs.filter(x=>SUBK.includes(x)).slice(0,2):undefined};
  if(c.PF&&typeof c.PF==='object'){if(!PF.sc&&c.PF.sc)PF.sc=String(c.PF.sc).slice(0,30);if(!PF.gl&&+c.PF.gl>=50)PF.gl=Math.min(100,Math.round(+c.PF.gl));if(!PF.np&&+c.PF.np>0)PF.np=Math.min(100,Math.round(+c.PF.np));if(!PF.sub&&SUBK.includes(c.PF.sub))PF.sub=c.PF.sub}
@@ -3427,6 +3428,24 @@ let X={d:[],i:0,lg:[]},XT=0;
 const KN={tf:'正誤判定',pick:'4択正誤',combo:'組合せ',calc:'計算・資料',rc:'一問一答'};
 const mmss=s=>Math.floor(s/60)+':'+String(Math.floor(s%60)).padStart(2,'0');
 function xStart(m,d,o={}){X={d,i:0,lg:[],m,lim:o.lim||0,t0:Date.now(),again:o.again,back:tab};tab='play';nav(false);clearInterval(XT);if(X.lim)XT=setInterval(xTick,1000);xq()}
+const EXKEY=()=>dk()+'|'+subj();
+const exToday=()=>EXAMS.find(e=>e.sub===subj()&&e.day===dk())||null;
+const exScore=E=>E&&E.s!=null?E.s:0;
+function exRank(sb){let best=null;for(const k in EXL){if(!k.endsWith('|'+sb))continue;const E=EXL[k];if(!best||(E.t||0)>(best.t||0))best=E}return best?exScore(best):-1}
+const mkEx=(q,i)=>({u:q[0],q:q[1],o:q[2],a:q[3],k:q[5]||'rc',p:i<10?7:6,fin:()=>`<p>${q[4]}</p>`});
+function examStart(){const e=exToday();if(!e){notice='今日の共通テスト模試はまだ用意していない。';tab==='gen'?gen():home();return}
+ const key=EXKEY();if(EXL[key]){examResult();return}
+ EXL[key]={t:Date.now(),s:null};saveX();dirty();xStart('exam',e.qs.map(mkEx),{lim:3600});X.key=key}
+function examResult(){const e=exToday(),E=EXL[EXKEY()];if(!e||!E){go('play');return}nav(true);
+ const s=exScore(E),lg=E.lg||[];
+ $('#app').innerHTML=`<h1 class="ttl">共通テスト模試の結果</h1><section class="card"><div class="big">${s}<small>/100点</small></div><p class="rank">${E.s==null?'途中で終わったため、未解答は0点で記録された。':'1回きりの結果。ランキングに載っている。'}</p>${E.sec?`<p class="sub">解答時間 ${mmss(E.sec)}（制限60分）</p>`:''}</section>
+ <p class="lab" style="margin-top:18px">見直し</p>${e.qs.map((q,k)=>{const a=lg[k],ok=a===q[3];return`<details class="rv2 ${ok?'ok':'ng'}"><summary>${ok?'○':a==null||a<0?'—':'×'} ${k+1}. ${UN[q[0]-1]}</summary><div class="q sm">${q[1]}</div><p class="sub">正解：${q[2][q[3]]}${a!=null&&a>=0?`　あなた：${q[2][a]}`:''}</p><p>${q[4]}</p></details>`}).join('')}
+ <button class="ghost" onclick="go('play')">演習へ戻る</button>`;window.scrollTo(0,0)}
+function exTile(){const e=exToday();return !e?'今日の分は準備中':EXL[EXKEY()]?'受験済み（1回きり）':'1回だけ・15問60分'}
+function exTask(){const e=exToday(),E=e&&EXL[EXKEY()];
+ if(!e)return `<div class="task dn"><div class="tt"><b>③ 共通テスト模試</b><span>準備中</span></div><p>今日の分（${isHis()?'地理歴史':'公民'}）はまだ用意していない。</p></div>`;
+ if(E)return `<div class="task dn"><div class="tt"><b>③ 共通テスト模試</b><span><em>${exScore(E)}</em>点</span></div><p>今日の分は受験済み。結果はランキングに載っている。</p><button class="mini" onclick="examResult()">結果を見る</button></div>`;
+ return `<div class="task"><div class="tt"><b>③ 共通テスト模試</b><span>1回だけ</span></div><p>15問・60分。いつ解いてもいいが、一度しか解けない。結果はランキングに載る。</p><button class="go sm" onclick="examStart()">模試を受ける</button></div>`}
 function xTick(){const left=X.lim-(Date.now()-X.t0)/1000,el=document.getElementById('tmr');if(left<=0){clearInterval(XT);xEnd();return}if(el)el.textContent='残り '+mmss(left)}
 function xq(){
  const it=X.d[X.i];X.lock=false;
@@ -3445,18 +3464,22 @@ function xa(k){
  $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function xNext(){X.i++;X.i>=X.d.length?xEnd():xq()}
-function xQuit(){clearInterval(XT);go(X.back&&X.back!=='play'?X.back:'play')}
+function xQuit(){if(X.m==='exam'){if(!confirm('途中でやめると、未解答は0点で記録され、今日はもう受けられない。やめるか？'))return;xEnd();return}clearInterval(XT);go(X.back&&X.back!=='play'?X.back:'play')}
 function xEnd(){
  clearInterval(XT);nav(false);dayDone(X.m);
  const n=X.lg.filter(l=>l.ok).length,tot=X.d.length,mock=X.m==='mock';
  let head;
- if(mock){const pts=X.d.reduce((s,it,k)=>s+(X.lg[k]&&X.lg[k].ok?it.p:0),0),sec=Math.round((Date.now()-X.t0)/1000);
+ if(X.m==='exam'){const pts=X.d.reduce((s,it,k)=>s+(X.lg[k]&&X.lg[k].ok?it.p:0),0),sec=Math.round((Date.now()-X.t0)/1000),E=EXL[X.key]||(EXL[X.key]={t:Date.now(),s:null});
+  E.s=pts;E.sec=sec;E.lg=X.d.map((_,k)=>X.lg[k]?X.lg[k].k:-1);saveX();dirty();rkPush();
+  head=`<div class="big">${pts}<small>/100点</small></div><p class="rank">${pts>=90?'9割到達。この水準を本番まで落とすな。':pts>=75?'いい出来。落とした問題の解説を読め。':pts>=60?'平均点は超えている。正誤の細部で落としている。':'基礎の取りこぼしが多い。解説を読み、正誤ドリルを回せ。'}</p>
+  <p class="sub">解答時間 ${mmss(sec)}（制限60分）／未解答 ${X.d.length-X.lg.length}問。1回きりの結果で、ランキングに載った。</p>`}
+ else if(mock){const pts=X.d.reduce((s,it,k)=>s+(X.lg[k]&&X.lg[k].ok?it.p:0),0),sec=Math.round((Date.now()-X.t0)/1000);
   MK.push({t:Date.now(),s:pts,sec});MK=MK.slice(-30);saveX();dirty();
   head=`<div class="big">${pts}<small>/100点</small></div><p class="rank">${pts>=90?'9割到達だ。この水準を本番まで落とすな。':pts>=80?'あと一歩。落とした問題の解説を全部読め。':pts>=65?'平均点は超えている。正誤の細部で落としている。':'基礎の取りこぼしが多い。正誤ドリルを毎日回せ。'}</p>
   <p class="sub">解答時間 ${mmss(sec)}（制限36分）／未解答 ${tot-X.lg.length}問</p>`}
  else head=`<div class="big">${n}<small>/${tot}</small></div><p class="rank">${n===tot?'全問正解。次の範囲へ進め。':n/tot>=.8?'悪くない。間違えた記述は×の理由まで言えるようにしろ。':'間違いが多い。下の解説で「どこが誤りか」を確認しろ。'}</p>`;
  const rv=X.d.map((it,k)=>{const l=X.lg[k];return`<details class="rv2 ${l?(l.ok?'ok':'ng'):'ng'}"><summary>${l?(l.ok?'○':'×'):'—'} ${k+1}. ${KN[it.k]}｜${UN[it.u-1]}</summary><div class="q sm">${it.q}</div><p class="sub">正解：${it.o[it.a]}${l?`　あなた：${it.o[l.k]}`:''}</p>${l?l.ex:it.fin?'':''}</details>`}).join('');
- $('#app').innerHTML=`<h1 class="ttl">${mock?'本番演習の結果':'結果'}</h1>${head}
+ $('#app').innerHTML=`<h1 class="ttl">${X.m==='exam'?'共通テスト模試の結果':mock?'本番演習の結果':'結果'}</h1>${head}
  ${X.again?`<button class="go" onclick="X.again()">もう一セット</button>`:''}<button class="ghost" onclick="go('play')">演習へ戻る</button>
  <p class="lab" style="margin-top:18px">見直し（${mock?'全問':'タップで解説'}）</p>${rv}`;
  window.scrollTo(0,0);
@@ -3476,6 +3499,45 @@ function mockStart(){
  const A=[mkPick(pub,true,used),mkPick(pub,false,used),mkCombo(pub,used),...rcPick('公共',1),mkCalc(cs[0])];
  const B=shuffle([mkPick(sk,true,used),mkPick(sk,false,used),mkPick(sk,Math.random()<.5,used),mkPick(sk,true,used),mkPick(sk,false,used),mkCombo(sk,used),mkCombo(sk,used),mkCombo(sk,used),...cs.slice(1).map(mkCalc),...rcPick('政経',4)]);
  const d=[...shuffle(A),...B];d.forEach(it=>it.p=5);xStart('mock',d,{lim:36*60,again:mockStart})}
+
+// ===== 共通テスト模試（1日1回・1回限り） =====
+// day は dk() の形式（例：2026-12-4）。sub は科目キー。qs は [単元番号, 問題文(HTML可), 選択肢4つ, 正解の番号(0始まり), 解説, 知識の種類]。
+const EXAMS=[
+{sub:'seikei',day:'2026-12-4',title:'模試 第1回（政治・経済）',qs:[
+[6,'次の文章を読み、後の問いに答えよ。<br>日本の国会は衆議院と参議院からなる二院制を採用している。内閣は、衆議院で不信任の決議が可決された場合、10日以内に衆議院が解散されない限り、総辞職しなければならない。このように、内閣が国会の信任に基づいて成立し、行政について国会に責任を負う仕組みを（ア）という。また、衆議院と参議院で議決が異なる場合には、法律の成立に（イ）の優越が認められており、予算の先議権も衆議院にある。<br>問　文中の（ア）（イ）に入る語句の組合せとして正しいものを選べ。',['ア：大統領制　イ：参議院','ア：議院内閣制　イ：衆議院','ア：議院内閣制　イ：参議院','ア：大統領制　イ：衆議院'],1,'日本は議院内閣制。内閣は衆議院の不信任決議で総辞職か衆議院の解散を迫られる。法律の議決では衆議院の優越が認められ、予算の先議権も衆議院にある。','rc'],
+[3,'次の文章を読み、後の問いに答えよ。<br>日本国憲法の改正は、第96条に定める手続きによる。まず、各議院の総議員の（ア）以上の賛成で国会が発議し、国民に提案する。その後、国民投票において（イ）の賛成を得ると、憲法改正が成立する。<br>問　（ア）（イ）に入る語句の組合せとして正しいものを選べ。',['ア：過半数　イ：有効投票の過半数','ア：3分の2　イ：有効投票の過半数','ア：3分の2　イ：有権者の3分の2','ア：4分の3　イ：有効投票の3分の2'],1,'発議は各議院の総議員の3分の2以上の賛成が必要。国民投票は有効投票の過半数の賛成で成立する（第96条）。','rc'],
+[2,'ある人物が次のように主張した。「大規模な開発で私の生活環境が損なわれないよう、環境権を認めてほしい。行政が持つ情報を知る権利も必要だ。」<br>問　このような新しい人権の主張の根拠として、最も一般的に挙げられる条文はどれか。',['第13条（幸福追求権）','第14条（法の下の平等）','第25条（生存権）','第9条（戦争の放棄）'],0,'環境権や知る権利などの新しい人権は、個人の尊重と幸福追求権を定めた第13条を根拠に主張されることが多い。','rc'],
+[4,'1919年に制定されたドイツのヴァイマル憲法は、社会権を世界で初めて明文化したことで知られる。日本国憲法にも社会権が定められており、「健康で文化的な最低限度の生活」を営む権利を保障している。<br>問　この権利を定めた条文はどれか。',['第25条','第9条','第11条','第21条'],0,'第25条は生存権。国は社会福祉・社会保障・公衆衛生の向上に努める義務を負う。','rc'],
+[5,'ある国の政府は、核兵器について次の三つの方針を掲げている。「持たず、作らず、（ア）」。<br>問　（ア）に入る語句と、この三つの方針の名称の組合せとして正しいものはどれか。',['ア：持ち込ませず　名称：非核三原則','ア：使わず　名称：非核三原則','ア：持ち込ませず　名称：専守防衛','ア：配備せず　名称：防衛計画の大綱'],0,'非核三原則は「持たず、作らず、持ち込ませず」。日本政府の基本方針とされている。','rc'],
+[7,'地方自治の直接請求について、次の文章を読み後の問いに答えよ。<br>有権者は、一定数以上の署名を集めることで、首長や議会に対して条例の制定・改廃を請求することができる。この場合に必要な署名数は、有権者の（ア）以上とされる。<br>問　文中の（ア）に入る数値として正しいものを選べ。',['50分の1','3分の1','3分の2','100分の1'],0,'条例の制定・改廃請求と監査請求は有権者の50分の1以上。議会の解散請求や首長・議員の解職請求は原則として3分の1以上。','rc'],
+[8,'衆議院議員総選挙では、小選挙区と比例代表を組み合わせた制度が採用されている。比例代表で得た票を各政党の議席に割り振る方式として、日本で用いられているものはどれか。',['ドント方式','ボルダ方式','コンドルセ方式','ヘア式（最大剰余法）'],0,'ドント方式は各政党の得票を1、2、3…で割り、商の大きい順に議席を配分する。','rc'],
+[9,'国際連合の安全保障理事会では、常任理事国にだけ特別な権限が与えられている。<br>問　常任理事国に与えられている権限として正しいものはどれか。',['拒否権（実質事項の決議を否決できる）','総会を解散させる権限','国際司法裁判所の判事を全員任命する権限','国連の予算を単独で決める権限'],0,'常任理事国（米・英・仏・露・中）は、実質事項の決議で拒否権をもつ。','rc'],
+[10,'ヨーロッパ連合（EU）は、1993年に発足したマーストリヒト条約に基づいて、経済・通貨統合を進めた。共通通貨「ユーロ」は、1999年に非現金決済で導入され、その後、現金として流通を始めた。<br>問　ユーロの現金流通が始まった年として正しいものはどれか。',['2002年','1993年','1999年','2010年'],0,'ユーロの紙幣・硬貨の流通は2002年から。1999年は非現金での導入。','rc'],
+[11,'1929年の世界恐慌の後、政府が公共事業などによって有効需要を増やすべきだと主張し、修正資本主義の理論的基礎を与えた経済学者は誰か。',['ケインズ','アダム＝スミス','マルクス','ハイエク'],0,'ケインズは『雇用・利子および貨幣の一般理論』で有効需要の理論を示し、政府の役割を重視した。','rc'],
+[12,'株式会社の株主の責任について、正しい説明はどれか。',['出資額を限度として責任を負う（有限責任）','会社の債務を全額負担する（無限責任）','会社の経営の失敗はすべて株主が負担する','出資をしなくても株主総会で議決権をもつ'],0,'株主は出資額を限度とする有限責任を負う。経営の失敗で個人財産まで差し出す必要はない。','rc'],
+[13,'同じ業種の企業が、価格や生産量をあらかじめ取り決めることを何と呼ぶか。この行為は独占禁止法で原則として禁止されている。',['カルテル','コンツェルン','ゲリマンダー','デフレスパイラル'],0,'カルテルは価格協定などの不当な取引制限。独占禁止法の運用は公正取引委員会が担う。','rc'],
+[15,'日本銀行が景気を刺激するため、市場から国債などを買い入れる政策を行ったとする。この政策の名称と、その結果として起こりやすい傾向の組合せとして正しいものはどれか。',['買いオペレーション（通貨量が増え、金利は下がりやすい）','売りオペレーション（通貨量が増え、金利は上がりやすい）','買いオペレーション（通貨量が減り、金利は上がりやすい）','売りオペレーション（通貨量が減り、金利は下がりやすい）'],0,'買いオペで日銀が資金を市場に供給すると、通貨量が増え、金利は下がりやすい。','rc'],
+[16,'所得税は、所得が多いほど税率が高くなる累進課税の仕組みをとっている。この仕組みの目的として、最も適当なものはどれか。',['所得の再分配','通貨量の調節','為替相場の安定','貿易収支の改善'],0,'累進課税は高所得者ほど負担が重くなるため、所得の格差を縮める再分配の機能をもつ。','rc'],
+[23,'最大多数の最大幸福を基準とし、行為の善悪をその結果の幸福の量で判断する考え方を唱えた人物と、その考え方の名称の組合せとして正しいものはどれか。',['ベンサム：功利主義','ベンサム：実存主義','カント：プラグマティズム','ヘーゲル：社会契約説'],0,'ベンサムやミルの功利主義。行為の結果がもたらす快楽や幸福の総量で善悪を判断する。','rc']
+]},
+{sub:'nihon',day:'2026-12-4',title:'模試 第1回（日本史）',qs:[
+[42,'弥生時代の遺跡について、次の文章を読め。<br>九州北部の菜畑遺跡や板付遺跡では水田跡が見つかり、水稲耕作が本格的に始まったことがわかる。佐賀県の（ア）遺跡では、周囲を濠と柵で囲んだ大規模な集落跡が発掘されており、戦いのあった時代の様子を伝えている。<br>問　文中の（ア）に入る遺跡名として正しいものはどれか。',['吉野ヶ里','登呂','三内丸山','荒神谷'],0,'吉野ヶ里遺跡は環濠集落の代表例。登呂は静岡県の水田跡、荒神谷は銅剣の出土で知られる。','rc'],
+[42,'埼玉県の稲荷山古墳から出土した鉄剣には、「ワカタケル大王」の名が刻まれていた。この大王に当たるとされる人物として、最も適当なものはどれか。',['雄略天皇','聖武天皇','天智天皇','推古天皇'],0,'ワカタケル大王は5世紀後半の雄略天皇とされる。倭の五王の一人。','rc'],
+[43,'603年に制定された冠位十二階について、正しい説明はどれか。',['冠位は家柄にかかわらず、個人の能力や功績によって与えられた','冠位は世襲され、大臣の子が必ず最上位となった','冠位は中国の科挙に基づいて試験で与えられた','冠位は天皇のみが授けることができた'],0,'冠位十二階は家柄によらず個人の功績や能力で登用する仕組みで、官人の序列を示した。','rc'],
+[43,'班田収授法に基づき、律令制のもとで良民の男子に与えられた口分田の面積は、どれだけか。',['2段','1町','1段120歩','3段'],0,'良民の男子には2段の口分田が与えられ、女子はその3分の2。','rc'],
+[43,'唐の僧で、度重なる失敗の末に来日し、戒律を伝えて唐招提寺を開いた人物は誰か。',['鑑真','空海','最澄','行基'],0,'鑑真は奈良時代に来日し、戒律を広めた。唐招提寺を開いたことで知られる。','rc'],
+[44,'藤原良房は、866年に臣下として初めて任じられた職により、政治の実権を握った。その職名はどれか。',['摂政','関白','太政大臣','征夷大将軍'],0,'良房は天皇が幼いため摂政となり、臣下で初めて摂政に就任した。','rc'],
+[44,'平安時代に、紀貫之らが編纂した最初の勅撰和歌集はどれか。',['古今和歌集','万葉集','新古今和歌集','新撰菟玖波集'],0,'『古今和歌集』は905年に醍醐天皇の命で紀貫之らが編纂した最初の勅撰和歌集。','rc'],
+[45,'白河上皇が始めた政治の形態の特徴として、正しいものはどれか。',['天皇を退位した上皇が、北面の武士を率いて政治を行った','摂政が幼い天皇に代わって政治を行った','将軍が京都で政治の全権を握った','武士の代表が執権として政治を行った'],0,'院政は上皇が政治の実権を握る形態。上皇は北面の武士を院の警固に用いた。','rc'],
+[45,'平清盛が日宋貿易の拠点として整備した港はどれか。',['大輪田泊（兵庫）','博多','堺','坊津'],0,'清盛は大輪田泊（兵庫の港）を整備し、宋との貿易を進めた。','rc'],
+[46,'承久の乱（1221年）の後、京都に設置され、朝廷の監視や西国の御家人の統率などを担った機関はどれか。',['六波羅探題','問注所','侍所','鎮西探題'],0,'六波羅探題は承久の乱後に京都に置かれ、朝廷の監視などにあたった。','rc'],
+[46,'足利義満が明との貿易で、正式な貿易船と認めるために用いた証明書はどれか。',['勘合','朱印状','過所','割符'],0,'勘合貿易（日明貿易）では、勘合符を持つ船だけが正式な貿易を認められた。','rc'],
+[47,'大名に江戸と領国を1年ごとに往復させ、妻子を江戸に住まわせた制度はどれか。',['参勤交代','御家人制','石高制','郡代'],0,'参勤交代は1635年の寛永令で制度化され、大名の経済力を抑える役割をもった。','rc'],
+[48,'1858年の日米修好通商条約の内容として正しいものはどれか。',['日本に関税自主権がなく、アメリカ人に領事裁判権を認めた','日本の関税自主権を完全に回復した','日本が条約改正を求める権利を放棄した','日本の開港場を長崎だけに限定した'],0,'この条約は関税自主権がなく、領事裁判権を認める不平等条約。','rc'],
+[49,'1873年の地租改正で、政府が税を定めた基準として正しいものはどれか。',['地価の3％を現金で納めさせた','収穫量の5割を米で納めさせた','収穫量の3割を米で納めさせた','石高の3％を年貢米で納めさせた'],0,'地租改正では地価の3％を地租として金納させた。土地所有者が納税者となった。','rc'],
+[50,'1925年に成立した普通選挙法の内容として、正しいものはどれか。',['満25歳以上の男子に選挙権を与えた','満20歳以上の男女に選挙権を与えた','納税額15円以上の男子に選挙権を与えた','満30歳以上の男子に選挙権を与えた'],0,'普通選挙法は満25歳以上の男子に選挙権を与えた。女性の選挙権は戦後まで認められなかった。','rc']
+]}
+];
 
 // ===== 予想得点 =====
 function proj(){
@@ -4059,7 +4121,7 @@ function gen(){
  <div class="task${P.left&&newLeft?'':' dn'}"><div class="tt"><b>② 新しい問題</b><span><em>${nw}</em> / ${P.plan}問</span></div>
   <div class="zbar" style="margin:6px 0 8px"><i style="width:${newPct}%"></i></div>
   <p>${!P.left?'新しい問題はもうない。復習で定着させろ。':newLeft?`今日はあと${newLeft}問。`:'今日の分は終わった。余力があれば先に進め。'}${PF.np>0?'（自分で決めた量）':'（おすすめの量）'}</p>
-  ${P.left?`<button class="go sm${newLeft?'':' sub2'}" onclick="start()">新しい問題を10問</button>`:''}</div></section>
+  ${P.left?`<button class="go sm${newLeft?'':' sub2'}" onclick="start()">新しい問題を10問</button>`:''}</div>${exTask()}</section>
  <section class="card hero"><p class="lab">今この瞬間に受けたら</p><div class="big">${P.sc}<small>点 / 100</small></div>
  <div class="track"><i style="width:${P.sc}%"></i>${P.G?`<span class="goal" style="left:${P.G}%"></span>`:''}</div>
  <p class="sub" style="margin:6px 0 4px">${cheer}</p><p class="sub" style="margin:0;font-size:14px">${planLine}</p>
@@ -4084,13 +4146,13 @@ function rkSubT(sb,on){let a=rkSubs().filter(x=>x!==sb);if(on){if(a.length>=RKMA
  if(!a.length){acc.err='少なくとも1科目は選べ。';acRefresh();return}
  acc.err='';PF={...PF,rs:a,t:Date.now()};saveX();dirty();rkLast='';RK.stale=true;acRefresh();rkPush()}
 function rkSt1(sb){const qs=QS(sb),v=qs.map(q=>S[q.id]).filter(Boolean),a=v.reduce((s,x)=>s+(x.n||0),0),c=v.reduce((s,x)=>s+(x.c||0),0);
- return{c,a,m:qs.filter(q=>M[q.id]&&ret(q.id)>=.75).length,z:qs.filter(q=>seen(q.id)).length,p:proj2(sb).sc}}
+ return{c,a,m:qs.filter(q=>M[q.id]&&ret(q.id)>=.75).length,z:qs.filter(q=>seen(q.id)).length,p:proj2(sb).sc,x:exRank(sb)}}
 function rkStats(){const ss=rkSubs(),pr=ss.includes(subj())?subj():ss[0],r={};ss.forEach(x=>r[x]=rkSt1(x));const t=r[pr];
  return{c:t.c,a:t.a,m:t.m,z:t.z,cv:{...cvEnc(),_p:t.p,_s:pr,_r:r}}}
 function rkRows(rows){const o=[];(rows||[]).forEach(r=>{const cv=r.cv&&typeof r.cv==='object'?r.cv:null,rr=cv&&cv._r&&typeof cv._r==='object'?cv._r:null;
  const ks=rr?Object.keys(rr).filter(k=>SUBK.includes(k)&&rr[k]&&typeof rr[k]==='object').slice(0,RKMAX):[];
  if(!ks.length){o.push({...r,sb:subOk(cv&&cv._s)});return}
- ks.forEach(k=>{const x=rr[k],n=v=>Math.max(0,Math.round(+v||0));o.push({...r,c:n(x.c),a:n(x.a),m:n(x.m),z:n(x.z),cv:{...cv,_p:+x.p||0,_s:k},sb:k})})});return o}
+ ks.forEach(k=>{const x=rr[k],n=v=>Math.max(0,Math.round(+v||0));o.push({...r,c:n(x.c),a:n(x.a),m:n(x.m),z:n(x.z),cv:{...cv,_p:+x.p||0,_x:x.x==null?-1:+x.x,_s:k},sb:k})})});return o}
 async function rkPush(){
  if(acc.st!=='on'||!AK)return;
  try{
@@ -4100,11 +4162,12 @@ async function rkPush(){
  }catch(e){}
 }
 async function rkToggle(on){try{localStorage.setItem('seikeiRk',on?'1':'0')}catch(e){}rkLast='';await rkPush();if(tab==='rk')rkLoad()}
-const RKS=[['e','予想点','今この瞬間に共通テストを受けたときの予想点（「現実」タブと同じ計算）'],['c','正解数','総正解数'],['m','定着数','定着度75％以上の問題数'],['p','正答率','30問以上解いた人の正答率'],['z','図鑑','図鑑の登録数']];
+const RKS=[['e','予想点','今この瞬間に共通テストを受けたときの予想点（「現実」タブと同じ計算）'],['c','正解数','総正解数'],['m','定着数','定着度75％以上の問題数'],['p','正答率','30問以上解いた人の正答率'],['z','図鑑','図鑑の登録数'],['x','模試','共通テスト模試の最新点（1日1回・1回限り）']];
 const RKL={seikei:['政経','var(--g1)'],rinri:['倫理','var(--g4)'],nihon:['日本史','var(--g6)'],sekai:['世界史','var(--g7)']};
 const rkP=r=>{const v=r&&r.cv&&+r.cv._p;return v>=1&&v<=100?Math.round(v):0};
-const rkVal=(r,k)=>k==='e'?(rkP(r)||-1):k==='p'?(r.a>=30?r.c/r.a:-1):(+r[k]||0);
-const rkFmt=(r,k)=>k==='e'?rkP(r)+'点':k==='p'?(r.a>=30?(r.c/r.a*100).toFixed(1)+'%':'—'):(+r[k]||0)+(k==='z'?'/'+QS(r.sb||subj()).length:'問');
+const rkX=r=>{const v=r&&r.cv&&+r.cv._x;return v>=0?Math.round(v):-1};
+const rkVal=(r,k)=>k==='x'?rkX(r):k==='e'?(rkP(r)||-1):k==='p'?(r.a>=30?r.c/r.a:-1):(+r[k]||0);
+const rkFmt=(r,k)=>k==='x'?rkX(r)+'点':k==='e'?rkP(r)+'点':k==='p'?(r.a>=30?(r.c/r.a*100).toFixed(1)+'%':'—'):(+r[k]||0)+(k==='z'?'/'+QS(r.sb||subj()).length:'問');
 async function rkLoad(){
  if(!DB){RK.err=acc.st==='init'?'読み込み中…':'この表示ではランキングを使えない。';rkDraw();return}
  RK.busy=true;RK.err='';rkDraw();
@@ -4175,7 +4238,7 @@ function hub(){
  const sp=stPool('all',0),ms=sp.filter(s=>stM(s.i)>=.5).length,nh=isHis();
  const t=(c,b,s,sm,fn)=>`<button class="tile" style="--tc:${c}" onclick="${fn}"><b>${b}</b><span>${s}</span><small>${sm}</small></button>`;
  return`<section class="card"><div class="gh"><p class="lab" style="margin:0">正誤問題の範囲</p><small class="sub" style="margin:0">記述${sp.length}文・習得${ms}</small></div><div class="chips">${(nh?[['all','すべて','#b9c7da'],['歴史総合','歴史総合',COL['歴史総合']],[hisN(),hisN(),COL[hisN()]]]:[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['政治','政治',COL['政治']],['経済','経済',COL['経済']]]).map(([v,l,c])=>`<button class="chip ${xf===v?'on':''}" style="--cc:${c}" onclick="xf='${v}';home()">${l}</button>`).join('')}</div></section>
- <div class="tiles">${t('var(--ok)','○×','正誤判定','1文ずつ高速で15問','stStart(\'tf\',15)')}${t('var(--acc)','4択','適当なもの／でないもの','本番の主力形式で10問','stStart(\'pick\',10)')}${t('#e08a00','ア〜ウ','正誤の組合せ','8択で8問','stStart(\'combo\',8)')}${nh?'':t('var(--g2)','計算','計算・資料','数値が毎回変わる6問','calcStart(6)')}${t('var(--ng)','本番','本番演習','20問・36分で100点換算','mockStart()')}</div>`;
+ <div class="tiles">${t('var(--ok)','○×','正誤判定','1文ずつ高速で15問','stStart(\'tf\',15)')}${t('var(--acc)','4択','適当なもの／でないもの','本番の主力形式で10問','stStart(\'pick\',10)')}${t('#e08a00','ア〜ウ','正誤の組合せ','8択で8問','stStart(\'combo\',8)')}${nh?'':t('var(--g2)','計算','計算・資料','数値が毎回変わる6問','calcStart(6)')}${t('#7b3fe4','模試','共通テスト模試',exTile(),"examStart()")}${t('var(--ng)','本番','本番演習','20問・36分で100点換算','mockStart()')}</div>`;
 }
 subInit();
 home();
