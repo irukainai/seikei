@@ -37,7 +37,7 @@ h1,.big,.zn,.zg,.cs{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-ser
 .ghost{display:block;width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;margin:0 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:2px solid var(--cc,var(--line));background:transparent;color:var(--ink);padding:8px 14px;min-height:40px;border-radius:14px;font-weight:700;font-size:14px;text-align:left;cursor:pointer}
-.chips.fr{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding-bottom:4px;scrollbar-width:none}.chips.fr::-webkit-scrollbar{display:none}.chips.fr .chip{flex:none;white-space:nowrap;padding:6px 12px;min-height:34px;font-size:13px}.flb{display:block;font-size:12px;font-weight:700;opacity:.65;margin:12px 0 6px}.chip small{opacity:.7}.chip.on{background:var(--cc,var(--ink));color:#10213a}.chip:disabled{opacity:.45}
+.chips.fr{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 20px 4px 0;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.chips.fr .chip{scroll-snap-align:start}.chips.fr::-webkit-scrollbar{display:none}.chips.fr .chip{flex:none;white-space:nowrap;padding:6px 12px;min-height:34px;font-size:13px}.flb{display:block;font-size:12px;font-weight:700;opacity:.65;margin:12px 0 6px}.chip small{opacity:.7}.chip.on{background:var(--cc,var(--ink));color:#10213a}.chip:disabled{opacity:.45}
 .big{font-size:64px;line-height:1;margin:0 0 4px}.big small{font-size:16px;color:var(--sub);margin-left:6px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700}
 #tabs{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
 #tabs button{flex:1;min-width:0;white-space:nowrap;letter-spacing:-.03em;max-width:180px;height:48px;border:0;border-radius:14px;background:transparent;color:var(--sub);font-weight:900;font-size:13px;padding:0 2px;cursor:pointer}
@@ -4128,9 +4128,14 @@ function rank(){
  $('#app').innerHTML=`<h1 class="ttl">ランキング</h1><section class="card"><p class="sub" style="margin:0 0 12px">${st}</p>
  <span class="flb" style="margin-top:0">並び替え</span><div class="chips fr">${RKS.map(([v,t])=>`<button class="chip ${RK.so===v?'on':''}" style="--cc:var(--acc)" onclick="RK.so='${v}';rank()">${t}</button>`).join('')}</div>
  <span class="flb">科目で絞り込み</span><div class="chips fr">${[['all','全科目','#b9c7da'],...SUBK.map(x=>[x,RKL[x][0],RKL[x][1]])].map(([v,t,c])=>`<button class="chip ${RK.sb===v?'on':''}" style="--cc:${c}" onclick="RK.sb='${v}';rank()">${t}</button>`).join('')}</div>
- <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。1人2科目まで載り、科目ごとに1件として並ぶ。載せる科目は「現実」タブのアカウント欄で選べる。名前をタップすると、その人の忘却曲線が見られる。</p></section>
+ <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。1人2科目まで載り、科目ごとに1件として並ぶ。載せる科目は「現実」タブのアカウント欄で選べる。名前をタップすると、その人の忘却曲線が見られる。ボタンは横にスライドでき、順位表を左右にスワイプしても科目を切り替えられる。</p></section>
  <section class="card"><div class="gh"><p class="lab" style="margin:0">順位</p><button class="mini" onclick="rkLoad()">更新</button></div><div id="rkl"></div></section>`;
  if(RK.rows)rkDraw();if(!RK.busy&&(!RK.rows||RK.stale!==false))rkLoad();RK.stale=false;
+ document.querySelectorAll('.chips.fr').forEach(c=>{const a=c.querySelector('.on');if(a)c.scrollLeft=Math.max(0,a.offsetLeft-12)});
+ const sw=document.getElementById('rkl');let x0=null,y0=0;
+ sw.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+ sw.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const ks=['all',...SUBK],i=ks.indexOf(RK.sb)+(dx<0?1:-1);if(i<0||i>=ks.length)return;RK.sb=ks[i];rank()};
 }
 
 
