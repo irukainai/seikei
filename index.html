@@ -37,7 +37,12 @@ h1,.big,.zn,.zg,.cs{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-ser
 .ghost{display:block;width:100%;min-height:48px;border:2px solid var(--line);border-radius:14px;background:transparent;color:var(--ink);font-weight:700;font-size:15px;cursor:pointer;margin:0 0 10px}
 .chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{border:2px solid var(--cc,var(--line));background:transparent;color:var(--ink);padding:8px 14px;min-height:40px;border-radius:14px;font-weight:700;font-size:14px;text-align:left;cursor:pointer}
-.chips.fr{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 20px 4px 0;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.chips.fr .chip{scroll-snap-align:start}.chips.fr::-webkit-scrollbar{display:none}.chips.fr .chip{flex:none;white-space:nowrap;padding:6px 12px;min-height:34px;font-size:13px}.flb{display:block;font-size:12px;font-weight:700;opacity:.65;margin:12px 0 6px}.chip small{opacity:.7}.chip.on{background:var(--cc,var(--ink));color:#10213a}.chip:disabled{opacity:.45}
+.chips.fr{flex-wrap:nowrap;overflow-x:auto;gap:6px;padding:2px 20px 4px 0;scrollbar-width:none;scroll-snap-type:x proximity;-webkit-overflow-scrolling:touch;overscroll-behavior-x:contain;touch-action:pan-x;-webkit-mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent);mask-image:linear-gradient(90deg,#000 calc(100% - 24px),transparent)}.chips.fr .chip{scroll-snap-align:start}.chips.fr::-webkit-scrollbar{display:none}.chips.fr .chip{flex:none;white-space:nowrap;padding:6px 12px;min-height:34px;font-size:13px}.flb{display:block;font-size:12px;font-weight:700;opacity:.65;margin:12px 0 6px}.seg{position:relative;display:flex;background:rgba(120,135,160,.14);border-radius:16px;padding:4px;touch-action:pan-y;user-select:none;-webkit-user-select:none}
+.seg .ind{position:absolute;top:4px;bottom:4px;left:0;width:0;border-radius:12px;background:var(--acc);box-shadow:0 3px 12px rgba(0,0,0,.18),inset 0 1px 0 rgba(255,255,255,.35);transform:translateX(0);transition:transform .38s cubic-bezier(.2,.8,.2,1),width .38s cubic-bezier(.2,.8,.2,1),background .3s;pointer-events:none}
+.seg button{position:relative;z-index:1;flex:1 1 0;min-width:0;border:0;background:none;color:var(--ink);font:inherit;font-weight:700;font-size:13px;padding:9px 2px;border-radius:12px;cursor:pointer;white-space:nowrap;transition:color .25s,opacity .15s;-webkit-tap-highlight-color:transparent}
+.seg button.on{color:#10213a}
+.seg button:not(.on):active{opacity:.6}
+.chip small{opacity:.7}.chip.on{background:var(--cc,var(--ink));color:#10213a}.chip:disabled{opacity:.45}
 .big{font-size:64px;line-height:1;margin:0 0 4px}.big small{font-size:16px;color:var(--sub);margin-left:6px;font-family:'Zen Kaku Gothic New',sans-serif;font-weight:700}
 #tabs{position:fixed;left:0;right:0;bottom:0;display:none;justify-content:center;gap:6px;background:var(--card);border-top:1px solid var(--line);padding:8px 12px calc(8px + env(safe-area-inset-bottom,0px));z-index:20}
 #tabs button{flex:1;min-width:0;white-space:nowrap;letter-spacing:-.03em;max-width:180px;height:48px;border:0;border-radius:14px;background:transparent;color:var(--sub);font-weight:900;font-size:13px;padding:0 2px;cursor:pointer}
@@ -4122,21 +4127,33 @@ function rkDraw(){
  el.innerHTML=`${RK.err?`<p class="aer">${hesc(RK.err)}</p>`:''}${mines.map(mine=>{const dv=rows.length<2?null:sd>0?50+10*(rkVal(mine,k)-mu)/sd:50;return`<div class="rkme"><span>あなた${mines.length>1?`<small class="rks" style="color:${RKL[mine.sb][1]}">${RKL[mine.sb][0]}</small>`:''}</span><b>${mine.rn}位</b><small>${rows.length}件中・${rkFmt(mine,k)}</small><span class="dev">偏差値<b>${dv==null?'—':dv.toFixed(1)}</b></span></div>`}).join('')}${mine?`${mine&&rows.length<2?'<p class="note" style="margin:-4px 0 10px">偏差値は2人以上載ると出る。</p>':''}`:''}
  ${top.length?top.map(r=>`<button class="row rk rkb${r.id===me?' me':''}" onclick="ucurve('${hesc(r.id)}','${r.sb}')"><span class="rn${r.rn<=3?' m'+r.rn:''}">${r.rn}</span><span>${hesc(r.n)}<small class="rks" style="color:${RKL[r.sb][1]}">${RKL[r.sb][0]}</small>${k!=='e'&&rkP(r)?`<small class="rkp">予想${rkP(r)}点</small>`:''}</span><b>${rkFmt(r,k)}</b><i class="ar">›</i></button>`).join(''):'<p class="sub">まだ誰も載っていない。</p>'}`;
 }
+function segH(id,items,cur){return `<div class="seg" data-seg="${id}"><i class="ind"></i>${items.map(([v,t,c])=>`<button data-v="${v}" data-c="${c}" class="${cur===v?'on':''}">${t}</button>`).join('')}</div>`}
+function segSet(id,v){if(id==='so')RK.so=v;else RK.sb=v;rank()}
+function segFit(){window.SEGX=window.SEGX||{};document.querySelectorAll('.seg').forEach(el=>{const on=el.querySelector('button.on'),ind=el.querySelector('.ind'),key=el.dataset.seg;if(!on||!ind)return;
+ const x=on.offsetLeft,w=on.offsetWidth,from=SEGX[key]||{x,w};
+ ind.style.transition='none';ind.style.width=from.w+'px';ind.style.transform=`translateX(${from.x}px)`;ind.style.background=on.dataset.c;void ind.offsetWidth;
+ ind.style.transition='';ind.style.width=w+'px';ind.style.transform=`translateX(${x}px)`;SEGX[key]={x,w}})}
+function segBind(){document.querySelectorAll('.seg').forEach(el=>{
+ el.onclick=e=>{const b=e.target.closest('button');if(b)segSet(el.dataset.seg,b.dataset.v)};
+ let x0=null,y0=0;
+ el.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
+ el.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;
+  if(Math.abs(dx)<40||Math.abs(dx)<Math.abs(dy)*1.5)return;
+  const bs=[...el.querySelectorAll('button')],i=bs.findIndex(b=>b.classList.contains('on'))+(dx<0?1:-1);
+  if(i<0||i>=bs.length)return;segSet(el.dataset.seg,bs[i].dataset.v)};
+})}
 function rank(){
  tab='rk';nav(true);
  const st=acc.st==='on'?(rkOn()?`<b>${hesc(acc.name)}</b> として表示中。保存のたびに更新される。`:'表示しない設定になっている。「現実」タブのアカウント欄で変えられる。'):'ランキングに載るには、「現実」タブの下でアカウントを登録・ログインしろ。';
  $('#app').innerHTML=`<h1 class="ttl">ランキング</h1><section class="card"><p class="sub" style="margin:0 0 12px">${st}</p>
- <span class="flb" style="margin-top:0">並び替え</span><div class="chips fr">${RKS.map(([v,t])=>`<button class="chip ${RK.so===v?'on':''}" style="--cc:var(--acc)" onclick="RK.so='${v}';rank()">${t}</button>`).join('')}</div>
- <span class="flb">科目で絞り込み</span><div class="chips fr">${[['all','全科目','#b9c7da'],...SUBK.map(x=>[x,RKL[x][0],RKL[x][1]])].map(([v,t,c])=>`<button class="chip ${RK.sb===v?'on':''}" style="--cc:${c}" onclick="RK.sb='${v}';rank()">${t}</button>`).join('')}</div>
- <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。1人2科目まで載り、科目ごとに1件として並ぶ。載せる科目は「現実」タブのアカウント欄で選べる。名前をタップすると、その人の忘却曲線が見られる。ボタンは横にスライドでき、順位表を左右にスワイプしても科目を切り替えられる。</p></section>
+ <span class="flb" style="margin-top:0">並び替え</span>${segH('so',RKS.map(([v,t])=>[v,t,'var(--acc)']),RK.so)}
+ <span class="flb">科目で絞り込み</span>${segH('sb',[['all','全科目','#b9c7da'],...SUBK.map(x=>[x,RKL[x][0],RKL[x][1]])],RK.sb)}
+ <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。1人2科目まで載り、科目ごとに1件として並ぶ。載せる科目は「現実」タブのアカウント欄で選べる。名前をタップすると、その人の忘却曲線が見られる。上の2つのバーは左右にスワイプしても切り替えられる。</p></section>
  <section class="card"><div class="gh"><p class="lab" style="margin:0">順位</p><button class="mini" onclick="rkLoad()">更新</button></div><div id="rkl"></div></section>`;
  if(RK.rows)rkDraw();if(!RK.busy&&(!RK.rows||RK.stale!==false))rkLoad();RK.stale=false;
- document.querySelectorAll('.chips.fr').forEach(c=>{const a=c.querySelector('.on');if(a)c.scrollLeft=Math.max(0,a.offsetLeft-12)});
- const sw=document.getElementById('rkl');let x0=null,y0=0;
- sw.ontouchstart=e=>{x0=e.touches[0].clientX;y0=e.touches[0].clientY};
- sw.ontouchend=e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0,dy=e.changedTouches[0].clientY-y0;x0=null;if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;
-  const ks=['all',...SUBK],i=ks.indexOf(RK.sb)+(dx<0?1:-1);if(i<0||i>=ks.length)return;RK.sb=ks[i];rank()};
+ segFit();segBind();
 }
+
 
 
 // ===== 選択科目 =====
