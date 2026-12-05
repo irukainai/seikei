@@ -130,6 +130,9 @@ s.w{color:var(--ng);text-decoration-thickness:2px}b.r{color:var(--ok);margin-lef
 .f-cow{fill:var(--sub)}
 .f-shadow{fill:var(--ink);fill-opacity:.55}
 .f-veil{fill:var(--acc);fill-opacity:.25;stroke:var(--acc);stroke-width:1.2}
+#kbt{position:fixed;left:8px;right:8px;top:8px;z-index:200;max-width:520px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#fff;color:#1b2432;border:2px solid #d4553d;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;font-weight:700}
+#kbt span{flex:1}#kbt a{color:#fff;background:#d4553d;border-radius:10px;padding:6px 10px;text-decoration:none;white-space:nowrap}#kbt button{border:0;background:none;font-size:20px;color:#6b7686}
+a.go{display:inline-block;text-decoration:none;text-align:center}
 </style>
 </head>
 <body>
@@ -4564,6 +4567,36 @@ function goalSave(){
  if(!(gl>=50&&gl<=100)){m.textContent='目標点は50〜100で入れろ。';return}
  if(np!==''&&!(+np>=1&&+np<=100)){m.textContent='1日の新しい問題数は1〜100で入れろ（空欄ならおすすめの量）。';return}
  PF={sc:sc.slice(0,30),gl:Math.round(gl),np:np===''?0:Math.round(+np),sub:PF.sub,rs:PF.rs,t:Date.now()};saveX();dirty();gen()}
+/* ---- 古文単語（御前問答）との連携：復習が必要な単語をやることに出す／戦争を仕掛けられたら知らせる ---- */
+const KBURL='https://irukainai.github.io/kobunkakusei/';
+let KBL=null,KBD=null,KBT=0;try{KBL=JSON.parse(localStorage.getItem('seikeiKB')||'null')}catch(e){}
+const kbSha=async s=>hexd(await crypto.subtle.digest('SHA-256',te.encode(s)));
+function kbToast(msg,go){let e=document.getElementById('kbt');if(!e){e=document.createElement('div');e.id='kbt';document.body.appendChild(e)}
+ e.innerHTML=`<span>${hesc(msg)}</span><a href="${KBURL}?go=${go}">古文を開く</a><button aria-label="閉じる" onclick="this.parentNode.remove()">×</button>`;clearTimeout(KBT);KBT=setTimeout(()=>{const x=document.getElementById('kbt');if(x)x.remove()},25000);try{navigator.vibrate&&navigator.vibrate(200)}catch(e){}}
+function kbNotify(r){let sn={};try{sn=JSON.parse(localStorage.getItem('seikeiKBseen')||'{}')}catch(e){}
+ const fr=[];(r.atk||[]).forEach(w=>{if(!sn['w'+w.id]){sn['w'+w.id]=1;fr.push('⚔ 古文：'+w.n+' が攻めてきた！'+(w.m==='live'?'3分以内に参戦しよう。':'24時間以内に受けて立て。'))}});
+ const lg=r.log||[],l0=+sn.l||0;if(sn.init)lg.filter(x=>x.id>l0).reverse().forEach(x=>fr.push('🔔 古文：'+x.t));
+ if(lg.length)sn.l=Math.max(l0,lg[0].id);sn.init=1;try{localStorage.setItem('seikeiKBseen',JSON.stringify(sn))}catch(e){}
+ if(fr.length)kbToast(fr[0]+(fr.length>1?'（ほか'+(fr.length-1)+'件）':''),(r.atk||[]).length?'world':'due')}
+async function kbFetch(){if(!KBL||document.hidden)return;
+ try{const r=await rpc('kb_link',{p_id:KBL.key,p_ph:KBL.ph});if(r){KBD=r;kbNotify(r)}}catch(e){}kbPaint()}
+function kbTask(){if(!KBL||!KBD)return '';let h='';const a=KBD.atk||[];
+ if(a.length)h+=`<div class="task"><div class="tt"><b>⚔ 古文：攻められている</b><span><em>${a.length}</em>件</span></div><p>${a.map(w=>hesc(w.n)).join('、')}が攻めてきた。${a.some(w=>w.m==='live')?'リアルタイム戦は3分以内に参戦しないと流れる。':''}非同期戦は24時間以内に受けて立たないと不戦敗になる。</p><a class="go sm" href="${KBURL}?go=world">古文で受けて立つ</a></div>`;
+ const d=KBD.due||0;
+ return h+`<div class="task${d?'':' dn'}"><div class="tt"><b>④ 古文単語を復習</b><span><em>${d}</em>語</span></div><p>${d?'古文の単語で、定着度75％未満のものがある。リンクから古文の復習へ飛べる。':'古文は、今は忘れかけの単語がない。'}</p>${d?`<a class="go sm" href="${KBURL}?go=due">古文で復習する</a>`:''}</div>`}
+function kbPaint(){const e=document.getElementById('kbt2');if(e)e.innerHTML=kbTask()}
+function kbIn(){if(KBL)return `<div class="gh"><p class="lab" style="margin:0">古文単語と連携中</p><button class="mini" onclick="kbOff()">解除</button></div><p class="sub" style="margin:0">「${hesc(KBL.name||'')}」さんの古文の記録を見ている。復習が必要な単語と、戦争の知らせが、ここに出る。</p>`;
+ return `<p class="lab">古文単語と連携</p><p class="sub">古文単語（御前問答）の名前と合言葉を入れると、復習が必要な単語を「今日やるべきこと」に出し、戦争を仕掛けられたら知らせる。合言葉そのものは保存しない。</p>
+ <form onsubmit="event.preventDefault()"><input class="in" id="kbn" placeholder="古文のユーザー名" maxlength="12" autocomplete="off"><input class="in" id="kbp" type="password" placeholder="古文の合言葉" autocomplete="off"></form>
+ <div class="acb"><button class="go" style="margin:0" onclick="kbGo()">連携する</button></div><p class="sub" id="kbm" style="margin:6px 0 0"></p>`}
+async function kbGo(){const m=document.getElementById('kbm'),n=(document.getElementById('kbn').value||'').normalize('NFKC').trim(),p=document.getElementById('kbp').value;
+ if(!n||n.length>12||p.length<4){m.textContent='古文の名前と合言葉を入れろ。';return}m.textContent='確認中…';
+ try{const key='p'+(await kbSha('kobun-name:'+n)).slice(0,32),ph=await kbSha('kobun-pass:'+key+':'+p),r=await rpc('kb_link',{p_id:key,p_ph:ph});
+  if(!r){m.textContent='名前か合言葉が違う。';return}
+  KBL={key,ph,name:r.name};KBD=r;try{localStorage.setItem('seikeiKB',JSON.stringify(KBL));localStorage.removeItem('seikeiKBseen')}catch(e){}
+  document.getElementById('kbc').innerHTML=kbIn();kbNotify(r);kbPaint()}catch(e){m.textContent='通信できなかった。古文側のSQLを更新したか確かめろ。'}}
+function kbOff(){KBL=null;KBD=null;try{localStorage.removeItem('seikeiKB');localStorage.removeItem('seikeiKBseen')}catch(e){}document.getElementById('kbc').innerHTML=kbIn();kbPaint()}
+setInterval(kbFetch,60000);document.addEventListener('visibilitychange',()=>{if(!document.hidden)kbFetch()});setTimeout(kbFetch,1500);
 function npRec(n){const e=document.getElementById('gn');if(e)e.value=n}
 function gen(){
  tab='gen';VW=null;nav(true);
@@ -4584,7 +4617,7 @@ function gen(){
  <div class="task${P.left&&newLeft?'':' dn'}"><div class="tt"><b>② 新しい問題</b><span><em>${nw}</em> / ${P.plan}問</span></div>
   <div class="zbar" style="margin:6px 0 8px"><i style="width:${newPct}%"></i></div>
   <p>${!P.left?'新しい問題はもうない。復習で定着させろ。':newLeft?`今日はあと${newLeft}問。`:'今日の分は終わった。余力があれば先に進め。'}${PF.np>0?'（自分で決めた量）':'（おすすめの量）'}</p>
-  ${P.left?`<button class="go sm${newLeft?'':' sub2'}" onclick="start()">新しい問題を10問</button>`:''}</div>${exTask()}</section>
+  ${P.left?`<button class="go sm${newLeft?'':' sub2'}" onclick="start()">新しい問題を10問</button>`:''}</div>${exTask()}<div id="kbt2">${kbTask()}</div></section>
  <section class="card hero"><p class="lab">今この瞬間に受けたら</p><div class="big">${P.sc}<small>点 / 100</small></div>
  <div class="track"><i style="width:${P.sc}%"></i>${P.G?`<span class="goal" style="left:${P.G}%"></span>`:''}</div>
  <p class="sub" style="margin:6px 0 4px">${cheer}</p><p class="sub" style="margin:0;font-size:14px">${planLine}</p>
@@ -4597,7 +4630,7 @@ function gen(){
   <label class="fl">1日に新しく解く問題数<input class="in" id="gn" type="number" inputmode="numeric" min="1" max="100" value="${PF.np>0?PF.np:''}" placeholder="空欄ならおすすめの${P.rec}問"></label>
   <p class="note" style="margin:0 0 10px">おすすめは1日${P.rec}問。${P.fits?`${P.G&&P.reach?`目標${P.G}点に必要な残り${P.need}問`:`残り${P.left}問`}は、1日10問で本番3日前までに終わる。`:`${P.G&&P.reach?`目標${P.G}点に必要な残り${P.need}問`:`残り${P.left}問`}は、1日10問では本番3日前までに終わらないので、間に合う量に増やしている。`}<button class="mini" onclick="npRec('')">おすすめに戻す</button></p>
   <button class="go sm" onclick="goalSave()">保存</button><p class="sub" id="glm" style="margin:6px 0 0"></p></div></section>
- <section class="card" id="ac">${acIn()}</section>`;
+ <section class="card" id="ac">${acIn()}</section><section class="card" id="kbc">${kbIn()}</section>`;
  draw();
 }
 // ===== ランキング =====
