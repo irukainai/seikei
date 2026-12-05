@@ -2428,7 +2428,7 @@ function rinItem(qq){
  const oth=ch.map((_,j)=>j).filter(j=>j!==ans),wr=oth.map(j=>String((qq.why_wrong||{})[j]||'').replace(/\|/g,'／')).join('|');
  const src=qq.source?`<div class="rsrc">${qq.source.replace(/\n/g,'<br>')}${qq.source_by?`<br><small>出典：${qq.source_by}</small>`:''}</div>`:'';
  return{u:RIN_U[qq.field]||26,n:(qq.keywords&&qq.keywords[0])||qq.type||'倫理',c:'倫理',
-  q:`<span class="kd">${qq.type||'倫理'}</span><br>${src}${(qq.question||'').replace(/\n/g,'<br>')}${qq.figure_svg||''}`,
+  q:`<span class="kd">${qq.type||'倫理'}</span><br>${qq.portrait?`<img class="rinq" src="${RIN_DIR}img/${qq.portrait}.jpg" alt="肖像画" style="max-width:240px;display:block;margin:8px 0">`:''}${src}${(qq.question||'').replace(/\n/g,'<br>')}${qq.figure_svg||''}`,
   a:txt[ans],o:[txt[ans],...oth.map(j=>txt[j])],kp:kp?txt:null,e,wr,p:qq.points||0,tn:rgNamesOf((qq.question||'')+' '+(qq.source||'')+' '+(qq.explanation||'')+' '+(qq.keywords||[]).join(' '))};
 }
 RINRI_QJ.forEach(qq=>{const it=rinItem(qq);Q.push({n:it.n,q:it.q,a:it.a,o:it.o,e:it.e,id:Q.length,u:it.u,c:'倫理',kp:it.kp,tn:it.tn});WR.push(it.wr)});
