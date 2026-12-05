@@ -132,11 +132,13 @@ s.w{color:var(--ng);text-decoration-thickness:2px}b.r{color:var(--ok);margin-lef
 .f-veil{fill:var(--acc);fill-opacity:.25;stroke:var(--acc);stroke-width:1.2}
 #kbt{position:fixed;left:8px;right:8px;top:8px;z-index:200;max-width:520px;margin:auto;display:flex;align-items:center;gap:8px;padding:10px 12px;border-radius:14px;background:#fff;color:#1b2432;border:2px solid #d4553d;box-shadow:0 6px 20px rgba(0,0,0,.25);font-size:14px;font-weight:700}
 #kbt span{flex:1}#kbt a{color:#fff;background:#d4553d;border-radius:10px;padding:6px 10px;text-decoration:none;white-space:nowrap}#kbt button{border:0;background:none;font-size:20px;color:#6b7686}
+#kbgo{position:fixed;right:10px;bottom:84px;z-index:40;background:#fff;color:#1b2432;border:2px solid #1b2432;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 a.go{display:inline-block;text-decoration:none;text-align:center}
 </style>
 </head>
 <body>
 <main id="app"></main>
+<a id="kbgo" href="https://irukainai.github.io/kobunkakusei/" style="display:none" aria-label="古文単語を開く">📜 古文へ</a>
 <nav id="tabs" aria-label="メイン"></nav>
 <script>
 const RAW=[
@@ -374,7 +376,7 @@ const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(M
 let sel=new Set(UN.map((_,i)=>i+1)),deck=[],i=0,combo=0,log=[],locked=false,missed=[];
 let notice='',tab='gen';
 const TABS=[['play','演習'],['zk','図鑑'],['gen','現実'],['dc','辞書'],['rk','ランキング']];
-function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';if(on)n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}</button>`).join('')}
+function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';const kg=document.getElementById('kbgo');if(kg)kg.style.display=on?'block':'none';if(on)n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}</button>`).join('')}
 function go(k){tab=k;VW=null;window.scrollTo(0,0);clearInterval(XT);k==='zk'?zukan():k==='dc'?dict():k==='rk'?rank():k==='gen'?gen():home()}
 function home(){
  if(tab==='gen'||tab==='curve'){tab='gen';gen();return}
