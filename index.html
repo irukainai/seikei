@@ -405,7 +405,7 @@ function home(){
  <button class="go" onclick="start()">10問はじめる</button>
  ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}</section>
 ${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinGarden()">思想の庭</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinBattleMenu()">思想家バトル</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
- ${subj()==='nihon'?grp('歴史総合',39,41,'var(--g5)')+grp('日本史',42,51,'var(--g6)'):subj()==='sekai'?grp('歴史総合',39,41,'var(--g5)')+grp('世界史',52,63,'var(--g7)'):grp('公共',23,25,'var(--g3)')+(subj()==='rinri'?grp('倫理',26,38,'var(--g4)'):grp('政治',1,10,'var(--g1)')+grp('経済',11,22,'var(--g2)'))}`;
+ ${subj()==='nihon'?grp('歴史総合',39,41,'var(--g5)')+grp('日本史',42,51,'var(--g6)'):subj()==='sekai'?grp('歴史総合',39,41,'var(--g5)')+grp('世界史',52,GEO0,'var(--g7)'):subj()==='chiri'?grp('地理',GEO0+1,GEO0+10,'#2f8f6b'):grp('公共',23,25,'var(--g3)')+(subj()==='rinri'?grp('倫理',26,38,'var(--g4)'):grp('政治',1,10,'var(--g1)')+grp('経済',11,22,'var(--g2)'))}`;
 }
 function tg(u){sel.has(u)?(sel.size>1&&sel.delete(u)):sel.add(u);home()}
 function tgg(lo,hi){const us=[];for(let u=lo;u<=hi;u++)us.push(u);const all=us.every(u=>sel.has(u));if(all){us.forEach(u=>sel.delete(u));if(!sel.size)us.forEach(u=>sel.add(u))}else us.forEach(u=>sel.add(u));home()}
@@ -2956,8 +2956,8 @@ function zukan(){
  L.forEach(q=>{if(zf.so==='id'){if(q.c!==lg){lg=q.c;lu=0;list+=`<h2 class="zg" style="border-color:${COL[q.c]}">${q.c}分野</h2>`}if(q.u!==lu){lu=q.u;list+=`<p class="zu">${q.u} ${UN[q.u-1]}<small>　${L.filter(x=>x.u===q.u).length}問</small></p>`}}list+=card(q)});
  $('#app').innerHTML=`<h1 class="ttl">図鑑</h1><section class="card"><div class="big">${reg}<small>/${QS().length}</small></div>
  <div class="zbar"><i style="width:${reg/QS().length*100}%"></i></div>
- <p class="sub" style="margin:8px 0 14px;font-size:13px">登録済み。${isHis()?`歴史総合${gr('歴史総合')}、${hisN()}${gr(hisN())}`:subj()==='rinri'?`公共${gr('公共')}、倫理${gr('倫理')}`:`公共${gr('公共')}、政治${gr('政治')}、経済${gr('経済')}`}。総出題${tn}回・総正答率${tn?Math.round(tc/tn*100)+'%':'—'}。</p></section>
-  <div class="chips" style="margin-bottom:10px">${(isHis()?[['all','すべて','#b9c7da'],['歴史総合','歴史総合',COL['歴史総合']],[hisN(),hisN(),COL[hisN()]]]:subj()==='rinri'?[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['倫理','倫理',COL['倫理']]]:[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['政治','政治分野',COL['政治']],['経済','経済分野',COL['経済']]]).map(([v,t,c])=>`<button class="chip ${zf.g===v?'on':''}" style="--cc:${c}" onclick="zset('g','${v}')">${t}</button>`).join('')}</div>
+ <p class="sub" style="margin:8px 0 14px;font-size:13px">登録済み。${subj()==='chiri'?`地理${gr('地理')}`:isHis()?`歴史総合${gr('歴史総合')}、${hisN()}${gr(hisN())}`:subj()==='rinri'?`公共${gr('公共')}、倫理${gr('倫理')}`:`公共${gr('公共')}、政治${gr('政治')}、経済${gr('経済')}`}。総出題${tn}回・総正答率${tn?Math.round(tc/tn*100)+'%':'—'}。</p></section>
+  <div class="chips" style="margin-bottom:10px">${(subj()==='chiri'?[['all','すべて','#b9c7da'],['地理','地理',COL['地理']]]:isHis()?[['all','すべて','#b9c7da'],['歴史総合','歴史総合',COL['歴史総合']],[hisN(),hisN(),COL[hisN()]]]:subj()==='rinri'?[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['倫理','倫理',COL['倫理']]]:[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['政治','政治分野',COL['政治']],['経済','経済分野',COL['経済']]]).map(([v,t,c])=>`<button class="chip ${zf.g===v?'on':''}" style="--cc:${c}" onclick="zset('g','${v}')">${t}</button>`).join('')}</div>
  <div class="zsel"><select aria-label="単元" style="grid-column:1/-1" onchange="zset('u',+this.value)"><option value="0">全単元</option>${subUnits().map(u=>`<option value="${u}"${zf.u===u?' selected':''}>${u} ${UN[u-1]}</option>`).join('')}</select>
  <select aria-label="並び順" style="grid-column:1/-1" onchange="zset('so',this.value)">${opt([['id','番号順'],['ret','定着度が低い順'],['acc','正答率が低い順'],['cnt','出題が多い順']],'so')}</select></div>
  <p class="sub" style="font-size:13px;margin:12px 0 0">${L.length}件</p>${list||'<p class="sub">該当なし。</p>'}`;
@@ -3954,9 +3954,10 @@ function xEnd(){
  window.scrollTo(0,0);
 }
 function stStart(kind,n){const pool=stPool(xf,xu),used=new Set(),d=[];const seq=['tf','pick','combo','pick','tf'];
+ if(!pool.length){notice='この科目の正誤問題はまだ用意していない。';go('play');return}
  for(let j=0;j<n;j++)d.push(mkST(kind==='mix'?seq[j%5]:kind,pool,used));const u0=xu;xu=0;
  xStart(kind==='tf'?'tf':'st',d,{again:()=>{xu=u0;stStart(kind,n)}})}
-function calcStart(n){xStart('calc',calcPick(n).map(mkCalc),{again:()=>calcStart(n)})}
+function calcStart(n){if(isHis()){notice='この科目に計算問題はない。';go('play');return}xStart('calc',calcPick(n).map(mkCalc),{again:()=>calcStart(n)})}
 function stUnit(u){xu=u;xf='all';stStart('mix',8)}
 function rcPick(f,n){return QS().filter(q=>q.c===f||(f==='政経'&&q.c!=='公共')).map(q=>[(M[q.id]?ret(q.id):-.1)+Math.random()*.5,q]).sort((a,b)=>a[0]-b[0]).slice(0,n).map(x=>mkRC(x[1]))}
 function mockStart(){
@@ -4748,7 +4749,7 @@ async function rkPush(){
 }
 async function rkToggle(on){try{localStorage.setItem('seikeiRk',on?'1':'0')}catch(e){}rkLast='';await rkPush();if(tab==='rk')rkLoad()}
 const RKS=[['e','予想点','今この瞬間に共通テストを受けたときの予想点（「現実」タブと同じ計算）'],['c','正解数','総正解数'],['m','定着数','定着度75％以上の問題数'],['p','正答率','30問以上解いた人の正答率'],['z','図鑑','図鑑の登録数'],['x','模試','共通テスト模試の最新点（1日1回・1回限り）']];
-const RKL={seikei:['政経','var(--g1)'],rinri:['倫理','var(--g4)'],nihon:['日本史','var(--g6)'],sekai:['世界史','var(--g7)']};
+const RKL={seikei:['政経','var(--g1)'],rinri:['倫理','var(--g4)'],nihon:['日本史','var(--g6)'],sekai:['世界史','var(--g7)'],chiri:['地理','#2f8f6b']};
 const rkP=r=>{const v=r&&r.cv&&+r.cv._p;return v>=1&&v<=100?Math.round(v):0};
 const rkX=r=>{const v=r&&r.cv&&+r.cv._x;return v>=0?Math.round(v):-1};
 const rkVal=(r,k)=>k==='x'?rkX(r):k==='e'?(rkP(r)||-1):k==='p'?(r.a>=30?r.c/r.a:-1):(+r[k]||0);
