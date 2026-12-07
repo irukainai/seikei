@@ -130,6 +130,8 @@ s.w{color:var(--ng);text-decoration-thickness:2px}b.r{color:var(--ok);margin-lef
 .f-cow{fill:var(--sub)}
 .f-shadow{fill:var(--ink);fill-opacity:.55}
 .f-veil{fill:var(--acc);fill-opacity:.25;stroke:var(--acc);stroke-width:1.2}
+.tb{position:absolute;top:2px;right:6px;min-width:18px;height:18px;border-radius:9px;background:var(--ng);color:#fff;font-size:11px;font-style:normal;font-weight:700;line-height:18px;text-align:center;padding:0 5px;box-sizing:border-box}
+#tabs button{position:relative}
 </style>
 </head>
 <body>
@@ -371,7 +373,8 @@ const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(M
 let sel=new Set(UN.map((_,i)=>i+1)),deck=[],i=0,combo=0,log=[],locked=false,missed=[];
 let notice='',tab='gen';
 const TABS=[['play','演習'],['zk','図鑑'],['gen','現実'],['dc','辞書'],['rk','ランキング']];
-function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';if(on)n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}</button>`).join('')}
+function todoN(){try{const P=proj2(),td=DY[dk()]||{},nw=td.nw||0;const due=QS().filter(q=>M[q.id]&&ret(q.id)<.75&&!isLk(q.id)).length;let n=0;if(due)n++;if(P.left&&Math.max(0,P.plan-nw))n++;const e=exToday();if(e&&!EXL[EXKEY()])n++;return n}catch(err){return 0}}
+function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';if(on){const tn=todoN();n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}${k==='gen'&&tn?`<i class="tb" aria-label="今日やること${tn}件">${tn}</i>`:''}</button>`).join('')}}
 function go(k){tab=k;VW=null;window.scrollTo(0,0);clearInterval(XT);k==='zk'?zukan():k==='dc'?dict():k==='rk'?rank():k==='gen'?gen():home()}
 function home(){
  if(tab==='gen'||tab==='curve'){tab='gen';gen();return}
