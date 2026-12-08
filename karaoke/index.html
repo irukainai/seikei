@@ -39,6 +39,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .badge{position:absolute;top:12px;right:12px;background:var(--red);color:#fff;font-weight:800;border-radius:99px;padding:4px 14px;display:none}
 .lyr{padding:18px max(4vw,16px) 4px;min-height:100px}
 .lyr .now{font-size:clamp(24px,4.6vw,40px);font-weight:800;line-height:1.25;letter-spacing:.03em;background:linear-gradient(90deg,var(--gold) var(--p,0%),#ffffff66 var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
+.lyr .now.units{background:none;color:inherit}.lyr .now .u{background:linear-gradient(90deg,var(--gold) var(--p,0%),#ffffff66 var(--p,0%));-webkit-background-clip:text;background-clip:text;color:transparent}
 .lyr .now.plain{background:none;color:var(--ink);font-size:18px;font-weight:400}
 .lyr .next{color:var(--dim);font-size:17px;min-height:26px}
 .meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;padding:8px max(4vw,16px) 20px}
@@ -60,7 +61,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 .score small{font-size:28px}
 .rows{text-align:left;margin:20px 0}.rows div{margin:10px 0;font-size:14px}.rows .bar i{background:var(--gold)}
 .msg{font-size:17px;margin:8px 0 18px}
-@media(max-width:760px){.main.yt{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:760px){.main.yt{grid-template-columns:minmax(0,1fr);gap:8px}.main.yt .vid{aspect-ratio:auto;height:22vh}.main.yt .stage{height:30vh}.lyr{padding-top:10px;min-height:84px}}
 @media(max-width:600px){header{flex-direction:column;align-items:stretch}.ctrl{justify-content:space-between}.count{font-size:80px}}
 @media(prefers-reduced-motion:reduce){.needle i{transition:none}}
 </style>
@@ -71,14 +72,15 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
   <div class="ctrl">
     <label>曲 <select id="song"></select></label>
     <label>キー <input id="key" type="number" min="-12" max="12" value="0"></label>
-    <label id="volw"><span id="voll">お手本音量</span> <input id="vol" type="range" min="0" max="100" value="45" style="min-height:auto;padding:0"></label>
+    <label id="volw">ガイドメロディ <input id="vol" type="range" min="0" max="100" value="50" style="min-height:auto;padding:0"></label>
+    <label id="vvolw">ガイドボーカル <input id="vvol" type="range" min="0" max="100" value="0" style="min-height:auto;padding:0"></label>
     <label><input id="fold" type="checkbox" checked style="min-height:auto"> オクターブ違いもOK</label>
     <button class="go" id="start">マイクON → 歌う</button>
   </div>
 </header>
 
 <div class="main" id="main">
-  <div class="vid"><div id="yt"></div><video id="mv" playsinline preload="auto" hidden></video><audio id="gv" preload="auto"></audio></div>
+  <div class="vid"><div id="yt"></div><video id="mv" playsinline muted preload="auto" hidden></video></div>
   <div class="stage" id="stage"><canvas id="cv"></canvas><div class="count" id="count"></div><div class="badge" id="badge">● 録音中</div></div>
 </div>
 
@@ -148,7 +150,7 @@ button:focus-visible,select:focus-visible,input:focus-visible,textarea:focus-vis
 {
 const $=id=>document.getElementById(id);
 const BUILTIN=[
- {"title":"お前ら幸せになれよ","media":{"video":"omaera/karaoke.mp4","vocal":"omaera/vocal.mp3"},"lines":[[15.99,"俺はそっちには行けないんだ"],[21.61,"俺はここにいなきゃいけないんだ"],[26.98,"だからせめて"],[29.68,"せめてお前らだけは"],[37.78,"お前ら幸せになれよ"],[43.19,"俺はお前らのことを助けるから"],[48.58,"お前らは俺のことを忘れるんだ"],[52.9,"ここで起こったことすべてを忘れる"],[61.93,"ここは俺が食い止めてやる"],[67.34,"早く離れろ 逃げろ 逃げるんだ"],[74.62,"お前らと見たあの花火"],[80.84,"俺のベース 乗るオーディエンス"],[83.0,"すべて完璧だった"],[88.8,"あの日までは"],[92.32,"あの日にもし戻れるのなら"],[96.94,"あの時にもし戻れたのなら"],[100.1,"でも変わらない 言うことは"],[107.16,"変わらないだろう"],[124.08,"お前ら幸せになれよ"],[142.25,"お前ら幸せになれよ"],[151.32,"お前ら幸せになれよ"]],"notes":[[56,16.173,16.289],[58,16.324,16.614],[58,16.834,16.962],[60,17.183,18.181],[61,18.181,18.425],[59,18.622,18.785],[58,18.785,18.982],[56,19.006,19.679],[56,21.606,21.699],[58,21.745,21.978],[58,22.256,22.396],[60,22.396,23.591],[61,23.591,23.8],[60,23.94,24.102],[63,24.149,24.265],[58,24.335,24.555],[60,24.555,24.729],[56,24.787,24.903],[56,26.982,27.202],[58,27.295,27.388],[58,27.643,27.759],[56,27.759,27.91],[60,28.015,28.143],[60,29.675,29.768],[63,29.814,30.151],[65,30.198,30.627],[67,30.674,30.848],[68,30.848,31.01],[67,31.01,31.312],[61,31.405,31.533],[63,31.556,31.951],[61,31.997,32.299],[60,32.38,32.531],[57,32.787,32.891],[58,32.949,33.158],[56,33.437,33.541],[56,33.704,33.924],[56,34.075,34.215],[56,37.779,37.941],[58,37.941,38.069],[60,38.116,38.661],[60,39.497,39.822],[61,39.834,40.066],[60,40.066,40.194],[58,40.38,40.588],[56,40.635,40.983],[58,40.983,41.146],[56,41.181,41.366],[58,41.366,41.506],[60,41.54,41.877],[56,43.189,43.294],[58,43.352,43.479],[60,43.514,43.967],[65,44.013,44.815],[61,45.093,45.232],[63,45.232,45.453],[61,45.558,45.708],[60,45.708,46.068],[60,46.73,46.869],[63,46.928,47.125],[63,47.264,47.485],[56,48.576,48.715],[58,48.75,48.878],[60,48.936,49.551],[61,49.563,49.737],[58,49.807,49.946],[60,49.969,50.248],[61,50.248,50.376],[58,50.422,50.631],[60,50.631,50.863],[58,51.165,51.386],[56,51.421,51.548],[53,51.618,51.839],[58,52.048,52.14],[60,52.175,52.28],[58,52.326,52.733],[56,52.767,52.953],[59,53.0,53.092],[60,53.162,53.267],[62,53.661,53.754],[63,53.812,53.94],[65,54.01,54.3],[67,54.335,54.776],[68,54.834,55.798],[67,55.867,56.007],[68,56.018,56.25],[67,56.366,56.506],[67,56.692,56.808],[68,56.831,56.993],[70,57.028,57.168],[68,57.237,57.365],[70,57.435,58.05],[70,58.735,58.828],[72,58.874,59.014],[73,59.06,59.199],[72,59.431,59.687],[70,59.745,60.047],[68,60.128,61.208],[68,61.928,62.404],[70,62.45,62.601],[68,62.671,62.775],[70,62.833,63.054],[72,63.123,63.425],[73,63.472,63.704],[72,63.774,63.936],[70,64.18,64.389],[68,64.459,64.795],[67,64.842,65.062],[68,65.155,65.283],[65,65.364,65.469],[67,65.538,65.817],[68,65.817,66.548],[63,67.338,67.5],[60,67.558,67.744],[63,67.895,68.034],[65,68.034,68.36],[66,68.36,68.464],[63,69.184,69.474],[72,69.718,69.857],[73,69.904,70.31],[75,70.38,70.507],[72,70.763,70.856],[70,70.949,71.506],[72,71.564,72.017],[73,72.098,72.516],[72,72.771,72.922],[68,73.131,74.292],[63,74.617,74.884],[72,75.128,75.221],[73,75.291,75.407],[71,75.488,75.593],[72,75.651,75.871],[70,75.976,76.568],[68,76.614,76.997],[68,77.334,77.601],[70,77.671,78.17],[67,78.495,78.681],[72,78.716,79.552],[68,80.84,80.968],[67,81.142,81.27],[63,81.351,81.653],[65,81.746,81.874],[63,82.071,82.651],[68,82.709,83.011],[70,83.081,83.998],[68,84.056,84.219],[72,84.439,84.695],[75,84.776,84.939],[72,85.38,85.635],[66,86.111,86.216],[68,86.216,86.46],[67,86.529,86.68],[63,86.773,87.191],[65,87.272,88.038],[68,88.108,88.433],[70,88.491,88.654],[68,88.793,89.13],[68,89.466,89.606],[70,89.675,90.001],[72,90.326,90.442],[67,90.535,90.987],[68,91.011,91.51],[63,92.323,92.415],[63,92.566,92.659],[65,92.706,92.81],[68,92.868,93.228],[65,93.402,93.82],[72,94.041,94.169],[73,94.215,94.343],[70,94.389,94.505],[72,94.575,94.679],[70,94.726,95.898],[63,96.943,97.187],[72,97.396,97.512],[70,97.582,97.814],[70,97.942,98.197],[68,98.244,98.754],[63,98.975,99.219],[68,99.254,99.37],[70,99.451,99.556],[68,99.625,99.741],[70,99.823,100.02],[68,100.101,100.252],[70,100.287,100.415],[72,100.473,101.715],[70,102.145,102.4],[72,102.481,102.655],[70,102.725,102.853],[68,103.039,103.306],[70,103.364,103.468],[68,103.526,103.909],[70,104.316,104.513],[72,104.513,104.943],[73,105.001,105.465],[75,105.5,105.674],[68,105.732,105.86],[70,105.929,106.51],[63,107.16,107.357],[70,107.392,107.497],[72,107.555,107.706],[73,107.741,107.88],[70,107.938,108.066],[72,108.135,108.263],[70,108.344,108.727],[67,108.785,108.936],[68,108.96,109.447],[63,124.076,124.25],[68,124.471,124.598],[70,124.668,124.958],[72,125.016,125.434],[72,125.968,126.282],[73,126.351,126.572],[72,126.607,126.723],[70,126.851,127.106],[68,127.199,127.466],[70,127.501,127.965],[72,128.046,130.949],[64,142.245,142.489],[73,142.71,142.861],[74,142.896,143.0],[72,143.105,143.197],[73,143.232,143.395],[71,143.581,144.022],[69,144.103,144.846],[71,145.287,145.531],[72,145.578,145.694],[73,145.775,146.367],[74,146.437,146.576],[73,146.611,150.512],[57,151.324,151.533],[59,151.533,151.696],[61,151.696,152.218],[61,153.043,153.356],[62,153.391,153.635],[61,153.635,153.728],[59,153.96,154.18],[57,154.215,155.237]]}
+ {"title":"お前ら幸せになれよ","media":{"video":"omaera/video.mp4","inst":"omaera/inst.mp3","vocal":"omaera/vocal.mp3"},"lines":[[15.981,"俺はそっちには行けないんだ",[["俺",15.981,16.281],["は",16.281,16.742],["そ",16.742,16.962],["っ",16.962,17.082],["ち",17.082,17.302],["に",17.302,17.783],["は",17.783,18.123],["行け",18.123,18.684],["な",18.684,19.064],["い",19.064,19.204],["ん",19.204,19.324],["だ",19.324,19.694]]],[21.426,"俺はここにいなきゃいけないんだ",[["俺",21.426,21.707],["は",21.707,22.007],["こ",22.007,22.187],["こ",22.187,22.527],["に",22.527,22.768],["い",22.768,22.868],["な",22.868,23.188],["きゃ",23.188,23.528],["い",23.528,23.889],["け",23.889,24.089],["な",24.089,24.389],["い",24.389,24.549],["ん",24.549,24.729],["だ",24.729,25.1]]],[26.711,"だからせめて",[["だ",26.711,26.892],["か",26.892,27.092],["ら",27.092,27.552],["せ",27.552,27.752],["め",27.752,27.953],["て",27.953,28.323]]],[29.594,"せめてお前らだけは",[["せ",29.594,29.794],["め",29.794,29.995],["て",29.995,30.755],["お前",30.755,31.997],["ら",31.997,32.337],["だ",32.337,32.677],["け",32.677,33.358],["は",33.358,33.924]]],[37.78,"お前ら幸せになれよ",[["お前",37.78,38.26],["ら",38.26,39.401],["幸",39.401,40.281],["せ",40.281,40.801],["に",40.801,40.961],["な",40.961,41.141],["れ",41.141,41.341],["よ",41.341,41.877]]],[43.202,"俺はお前らのことを助けるから",[["俺",43.202,43.482],["は",43.482,43.722],["お前",43.722,44.342],["ら",44.342,44.802],["の",44.802,45.022],["こ",45.022,45.502],["と",45.502,45.802],["を",45.802,46.163],["助",46.163,46.523],["け",46.523,46.883],["る",46.883,47.183],["か",47.183,47.563],["ら",47.563,47.933]]],[48.603,"お前らは俺のことを忘れるんだ",[["お前",48.603,49.083],["ら",49.083,49.543],["は",49.543,49.904],["俺",49.904,50.444],["の",50.444,50.904],["こ",50.904,51.104],["と",51.104,51.424],["を",51.424,51.744],["忘",51.744,52.284],["れ",52.284,52.464],["る",52.464,52.804],["ん",52.804,52.944],["だ",52.944,53.314]]],[53.625,"ここで起こったことすべてを忘れる",[["こ",53.625,53.985],["こ",53.985,54.305],["で",54.305,54.745],["起",54.745,54.985],["こ",54.985,55.525],["っ",55.525,55.625],["た",55.625,55.845],["こ",55.845,56.305],["と",56.305,56.625],["す",56.625,57.005],["べ",57.005,57.185],["て",57.185,57.786],["を",57.786,58.366],["忘",58.366,59.046],["れ",59.046,59.246],["る",59.246,60.047]]],[61.707,"ここは俺が食い止めてやる",[["こ",61.707,62.087],["こ",62.087,62.407],["は",62.407,62.747],["俺",62.747,63.287],["が",63.287,63.727],["食",63.727,64.067],["い",64.067,64.407],["止",64.407,64.627],["め",64.627,65.108],["て",65.108,65.328],["や",65.328,65.828],["る",65.828,66.548]]],[67.128,"早く離れろ 逃げろ 逃げるんだ",[["早",67.128,67.808],["く",67.808,69.149],["離",69.149,69.889],["れ",69.889,70.189],["ろ",70.189,70.529],[" ",null,null],["逃",70.529,71.209],["げ",71.209,71.529],["ろ",71.529,71.869],[" ",null,null],["逃",71.869,72.57],["げ",72.57,72.89],["る",72.89,73.13],["ん",73.13,73.25],["だ",73.25,74.292]]],[74.65,"お前らと見たあの花火",[["お前",74.65,75.45],["ら",75.45,75.91],["と",75.91,76.111],["見",76.111,76.591],["た",76.591,77.331],["あ",77.331,77.451],["の",77.451,78.251],["花火",78.251,79.552]]],[80.712,"俺のベース 乗るオーディエンス",[["俺",80.712,81.332],["の",81.332,81.532],["ベ",81.532,81.772],["ー",81.772,81.972],["ス",81.972,82.212],[" ",null,null],["乗",82.212,82.672],["る",82.672,82.972],["オ",82.972,83.813],["ー",83.813,84.033],["ディ",84.033,84.333],["エ",84.333,84.853],["ン",84.853,85.073],["ス",85.073,85.635]]],[86.033,"すべて完璧だった",[["す",86.033,86.413],["べ",86.413,86.733],["て",86.733,87.053],["完璧",87.053,88.294],["だ",88.294,88.654],["っ",88.654,88.754],["た",88.754,89.144]]],[89.494,"あの日までは",[["あ",89.494,89.634],["の",89.634,90.074],["日",90.074,90.454],["ま",90.454,90.794],["で",90.794,90.995],["は",90.995,91.51]]],[92.235,"あの日にもし戻れるのなら",[["あ",92.235,92.335],["の",92.335,92.495],["日",92.495,92.835],["に",92.835,93.015],["も",93.015,93.315],["し",93.315,93.495],["戻",93.495,93.835],["れ",93.835,94.195],["る",94.195,94.375],["の",94.375,94.716],["な",94.716,94.896],["ら",94.896,95.898]]],[96.996,"あの時にもし戻れたのなら",[["あ",96.996,97.216],["の",97.216,97.556],["時",97.556,98.236],["に",98.236,98.416],["も",98.416,98.877],["し",98.877,99.057],["戻",99.057,99.597],["れ",99.597,99.777],["た",99.777,100.077],["の",100.077,100.277],["な",100.277,100.617],["ら",100.617,101.715]]],[102.298,"でも変わらない 言うことは",[["で",102.298,102.618],["も",102.618,102.938],["変",102.938,103.158],["わ",103.158,103.498],["ら",103.498,103.658],["な",103.658,103.938],["い",103.938,104.378],[" ",null,null],["言",104.378,104.578],["う",104.578,104.978],["こ",104.978,105.318],["と",105.318,105.718],["は",105.718,106.51]]],[107.039,"変わらないだろう",[["変",107.039,107.399],["わ",107.399,107.739],["ら",107.739,107.939],["な",107.939,108.379],["い",108.379,108.539],["だ",108.539,108.779],["ろ",108.779,109.94],["う",109.94,110.21]]],[124.002,"お前ら幸せになれよ",[["お前",124.002,124.784],["ら",124.784,125.866],["幸",125.866,126.768],["せ",126.768,127.329],["に",127.329,127.489],["な",127.489,127.67],["れ",127.67,127.87],["よ",127.87,130.949]]],[142.241,"お前ら幸せになれよ",[["お前",142.241,143.042],["ら",143.042,143.463],["幸",143.463,144.364],["せ",144.364,144.865],["に",144.865,145.045],["な",145.045,145.546],["れ",145.546,146.186],["よ",146.186,150.512]]],[151.333,"お前ら幸せになれよ",[["お前",151.333,151.853],["ら",151.853,152.955],["幸",152.955,153.856],["せ",153.856,154.377],["に",154.377,154.537],["な",154.537,154.737],["れ",154.737,154.917],["よ",154.917,155.247]]]],"notes":[[56,16.173,16.289],[58,16.324,16.614],[58,16.834,16.962],[60,17.183,17.302],[60,17.302,17.783],[60,17.783,18.181],[61,18.181,18.425],[59,18.622,18.785],[58,18.785,18.982],[56,19.006,19.204],[56,19.204,19.324],[56,19.324,19.679],[56,21.606,21.699],[58,21.745,21.978],[58,22.256,22.396],[60,22.396,22.527],[60,22.527,22.768],[60,22.768,22.868],[60,22.868,23.188],[60,23.188,23.591],[61,23.591,23.8],[60,23.94,24.102],[63,24.149,24.265],[58,24.335,24.555],[60,24.555,24.729],[56,24.787,24.903],[56,26.982,27.092],[56,27.092,27.202],[58,27.295,27.388],[58,27.643,27.759],[56,27.759,27.91],[60,28.015,28.143],[60,29.675,29.768],[63,29.814,29.995],[63,29.995,30.151],[65,30.198,30.627],[67,30.674,30.755],[67,30.755,30.848],[68,30.848,31.01],[67,31.01,31.312],[61,31.405,31.533],[63,31.556,31.951],[61,31.997,32.299],[60,32.38,32.531],[57,32.787,32.891],[58,32.949,33.158],[56,33.437,33.541],[56,33.704,33.924],[56,34.075,34.215],[56,37.779,37.941],[58,37.941,38.069],[60,38.116,38.26],[60,38.26,38.661],[60,39.497,39.721],[60,39.721,39.822],[61,39.834,40.066],[60,40.066,40.194],[58,40.38,40.588],[56,40.635,40.801],[56,40.801,40.983],[58,40.983,41.146],[56,41.181,41.366],[58,41.366,41.506],[60,41.54,41.877],[56,43.189,43.294],[58,43.352,43.479],[60,43.514,43.722],[60,43.722,43.822],[60,43.822,43.967],[65,44.013,44.242],[65,44.242,44.342],[65,44.342,44.815],[61,45.093,45.232],[63,45.232,45.453],[61,45.558,45.708],[60,45.708,45.802],[60,45.802,46.068],[60,46.73,46.869],[63,46.928,47.125],[63,47.264,47.485],[56,48.576,48.715],[58,48.75,48.878],[60,48.936,49.083],[60,49.083,49.551],[61,49.563,49.737],[58,49.807,49.946],[60,49.969,50.248],[61,50.248,50.376],[58,50.422,50.631],[60,50.631,50.863],[58,51.165,51.386],[56,51.421,51.548],[53,51.618,51.744],[53,51.744,51.839],[58,52.048,52.14],[60,52.175,52.28],[58,52.326,52.464],[58,52.464,52.733],[56,52.767,52.953],[59,53.0,53.092],[60,53.162,53.267],[62,53.661,53.754],[63,53.812,53.94],[65,54.01,54.3],[67,54.335,54.776],[68,54.834,54.985],[68,54.985,55.525],[68,55.525,55.625],[68,55.625,55.798],[67,55.867,56.007],[68,56.018,56.25],[67,56.366,56.506],[67,56.692,56.808],[68,56.831,56.993],[70,57.028,57.168],[68,57.237,57.365],[70,57.435,57.786],[70,57.786,58.05],[70,58.735,58.828],[72,58.874,59.014],[73,59.06,59.199],[72,59.431,59.687],[70,59.745,60.047],[68,60.128,61.208],[68,61.928,62.087],[68,62.087,62.404],[70,62.45,62.601],[68,62.671,62.775],[70,62.833,63.054],[72,63.123,63.287],[72,63.287,63.425],[73,63.472,63.704],[72,63.774,63.936],[70,64.18,64.389],[68,64.459,64.627],[68,64.627,64.795],[67,64.842,65.062],[68,65.155,65.283],[65,65.364,65.469],[67,65.538,65.817],[68,65.817,66.548],[63,67.338,67.5],[60,67.558,67.744],[63,67.895,68.034],[65,68.034,68.36],[66,68.36,68.464],[63,69.184,69.474],[72,69.718,69.857],[73,69.904,70.189],[73,70.189,70.31],[75,70.38,70.507],[72,70.763,70.856],[70,70.949,71.209],[70,71.209,71.506],[72,71.564,71.869],[72,71.869,72.017],[73,72.098,72.516],[72,72.771,72.922],[68,73.131,73.25],[68,73.25,74.292],[63,74.617,74.884],[72,75.128,75.221],[73,75.291,75.407],[71,75.488,75.593],[72,75.651,75.871],[70,75.976,76.111],[70,76.111,76.568],[68,76.614,76.997],[68,77.334,77.451],[68,77.451,77.601],[70,77.671,78.17],[67,78.495,78.681],[72,78.716,79.552],[68,80.84,80.968],[67,81.142,81.27],[63,81.351,81.532],[63,81.532,81.653],[65,81.746,81.874],[63,82.071,82.212],[63,82.212,82.651],[68,82.709,83.011],[70,83.081,83.813],[70,83.813,83.998],[68,84.056,84.219],[72,84.439,84.695],[75,84.776,84.853],[75,84.853,84.939],[72,85.38,85.635],[66,86.111,86.216],[68,86.216,86.46],[67,86.529,86.68],[63,86.773,87.053],[63,87.053,87.191],[65,87.272,87.474],[65,87.474,87.594],[65,87.594,88.038],[68,88.108,88.294],[68,88.294,88.433],[70,88.491,88.654],[68,88.793,89.13],[68,89.466,89.606],[70,89.675,90.001],[72,90.326,90.442],[67,90.535,90.794],[67,90.794,90.987],[68,91.011,91.51],[63,92.323,92.415],[63,92.566,92.659],[65,92.706,92.81],[68,92.868,93.015],[68,93.015,93.228],[65,93.402,93.495],[65,93.495,93.675],[65,93.675,93.82],[72,94.041,94.169],[73,94.215,94.343],[70,94.389,94.505],[72,94.575,94.679],[70,94.726,94.896],[70,94.896,95.898],[63,96.943,97.187],[72,97.396,97.512],[70,97.582,97.814],[70,97.942,98.197],[68,98.244,98.416],[68,98.416,98.754],[63,98.975,99.057],[63,99.057,99.219],[68,99.254,99.37],[70,99.451,99.556],[68,99.625,99.741],[70,99.823,100.02],[68,100.101,100.252],[70,100.287,100.415],[72,100.473,100.617],[72,100.617,101.715],[70,102.145,102.298],[70,102.298,102.4],[72,102.481,102.655],[70,102.725,102.853],[68,103.039,103.158],[68,103.158,103.306],[70,103.364,103.468],[68,103.526,103.658],[68,103.658,103.909],[70,104.316,104.513],[72,104.513,104.943],[73,105.001,105.318],[73,105.318,105.465],[75,105.5,105.674],[68,105.732,105.86],[70,105.929,106.51],[63,107.16,107.357],[70,107.392,107.497],[72,107.555,107.706],[73,107.741,107.88],[70,107.938,108.066],[72,108.135,108.263],[70,108.344,108.539],[70,108.539,108.727],[67,108.785,108.936],[68,108.96,109.447],[63,124.076,124.25],[68,124.471,124.598],[70,124.668,124.784],[70,124.784,124.958],[72,125.016,125.434],[72,125.968,126.282],[73,126.351,126.572],[72,126.607,126.723],[70,126.851,127.106],[68,127.199,127.329],[68,127.329,127.466],[70,127.501,127.67],[70,127.67,127.87],[70,127.87,127.965],[72,128.046,130.949],[64,142.245,142.489],[73,142.71,142.861],[74,142.896,143.0],[72,143.105,143.197],[73,143.232,143.395],[71,143.581,143.783],[71,143.783,144.022],[69,144.103,144.184],[69,144.184,144.364],[69,144.364,144.846],[71,145.287,145.531],[72,145.578,145.694],[73,145.775,146.186],[73,146.186,146.367],[74,146.437,146.576],[73,146.611,150.512],[57,151.324,151.453],[57,151.453,151.533],[59,151.533,151.696],[61,151.696,151.853],[61,151.853,152.218],[61,153.043,153.255],[61,153.255,153.356],[62,153.391,153.635],[61,153.635,153.728],[59,153.96,154.18],[57,154.215,154.377],[57,154.377,154.537],[57,154.537,154.737],[57,154.737,154.917],[57,154.917,155.237]]}
 ];
 const SOL={C:"ド",D:"レ",E:"ミ",F:"ファ",G:"ソ",A:"ラ",B:"シ"};
 const NN=["ド","ド#","レ","レ#","ミ","ファ","ファ#","ソ","ソ#","ラ","ラ#","シ"];
@@ -181,8 +183,8 @@ function build(s){
   if(s.text){const p=parseText(s.text,s.bpm);notes=p.notes;lines=p.lines;spb=p.spb}
   if(!notes||!notes.length)throw new Error(isYT(s)?"まだメロディが録音されていません。「選択中の曲を録り直す」で録音してください":"音符がありません");
   const N=notes.map(n=>({midi:+n[0],t0:+n[1],t1:+n[2],score:0,dur:0})).filter(n=>isFinite(n.midi+n.t0+n.t1)&&n.t1>n.t0).sort((a,b)=>a.t0-b.t0);
-  const L=lines.map(l=>({t:+l[0],text:String(l[1])})).filter(l=>isFinite(l.t)).sort((a,b)=>a.t-b.t);
-  L.forEach((l,i)=>{const nx=L[i+1]?L[i+1].t:Infinity,inside=N.filter(n=>n.t0>=l.t-0.05&&n.t0<nx);l.end=inside.length?Math.min(nx,Math.max(...inside.map(n=>n.t1))):Math.min(nx,l.t+3)});
+  const L=lines.map(l=>({t:+l[0],text:String(l[1]),units:Array.isArray(l[2])?l[2].map(u=>({d:String(u[0]),t0:u[1]==null?null:+u[1],t1:u[2]==null?null:+u[2]})):null})).filter(l=>isFinite(l.t)).sort((a,b)=>a.t-b.t);
+  L.forEach((l,i)=>{const nx=L[i+1]?L[i+1].t:Infinity,inside=N.filter(n=>n.t0>=l.t-0.05&&n.t0<nx);l.end=inside.length?Math.min(nx,Math.max(...inside.map(n=>n.t1))):Math.min(nx,l.t+3);if(l.units){const e=l.units.filter(u=>u.t1!=null).map(u=>u.t1);if(e.length)l.end=Math.max(...e)}});
   return{title:s.title,yt:s.yt||null,media:s.media||null,notes:N,lines:L,spb,end:Math.max(...N.map(n=>n.t1))};
 }
 function ytId(u){u=u.trim();if(/^[\w-]{11}$/.test(u))return u;
@@ -269,9 +271,9 @@ function ytTime(){
   return player.getPlayerState()===1?yc.base+(now-yc.at)/1000:raw;
 }
 function onSong(){
-  const s=sel();$("volw").style.display=isYT(s)?"none":"";$("voll").textContent=isMedia(s)?"ガイドボーカル":"お手本音量";
+  const s=sel();$("volw").style.display=isYT(s)?"none":"";$("vvolw").style.display=isMedia(s)?"":"none";
   $("mv").hidden=!isMedia(s);$("yt").style.display=isMedia(s)?"none":"";
-  if(isMedia(s)){$("main").classList.add("yt");if($("mv").getAttribute("src")!==s.media.video){$("mv").src=s.media.video;$("gv").src=s.media.vocal||""}}
+  if(isMedia(s)){$("main").classList.add("yt");if($("mv").getAttribute("src")!==s.media.video)$("mv").src=s.media.video;loadMedia(s).catch(()=>{})}
   else if(isYT(s))cue(s.yt).catch(()=>{});else $("main").classList.remove("yt");
   if(mode==="idle"){$("now").className="now plain";$("now").textContent=isYT(s)&&!(s.notes&&s.notes.length)?"この曲はまだお手本が録音されていません（下の「YouTube の自分の曲を登録する」から）":"「マイクON → 歌う」を押すと始まります";$("next").textContent=""}
 }
@@ -280,39 +282,72 @@ $("song").onchange=()=>onSong();
 /* ---- 状態 ---- */
 const cv=$("cv"),cx=cv.getContext("2d");
 
+let vgain=null;const bufs={};
+function getAC(){
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);vgain=ac.createGain();vgain.connect(ac.destination);setVol()}
+  return ac;
+}
+async function loadBuf(url,onp){
+  if(bufs[url])return bufs[url];
+  bufs[url]=(async()=>{
+    const r=await fetch(url);if(!r.ok)throw new Error(url+" を読み込めません");
+    const len=+r.headers.get("content-length")||0,rd=r.body&&r.body.getReader?r.body.getReader():null;let ab;
+    if(rd&&len){const parts=[];let got=0;for(;;){const {done,value}=await rd.read();if(done)break;parts.push(value);got+=value.length;onp&&onp(got/len)}
+      const u=new Uint8Array(got);let o=0;for(const x of parts){u.set(x,o);o+=x.length}ab=u.buffer}else ab=await r.arrayBuffer();
+    return await new Promise((res,rej)=>getAC().decodeAudioData(ab,res,rej));
+  })();
+  bufs[url].catch(()=>{delete bufs[url]});
+  return bufs[url];
+}
+function loadMedia(s){
+  const urls=[s.media.inst,s.media.vocal].filter(Boolean),pr=urls.map(()=>0);
+  const show=()=>{if(mode==="idle"&&sel()===s){const v=Math.round(100*pr.reduce((a,b)=>a+b,0)/urls.length);$("now").className="now plain";$("now").textContent=v<100?`曲を読み込み中… ${v}%`:"「マイクON → 歌う」を押すと始まります"}};
+  return Promise.all(urls.map((u,i)=>loadBuf(u,f=>{pr[i]=f;show()}).then(b=>{pr[i]=1;show();return b})));
+}
+/* ガイドメロディの音色 */
+function tone(midi,a,b){
+  const f=440*2**((midi-69)/12),g=ac.createGain(),lp=ac.createBiquadFilter(),o1=ac.createOscillator(),o2=ac.createOscillator(),g2=ac.createGain();
+  lp.type="lowpass";lp.frequency.value=Math.min(6000,f*6);o1.type="triangle";o1.frequency.value=f;o2.type="sine";o2.frequency.value=f*2;g2.gain.value=0.25;
+  const r=Math.min(0.05,(b-a)/3);
+  g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(0.7,a+0.012);g.gain.linearRampToValueAtTime(0.5,a+0.012+Math.min(0.12,(b-a)/2));g.gain.setValueAtTime(0.5,b-r);g.gain.linearRampToValueAtTime(0,b);
+  o1.connect(lp);o2.connect(g2).connect(lp);lp.connect(g).connect(master);
+  o1.start(a);o2.start(a);o1.stop(b+0.02);o2.stop(b+0.02);oscs.push(o1,o2);
+}
+let nextNote=0;
+function feedGuide(){
+  const ahead=ac.currentTime+1.2;
+  while(nextNote<song.notes.length&&start+song.notes[nextNote].t0<ahead){
+    const n=song.notes[nextNote++],a=start+n.t0,b=start+n.t1;
+    if(b>ac.currentTime+0.02)tone(n.midi+song.key,Math.max(a,ac.currentTime+0.01),b);
+  }
+}
+/* いま耳に届いている音の時刻(出力遅延込み) */
+function heard(){
+  const ts=ac.getOutputTimestamp?ac.getOutputTimestamp():null;
+  let c=ts&&ts.contextTime>0?ts.contextTime+(performance.now()-ts.performanceTime)/1000:ac.currentTime-(ac.outputLatency||ac.baseLatency||0);
+  return Math.min(c,ac.currentTime)-start;
+}
+
 async function ensureMic(){
   if(an)return true;
   try{
-    ac=new (window.AudioContext||window.webkitAudioContext)();
+    getAC();
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
     an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);
-    micBuf=new Float32Array(an.fftSize);master=ac.createGain();master.connect(ac.destination);setVol();
+    micBuf=new Float32Array(an.fftSize);
     return true;
   }catch(e){$("now").className="now plain";$("now").textContent="マイクが使えません："+(e.message||e.name)+"（ブラウザのマイク許可を確認してください）";return false}
 }
-function setVol(){if(master)master.gain.value=($("vol").value/100)**2*0.5;$("gv").volume=($("vol").value/100)**2}
-$("vol").oninput=setVol;
+function setVol(){if(master)master.gain.value=($("vol").value/100)**2*0.5;if(vgain)vgain.gain.value=($("vvol").value/100)**2}
+$("vol").oninput=setVol;$("vvol").oninput=setVol;
 
 function schedule(){
   const key=song.key,t0=start;
   for(let i=0;i<4;i++){const o=ac.createOscillator(),g=ac.createGain(),at=t0-(4-i)*song.spb;
     o.frequency.value=i===0?1320:880;g.gain.setValueAtTime(0.25,at);g.gain.exponentialRampToValueAtTime(0.001,at+0.08);
     o.connect(g).connect(ac.destination);o.start(at);o.stop(at+0.1);oscs.push(o)}
-  for(const n of song.notes){
-    const o=ac.createOscillator(),g=ac.createGain(),a=t0+n.t0,b=t0+n.t1-0.03;
-    o.type="triangle";o.frequency.value=440*2**((n.midi+key-69)/12);
-    g.gain.setValueAtTime(0,a);g.gain.linearRampToValueAtTime(0.6,a+0.02);g.gain.setValueAtTime(0.6,Math.max(a+0.03,b-0.04));g.gain.linearRampToValueAtTime(0,b);
-    o.connect(g).connect(master);o.start(a);o.stop(b+0.02);oscs.push(o);
-  }
 }
-let mc={raw:-1,base:0,at:0};
-function mediaTime(){
-  const v=$("mv"),raw=v.currentTime,now=performance.now();
-  if(raw!==mc.raw){mc.raw=raw;mc.base=raw;mc.at=now}
-  const g=$("gv");if(!v.paused&&g.src&&!g.paused&&Math.abs(g.currentTime-raw)>0.2)g.currentTime=raw;
-  return v.paused?raw:mc.base+Math.min(0.25,(now-mc.at)/1000);
-}
-function clock(){return song.media?mediaTime():song.yt?ytTime():ac.currentTime-start}
+function clock(){return song.yt?ytTime():heard()}
 
 $("start").onclick=async()=>{
   if(mode!=="idle"){finish(mode==="play"&&song&&!!(song.yt||song.media));return}
@@ -320,14 +355,19 @@ $("start").onclick=async()=>{
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[]};lastLine=-2;
+  nextNote=0;
   if(song.media){
-    const v=$("mv"),g=$("gv");lag=0.07;v.currentTime=0;g.currentTime=0;setVol();
-    try{await Promise.all([v.play(),g.src?g.play():null])}catch(e){$("now").className="now plain";$("now").textContent="再生できませんでした。もう一度「マイクON → 歌う」を押してください";v.pause();g.pause();return}
+    let bs;try{bs=await loadMedia(s)}catch(e){$("now").className="now plain";$("now").textContent="曲を読み込めませんでした："+e.message;return}
+    lag=0.07;start=ac.currentTime+0.3;song.dur=bs[0].duration;
+    bs.forEach((b,i)=>{const x=ac.createBufferSource();x.buffer=b;x.connect(i===0?ac.destination:vgain);x.start(start);oscs.push(x)});
+    const v=$("mv");v.pause();v.currentTime=0;song.vidOn=false;
   }else if(song.yt){
     try{await cue(song.yt)}catch(e){$("now").textContent="YouTube を読み込めませんでした";return}
     lag=0;ytEnded=false;player.seekTo(0,true);player.playVideo();
   }else{lag=0.07;start=ac.currentTime+0.2+4*song.spb;schedule()}
+  if(!song.yt)feedGuide();
   mode="play";$("start").textContent="停止";
+  if(innerWidth<=760)$("main").scrollIntoView({block:"start",behavior:"smooth"});
 };
 
 /* ---- お手本録音 ---- */
@@ -374,7 +414,7 @@ function finish(showRes){
   const was=mode;mode="idle";
   oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];
   if(player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
-  if(song&&song.media){$("mv").pause();$("gv").pause()}
+  if(song&&song.media)$("mv").pause();
   $("start").textContent="マイクON → 歌う";$("count").textContent="";$("badge").style.display="none";
   $("nextline").disabled=true;$("yrec").disabled=$("recagain").disabled=false;
   if(was==="rec"){
@@ -404,7 +444,11 @@ function frame(){
     if(trail.length>3000)trail.splice(0,1000);
     draw(t,user);if(ytEnded)finish(false);return;
   }
-  $("count").textContent=t<0&&!song.yt?Math.ceil(-t/song.spb):"";
+  if(!song.yt)feedGuide();
+  if(song.media&&t>=0){const v=$("mv");
+    if(v.paused&&t<v.duration-0.1){v.currentTime=t;v.play().catch(()=>{})}
+    else if(!v.paused&&Math.abs(v.currentTime-t)>0.15)v.currentTime=t}
+  $("count").textContent=t<0&&!song.yt&&song.spb?Math.ceil(-t/song.spb):"";
   const key=song.key,n=noteAt(t-lag),ref=n||nearest(t);
   let disp=null;
   if(user!=null&&ref){disp=$("fold").checked?ref.midi+key+cents(user,ref.midi+key)/100:user}
@@ -419,16 +463,19 @@ function frame(){
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
   $("live").textContent=stats.voiced?(100*stats.pitch/stats.voiced).toFixed(1)+"%":"—";
   lyrics(t);draw(t,disp);
-  if(song.media?$("mv").ended:(t>song.end+1.5||(song.yt&&ytEnded)))finish(true);
+  if(song.media?t>song.dur:(t>song.end+1.5||(song.yt&&ytEnded)))finish(true);
 }
 
 function lyrics(t){
   const L=song.lines;if(!L.length){$("now").className="now plain";$("now").textContent="";return}
-  let i=-1;for(let k=0;k<L.length;k++)if(L[k].t<=t+0.6)i=k;
-  const show=i<0?0:i,l=L[show];
-  if(show!==lastLine){lastLine=show;$("now").className="now";$("now").textContent=l.text;$("next").textContent=L[show+1]?"次：　"+L[show+1].text:""}
-  const p=Math.max(0,Math.min(1,(t-l.t)/Math.max(0.3,l.end-l.t)));
-  $("now").style.setProperty("--p",(p*100).toFixed(1)+"%");
+  let show=0;for(let k=1;k<L.length;k++){const sw=Math.min(L[k].t-0.15,Math.max(L[k-1].end+0.05,L[k].t-1.2));if(t>=sw)show=k}
+  const l=L[show],nw=$("now");
+  if(show!==lastLine){lastLine=show;nw.textContent="";
+    if(l.units){nw.className="now units";l.spans=l.units.map(u=>{const e=document.createElement("span");e.className="u";e.textContent=u.d;nw.appendChild(e);return e})}
+    else{nw.className="now";nw.textContent=l.text}
+    $("next").textContent=L[show+1]?"次：　"+L[show+1].text:""}
+  if(l.units)l.units.forEach((u,k)=>{const p=u.t0==null?(t>=l.t?1:0):Math.max(0,Math.min(1,(t-u.t0)/Math.max(0.05,u.t1-u.t0)));l.spans[k].style.setProperty("--p",(p*100).toFixed(1)+"%")});
+  else{const p=Math.max(0,Math.min(1,(t-l.t)/Math.max(0.3,l.end-l.t)));nw.style.setProperty("--p",(p*100).toFixed(1)+"%")}
 }
 
 function draw(t,disp){
