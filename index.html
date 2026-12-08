@@ -3334,6 +3334,8 @@ function mask(txt,t){
  if(!ks.length)return txt;
  return txt.replace(new RegExp('('+ks.map(k=>k.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).join('|')+')','g'),'<span class="mk" onclick="this.classList.toggle(\'on\')">$1</span>');
 }
+const kwArr=x=>Array.isArray(x)?x:(typeof x==='string'&&x?x.split('|'):[]);
+function mergeKW(a,b){return [...new Set([...kwArr(a),...kwArr(b)])].filter(Boolean).join('|')}
 function mkall(on){document.querySelectorAll('#dm .mk').forEach(s=>s.classList.toggle('on',on))}
 
 function dchips(txt){
@@ -4199,7 +4201,7 @@ DICT2.push(
 // ===== 辞書の追加語 =====
 DICT2.forEach(([t,y,u,b,d,kw,al])=>{const k=[t,...(al?al.split('|'):[])].filter(Boolean);
  const r=Q.filter(q=>q.u<=25&&k.some(w=>(q.q+q.a+q.e).includes(w))).slice(0,4).map(q=>q.id);
- DICT.push({t,y,k,u,b,d,r});KW[t]=kw});
+ DICT.push({t,y,k,u,b,d,r});KW[t]=mergeKW(KW[t],kw)});
 // 倫理 辞書 [語, 読み, 単元, 一言, 説明, 隠す語(|区切り), 別名(|区切り)]
 const DICT3=[
 // 26 青年期と人間の心
@@ -4419,7 +4421,7 @@ DICT3.push(
 
 DICT3.forEach(([t,y,u,b,dd,kw,al])=>{const k=[t,...(al?al.split('|'):[])].filter(Boolean);
  const r=Q.filter(q=>q.u>=23&&k.some(w=>(q.q+q.a+q.n).includes(w))).slice(0,4).map(q=>q.id);
- DICT.push({t,y,k,u,b,d:dd,r});KW[t]=kw});
+ DICT.push({t,y,k,u,b,d:dd,r});KW[t]=mergeKW(KW[t],kw)});
 // 歴史総合・日本史 辞書 [語, 読み, 単元, 一言, 説明, 隠す語(|区切り), 別名(|区切り)]
 const DICT4=[
 ['産業革命','さんぎょうかくめい',39,'機械と動力の導入で、生産のしかたと社会が大きく変わったこと。','18世紀後半のイギリスで、綿工業から始まった。ワットが改良した蒸気機関が動力となり、工場制機械工業が広がった。鉄道や蒸気船で交通も変わり、イギリスは「世界の工場」と呼ばれた。一方で、長時間労働や都市の衛生悪化などの労働問題・社会問題も生まれた。','イギリス|綿工業|蒸気機関|工場制機械工業|世界の工場|労働問題'],
@@ -4456,7 +4458,7 @@ DICT4.push(
 );
 DICT4.forEach(([t,y,u,b,dd,kw,al])=>{const k=[t,...(al?al.split('|'):[])].filter(Boolean);
  const r=Q.filter(q=>q.u>=39&&q.u<52&&k.some(w=>(q.q+q.a+q.n).includes(w))).slice(0,4).map(q=>q.id);
- DICT.push({t,y,k,u,b,d:dd,r});KW[t]=kw});
+ DICT.push({t,y,k,u,b,d:dd,r});KW[t]=mergeKW(KW[t],kw)});
 const DICT5=[
 ['ルネサンス','るねさんす',59,'14世紀の北イタリアで始まった、古代ギリシア・ローマの古典を手本とする人間中心の文化運動。','「再生」の意。フィレンツェなどの商業都市で、メディチ家などの保護を受け、レオナルド＝ダ＝ヴィンチ・ミケランジェロ・ラファエロらが活躍した。活版印刷術の普及で、各地に広がった。','ルネサンス'],
 ['宗教改革','しゅうきょうかいかく',59,'16世紀に、カトリック教会の腐敗への批判から始まった、キリスト教の改革運動。','1517年にルターが九十五か条の論題を発表。カルヴァンは予定説を唱え、イギリスでは首長法で国教会が成立した。カトリックも、トリエント公会議やイエズス会で対抗した。','宗教改革'],
@@ -4468,7 +4470,7 @@ const DICT5=[
 ];
 DICT5.forEach(([t,y,u,b,dd,kw])=>{const k=[t];
  const r=Q.filter(q=>q.u>=52&&k.some(w=>(q.q+q.a+q.n).includes(w))).slice(0,4).map(q=>q.id);
- DICT.push({t,y,k,u,b,d:dd,r});KW[t]=kw});
+ DICT.push({t,y,k,u,b,d:dd,r});KW[t]=mergeKW(KW[t],kw)});
 const DICT6=[
 ["統治二論","とうちにろん",1,"ロックの主著。政府は国民の信託に基づき、信託に背けば国民は抵抗・革命できるとした。","社会契約と抵抗権・革命権を論じ、名誉革命や独立宣言に影響を与えた。",["統治二論"]],
 ["リヴァイアサン","りばいあさん",1,"ホッブズの主著。自然状態は万人の万人に対する闘争とし、絶対的な主権者を求めた。","人々は争いを避けるため、権利を主権者に譲ると考えた。",["リヴァイアサン"]],
@@ -4565,7 +4567,7 @@ const DICT6=[
 ];
 DICT6.forEach(([t,y,u,b,dd,kw])=>{const k=[t];
  const r=Q.filter(q=>q.u>=1&&q.u<=25&&k.some(w=>(q.q+q.a+q.n).includes(w))).slice(0,4).map(q=>q.id);
- DICT.push({t,y,k,u,b,d:dd,r});KW[t]=kw});
+ DICT.push({t,y,k,u,b,d:dd,r});KW[t]=mergeKW(KW[t],kw)});
 const GEOD=[
 ["モルワイデ図法","もるわいでずほう",1,"面積を正しく表す地図の投影法。","面積の比率が正しく、世界地図に用いられる。"],
 ["カルデラ","かるでら",1,"火山の陥没によってできた、大きな凹地。","周囲を外輪山が取り囲む。阿蘇山などに見られる。"],
@@ -4589,7 +4591,9 @@ const GEOD=[
 ["環太平洋造山帯","かんたいへいようぞうざんたい",10,"地震や火山が環状に分布する、太平洋を囲む造山帯。","日本列島やアンデス山脈などが含まれる。"],
 ["ヒートアイランド現象","ひーとあいらんどげんしょう",10,"都市の中心部の気温が周辺より高くなる現象。","人工排熱やコンクリートなどが原因とされる。"],
 ];
-GEOD.forEach(([t,y,k,b,dd])=>{const u=GEO0+k,kw=[t];const r=Q.filter(q=>q.u===u&&(q.q+q.a+q.n).includes(t)).slice(0,4).map(q=>q.id);DICT.push({t,y,k:kw,u,b,d:dd,r});KW[t]=kw});
+GEOD.forEach(([t,y,k,b,dd])=>{const u=GEO0+k,kw=[t];const r=Q.filter(q=>q.u===u&&(q.q+q.a+q.n).includes(t)).slice(0,4).map(q=>q.id);DICT.push({t,y,k:kw,u,b,d:dd,r});KW[t]=mergeKW(KW[t],kw)});
+// 同じ語句が二重に登録されていたら、先に登録されたものを残して見出しとキーワードをまとめる
+{const seen=new Map(),keep=[];DICT.forEach(e=>{const f=seen.get(e.t);if(f){f.k=[...new Set([...f.k,...e.k])]}else{seen.set(e.t,e);keep.push(e)}});DICT.length=0;keep.forEach(e=>DICT.push(e))}
 
 // ===== 他ユーザーの忘却曲線 =====
 let VW=null;
