@@ -1044,11 +1044,7 @@ function frame(){
   }
   if(t>=0)onsets(t-lag,user!=null);
   if(disp!=null&&t>=0){
-    // 自分の音程バー：合っていればお手本の高さにぴたりと重ね、外れていれば揺れをならして表示
-    const hit=n?Math.abs(cents(user,n.midi+key))<50:false,pv=trail[trail.length-1];
-    let m=hit?n.midi+key:disp;
-    const tt=t-lag;if(!hit&&pv&&tt-pv.t<0.3&&Math.abs(pv.m-m)<1.5)m=pv.m*0.65+m*0.35;
-    trail.push({t:tt,m,hit});
+    trail.push({t,m:disp,hit:n?Math.abs(cents(user,n.midi+key))<50:false});
   }
   if(trail.length>3000)trail.splice(0,1000);
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
@@ -1092,16 +1088,12 @@ function draw(t,disp){
     if(past&&q>0.7){cx.shadowColor="#FF3D8B";cx.shadowBlur=14}else if(on){cx.shadowColor="#3DD6FF";cx.shadowBlur=20}else cx.shadowBlur=0;
     cx.beginPath();cx.roundRect(x0+1,yy-rh*0.32,Math.max(3,x1-x0-2),rh*0.64,rh*0.32);cx.fill();cx.shadowBlur=0;
   }
-  // 自分の音程：太い帯でつなげて描く（0.3秒までの途切れはつなぐ、合っている所はオレンジで光らせる）
-  cx.lineWidth=Math.max(7,rh*0.62);cx.lineCap="round";cx.lineJoin="round";
-  let segHit=null,open=false;
-  const flush=()=>{if(!open)return;cx.strokeStyle=segHit?"#FFA51F":"#FFC98Ab0";cx.shadowColor="#FF8A1F";cx.shadowBlur=segHit?12:0;cx.stroke();cx.shadowBlur=0;open=false};
-  for(let i=0;i<trail.length;i++){const b=trail[i],a=trail[i-1],xb=X(b.t);if(xb<-20)continue;
-    const join=a&&open&&b.t-a.t<=0.3&&Math.abs(b.m-a.m)<2.5&&b.hit===segHit;
-    if(join){cx.lineTo(xb,y(b.m))}
-    else{const cont=a&&open&&b.t-a.t<=0.3&&Math.abs(b.m-a.m)<2.5;flush();segHit=b.hit;cx.beginPath();
-      if(cont)cx.moveTo(X(a.t),y(a.m));else cx.moveTo(xb-0.01,y(b.m));cx.lineTo(xb,y(b.m));open=true}}
-  flush();
+  // 自分の音程：細い線。合っている所は白く光らせる
+  cx.lineCap="round";cx.lineJoin="round";
+  for(let i=1;i<trail.length;i++){const a=trail[i-1],b=trail[i];if(b.t-a.t>0.15||X(b.t)<0)continue;
+    if(b.hit){cx.strokeStyle="#ffffff";cx.lineWidth=4;cx.shadowColor="#ffffff";cx.shadowBlur=14}else{cx.strokeStyle="#8fe3ff66";cx.lineWidth=3;cx.shadowBlur=0}
+    cx.beginPath();cx.moveTo(X(a.t),y(a.m));cx.lineTo(X(b.t),y(b.m));cx.stroke()}
+  cx.shadowBlur=0;
   if(disp!=null){cx.shadowColor="#3DFFB0";cx.shadowBlur=18;cx.fillStyle="#fff";cx.beginPath();cx.arc(px,y(disp),6.5,0,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle="#3DFFB0";cx.lineWidth=2;cx.beginPath();cx.arc(px,y(disp),10,0,7);cx.stroke()}
 }
 
