@@ -182,7 +182,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* 画面切り替え */
 .view{display:none}
-body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login,body[data-view=lock] #lock,body[data-view=profile] #profile{display:block}
+body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login,body[data-view=lock] #lock,body[data-view=profile] #profile,body[data-view=pledge] #pledge{display:block}
 .back{padding:0 16px;font-size:16px}
 .pick h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:900;letter-spacing:.02em;line-height:1.2}
 /* ホーム */
@@ -350,6 +350,17 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 @keyframes breathe{0%,100%{transform:scale(.92);opacity:.7}50%{transform:scale(1.06);opacity:1}}
 @keyframes eq{0%{transform:scaleY(.25)}100%{transform:scaleY(1)}}
 #home,#login,#lock{overflow-x:clip}
+.pledge h1{font-size:26px;margin:28px 0 6px}
+.plq{font-weight:800;margin:18px 0 12px}
+.grades{display:grid;grid-template-columns:repeat(5,1fr);gap:10px}
+.grades button{height:64px;border-radius:16px;border:1px solid #ffffff22;background:#ffffff0d;color:#fff;font:900 28px/1 inherit;font-family:inherit;cursor:pointer}
+.grades button.on{background:linear-gradient(135deg,#ff4f8b,#ff9a3d);border-color:transparent}
+.vow{display:flex;gap:12px;align-items:flex-start;margin:22px 0 4px;padding:16px;border-radius:16px;background:#ff4f8b14;border:1px solid #ff4f8b55;line-height:1.7;font-weight:700;cursor:pointer}
+.vow input{width:22px;height:22px;flex:none;margin-top:3px;accent-color:#ff4f8b}
+.vow b{color:#FFD84D;font-size:1.15em}
+.pledge .play{margin-top:22px;width:100%}
+.pledge .play:disabled{opacity:.35;filter:grayscale(.6)}
+
 @media(prefers-reduced-motion:reduce){.halo *{animation:none!important}.halo .ring{opacity:0}}
 .hub{max-width:820px;margin:0 auto;padding:clamp(8px,2vh,24px) 20px 72px;display:grid;gap:18px}
 .eyebrow{display:inline-flex;align-items:center;gap:10px;justify-self:start;padding:6px 14px;border-radius:999px;border:1px solid var(--line2);background:var(--glass);font:800 12px Outfit,sans-serif;letter-spacing:.24em;color:var(--dim)}
@@ -696,6 +707,16 @@ label.pbtn{cursor:pointer}
 </section>
 </div>
 
+<div class="view" id="pledge">
+<section class="page auth pledge">
+  <h1>入室前の確認</h1>
+  <p class="plq">直近の模試の志望校判定は？</p>
+  <div class="grades" id="grades" role="radiogroup" aria-label="志望校判定"><button type="button" data-g="A">A</button><button type="button" data-g="B">B</button><button type="button" data-g="C">C</button><button type="button" data-g="D">D</button><button type="button" data-g="E">E</button></div>
+  <label class="vow" id="vow" hidden><input type="checkbox" id="vowChk"><span>私は<b id="vowG">C</b>判定であるにも関わらず、偏差値が下がりそうな行為をすること、そしてそれらはすべて自己責任であることを誓います</span></label>
+  <button class="play" id="pledgeGo" type="button" disabled>始める</button>
+</section>
+</div>
+
 <div class="view" id="login">
 <section class="page auth">
   <div class="hero-logo auth-logo"><svg class="halo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><radialGradient id="hg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset=".7" stop-color="#ff9a3d" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient></defs><circle class="hglow" cx="511" cy="402" r="300" fill="url(#hg)"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:0.0s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-1.5s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-3.0s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-4.5s"/><circle class="ring2" cx="511" cy="402" r="262"/><circle class="ring2" cx="511" cy="402" r="290"/><circle class="ring3" cx="511" cy="402" r="318"/><circle cx="511" cy="402" r="214" fill="#07060E"/><rect class="wb" x="94" y="394" width="4" height="16" rx="2" style="animation-delay:-0.00s"/><rect class="wb" x="103" y="380" width="4" height="43" rx="2" style="animation-delay:-0.13s"/><rect class="wb" x="112" y="373" width="4" height="58" rx="2" style="animation-delay:-0.26s"/><rect class="wb" x="121" y="364" width="4" height="75" rx="2" style="animation-delay:-0.39s"/><rect class="wb" x="130" y="356" width="4" height="92" rx="2" style="animation-delay:-0.52s"/><rect class="wb" x="139" y="357" width="4" height="91" rx="2" style="animation-delay:-0.65s"/><rect class="wb" x="148" y="343" width="4" height="119" rx="2" style="animation-delay:-0.78s"/><rect class="wb" x="157" y="356" width="4" height="92" rx="2" style="animation-delay:-0.91s"/><rect class="wb" x="166" y="335" width="4" height="134" rx="2" style="animation-delay:-1.04s"/><rect class="wb" x="175" y="361" width="4" height="82" rx="2" style="animation-delay:-0.07s"/><rect class="wb" x="184" y="335" width="4" height="135" rx="2" style="animation-delay:-0.20s"/><rect class="wb" x="193" y="356" width="4" height="92" rx="2" style="animation-delay:-0.33s"/><rect class="wb" x="202" y="342" width="4" height="121" rx="2" style="animation-delay:-0.46s"/><rect class="wb" x="211" y="356" width="4" height="92" rx="2" style="animation-delay:-0.59s"/><rect class="wb" x="220" y="354" width="4" height="95" rx="2" style="animation-delay:-0.72s"/><rect class="wb" x="229" y="363" width="4" height="78" rx="2" style="animation-delay:-0.85s"/><rect class="wb" x="238" y="371" width="4" height="62" rx="2" style="animation-delay:-0.98s"/><rect class="wb" x="247" y="378" width="4" height="49" rx="2" style="animation-delay:-0.01s"/><rect class="wb" x="256" y="390" width="4" height="23" rx="2" style="animation-delay:-0.14s"/><rect class="wb" x="265" y="394" width="4" height="16" rx="2" style="animation-delay:-0.27s"/><rect class="wb" x="274" y="394" width="4" height="16" rx="2" style="animation-delay:-0.40s"/><rect class="wb" x="283" y="394" width="4" height="16" rx="2" style="animation-delay:-0.53s"/><rect class="wb" x="728" y="394" width="4" height="16" rx="2" style="animation-delay:-0.00s"/><rect class="wb" x="737" y="394" width="4" height="16" rx="2" style="animation-delay:-0.13s"/><rect class="wb" x="746" y="394" width="4" height="16" rx="2" style="animation-delay:-0.26s"/><rect class="wb" x="755" y="390" width="4" height="25" rx="2" style="animation-delay:-0.39s"/><rect class="wb" x="764" y="378" width="4" height="48" rx="2" style="animation-delay:-0.52s"/><rect class="wb" x="773" y="373" width="4" height="59" rx="2" style="animation-delay:-0.65s"/><rect class="wb" x="782" y="359" width="4" height="86" rx="2" style="animation-delay:-0.78s"/><rect class="wb" x="791" y="365" width="4" height="74" rx="2" style="animation-delay:-0.91s"/><rect class="wb" x="800" y="345" width="4" height="115" rx="2" style="animation-delay:-1.04s"/><rect class="wb" x="809" y="364" width="4" height="76" rx="2" style="animation-delay:-0.07s"/><rect class="wb" x="818" y="337" width="4" height="131" rx="2" style="animation-delay:-0.20s"/><rect class="wb" x="827" y="355" width="4" height="95" rx="2" style="animation-delay:-0.33s"/><rect class="wb" x="836" y="336" width="4" height="132" rx="2" style="animation-delay:-0.46s"/><rect class="wb" x="845" y="349" width="4" height="107" rx="2" style="animation-delay:-0.59s"/><rect class="wb" x="854" y="342" width="4" height="120" rx="2" style="animation-delay:-0.72s"/><rect class="wb" x="863" y="348" width="4" height="108" rx="2" style="animation-delay:-0.85s"/><rect class="wb" x="872" y="354" width="4" height="96" rx="2" style="animation-delay:-0.98s"/><rect class="wb" x="881" y="355" width="4" height="94" rx="2" style="animation-delay:-0.01s"/><rect class="wb" x="890" y="369" width="4" height="66" rx="2" style="animation-delay:-0.14s"/><rect class="wb" x="899" y="369" width="4" height="65" rx="2" style="animation-delay:-0.27s"/><rect class="wb" x="908" y="385" width="4" height="34" rx="2" style="animation-delay:-0.40s"/><rect class="wb" x="917" y="394" width="4" height="16" rx="2" style="animation-delay:-0.53s"/></svg><img src="logo.png" alt="ベランダ教カラオケ" width="655" height="750"></div>
@@ -919,7 +940,7 @@ $("authf").addEventListener("submit",async e=>{e.preventDefault();
     if(signup){if(await authGet(nk))return aerr("その名前はもう使われています。別の名前にしてください");await authHit(nk);await authHit(ak)}
     else{if(!await authGet(ak))return aerr("名前か合言葉がちがいます");authHit(ak).catch(()=>{});authHit(nk).catch(()=>{})}
     acct={name:n,nk,ak,ts:Date.now()};SS("karaoke-user",acct);myName=n;SS("karaoke-name",n);
-    $("apass").value=$("apass2").value="";aerr("");go("home")}
+    $("apass").value=$("apass2").value="";aerr("");try{sessionStorage.removeItem("karaoke-pledged")}catch(e){}go("home")}
   catch(x){aerr("通信できませんでした。電波のよい所でもう一度試してください")}
   finally{$("asub").disabled=false}});
 $("logout").onclick=()=>{acct=null;try{localStorage.removeItem("karaoke-user")}catch(e){}setTab(false);$("aname").value="";go("login")};
@@ -1092,10 +1113,20 @@ $("upAva").onchange=e=>upload(e.target,"ava");$("upBg").onchange=e=>upload(e.tar
 $("rmAva").onclick=()=>{const p=getProf();delete p.ava;delete p.ava96;setProf(p);paintProfile();if(R.code)roomAva()};
 $("rmBg").onclick=()=>{const p=getProf();delete p.bg;setProf(p);paintProfile()};
 const myAva=()=>getProf().ava96||null;
+function pledged(){try{return sessionStorage.getItem("karaoke-pledged")===acct.name}catch(e){return false}}
+let pgrade=null;
+function pickGrade(g){pgrade=g;document.querySelectorAll("#grades button").forEach(b=>{const on=b.dataset.g===g;b.classList.toggle("on",on);b.setAttribute("aria-checked",on)});
+  $("vow").hidden=g==="A";$("vowG").textContent=g;$("vowChk").checked=false;syncPledge()}
+function syncPledge(){$("pledgeGo").disabled=!pgrade||(pgrade!=="A"&&!$("vowChk").checked)}
+function showPledge(){pgrade=null;document.querySelectorAll("#grades button").forEach(b=>{b.classList.remove("on");b.setAttribute("role","radio");b.setAttribute("aria-checked","false")});$("vow").hidden=true;$("vowChk").checked=false;syncPledge()}
+document.querySelectorAll("#grades button").forEach(b=>b.onclick=()=>pickGrade(b.dataset.g));
+$("vowChk").onchange=syncPledge;
+$("pledgeGo").onclick=()=>{if($("pledgeGo").disabled)return;try{sessionStorage.setItem("karaoke-pledged",acct.name);localStorage.setItem("karaoke-grade:"+acct.name,JSON.stringify({g:pgrade,t:Date.now()}))}catch(e){}go("home")};
 function go(v,fromHash){
-  if(!["home","search","sing","party","rank","popular","login","lock","profile"].includes(v))v="home";
+  if(!["home","search","sing","party","rank","popular","login","lock","profile","pledge"].includes(v))v="home";
   if(lockedUntil()>Date.now())v="lock";else if(v==="lock")v="login";
-  if(v!=="lock"){if(!acct)v="login";else if(v==="login")v="home"}
+  if(v!=="lock"){if(!acct)v="login";else if(!pledged())v="pledge";else if(v==="login"||v==="pledge")v="home"}
+  if(v==="pledge")showPledge();
   clearInterval(lockTimer);if(v==="lock")showLock();
   if(v!=="sing"&&mode!=="idle")finish(false);
   if(v!=="sing"&&player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
