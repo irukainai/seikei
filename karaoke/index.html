@@ -528,6 +528,24 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 .prof.big .ava{width:84px;height:84px;font-size:36px}
 .ava.sm{width:44px;height:44px;border-width:2px;font-size:18px}
 label.pbtn{cursor:pointer}
+
+/* ===== ランキングのプロフィール ===== */
+.rrow{cursor:pointer;width:100%;text-align:left}
+.ruser{display:flex;align-items:center;gap:12px;min-width:0}
+.rtx{display:grid;min-width:0}
+.rtx b,.rtx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rfav{color:#FFD84D!important;font-weight:800}
+#uprof{position:fixed;inset:0;z-index:11;display:none;place-items:center;padding:16px;background:#05040Bcc;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);overflow-y:auto}
+#uprof.show{display:grid}
+.ucard{width:min(520px,100%);display:grid;gap:14px;padding:16px;border-radius:28px;border:1px solid var(--line2);background:#0E0C1Af2;box-shadow:0 40px 100px -30px #000}
+.ucard .h2{margin:8px 0 0}
+.ustats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.ustats div,.ufav{padding:12px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--glass);display:grid;gap:2px}
+.ustats small,.ufav small{font-weight:800;color:var(--dim);font-size:12px}
+.ustats b{font:900 26px Outfit,sans-serif}
+.ufav b{font-size:20px;font-weight:900;color:#FFD84D}
+.ufav span{font-weight:800;color:var(--dim)}
+#upList .lrow{grid-template-columns:minmax(0,1fr) auto}#upList .lrow span:nth-child(2){color:var(--ink);font-weight:900}
 </style>
 </head>
 <body data-view="home">
@@ -737,6 +755,13 @@ label.pbtn{cursor:pointer}
 
 </div>
 
+<div id="uprof" role="dialog" aria-modal="true" aria-labelledby="upName"><div class="ucard">
+  <div class="prof big"><div class="prof-bg" id="uBg"></div><div class="prof-in"><span class="ava" id="uAva"></span><span class="pn"><b id="upName"></b><small>さん</small></span></div></div>
+  <div class="ustats"><div><small>ベスト</small><b class="num" id="upBest">—</b></div><div><small>歌った回数</small><b class="num" id="upCount">—</b></div></div>
+  <div class="ufav"><small>一番歌っている曲</small><b id="upFav">—</b><span class="num" id="upFavN"></span></div>
+  <h2 class="h2">ベスト記録</h2><div class="plog" id="upList"></div>
+  <div class="prow"><button type="button" class="pbtn sub" id="upClose">閉じる</button></div>
+</div></div>
 <div id="res" role="dialog" aria-modal="true" aria-labelledby="rttl"><div class="card">
   <div class="rhead"><span class="rtag">RESULT</span><span id="rdate"></span></div>
   <div class="rgrid">
@@ -1071,14 +1096,29 @@ const curName=()=>myName;
 $("solo").addEventListener("click",()=>{inParty=false});
 function addRank(x){const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
 const fmtDate=d=>{const t=new Date(d);return`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`};
+// ===== ランキングの人のプロフィール
+const userProf=n=>{try{return JSON.parse(localStorage.getItem("karaoke-prof:"+n))||{}}catch(e){return{}}};
+function userPlays(n){const U=LS("karaoke-uplays",{});const m={...(U[n]||{})};
+  if(!Object.keys(m).length)LS("karaoke-rank",[]).filter(x=>x.n===n).forEach(x=>{m[x.t]=(m[x.t]||0)+1});return m}
+function favSong(n){const m=userPlays(n);let b=null;for(const t in m)if(!b||m[t]>b.c)b={t,c:m[t]};return b}
+function openUser(n){const p=userProf(n),m=userPlays(n),fv=favSong(n),R=LS("karaoke-rank",[]).filter(x=>x.n===n);
+  $("uBg").style.backgroundImage=p.bg?`url("${p.bg}")`:"";paintAva($("uAva"),p.ava,n);$("upName").textContent=n;
+  $("upBest").textContent=R.length?Math.max(...R.map(x=>x.s)).toFixed(3):"—";
+  $("upCount").textContent=Object.values(m).reduce((a,b)=>a+b,0)||"—";
+  $("upFav").textContent=fv?fv.t:"—";$("upFavN").textContent=fv?fv.c+" 回":"";
+  const L=$("upList");L.textContent="";R.slice(0,5).forEach(x=>{const r=el("div","lrow");r.append(el("span","",x.t),el("span","num",x.s.toFixed(3)+" 点"));L.appendChild(r)});
+  if(!R.length)L.appendChild(el("p","empty","まだ記録がありません。"));
+  $("uprof").classList.add("show");$("upClose").focus({preventScroll:true})}
 function renderRank(){
   $("myname").value=myName;
   const sel=$("rsel"),cur=sel.value;sel.textContent="";sel.appendChild(new Option("全曲",""));songs().forEach(x=>sel.appendChild(new Option(x.title,x.title)));sel.value=cur;
   const R=LS("karaoke-rank",[]).filter(x=>!sel.value||x.t===sel.value).slice(0,30),box=$("rlist");box.textContent="";
   if(!R.length){box.appendChild(el("p","empty","まだ記録がありません。歌うとここに載ります。"));return}
-  R.forEach((x,i)=>{const li=el("div","bitem"+(i<3?" top"+(i+1):""));li.appendChild(el("span","rk num",String(i+1)));
-    const m=el("div","rm");m.appendChild(el("b","",x.n));m.appendChild(el("small","",x.t+"　"+fmtDate(x.d)));li.appendChild(m);
-    li.appendChild(el("span","rs num",x.s.toFixed(3)));box.appendChild(li)});
+  R.forEach((x,i)=>{const li=el("button","bitem rrow"+(i<3?" top"+(i+1):""));li.type="button";li.appendChild(el("span","rk num",String(i+1)));
+    const m=el("div","rm ruser"),av=el("span","ava sm");paintAva(av,(userProf(x.n).ava96||userProf(x.n).ava),x.n);m.appendChild(av);
+    const tx=el("div","rtx");tx.appendChild(el("b","",x.n));tx.appendChild(el("small","",x.t+"　"+fmtDate(x.d)));
+    const fv=favSong(x.n);if(fv)tx.appendChild(el("small","rfav","よく歌う曲："+fv.t));m.appendChild(tx);li.appendChild(m);
+    li.appendChild(el("span","rs num",x.s.toFixed(3)));li.onclick=()=>openUser(x.n);box.appendChild(li)});
 }
 $("myname").addEventListener("change",()=>{myName=$("myname").value.trim().slice(0,12)||"ゲスト";$("myname").value=myName;SS("karaoke-name",myName)});
 $("rsel").addEventListener("change",renderRank);
@@ -1267,6 +1307,7 @@ async function startSong(atPerf){
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
   {const pl=LS("karaoke-plays",{});pl[song.title]=(pl[song.title]||0)+1;SS("karaoke-plays",pl)}
   countPlay(song.title);
+  {const U=LS("karaoke-uplays",{}),m=U[myName]||(U[myName]={});m[song.title]=(m[song.title]||0)+1;SS("karaoke-uplays",U)}
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
   nextNote=0;
@@ -1551,6 +1592,7 @@ $("rnorank").onclick=()=>{if(!lastRank)return;const b=$("rnorank"),off=!b.classL
   if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);b.textContent="ランキングから外しました（戻す）"}
   else{addRank(lastRank);b.textContent="ランキングに載せない"}
   b.classList.toggle("on",off)};
+$("upClose").onclick=()=>$("uprof").classList.remove("show");$("uprof").addEventListener("click",e=>{if(e.target.id==="uprof")$("uprof").classList.remove("show")});
 $("close").onclick=()=>$("res").classList.remove("show");
 $("rfind").onclick=()=>{$("res").classList.remove("show");go(R.code?"party":"search")};
 $("again").onclick=()=>{$("res").classList.remove("show");$("start").click()};
