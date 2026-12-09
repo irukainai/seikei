@@ -751,7 +751,7 @@ label.pbtn{cursor:pointer}
       <div class="rleg"><span><i></i>今回</span><span id="rlegav"><i class="av"></i>あなたの平均</span></div></div>
   </div>
   <div class="report"><h3>分析レポート</h3><p id="rrep"></p><div class="rfacts" id="rfacts"></div></div>
-  <div class="acts"><button class="play" id="again">もう一度歌う</button><button class="ghost" id="rfind">曲を探す</button><button class="ghost" id="close">閉じる</button></div>
+  <div class="acts"><button class="play" id="again">もう一度歌う</button><button class="ghost" id="rfind">曲を探す</button><button class="ghost" id="rnorank" hidden>ランキングに載せない</button><button class="ghost" id="close">閉じる</button></div>
 </div></div>
 
 <script>
@@ -1521,7 +1521,8 @@ function showResult(){
   const avg=past.length?past.reduce((a,x)=>a+x.s,0)/past.length:null;
   const avgR=past.length?AX.map((a,k)=>past.reduce((s,x)=>s+(x.r?x.r[k]:0),0)/past.length):null;
   const who=curName();$("rwho").textContent=who+" さん";
-  if(r.n>=20)addRank({n:who,s:+r.score.toFixed(3),t:title,d:Date.now()});
+  lastRank=null;if(r.n>=20){lastRank={n:who,s:+r.score.toFixed(3),t:title,d:Date.now()};addRank(lastRank)}
+  $("rnorank").hidden=!lastRank;$("rnorank").textContent="ランキングに載せない";$("rnorank").classList.remove("on");
   if(R.code)roomResult(title,r.n>=20?+r.score.toFixed(3):null);
   $("again").hidden=!!R.code;$("rfind").textContent=R.code?"部屋に戻る":"曲を探す";
   const pb=best[title]!=null?best[title]:null,isBest=r.n>=20&&(pb==null||r.score>pb);
@@ -1545,6 +1546,11 @@ function showResult(){
   put(0);countAnim=requestAnimationFrame(step);
   $("res").classList.add("show");$("again").focus({preventScroll:true});
 }
+let lastRank=null;
+$("rnorank").onclick=()=>{if(!lastRank)return;const b=$("rnorank"),off=!b.classList.contains("on");
+  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);b.textContent="ランキングから外しました（戻す）"}
+  else{addRank(lastRank);b.textContent="ランキングに載せない"}
+  b.classList.toggle("on",off)};
 $("close").onclick=()=>$("res").classList.remove("show");
 $("rfind").onclick=()=>{$("res").classList.remove("show");go(R.code?"party":"search")};
 $("again").onclick=()=>{$("res").classList.remove("show");$("start").click()};
