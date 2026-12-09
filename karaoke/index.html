@@ -562,7 +562,7 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 <header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
 <section class="page">
   <h1 class="ptitle">人気曲TOP15</h1>
-  <p class="plead">この端末でよく歌われている順です。押すとすぐ歌えます。</p>
+  <p class="plead" id="plead">みんなが歌った回数の多い順です。押すとすぐ歌えます。</p>
   <div class="plist" id="plist"></div>
 </section>
 </div>
@@ -773,9 +773,20 @@ function renderRank(){
 }
 $("myname").addEventListener("change",()=>{myName=$("myname").value.trim().slice(0,12)||"ゲスト";$("myname").value=myName;SS("karaoke-name",myName)});
 $("rsel").addEventListener("change",renderRank);
-function renderPop(){
-  const pl=LS("karaoke-plays",{}),box=$("plist");box.textContent="";
-  songs().map((x,k)=>({x,k,c:pl[x.title]||0})).sort((a,b)=>b.c-a.c||a.k-b.k).slice(0,15).forEach((o,i)=>{
+// 全員の再生回数（共有カウンター。手元で試すときは数えない）
+const CNT="https://abacus.jasoncameron.dev",CNS="berandakyo-karaoke",LOCALHOST=/^(localhost|127\.|\[::1\])/.test(location.hostname);
+const ckey=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return "play-"+h.toString(16).padStart(8,"0")};
+function countPlay(t){if(LOCALHOST||!location.protocol.startsWith("http"))return;fetch(CNT+"/hit/"+CNS+"/"+ckey(t)).catch(()=>{})}
+let popSeq=0;
+async function renderPop(){
+  const seq=++popSeq,box=$("plist"),list=songs();box.textContent="";box.appendChild(el("p","plead","読み込み中…"));
+  let counts,shared=true;
+  try{counts=await Promise.all(list.map(x=>fetch(CNT+"/get/"+CNS+"/"+ckey(x.title)).then(r=>r.status===404?{value:0}:r.ok?r.json():Promise.reject()).then(j=>+j.value||0)))}
+  catch(e){shared=false;const pl=LS("karaoke-plays",{});counts=list.map(x=>pl[x.title]||0)}
+  if(seq!==popSeq)return;
+  $("plead").textContent=shared?"みんなが歌った回数の多い順です。押すとすぐ歌えます。":"通信できなかったので、この端末で歌った回数の順に表示しています。";
+  box.textContent="";
+  list.map((x,k)=>({x,k,c:counts[k]})).sort((a,b)=>b.c-a.c||a.k-b.k).slice(0,15).forEach((o,i)=>{
     const r=el("button","pitem"+(i<3?" top"+(i+1):""));r.type="button";r.appendChild(el("span","rk num",String(i+1)));r.appendChild(thumb(o.x));
     const m=el("div","rm");m.appendChild(el("b","",o.x.title));m.appendChild(el("small","",o.c?o.c+" 回歌われました":"まだ歌われていません"));r.appendChild(m);
     r.onclick=()=>{inParty=false;openSong(o.k)};box.appendChild(r)});
@@ -940,6 +951,7 @@ $("start").onclick=async()=>{
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
   {const pl=LS("karaoke-plays",{});pl[song.title]=(pl[song.title]||0)+1;SS("karaoke-plays",pl)}
+  countPlay(song.title);
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
   nextNote=0;
