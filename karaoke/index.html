@@ -499,6 +499,18 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 .lockbox h1{margin:6px 0 0;font-size:clamp(30px,8vw,44px);font-weight:900}
 .lockbox .left{font:900 clamp(52px,16vw,88px) Outfit,sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,#3DD6FF,#8B5CFF);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1.1}
 .lockbox p{margin:0;color:var(--dim);font-weight:800}
+
+/* ===== 部屋（友達と歌う） ===== */
+.rjoin{display:flex;gap:12px;flex-wrap:wrap}
+.rjoin input{flex:1;min-width:0;width:8ch;max-width:260px;min-height:58px;border-radius:18px;border:1px solid var(--line2);background:#ffffff0d;color:var(--ink);font:900 32px Outfit,sans-serif;letter-spacing:.35em;text-align:center;padding:0 12px}
+.rjoin input:focus{outline:2px solid #3DD6FF;outline-offset:1px}
+.rcodev{font-family:Outfit,sans-serif!important;letter-spacing:.18em;font-size:clamp(48px,14vw,84px)!important;margin-bottom:4px!important}
+.rhint{position:relative;z-index:1;font-weight:800;font-size:14px;opacity:.9}
+.rsong{padding:16px 18px;border-radius:18px;border:1px solid var(--line2);background:var(--glass);font-weight:900;font-size:18px}
+.pbtn:disabled{opacity:.45;pointer-events:none}
+.bitem .tag{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;background:#FFD84D;color:#1A1208}
+.bitem .tag.me{background:#ffffff22;color:var(--ink)}
+.rwait{margin-top:12px}
 </style>
 </head>
 <body data-view="home">
@@ -584,19 +596,25 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 <header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
 <section class="page">
   <h1 class="ptitle">友達と歌う</h1>
-  <div id="psetup">
-    <p class="plead">歌う人の名前を入れてください（2〜8人）。順番に1曲ずつ歌って、合計点で勝負します。</p>
-    <div id="pnames" class="pnames"></div>
-    <div class="prow"><button type="button" class="pbtn sub" id="padd">人を追加</button><button type="button" class="pbtn" id="pstart">はじめる</button></div>
-    <p class="perr" id="perr"></p>
+  <div id="rlobby">
+    <p class="plead">ホストが部屋を作り、友達は4ケタの部屋番号で入ります。同じ曲を同時に歌えて、友達の音程（黄色）と声が届きます。ヘッドホンをして使ってください。</p>
+    <div class="turn"><small>ホストになる</small><b>友達を招待して歌う</b><button type="button" class="pbtn" id="rmake">部屋を作る</button></div>
+    <h2 class="h2">部屋に入る</h2>
+    <div class="rjoin"><input id="rcode" class="num" inputmode="numeric" pattern="[0-9]*" maxlength="4" placeholder="0000" autocomplete="off" aria-label="4ケタの部屋番号"><button type="button" class="pbtn" id="rjoin">入る</button></div>
+    <p class="perr" id="rerr"></p>
   </div>
-  <div id="pgame" hidden>
-    <div class="turn"><small>つぎに歌う人</small><b id="pturn"></b><button type="button" class="pbtn" id="ppick">曲を選ぶ</button></div>
-    <h2 class="h2">スコアボード</h2>
-    <ol class="board" id="pboard"></ol>
-    <h2 class="h2">これまでの記録</h2>
-    <div class="plog" id="plog"></div>
-    <div class="prow"><button type="button" class="pbtn sub" id="pend">勝負を終える</button></div>
+  <div id="rroom" hidden>
+    <div class="turn"><small id="rrole">部屋番号</small><b class="num rcodev" id="rcodev">----</b><span class="rhint" id="rhint"></span></div>
+    <h2 class="h2">メンバー</h2>
+    <ul class="board" id="rmem"></ul>
+    <h2 class="h2">歌う曲</h2>
+    <div class="rsong" id="rsong">まだ選ばれていません</div>
+    <div class="prow" id="rhostctl"><button type="button" class="pbtn sub" id="rpick">曲を選ぶ</button><button type="button" class="pbtn" id="rgo" disabled>みんなで歌う</button></div>
+    <p class="plead rwait" id="rwait" hidden>ホストが曲を選んで始めるのを待っています。始まると自動で歌う画面に切り替わります。</p>
+    <h2 class="h2">この部屋の結果</h2>
+    <ol class="board" id="rboard"></ol>
+    <div class="prow"><button type="button" class="pbtn sub" id="rleave">部屋を出る</button></div>
+    <p class="perr" id="rerr2"></p>
   </div>
 </section>
 </div>
@@ -660,6 +678,7 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 <div class="panel" id="panel"><div class="in">
   <label class="ctl" id="volw"><b>ガイドメロディ</b><input id="vol" type="range" min="0" max="100" value="50"></label>
   <label class="ctl" id="vvolw"><b>ガイドボーカル</b><input id="vvol" type="range" min="0" max="100" value="0"></label>
+  <label class="ctl" id="fvolw" hidden><b>友達の声</b><input id="fvol" type="range" min="0" max="100" value="80"></label>
   <label class="ctl"><b>字幕・バーの遅れ <span id="ofsv" class="num">0ms</span></b><input id="ofs" type="range" min="0" max="400" step="10" value="0"></label>
   <div class="ctl"><b>キー</b><div class="step"><input id="key" class="num" type="number" min="-12" max="12" value="0" aria-label="キー"><span>半音（メロディのみ）</span></div></div>
   <label class="chk"><input id="fold" type="checkbox" checked> オクターブ違いも正解にする</label>
@@ -791,7 +810,7 @@ function renderSearch(){
     const t=el("div","t");t.appendChild(markText(s.title,inTitle?q:""));m.appendChild(t);
     const l=el("div","l");if(hit)l.appendChild(markText(hit,q));else l.textContent=linesOf(s).slice(0,2).join(" / ");m.appendChild(l);r.appendChild(m);
     const g=el("div","go");const b=bestTxt(s);if(b){g.append("ベスト ");g.appendChild(el("span","num",b))}else g.textContent=fmt(durOf(s));r.appendChild(g);
-    r.onclick=()=>openSong(k);box.appendChild(r)});
+    r.onclick=()=>{if(R.pick){R.pick=false;roomSetSong(s.title);go("party");return}openSong(k)};box.appendChild(r)});
   $("shint").textContent=q?(n?n+" 曲見つかりました":""):"全 "+songs().length+" 曲。曲名だけでなく、歌詞の一部でも探せます。";
   if(!n){const e=el("p","empty","「"+$("q").value+"」に合う曲はありません。");box.appendChild(e)}
 }
@@ -838,6 +857,114 @@ function showLock(){const u=lockedUntil(),d=new Date(u);
     const t=Math.ceil(r/1000),h=Math.floor(t/3600),m=Math.floor(t%3600/60),sec=t%60;
     $("lockLeft").textContent=(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0")};
   tick();lockTimer=setInterval(tick,1000)}
+// ===== 部屋（友達と歌う）：PeerJS で部屋番号の相手とつなぎ、合図・音程・声をやりとりする
+const R={code:null,host:false,peer:null,hostConn:null,g:new Map(),members:[],song:null,others:new Map(),offset:0,results:[],pick:false,lastSend:-9,micSrc:null,audios:[]};
+const ROOM_PREFIX="berandakyo-k-",ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},
+  {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}]};
+let peerLib=null;
+function loadPeer(){if(window.Peer)return Promise.resolve();if(peerLib)return peerLib;
+  peerLib=new Promise((res,rej)=>{const sc=document.createElement("script");sc.src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js";sc.onload=res;sc.onerror=()=>{peerLib=null;rej(new Error("lib"))};document.head.appendChild(sc)});return peerLib}
+function openPeer(id){return new Promise((res,rej)=>{const p=id?new Peer(id,{config:ICE}):new Peer({config:ICE});
+  const to=setTimeout(()=>{p.destroy();rej({type:"timeout"})},12000);
+  p.on("open",()=>{clearTimeout(to);res(p)});p.on("error",e=>{clearTimeout(to);rej(e)})})}
+function whoBadge(){["who","who2"].forEach(id=>{const e=$(id);const on=!!R.code;e.hidden=!on;if(on)e.textContent="部屋 "+R.code})}
+const rerr=t=>{$("rerr").textContent=t;$("rerr2").textContent=""};
+function roomSend(m){if(!R.code)return;if(R.host){m.id=R.peer.id;roomBroadcast(m)}else if(R.hostConn&&R.hostConn.open)R.hostConn.send(m)}
+function roomBroadcast(m,except){R.g.forEach((g,id)=>{if(id!==except&&g.conn&&g.conn.open)try{g.conn.send(m)}catch(e){}})}
+function playRemote(st){const a=new Audio();a.srcObject=st;a.muted=true;a.play().catch(()=>{});R.audios.push(a);
+  const src=getAC().createMediaStreamSource(st);src.connect(fgain);return src}
+function otherOf(id,name){let o=R.others.get(id);if(!o){o={name:name||"友達",trail:[]};R.others.set(id,o)}if(name)o.name=name;return o}
+function onPitch(m){const o=otherOf(m.id);o.trail.push({t:m.t,m:m.m,h:m.h});if(o.trail.length>3000)o.trail.splice(0,1000)}
+function memList(){return[{id:R.peer.id,name:myName,host:true},...[...R.g.entries()].filter(([,g])=>g.conn&&g.conn.open).map(([id,g])=>({id,name:g.name}))]}
+// --- ホスト ---
+function hostG(id){let g=R.g.get(id);if(!g){g={name:"友達",conn:null,call:null,src:null,dest:null};R.g.set(id,g)}return g}
+function hostPushMembers(){R.members=memList();roomBroadcast({k:"mem",list:R.members});renderParty()}
+function hostWire(){/* 各ゲスト宛ての声 = ホストの声 + 自分以外のゲストの声 */
+  R.g.forEach((g,id)=>{if(!g.dest)return;try{g.dest.__srcs&&g.dest.__srcs.forEach(x=>{try{x.disconnect(g.dest)}catch(e){}})}catch(e){}
+    g.dest.__srcs=[R.micSrc,...[...R.g.entries()].filter(([j,h])=>j!==id&&h.src).map(([,h])=>h.src)].filter(Boolean);g.dest.__srcs.forEach(x=>x.connect(g.dest))})}
+async function makeRoom(){
+  rerr("");$("rmake").disabled=true;
+  try{if(!await ensureMic()){rerr("マイクが使えないので部屋を作れません");return}await ac.resume();await loadPeer();
+    let p=null,code=null;
+    for(let i=0;i<8&&!p;i++){code=String(Math.floor(Math.random()*10000)).padStart(4,"0");try{p=await openPeer(ROOM_PREFIX+code)}catch(e){if(e.type!=="unavailable-id")throw e}}
+    if(!p)throw{type:"full"};
+    Object.assign(R,{code,host:true,peer:p,song:null,results:[]});R.micSrc=ac.createMediaStreamSource(micStream);
+    p.on("connection",c=>{const g=hostG(c.peer);g.conn=c;g.name=(c.metadata&&String(c.metadata.name||"").slice(0,12))||"友達";otherOf(c.peer,g.name);
+      c.on("open",()=>{hostPushMembers();if(R.song)c.send({k:"song",title:R.song});if(R.results.length)c.send({k:"results",list:R.results})});
+      c.on("data",d=>hostData(c.peer,d));
+      c.on("close",()=>hostDrop(c.peer));c.on("error",()=>hostDrop(c.peer))});
+    p.on("call",call=>{const g=hostG(call.peer);g.call=call;g.dest=ac.createMediaStreamDestination();hostWire();call.answer(g.dest.stream);
+      call.on("stream",st=>{if(g.src)return;g.src=playRemote(st);hostWire()});call.on("close",()=>{})});
+    p.on("disconnected",()=>{try{p.reconnect()}catch(e){}});
+    hostPushMembers();go("party")}
+  catch(e){rerr(e&&e.type==="full"?"空いている部屋番号が見つかりませんでした。もう一度試してください":"部屋を作れませんでした。通信を確認してもう一度試してください")}
+  finally{$("rmake").disabled=false}}
+function hostDrop(id){const g=R.g.get(id);if(!g)return;try{g.call&&g.call.close()}catch(e){}try{g.src&&g.src.disconnect()}catch(e){}R.g.delete(id);R.others.delete(id);hostWire();if(R.code)hostPushMembers()}
+function hostData(id,d){if(!d||typeof d!=="object")return;
+  if(d.k==="ping"){const g=R.g.get(id);g&&g.conn.send({k:"pong",c:d.c,h:performance.now()});return}
+  if(d.k==="p"){d.id=id;onPitch(d);roomBroadcast(d,id);return}
+  if(d.k==="res"){d.id=id;addResult(d);roomBroadcast({k:"results",list:R.results});return}}
+// --- ゲスト ---
+async function joinRoom(){
+  const code=$("rcode").value.replace(/\D/g,"");if(code.length!==4){rerr("4ケタの部屋番号を入れてください");return}
+  rerr("");$("rjoin").disabled=true;
+  try{if(!await ensureMic()){rerr("マイクが使えないので部屋に入れません");return}await ac.resume();await loadPeer();
+    const p=await openPeer(null);
+    const conn=await new Promise((res,rej)=>{const c=p.connect(ROOM_PREFIX+code,{metadata:{name:myName},reliable:true});
+      const to=setTimeout(()=>rej({type:"peer-unavailable"}),10000);
+      p.on("error",e=>{clearTimeout(to);rej(e)});c.on("open",()=>{clearTimeout(to);res(c)})});
+    Object.assign(R,{code,host:false,peer:p,hostConn:conn,song:null,results:[]});
+    conn.on("data",guestData);conn.on("close",()=>leaveRoom("ホストが部屋を閉じました"));
+    p.on("disconnected",()=>{try{p.reconnect()}catch(e){}});
+    // 時計合わせ：往復の一番速かったやりとりから、ホストとの時計のずれを求める
+    R.sync=[];for(let i=0;i<8;i++)setTimeout(()=>{if(conn.open)conn.send({k:"ping",c:performance.now()})},i*180);
+    const call=p.call(ROOM_PREFIX+code,micStream);R.call=call;call.on("stream",st=>{if(!R.hostSrc)R.hostSrc=playRemote(st)});
+    go("party")}
+  catch(e){try{R.peer&&!R.code&&R.peer.destroy()}catch(x){}
+    rerr(e&&e.type==="peer-unavailable"?"その番号の部屋は見つかりませんでした":"部屋に入れませんでした。通信を確認してもう一度試してください")}
+  finally{$("rjoin").disabled=false}}
+function guestData(d){if(!d||typeof d!=="object")return;
+  if(d.k==="pong"){const now=performance.now(),rtt=now-d.c;R.sync.push({rtt,off:d.h-(d.c+rtt/2)});R.sync.sort((a,b)=>a.rtt-b.rtt);R.offset=R.sync[0].off;return}
+  if(d.k==="mem"){R.members=d.list;d.list.forEach(x=>{if(x.id!==R.peer.id)otherOf(x.id,x.name)});renderParty();return}
+  if(d.k==="song"){R.song=d.title;const k=songs().findIndex(x=>x.title===d.title);if(k>=0){const s=songs()[k];if(isMedia(s))loadMedia(s).catch(()=>{})}renderParty();return}
+  if(d.k==="p"){onPitch(d);return}
+  if(d.k==="results"){R.results=d.list;renderParty();return}
+  if(d.k==="start"){R.song=d.title;const k=songs().findIndex(x=>x.title===d.title);if(k<0)return;$("res").classList.remove("show");
+    $("song").value=k;if(view!=="sing")go("sing");else onSong();$("key").value=0;startSong(d.at-R.offset);return}}
+// --- 共通 ---
+function roomSetSong(title){if(!R.host)return;R.song=title;R.results=R.results;roomBroadcast({k:"song",title});const k=songs().findIndex(x=>x.title===title);if(k>=0&&isMedia(songs()[k]))loadMedia(songs()[k]).catch(()=>{});renderParty()}
+function roomStart(){if(!R.host||!R.song)return;const k=songs().findIndex(x=>x.title===R.song);if(k<0)return;
+  const at=performance.now()+3500;roomBroadcast({k:"start",title:R.song,at});$("res").classList.remove("show");
+  $("song").value=k;if(view!=="sing")go("sing");else onSong();$("key").value=0;startSong(at)}
+function addResult(d){R.results=R.results.filter(x=>!(x.id===d.id&&x.title===d.title));R.results.push({id:d.id,name:String(d.name||"").slice(0,12),title:d.title,s:d.s});R.results=R.results.slice(-60);renderParty()}
+function roomResult(title,sc){const m={k:"res",name:myName,title,s:sc};if(R.host){m.id=R.peer.id;addResult(m);roomBroadcast({k:"results",list:R.results})}else if(R.hostConn&&R.hostConn.open)R.hostConn.send(m)}
+function leaveRoom(msg){if(!R.code&&!R.peer)return;
+  try{if(R.host)R.g.forEach(g=>{try{g.conn&&g.conn.close()}catch(e){}try{g.call&&g.call.close()}catch(e){}});else{try{R.call&&R.call.close()}catch(e){}try{R.hostConn&&R.hostConn.close()}catch(e){}}}catch(e){}
+  R.audios.forEach(a=>{try{a.pause();a.srcObject=null}catch(e){}});
+  try{R.micSrc&&R.micSrc.disconnect()}catch(e){}try{R.hostSrc&&R.hostSrc.disconnect()}catch(e){}
+  const p=R.peer;Object.assign(R,{code:null,host:false,peer:null,hostConn:null,call:null,hostSrc:null,micSrc:null,g:new Map(),members:[],song:null,others:new Map(),results:[],audios:[],pick:false});
+  try{p&&p.destroy()}catch(e){}
+  if(mode==="play")finish(false);whoBadge();renderParty();if(msg){$("rerr").textContent=msg}if(view!=="party"&&msg)go("party")}
+function renderParty(){
+  const on=!!R.code;$("rlobby").hidden=on;$("rroom").hidden=!on;$("fvolw").hidden=!on;whoBadge();if(!on)return;
+  $("rcodev").textContent=R.code;$("rrole").textContent=R.host?"部屋番号（友達に伝えてください）":"部屋番号";
+  $("rhint").textContent=R.host?"あなたがホストです":"ホストの合図で一斉に始まります";
+  const box=$("rmem");box.textContent="";
+  (R.members.length?R.members:[{id:R.peer&&R.peer.id,name:myName,host:R.host}]).forEach(m=>{const li=el("li","bitem");li.appendChild(el("span","rk num",m.host?"H":"・"));
+    const d=el("div","rm");d.appendChild(el("b","",m.name));d.appendChild(el("small","",m.host?"ホスト":"メンバー"));li.appendChild(d);
+    const me=R.peer&&m.id===R.peer.id;li.appendChild(el("span","tag"+(me?" me":""),me?"あなた":"黄色"));box.appendChild(li)});
+  $("rsong").textContent=R.song||"まだ選ばれていません";
+  $("rhostctl").hidden=!R.host;$("rwait").hidden=R.host;$("rgo").disabled=!R.song;
+  const rb=$("rboard");rb.textContent="";const L=R.results.filter(x=>x.title===R.song&&x.s!=null).sort((a,b)=>b.s-a.s);
+  if(!L.length)rb.appendChild(el("p","empty","この曲の結果はまだありません。"));
+  L.forEach((x,i)=>{const li=el("li","bitem"+(i===0?" first":""));li.appendChild(el("span","rk num",String(i+1)));const d=el("div","rm");d.appendChild(el("b","",x.name));d.appendChild(el("small","",x.title));li.appendChild(d);li.appendChild(el("span","rs num",x.s.toFixed(3)));rb.appendChild(li)})}
+$("rmake").onclick=makeRoom;$("rjoin").onclick=joinRoom;
+$("rcode").addEventListener("input",()=>{$("rcode").value=$("rcode").value.replace(/\D/g,"").slice(0,4)});
+$("rcode").addEventListener("keydown",e=>{if(e.key==="Enter")joinRoom()});
+$("rpick").onclick=()=>{R.pick=true;go("search")};
+$("rgo").onclick=()=>roomStart();
+$("rleave").onclick=()=>leaveRoom("");
+addEventListener("pagehide",()=>{try{R.peer&&R.peer.destroy()}catch(e){}});
 function go(v,fromHash){
   if(!["home","search","sing","party","rank","popular","login","lock"].includes(v))v="home";
   if(lockedUntil()>Date.now())v="lock";else if(v==="lock")v="login";
@@ -850,7 +977,7 @@ function go(v,fromHash){
   if(v==="search"){renderSearch();setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
   if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name}
-  if(v==="party")renderParty();if(v==="rank")renderRank();if(v==="popular")renderPop();
+  if(v==="party")renderParty();if(v!=="search")R.pick=false;if(v==="rank")renderRank();if(v==="popular")renderPop();
   whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
 }
@@ -861,32 +988,9 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 /* ---- 友達と歌う・ランキング・人気曲 ---- */
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let P=LS("karaoke-party",{players:[],turn:0,log:[]}),inParty=false,myName=acct?acct.name:LS("karaoke-name","ゲスト");
-const curName=()=>inParty&&P.players.length?P.players[P.turn%P.players.length]:myName;
-function whoBadge(){["who","who2"].forEach(id=>{const e=$(id);e.hidden=!inParty;if(inParty)e.textContent=curName()+" さんの番"})}
+let inParty=false,myName=acct?acct.name:LS("karaoke-name","ゲスト");
+const curName=()=>myName;
 $("solo").addEventListener("click",()=>{inParty=false});
-function addName(v){const row=el("div","pname"),inp=el("input");inp.maxLength=12;inp.placeholder=($("pnames").children.length+1)+"人目の名前";inp.value=v||"";inp.setAttribute("aria-label",inp.placeholder);
-  const x=el("button","pbtn sub small","削除");x.type="button";x.onclick=()=>{if($("pnames").children.length>2)row.remove()};row.append(inp,x);$("pnames").appendChild(row);return inp}
-$("padd").onclick=()=>{if($("pnames").children.length<8)addName("").focus()};
-$("pstart").onclick=()=>{const ns=[...$("pnames").querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean);
-  if(ns.length<2){$("perr").textContent="2人以上の名前を入れてください";return}
-  if(new Set(ns).size!==ns.length){$("perr").textContent="同じ名前があります";return}
-  $("perr").textContent="";P={players:ns,turn:0,log:[]};SS("karaoke-party",P);renderParty()};
-$("ppick").onclick=()=>{inParty=true;go("search")};
-$("pend").onclick=()=>{P={players:[],turn:0,log:[]};SS("karaoke-party",P);inParty=false;$("pnames").textContent="";renderParty()};
-function renderParty(){
-  const on=P.players.length>=2;$("psetup").hidden=on;$("pgame").hidden=!on;
-  if(!on){if(!$("pnames").children.length){addName("");addName("")}return}
-  $("pturn").textContent=P.players[P.turn%P.players.length]+" さん";
-  const st=P.players.map(n=>{const L=P.log.filter(x=>x.n===n);return{n,tot:L.reduce((a,x)=>a+x.s,0),cnt:L.length,best:L.length?Math.max(...L.map(x=>x.s)):0}}).sort((a,b)=>b.tot-a.tot);
-  const box=$("pboard");box.textContent="";
-  st.forEach((x,i)=>{const li=el("li","bitem"+(i===0&&x.cnt?" first":""));li.appendChild(el("span","rk num",String(i+1)));
-    const m=el("div","rm");m.appendChild(el("b","",x.n));m.appendChild(el("small","",x.cnt?`${x.cnt}曲　平均 ${(x.tot/x.cnt).toFixed(1)}点　最高 ${x.best.toFixed(1)}点`:"まだ歌っていません"));li.appendChild(m);
-    li.appendChild(el("span","rs num",x.tot.toFixed(1)));box.appendChild(li)});
-  const lg=$("plog");lg.textContent="";
-  if(!P.log.length)lg.appendChild(el("p","empty","まだ誰も歌っていません。"));
-  P.log.slice().reverse().slice(0,12).forEach(x=>{const r=el("div","lrow");r.append(el("b","",x.n),el("span","",x.t),el("span","num",x.s.toFixed(3)+" 点"));lg.appendChild(r)});
-}
 function addRank(x){const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
 const fmtDate=d=>{const t=new Date(d);return`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`};
 function renderRank(){
@@ -1002,9 +1106,9 @@ $("song").onchange=()=>onSong();
 /* ---- 状態 ---- */
 const cv=$("cv"),cx=cv.getContext("2d");
 
-let vgain=null;const bufs={};
+let vgain=null,micStream=null,fgain=null;const bufs={};
 function getAC(){
-  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);vgain=ac.createGain();vgain.connect(ac.destination);setVol()}
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);vgain=ac.createGain();vgain.connect(ac.destination);fgain=ac.createGain();fgain.connect(ac.destination);setVol()}
   return ac;
 }
 async function loadBuf(url,onp){
@@ -1056,13 +1160,13 @@ async function ensureMic(){
   try{
     getAC();
     const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
-    an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);
+    micStream=st;an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);
     micBuf=new Float32Array(an.fftSize);
     return true;
   }catch(e){$("now").className="now plain";$("now").textContent="マイクが使えません："+(e.message||e.name)+"（ブラウザのマイク許可を確認してください）";return false}
 }
-function setVol(){if(master)master.gain.value=($("vol").value/100)**2*0.5;if(vgain)vgain.gain.value=($("vvol").value/100)**2}
-$("vol").oninput=setVol;$("vvol").oninput=setVol;
+function setVol(){if(master)master.gain.value=($("vol").value/100)**2*0.5;if(vgain)vgain.gain.value=($("vvol").value/100)**2;if(fgain)fgain.gain.value=($("fvol").value/100)**2*1.6}
+$("vol").oninput=setVol;$("vvol").oninput=setVol;$("fvol").oninput=setVol;
 
 function schedule(){
   const key=song.key,t0=start;
@@ -1074,6 +1178,12 @@ function clock(){return song.yt?ytTime():heard()}
 
 $("start").onclick=async()=>{
   if(mode!=="idle"){finish(mode==="play"&&song&&!!(song.yt||song.media));return}
+  if(R.code){if(R.host){const s=sel();if(s&&s.title!==R.song)roomSetSong(s.title);roomStart()}
+    else{$("now").className="now plain";$("now").textContent="部屋ではホストが曲を始めます。始まるまで待ってください"}return}
+  startSong(null);
+};
+async function startSong(atPerf){
+  if(mode!=="idle")finish(false);
   if(!await ensureMic())return;await ac.resume();
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
@@ -1084,17 +1194,18 @@ $("start").onclick=async()=>{
   nextNote=0;
   if(song.media){
     let bs;try{bs=await loadMedia(s)}catch(e){$("now").className="now plain";$("now").textContent="曲を読み込めませんでした："+e.message;return}
-    lag=0.07;start=ac.currentTime+0.3;song.dur=bs[0].duration;
-    bs.forEach((b,i)=>{const x=ac.createBufferSource();x.buffer=b;x.connect(i===0?ac.destination:vgain);x.start(start);oscs.push(x)});
+    lag=0.07;start=atPerf==null?ac.currentTime+0.3:ac.currentTime+(atPerf-performance.now())/1000;song.dur=bs[0].duration;
+    const now0=ac.currentTime+0.05,late=Math.max(0,now0-start);
+    bs.forEach((b,i)=>{const x=ac.createBufferSource();x.buffer=b;x.connect(i===0?ac.destination:vgain);if(late>0)x.start(now0,late);else x.start(start);oscs.push(x)});
     const v=$("mv");v.pause();v.currentTime=0;song.vidOn=false;
   }else if(song.yt){
     try{await cue(song.yt)}catch(e){$("now").textContent="YouTube を読み込めませんでした";return}
     lag=0;ytEnded=false;player.seekTo(0,true);player.playVideo();
   }else{lag=0.07;start=ac.currentTime+0.2+4*song.spb;schedule()}
   if(!song.yt)feedGuide();
-  mode="play";setBtn("停止");
+  mode="play";setBtn("停止");if(R.others)R.others.forEach(o=>o.trail=[]);R.lastSend=-9;
   if(innerWidth<=760)$("main").scrollIntoView({block:"start",behavior:"smooth"});
-};
+}
 
 /* ---- お手本録音 ---- */
 async function startRec(s){
@@ -1188,7 +1299,8 @@ function frame(){
   }
   if(t>=0)onsets(t-lag,user!=null);
   if(n&&disp!=null&&t>=0){
-    trail.push({t,m:disp,hit:n?Math.abs(cents(user,n.midi+key))<50:false});
+    const hit=Math.abs(cents(user,n.midi+key))<50;trail.push({t,m:disp,hit});
+    if(R.code&&t-R.lastSend>=0.06){R.lastSend=t;roomSend({k:"p",t:+t.toFixed(3),m:+disp.toFixed(2),h:hit?1:0})}
   }
   if(trail.length>3000)trail.splice(0,1000);
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
@@ -1238,6 +1350,13 @@ function draw(t,disp){
     if(b.hit){cx.strokeStyle="#ffffff";cx.lineWidth=4;cx.shadowColor="#ffffff";cx.shadowBlur=14}else{cx.strokeStyle="#8fe3ff66";cx.lineWidth=3;cx.shadowBlur=0}
     cx.beginPath();cx.moveTo(X(a.t),y(a.m));cx.lineTo(X(b.t),y(b.m));cx.stroke()}
   cx.shadowBlur=0;
+  if(R.others&&R.others.size){cx.font="900 12px 'M PLUS Rounded 1c',sans-serif";
+    R.others.forEach(o=>{const tr=o.trail;let last=null;
+      for(let i=1;i<tr.length;i++){const a=tr[i-1],b=tr[i];if(X(b.t)<0||b.t-a.t>0.2)continue;
+        if(b.h){cx.strokeStyle="#FFE14D";cx.lineWidth=4;cx.shadowColor="#FFD000";cx.shadowBlur=12}else{cx.strokeStyle="#FFE14D80";cx.lineWidth=3;cx.shadowBlur=0}
+        cx.beginPath();cx.moveTo(X(a.t),y(a.m));cx.lineTo(X(b.t),y(b.m));cx.stroke();last=b}
+      cx.shadowBlur=0;
+      if(last&&t-last.t<0.6){cx.fillStyle="#FFE14D";cx.fillText(o.name,X(last.t)+8,y(last.m)-10)}})}
   if(disp!=null){cx.shadowColor="#3DFFB0";cx.shadowBlur=18;cx.fillStyle="#fff";cx.beginPath();cx.arc(px,y(disp),6.5,0,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle="#3DFFB0";cx.lineWidth=2;cx.beginPath();cx.arc(px,y(disp),10,0,7);cx.stroke()}
 }
 
@@ -1321,9 +1440,9 @@ function showResult(){
   const avg=past.length?past.reduce((a,x)=>a+x.s,0)/past.length:null;
   const avgR=past.length?AX.map((a,k)=>past.reduce((s,x)=>s+(x.r?x.r[k]:0),0)/past.length):null;
   const who=curName();$("rwho").textContent=who+" さん";
-  if(r.n>=20){addRank({n:who,s:+r.score.toFixed(3),t:title,d:Date.now()});
-    if(inParty){P.log.push({n:who,t:title,s:+r.score.toFixed(3)});P.turn=(P.turn+1)%P.players.length;SS("karaoke-party",P);whoBadge()}}
-  $("again").hidden=inParty;$("rfind").textContent=inParty?"スコアボードへ":"曲を探す";
+  if(r.n>=20)addRank({n:who,s:+r.score.toFixed(3),t:title,d:Date.now()});
+  if(R.code)roomResult(title,r.n>=20?+r.score.toFixed(3):null);
+  $("again").hidden=!!R.code;$("rfind").textContent=R.code?"部屋に戻る":"曲を探す";
   const pb=best[title]!=null?best[title]:null,isBest=r.n>=20&&(pb==null||r.score>pb);
   if(r.n>=20){past.push({s:+r.score.toFixed(3),d:Date.now(),r:AX.map(a=>+r[a[1]].toFixed(3))});H[title]=past.slice(-30);
     try{localStorage.setItem("karaoke-hist",JSON.stringify(H))}catch(e){}}
@@ -1346,7 +1465,7 @@ function showResult(){
   $("res").classList.add("show");$("again").focus({preventScroll:true});
 }
 $("close").onclick=()=>$("res").classList.remove("show");
-$("rfind").onclick=()=>{$("res").classList.remove("show");go(inParty?"party":"search")};
+$("rfind").onclick=()=>{$("res").classList.remove("show");go(R.code?"party":"search")};
 $("again").onclick=()=>{$("res").classList.remove("show");$("start").click()};
 
 /* ---- 書き出し・読み込み ---- */
