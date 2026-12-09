@@ -851,7 +851,7 @@ body.reduce .sh-art img{animation:none}
   <h2 class="h2">トップ3</h2><ol class="board" id="siTop"></ol>
   <div class="lyrhead"><h2 class="h2">歌詞</h2><button type="button" class="ghost" id="lyrEdit" hidden>歌詞を編集</button></div><div class="slyr" id="siLyr"></div>
   <div class="lyred" id="lyrEd" hidden>
-    <p class="plead">1行が字幕の1行です。行の数は変えずに、文字だけ直してください。保存すると全員に反映されます。</p>
+    <p class="plead">1行が字幕の1行です。行を足したり消したりしてもかまいません（そのときは曲全体のタイミングに合わせて並べ直します）。保存すると全員に反映されます。</p>
     <textarea id="lyrTa" spellcheck="false"></textarea>
     <p class="aerr" id="lyrErr"></p>
     <div class="lyrbtn"><button type="button" class="ghost" id="lyrReset">元の歌詞に戻す</button><button type="button" class="ghost" id="lyrCancel">やめる</button><button type="button" class="play" id="lyrSave">保存して反映</button></div>
@@ -1370,9 +1370,17 @@ function retime(orig,text){const timed=(orig[2]||[]).filter(u=>u[1]!=null);
   const at=x=>{const i=Math.min(N-1,Math.floor(x)),f=Math.min(1,x-i);const u=timed[i];return u[1]+(u[2]-u[1])*f};
   let k=0;const units=chars.map(c=>{if(!c.trim())return[c,null,null];const a=at(k*N/M),b=at(Math.min(N-0.0001,(k+1)*N/M));k++;return[c,+a.toFixed(3),+Math.max(a+0.03,b).toFixed(3)]});
   return[orig[0],text,units]}
+// 行の数が変わったとき：曲全体の発声タイミングに文字数の割合で並べ直す
+function retimeAll(orig,texts){const U=[];orig.forEach(l=>(l[2]||[]).forEach(u=>{if(u[1]!=null)U.push(u)}));
+  if(!U.length){const t0=orig[0][0],t1=orig[orig.length-1][0];return texts.map((x,i)=>[+(t0+(t1-t0)*i/Math.max(1,texts.length-1)).toFixed(3),x,null])}
+  const N=U.length,M=texts.reduce((a,x)=>a+Array.from(x).filter(c=>c.trim()).length,0)||1;
+  const at=x=>{const i=Math.min(N-1,Math.floor(x)),f=Math.min(1,x-i);const u=U[i];return u[1]+(u[2]-u[1])*f};
+  let k=0;return texts.map(x=>{let st=null;const us=Array.from(x).map(c=>{if(!c.trim())return[c,null,null];const a=at(k*N/M),b=at(Math.min(N-0.0001,(k+1)*N/M));k++;if(st==null)st=a;return[c,+a.toFixed(3),+Math.max(a+0.03,b).toFixed(3)]});
+    return[+((st==null?0:st)).toFixed(3),x,us]})}
 function applyLyrics(t,texts){const s=BUILTIN.find(x=>x.title===t);if(!s||!Array.isArray(s.lines))return;
   if(!s._orig)s._orig=s.lines;
-  if(!texts||texts.length!==s._orig.length){s.lines=s._orig;return}
+  if(!Array.isArray(texts)||!texts.length){s.lines=s._orig;return}
+  if(texts.length!==s._orig.length){s.lines=retimeAll(s._orig,texts);return}
   s.lines=s._orig.map((l,i)=>texts[i]===l[1]?l:retime(l,texts[i]))}
 async function pullLyrics(){const r=await sbFetch("karaoke_lyrics?select=title,lines");const seen=new Set();
   (r||[]).forEach(x=>{seen.add(x.title);if(JSON.stringify(LYR[x.title])!==JSON.stringify(x.lines)){LYR[x.title]=x.lines;applyLyrics(x.title,x.lines)}});
@@ -1386,9 +1394,8 @@ async function lyrSend(texts){const s=sel();$("lyrErr").textContent="保存中�
     if(texts)LYR[s.title]=texts;else delete LYR[s.title];applyLyrics(s.title,texts);lyrClose();renderSongInfo()}
   catch(e){$("lyrErr").textContent="通信できませんでした。もう一度試してください"}}
 $("lyrSave").onclick=()=>{const s=sel(),orig=s._orig||s.lines;const texts=$("lyrTa").value.replace(/\r/g,"").replace(/\n+$/,"").split("\n").map(x=>x.trim());
-  if(texts.length!==orig.length){$("lyrErr").textContent="行の数が変わっています（元は "+orig.length+" 行、今は "+texts.length+" 行）。行を足したり消したりせずに直してください";return}
-  if(texts.some(x=>!x)){$("lyrErr").textContent="空の行があります";return}
-  lyrSend(texts.every((x,i)=>x===orig[i][1])?null:texts)};
+  const tx=texts.filter(x=>x);if(!tx.length){$("lyrErr").textContent="歌詞が空です";return}
+  lyrSend(tx.length===orig.length&&tx.every((x,i)=>x===orig[i][1])?null:tx)};
 $("lyrReset").onclick=()=>{if(confirm("この曲の歌詞を、元の歌詞に戻しますか？"))lyrSend(null)};
 
 async function renderPlayers(){const box=$("plList");box.textContent="";box.appendChild(el("p","empty","読み込み中…"));
