@@ -893,7 +893,7 @@ function showLock(){const u=lockedUntil(),d=new Date(u);
     $("lockLeft").textContent=(h?h+":"+String(m).padStart(2,"0"):m)+":"+String(sec).padStart(2,"0")};
   tick();lockTimer=setInterval(tick,1000)}
 // ===== 部屋（友達と歌う）：PeerJS で部屋番号の相手とつなぎ、合図・音程・声をやりとりする
-const R={code:null,host:false,peer:null,hostConn:null,g:new Map(),members:[],song:null,others:new Map(),offset:0,results:[],pick:false,lastSend:-9,micSrc:null,audios:[]};
+const R={code:null,host:false,peer:null,hostConn:null,g:new Map(),members:[],song:null,others:new Map(),offset:0,results:[],pick:false,lastSend:-9,micSrc:null,audios:[],mesh:new Map()};
 const ROOM_PREFIX="berandakyo-k-",ICE={iceServers:[{urls:"stun:stun.l.google.com:19302"},{urls:"stun:global.stun.twilio.com:3478"},
   {urls:"turn:openrelay.metered.ca:80",username:"openrelayproject",credential:"openrelayproject"},{urls:"turn:openrelay.metered.ca:443?transport=tcp",username:"openrelayproject",credential:"openrelayproject"}]};
 let peerLib=null;
@@ -904,6 +904,25 @@ function openPeer(id){return new Promise((res,rej)=>{const p=id?new Peer(id,{con
   p.on("open",()=>{clearTimeout(to);res(p)});p.on("error",e=>{clearTimeout(to);rej(e)})})}
 function whoBadge(){["who","who2"].forEach(id=>{const e=$(id);const on=!!R.code;e.hidden=!on;if(on)e.textContent="部屋 "+R.code})}
 const rerr=t=>{$("rerr").textContent=t;$("rerr2").textContent=""};
+// 遅延を減らす：声は全員が直接つなぐ（ホストを経由しない）。音声は10ms単位で送り、受け側のゆとりの待ち時間を最小にする
+const SDPX=sdp=>sdp.replace(/a=fmtp:(\d+) ([^\r\n]*useinbandfec[^\r\n]*)/g,(x,pt,f)=>"a=fmtp:"+pt+" "+(/minptime=/.test(f)?f.replace(/minptime=\d+/,"minptime=10"):f+";minptime=10")).replace(/(a=rtpmap:\d+ opus\/48000\/2\r\n)/g,"$1a=ptime:10\r\n");
+function lowLatRx(call){const pc=call.peerConnection;if(!pc)return;pc.getReceivers().forEach(r=>{try{if("jitterBufferTarget" in r)r.jitterBufferTarget=0}catch(e){}try{if("playoutDelayHint" in r)r.playoutDelayHint=0}catch(e){}})}
+function meshOf(id){let m=R.mesh.get(id);if(!m){m={conn:null,call:null,src:null};R.mesh.set(id,m)}return m}
+function wireCall(call){const m=meshOf(call.peer);
+  call.on("stream",st=>{lowLatRx(call);if(m.src)try{m.src.disconnect()}catch(e){}m.src=playRemote(st)});
+  call.on("close",()=>{if(m.call===call){try{m.src&&m.src.disconnect()}catch(e){}m.src=null;m.call=null}})}
+function acceptCall(call){if(!R.code||!micStream){try{call.close()}catch(e){}return}const m=meshOf(call.peer);if(m.call&&m.call!==call)try{m.call.close()}catch(e){}
+  m.call=call;call.answer(micStream,{sdpTransform:SDPX});wireCall(call)}
+function wireMeshConn(c){const m=meshOf(c.peer);m.conn=c;c.on("data",d=>{if(d&&d.k==="p"){d.id=c.peer;onPitch(d)}});c.on("close",()=>{if(m.conn===c)m.conn=null})}
+function dropMesh(id){const m=R.mesh.get(id);if(!m)return;try{m.call&&m.call.close()}catch(e){}try{m.conn&&m.conn.close()}catch(e){}try{m.src&&m.src.disconnect()}catch(e){}R.mesh.delete(id)}
+function meshSync(){if(!R.code||!R.peer)return;const me=R.peer.id,ids=new Set(R.members.map(x=>x.id));
+  R.members.forEach(x=>{if(x.id===me)return;const m=meshOf(x.id);
+    if(!m.call&&me<x.id){const c=R.peer.call(x.id,micStream,{sdpTransform:SDPX});m.call=c;wireCall(c)}
+    if(!R.host&&!x.host&&!m.conn&&me<x.id)wireMeshConn(R.peer.connect(x.id,{metadata:{mesh:1},reliable:false}))});
+  [...R.mesh.keys()].forEach(id=>{if(!ids.has(id))dropMesh(id)})}
+function sendPitch(m){m.id=R.peer.id;if(R.host){roomBroadcast(m);return}
+  if(R.hostConn&&R.hostConn.open)try{R.hostConn.send(m)}catch(e){}
+  R.mesh.forEach(x=>{if(x.conn&&x.conn.open)try{x.conn.send(m)}catch(e){}})}
 function roomSend(m){if(!R.code)return;if(R.host){m.id=R.peer.id;roomBroadcast(m)}else if(R.hostConn&&R.hostConn.open)R.hostConn.send(m)}
 function roomBroadcast(m,except){R.g.forEach((g,id)=>{if(id!==except&&g.conn&&g.conn.open)try{g.conn.send(m)}catch(e){}})}
 function playRemote(st){const a=new Audio();a.srcObject=st;a.muted=true;a.play().catch(()=>{});R.audios.push(a);
@@ -912,32 +931,28 @@ function otherOf(id,name,ava){let o=R.others.get(id);if(!o){o={name:name||"友�
   if(ava!==undefined&&ava!==o.ava){o.ava=ava;o.img=null;if(ava&&/^data:image\/jpeg;base64,/.test(ava)){const im=new Image();im.onload=()=>{o.img=im};im.src=ava}}return o}
 const safeAva=a=>typeof a==="string"&&a.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a)?a:null;
 function roomAva(){const a=myAva();if(R.host){hostPushMembers()}else if(R.hostConn&&R.hostConn.open)R.hostConn.send({k:"hello",ava:a})}
-function onPitch(m){const o=otherOf(m.id);o.trail.push({t:m.t,m:m.m,h:m.h});if(o.trail.length>3000)o.trail.splice(0,1000)}
+function onPitch(m){const o=otherOf(m.id),L=o.trail[o.trail.length-1];if(L&&m.t<=L.t&&L.t-m.t<5)return;o.trail.push({t:m.t,m:m.m,h:m.h});if(o.trail.length>3000)o.trail.splice(0,1000)}
 function memList(){return[{id:R.peer.id,name:myName,host:true,ava:myAva()},...[...R.g.entries()].filter(([,g])=>g.conn&&g.conn.open).map(([id,g])=>({id,name:g.name,ava:g.ava||null}))]}
 // --- ホスト ---
 function hostG(id){let g=R.g.get(id);if(!g){g={name:"友達",conn:null,call:null,src:null,dest:null};R.g.set(id,g)}return g}
-function hostPushMembers(){R.members=memList();roomBroadcast({k:"mem",list:R.members});renderParty()}
-function hostWire(){/* 各ゲスト宛ての声 = ホストの声 + 自分以外のゲストの声 */
-  R.g.forEach((g,id)=>{if(!g.dest)return;try{g.dest.__srcs&&g.dest.__srcs.forEach(x=>{try{x.disconnect(g.dest)}catch(e){}})}catch(e){}
-    g.dest.__srcs=[R.micSrc,...[...R.g.entries()].filter(([j,h])=>j!==id&&h.src).map(([,h])=>h.src)].filter(Boolean);g.dest.__srcs.forEach(x=>x.connect(g.dest))})}
+function hostPushMembers(){R.members=memList();roomBroadcast({k:"mem",list:R.members});meshSync();renderParty()}
 async function makeRoom(){
   rerr("");$("rmake").disabled=true;
   try{if(!await ensureMic()){rerr("マイクが使えないので部屋を作れません");return}await ac.resume();await loadPeer();
     let p=null,code=null;
     for(let i=0;i<8&&!p;i++){code=String(Math.floor(Math.random()*10000)).padStart(4,"0");try{p=await openPeer(ROOM_PREFIX+code)}catch(e){if(e.type!=="unavailable-id")throw e}}
     if(!p)throw{type:"full"};
-    Object.assign(R,{code,host:true,peer:p,song:null,results:[]});R.micSrc=ac.createMediaStreamSource(micStream);
+    Object.assign(R,{code,host:true,peer:p,song:null,results:[]});
     p.on("connection",c=>{const g=hostG(c.peer);g.conn=c;g.name=(c.metadata&&String(c.metadata.name||"").slice(0,12))||"友達";otherOf(c.peer,g.name);
       c.on("open",()=>{hostPushMembers();if(R.song)c.send({k:"song",title:R.song});if(R.results.length)c.send({k:"results",list:R.results})});
       c.on("data",d=>hostData(c.peer,d));
       c.on("close",()=>hostDrop(c.peer));c.on("error",()=>hostDrop(c.peer))});
-    p.on("call",call=>{const g=hostG(call.peer);g.call=call;g.dest=ac.createMediaStreamDestination();hostWire();call.answer(g.dest.stream);
-      call.on("stream",st=>{if(g.src)return;g.src=playRemote(st);hostWire()});call.on("close",()=>{})});
+    p.on("call",acceptCall);
     p.on("disconnected",()=>{try{p.reconnect()}catch(e){}});
     hostPushMembers();go("party")}
   catch(e){rerr(e&&e.type==="full"?"空いている部屋番号が見つかりませんでした。もう一度試してください":"部屋を作れませんでした。通信を確認してもう一度試してください")}
   finally{$("rmake").disabled=false}}
-function hostDrop(id){const g=R.g.get(id);if(!g)return;try{g.call&&g.call.close()}catch(e){}try{g.src&&g.src.disconnect()}catch(e){}R.g.delete(id);R.others.delete(id);hostWire();if(R.code)hostPushMembers()}
+function hostDrop(id){const g=R.g.get(id);if(!g)return;R.g.delete(id);R.others.delete(id);dropMesh(id);if(R.code)hostPushMembers()}
 function hostData(id,d){if(!d||typeof d!=="object")return;
   if(d.k==="ping"){const g=R.g.get(id);g&&g.conn.send({k:"pong",c:d.c,h:performance.now()});return}
   if(d.k==="p"){d.id=id;onPitch(d);roomBroadcast(d,id);return}
@@ -957,14 +972,14 @@ async function joinRoom(){
     p.on("disconnected",()=>{try{p.reconnect()}catch(e){}});
     // 時計合わせ：往復の一番速かったやりとりから、ホストとの時計のずれを求める
     R.sync=[];for(let i=0;i<8;i++)setTimeout(()=>{if(conn.open)conn.send({k:"ping",c:performance.now()})},i*180);
-    const call=p.call(ROOM_PREFIX+code,micStream);R.call=call;call.on("stream",st=>{if(!R.hostSrc)R.hostSrc=playRemote(st)});
+    p.on("call",acceptCall);p.on("connection",c=>{if(c.metadata&&c.metadata.mesh)wireMeshConn(c);else try{c.close()}catch(e){}});
     go("party")}
   catch(e){try{R.peer&&!R.code&&R.peer.destroy()}catch(x){}
     rerr(e&&e.type==="peer-unavailable"?"その番号の部屋は見つかりませんでした":"部屋に入れませんでした。通信を確認してもう一度試してください")}
   finally{$("rjoin").disabled=false}}
 function guestData(d){if(!d||typeof d!=="object")return;
   if(d.k==="pong"){const now=performance.now(),rtt=now-d.c;R.sync.push({rtt,off:d.h-(d.c+rtt/2)});R.sync.sort((a,b)=>a.rtt-b.rtt);R.offset=R.sync[0].off;return}
-  if(d.k==="mem"){R.members=(Array.isArray(d.list)?d.list:[]).map(x=>({id:x.id,name:String(x.name||"").slice(0,12),host:!!x.host,ava:safeAva(x.ava)}));R.members.forEach(x=>{if(x.id!==R.peer.id)otherOf(x.id,x.name,x.ava)});renderParty();return}
+  if(d.k==="mem"){R.members=(Array.isArray(d.list)?d.list:[]).map(x=>({id:x.id,name:String(x.name||"").slice(0,12),host:!!x.host,ava:safeAva(x.ava)}));R.members.forEach(x=>{if(x.id!==R.peer.id)otherOf(x.id,x.name,x.ava)});meshSync();renderParty();return}
   if(d.k==="song"){R.song=d.title;const k=songs().findIndex(x=>x.title===d.title);if(k>=0){const s=songs()[k];if(isMedia(s))loadMedia(s).catch(()=>{})}renderParty();return}
   if(d.k==="p"){onPitch(d);return}
   if(d.k==="results"){R.results=d.list;renderParty();return}
@@ -978,10 +993,9 @@ function roomStart(){if(!R.host||!R.song)return;const k=songs().findIndex(x=>x.t
 function addResult(d){R.results=R.results.filter(x=>!(x.id===d.id&&x.title===d.title));R.results.push({id:d.id,name:String(d.name||"").slice(0,12),title:d.title,s:d.s});R.results=R.results.slice(-60);renderParty()}
 function roomResult(title,sc){const m={k:"res",name:myName,title,s:sc};if(R.host){m.id=R.peer.id;addResult(m);roomBroadcast({k:"results",list:R.results})}else if(R.hostConn&&R.hostConn.open)R.hostConn.send(m)}
 function leaveRoom(msg){if(!R.code&&!R.peer)return;
-  try{if(R.host)R.g.forEach(g=>{try{g.conn&&g.conn.close()}catch(e){}try{g.call&&g.call.close()}catch(e){}});else{try{R.call&&R.call.close()}catch(e){}try{R.hostConn&&R.hostConn.close()}catch(e){}}}catch(e){}
+  try{[...R.mesh.keys()].forEach(dropMesh);if(R.host)R.g.forEach(g=>{try{g.conn&&g.conn.close()}catch(e){}});else{try{R.hostConn&&R.hostConn.close()}catch(e){}}}catch(e){}
   R.audios.forEach(a=>{try{a.pause();a.srcObject=null}catch(e){}});
-  try{R.micSrc&&R.micSrc.disconnect()}catch(e){}try{R.hostSrc&&R.hostSrc.disconnect()}catch(e){}
-  const p=R.peer;Object.assign(R,{code:null,host:false,peer:null,hostConn:null,call:null,hostSrc:null,micSrc:null,g:new Map(),members:[],song:null,others:new Map(),results:[],audios:[],pick:false});
+  const p=R.peer;Object.assign(R,{code:null,host:false,peer:null,hostConn:null,g:new Map(),mesh:new Map(),members:[],song:null,others:new Map(),results:[],audios:[],pick:false});
   try{p&&p.destroy()}catch(e){}
   if(mode==="play")finish(false);whoBadge();renderParty();if(msg){$("rerr").textContent=msg}if(view!=="party"&&msg)go("party")}
 function renderParty(){
@@ -1172,7 +1186,7 @@ const cv=$("cv"),cx=cv.getContext("2d");
 
 let vgain=null,micStream=null,fgain=null;const bufs={};
 function getAC(){
-  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.connect(ac.destination);vgain=ac.createGain();vgain.connect(ac.destination);fgain=ac.createGain();fgain.connect(ac.destination);setVol()}
+  if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)({latencyHint:"interactive"});master=ac.createGain();master.connect(ac.destination);vgain=ac.createGain();vgain.connect(ac.destination);fgain=ac.createGain();fgain.connect(ac.destination);setVol()}
   return ac;
 }
 async function loadBuf(url,onp){
@@ -1223,7 +1237,7 @@ async function ensureMic(){
   if(an)return true;
   try{
     getAC();
-    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false}});
+    const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false,autoGainControl:false,channelCount:1,latency:0}});
     micStream=st;an=ac.createAnalyser();an.fftSize=2048;ac.createMediaStreamSource(st).connect(an);
     micBuf=new Float32Array(an.fftSize);
     return true;
@@ -1364,7 +1378,7 @@ function frame(){
   if(t>=0)onsets(t-lag,user!=null);
   if(n&&disp!=null&&t>=0){
     const hit=Math.abs(cents(user,n.midi+key))<50;trail.push({t,m:disp,hit});
-    if(R.code&&t-R.lastSend>=0.06){R.lastSend=t;roomSend({k:"p",t:+t.toFixed(3),m:+disp.toFixed(2),h:hit?1:0})}
+    if(R.code&&t-R.lastSend>=0.04){R.lastSend=t;sendPitch({k:"p",t:+t.toFixed(3),m:+disp.toFixed(2),h:hit?1:0})}
   }
   if(trail.length>3000)trail.splice(0,1000);
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
@@ -1414,13 +1428,13 @@ function draw(t,disp){
     if(b.hit){cx.strokeStyle="#ffffff";cx.lineWidth=4;cx.shadowColor="#ffffff";cx.shadowBlur=14}else{cx.strokeStyle="#8fe3ff66";cx.lineWidth=3;cx.shadowBlur=0}
     cx.beginPath();cx.moveTo(X(a.t),y(a.m));cx.lineTo(X(b.t),y(b.m));cx.stroke()}
   cx.shadowBlur=0;
-  if(R.others&&R.others.size){cx.font="900 12px 'M PLUS Rounded 1c',sans-serif";
+  if(R.others&&R.others.size){cx.font="900 12px 'M PLUS Rounded 1c',sans-serif";const placed=[];
     R.others.forEach(o=>{const tr=o.trail;let last=null;
       for(let i=1;i<tr.length;i++){const a=tr[i-1],b=tr[i];if(X(b.t)<0||b.t-a.t>0.2)continue;
         if(b.h){cx.strokeStyle="#FFE14D";cx.lineWidth=4;cx.shadowColor="#FFD000";cx.shadowBlur=12}else{cx.strokeStyle="#FFE14D80";cx.lineWidth=3;cx.shadowBlur=0}
         cx.beginPath();cx.moveTo(X(a.t),y(a.m));cx.lineTo(X(b.t),y(b.m));cx.stroke();last=b}
       cx.shadowBlur=0;
-      if(last&&t-last.t<0.6){const lx=X(last.t),ly=y(last.m);let tx=lx+8;
+      if(last&&t-last.t<0.6){const lx=X(last.t);let ly=y(last.m);let tx=lx+8;while(placed.some(v=>Math.abs(v-ly)<24))ly-=24;placed.push(ly);
         if(o.img){const r=11,ax=lx+8+r,ay=ly-14;cx.save();cx.beginPath();cx.arc(ax,ay,r,0,7);cx.clip();cx.drawImage(o.img,ax-r,ay-r,2*r,2*r);cx.restore();
           cx.strokeStyle="#FFE14D";cx.lineWidth=2;cx.beginPath();cx.arc(ax,ay,r,0,7);cx.stroke();tx=ax+r+5}
         cx.fillStyle="#FFE14D";cx.fillText(o.name,tx,ly-10)}})}
