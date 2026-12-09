@@ -247,11 +247,11 @@ body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #
   <div class="heroIn">
     <h1>採点カラオケ</h1>
     <p>マイクで歌うと、音程とリズムをその場で採点します。<br>ヘッドホンを用意して、曲を選んでください。</p>
-    <div class="heroActs"><button class="play big" data-go="search">歌う</button><button class="ghost" id="toManage">曲を登録する</button></div>
+    <div class="heroActs"><button class="play big" data-go="search">歌う</button></div>
   </div>
 </section>
 <section class="shelf"><div class="shelfHead"><h2>収録曲</h2><span id="count2" class="num"></span></div><div class="cards" id="cards"></div></section>
-<section class="manage">
+<section class="manage" hidden>
   <h2>曲の管理</h2>
   <details id="ytpanel">
     <summary>YouTube の自分の曲を登録する</summary>
@@ -479,7 +479,6 @@ addEventListener("popstate",()=>go((location.hash||"#home").slice(1),true));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
 $("q").addEventListener("input",renderSearch);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$("results").querySelector(".row2");if(f)f.click()}});
-$("toManage").onclick=()=>document.querySelector(".manage").scrollIntoView({behavior:"smooth"});
 function valid(s){return s&&typeof s.title==="string"&&(typeof s.text==="string"||Array.isArray(s.notes))}
 if(location.protocol.startsWith("http")){
   fetch("songs.json",{cache:"no-store"}).then(r=>r.ok?r.json():[]).then(a=>{repo=(Array.isArray(a)?a:[a]).filter(valid).filter(s=>!mine.some(m=>m.title===s.title));fillSongs()}).catch(()=>{});
