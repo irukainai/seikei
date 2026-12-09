@@ -182,7 +182,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* 画面切り替え */
 .view{display:none}
-body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login,body[data-view=lock] #lock{display:block}
+body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login,body[data-view=lock] #lock,body[data-view=profile] #profile{display:block}
 .back{padding:0 16px;font-size:16px}
 .pick h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:900;letter-spacing:.02em;line-height:1.2}
 /* ホーム */
@@ -511,12 +511,33 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 .bitem .tag{font-size:12px;font-weight:900;padding:4px 10px;border-radius:999px;background:#FFD84D;color:#1A1208}
 .bitem .tag.me{background:#ffffff22;color:var(--ink)}
 .rwait{margin-top:12px}
+
+/* ===== プロフィール ===== */
+.prof{position:relative;border-radius:24px;overflow:hidden;border:1px solid var(--line2);background:linear-gradient(120deg,#2a1a4a,#0f2a44)}
+.prof-bg{position:absolute;inset:0;background-size:cover;background-position:center}
+.prof-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,#07060E10 0%,#07060Ecc 100%)}
+.prof-in{position:relative;display:flex;align-items:center;gap:12px;padding:44px 14px 12px;flex-wrap:wrap}
+.prof.big .prof-in{padding:110px 18px 16px}
+.prof .pn{display:flex;align-items:baseline;gap:4px;min-width:0;flex:1 1 140px}
+.prof .pn small{white-space:nowrap}
+.prof .pn b{font-size:20px;font-weight:900;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 2px 8px #000a}
+.prof .pn small{font-weight:800;color:#ffffffb0}
+.prof-act{display:flex;gap:8px;margin-left:auto}
+.prof-act .ghost{min-height:38px;padding:0 14px;font-size:13px}
+.ava{flex:none;width:56px;height:56px;border-radius:50%;background:var(--gPink) center/cover no-repeat;border:3px solid #fff;box-shadow:0 6px 18px #0008;display:grid;place-items:center;font:900 24px 'M PLUS Rounded 1c',sans-serif;color:#fff;overflow:hidden}
+.prof.big .ava{width:84px;height:84px;font-size:36px}
+.ava.sm{width:44px;height:44px;border-width:2px;font-size:18px}
+label.pbtn{cursor:pointer}
 </style>
 </head>
 <body data-view="home">
 <div class="view" id="home">
 <section class="hub">
-  <div class="ubar"><span><b id="uname"></b> さん</span><button type="button" class="ghost" id="logout">ログアウト</button></div>
+  <div class="prof" id="profCard">
+    <div class="prof-bg" id="profBg"></div>
+    <div class="prof-in"><span class="ava" id="profAva"></span><span class="pn"><b id="uname"></b><small>さん</small></span>
+      <span class="prof-act"><button type="button" class="ghost" data-go="profile">プロフィール</button><button type="button" class="ghost" id="logout">ログアウト</button></span></div>
+  </div>
   <h1 class="hero-logo"><svg class="halo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><radialGradient id="hg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset=".7" stop-color="#ff9a3d" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient></defs><circle class="hglow" cx="511" cy="402" r="300" fill="url(#hg)"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:0.0s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-1.5s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-3.0s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-4.5s"/><circle class="ring2" cx="511" cy="402" r="262"/><circle class="ring2" cx="511" cy="402" r="290"/><circle class="ring3" cx="511" cy="402" r="318"/><circle cx="511" cy="402" r="214" fill="#07060E"/><rect class="wb" x="94" y="394" width="4" height="16" rx="2" style="animation-delay:-0.00s"/><rect class="wb" x="103" y="380" width="4" height="43" rx="2" style="animation-delay:-0.13s"/><rect class="wb" x="112" y="373" width="4" height="58" rx="2" style="animation-delay:-0.26s"/><rect class="wb" x="121" y="364" width="4" height="75" rx="2" style="animation-delay:-0.39s"/><rect class="wb" x="130" y="356" width="4" height="92" rx="2" style="animation-delay:-0.52s"/><rect class="wb" x="139" y="357" width="4" height="91" rx="2" style="animation-delay:-0.65s"/><rect class="wb" x="148" y="343" width="4" height="119" rx="2" style="animation-delay:-0.78s"/><rect class="wb" x="157" y="356" width="4" height="92" rx="2" style="animation-delay:-0.91s"/><rect class="wb" x="166" y="335" width="4" height="134" rx="2" style="animation-delay:-1.04s"/><rect class="wb" x="175" y="361" width="4" height="82" rx="2" style="animation-delay:-0.07s"/><rect class="wb" x="184" y="335" width="4" height="135" rx="2" style="animation-delay:-0.20s"/><rect class="wb" x="193" y="356" width="4" height="92" rx="2" style="animation-delay:-0.33s"/><rect class="wb" x="202" y="342" width="4" height="121" rx="2" style="animation-delay:-0.46s"/><rect class="wb" x="211" y="356" width="4" height="92" rx="2" style="animation-delay:-0.59s"/><rect class="wb" x="220" y="354" width="4" height="95" rx="2" style="animation-delay:-0.72s"/><rect class="wb" x="229" y="363" width="4" height="78" rx="2" style="animation-delay:-0.85s"/><rect class="wb" x="238" y="371" width="4" height="62" rx="2" style="animation-delay:-0.98s"/><rect class="wb" x="247" y="378" width="4" height="49" rx="2" style="animation-delay:-0.01s"/><rect class="wb" x="256" y="390" width="4" height="23" rx="2" style="animation-delay:-0.14s"/><rect class="wb" x="265" y="394" width="4" height="16" rx="2" style="animation-delay:-0.27s"/><rect class="wb" x="274" y="394" width="4" height="16" rx="2" style="animation-delay:-0.40s"/><rect class="wb" x="283" y="394" width="4" height="16" rx="2" style="animation-delay:-0.53s"/><rect class="wb" x="728" y="394" width="4" height="16" rx="2" style="animation-delay:-0.00s"/><rect class="wb" x="737" y="394" width="4" height="16" rx="2" style="animation-delay:-0.13s"/><rect class="wb" x="746" y="394" width="4" height="16" rx="2" style="animation-delay:-0.26s"/><rect class="wb" x="755" y="390" width="4" height="25" rx="2" style="animation-delay:-0.39s"/><rect class="wb" x="764" y="378" width="4" height="48" rx="2" style="animation-delay:-0.52s"/><rect class="wb" x="773" y="373" width="4" height="59" rx="2" style="animation-delay:-0.65s"/><rect class="wb" x="782" y="359" width="4" height="86" rx="2" style="animation-delay:-0.78s"/><rect class="wb" x="791" y="365" width="4" height="74" rx="2" style="animation-delay:-0.91s"/><rect class="wb" x="800" y="345" width="4" height="115" rx="2" style="animation-delay:-1.04s"/><rect class="wb" x="809" y="364" width="4" height="76" rx="2" style="animation-delay:-0.07s"/><rect class="wb" x="818" y="337" width="4" height="131" rx="2" style="animation-delay:-0.20s"/><rect class="wb" x="827" y="355" width="4" height="95" rx="2" style="animation-delay:-0.33s"/><rect class="wb" x="836" y="336" width="4" height="132" rx="2" style="animation-delay:-0.46s"/><rect class="wb" x="845" y="349" width="4" height="107" rx="2" style="animation-delay:-0.59s"/><rect class="wb" x="854" y="342" width="4" height="120" rx="2" style="animation-delay:-0.72s"/><rect class="wb" x="863" y="348" width="4" height="108" rx="2" style="animation-delay:-0.85s"/><rect class="wb" x="872" y="354" width="4" height="96" rx="2" style="animation-delay:-0.98s"/><rect class="wb" x="881" y="355" width="4" height="94" rx="2" style="animation-delay:-0.01s"/><rect class="wb" x="890" y="369" width="4" height="66" rx="2" style="animation-delay:-0.14s"/><rect class="wb" x="899" y="369" width="4" height="65" rx="2" style="animation-delay:-0.27s"/><rect class="wb" x="908" y="385" width="4" height="34" rx="2" style="animation-delay:-0.40s"/><rect class="wb" x="917" y="394" width="4" height="16" rx="2" style="animation-delay:-0.53s"/></svg><img src="logo.png" alt="ベランダ教カラオケ" width="655" height="750"></h1>
   <button type="button" class="tile t-solo" id="solo" data-go="search"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="tx"><b>ひとりで歌う</b><small>曲を選んで、すぐに採点</small></span><span class="ar" aria-hidden="true"></span></button>
   <button type="button" class="tile t-party" data-go="party"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.9 4.5 4.8"/></svg></span><span class="tx"><b>友達と歌う</b><small>順番に歌って、点数で勝負</small></span><span class="ar" aria-hidden="true"></span></button>
@@ -616,6 +637,20 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
     <div class="prow"><button type="button" class="pbtn sub" id="rleave">部屋を出る</button></div>
     <p class="perr" id="rerr2"></p>
   </div>
+</section>
+</div>
+
+<div class="view" id="profile">
+<header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
+<section class="page">
+  <h1 class="ptitle">プロフィール</h1>
+  <div class="prof big"><div class="prof-bg" id="pfBg"></div><div class="prof-in"><span class="ava" id="pfAva"></span><span class="pn"><b id="pfName"></b><small>さん</small></span></div></div>
+  <h2 class="h2">アイコン</h2>
+  <div class="prow"><label class="pbtn">画像を選ぶ<input type="file" accept="image/*" id="upAva" hidden></label><button type="button" class="pbtn sub" id="rmAva">消す</button></div>
+  <h2 class="h2">背景</h2>
+  <div class="prow"><label class="pbtn">画像を選ぶ<input type="file" accept="image/*" id="upBg" hidden></label><button type="button" class="pbtn sub" id="rmBg">消す</button></div>
+  <p class="perr" id="pfErr" role="alert"></p>
+  <p class="plead">画像はこの端末に保存されます。友達と歌う部屋では、メンバー一覧と黄色の音程の横にあなたのアイコンが出ます。</p>
 </section>
 </div>
 
@@ -873,9 +908,12 @@ function roomSend(m){if(!R.code)return;if(R.host){m.id=R.peer.id;roomBroadcast(m
 function roomBroadcast(m,except){R.g.forEach((g,id)=>{if(id!==except&&g.conn&&g.conn.open)try{g.conn.send(m)}catch(e){}})}
 function playRemote(st){const a=new Audio();a.srcObject=st;a.muted=true;a.play().catch(()=>{});R.audios.push(a);
   const src=getAC().createMediaStreamSource(st);src.connect(fgain);return src}
-function otherOf(id,name){let o=R.others.get(id);if(!o){o={name:name||"友達",trail:[]};R.others.set(id,o)}if(name)o.name=name;return o}
+function otherOf(id,name,ava){let o=R.others.get(id);if(!o){o={name:name||"友達",trail:[]};R.others.set(id,o)}if(name)o.name=name;
+  if(ava!==undefined&&ava!==o.ava){o.ava=ava;o.img=null;if(ava&&/^data:image\/jpeg;base64,/.test(ava)){const im=new Image();im.onload=()=>{o.img=im};im.src=ava}}return o}
+const safeAva=a=>typeof a==="string"&&a.length<40000&&/^data:image\/jpeg;base64,[A-Za-z0-9+/=]+$/.test(a)?a:null;
+function roomAva(){const a=myAva();if(R.host){hostPushMembers()}else if(R.hostConn&&R.hostConn.open)R.hostConn.send({k:"hello",ava:a})}
 function onPitch(m){const o=otherOf(m.id);o.trail.push({t:m.t,m:m.m,h:m.h});if(o.trail.length>3000)o.trail.splice(0,1000)}
-function memList(){return[{id:R.peer.id,name:myName,host:true},...[...R.g.entries()].filter(([,g])=>g.conn&&g.conn.open).map(([id,g])=>({id,name:g.name}))]}
+function memList(){return[{id:R.peer.id,name:myName,host:true,ava:myAva()},...[...R.g.entries()].filter(([,g])=>g.conn&&g.conn.open).map(([id,g])=>({id,name:g.name,ava:g.ava||null}))]}
 // --- ホスト ---
 function hostG(id){let g=R.g.get(id);if(!g){g={name:"友達",conn:null,call:null,src:null,dest:null};R.g.set(id,g)}return g}
 function hostPushMembers(){R.members=memList();roomBroadcast({k:"mem",list:R.members});renderParty()}
@@ -903,7 +941,8 @@ function hostDrop(id){const g=R.g.get(id);if(!g)return;try{g.call&&g.call.close(
 function hostData(id,d){if(!d||typeof d!=="object")return;
   if(d.k==="ping"){const g=R.g.get(id);g&&g.conn.send({k:"pong",c:d.c,h:performance.now()});return}
   if(d.k==="p"){d.id=id;onPitch(d);roomBroadcast(d,id);return}
-  if(d.k==="res"){d.id=id;addResult(d);roomBroadcast({k:"results",list:R.results});return}}
+  if(d.k==="res"){d.id=id;addResult(d);roomBroadcast({k:"results",list:R.results});return}
+  if(d.k==="hello"){const g=R.g.get(id);if(g){g.ava=safeAva(d.ava);otherOf(id,g.name,g.ava);hostPushMembers()}return}}
 // --- ゲスト ---
 async function joinRoom(){
   const code=$("rcode").value.replace(/\D/g,"");if(code.length!==4){rerr("4ケタの部屋番号を入れてください");return}
@@ -914,7 +953,7 @@ async function joinRoom(){
       const to=setTimeout(()=>rej({type:"peer-unavailable"}),10000);
       p.on("error",e=>{clearTimeout(to);rej(e)});c.on("open",()=>{clearTimeout(to);res(c)})});
     Object.assign(R,{code,host:false,peer:p,hostConn:conn,song:null,results:[]});
-    conn.on("data",guestData);conn.on("close",()=>leaveRoom("ホストが部屋を閉じました"));
+    conn.on("data",guestData);conn.on("close",()=>leaveRoom("ホストが部屋を閉じました"));conn.send({k:"hello",ava:myAva()});
     p.on("disconnected",()=>{try{p.reconnect()}catch(e){}});
     // 時計合わせ：往復の一番速かったやりとりから、ホストとの時計のずれを求める
     R.sync=[];for(let i=0;i<8;i++)setTimeout(()=>{if(conn.open)conn.send({k:"ping",c:performance.now()})},i*180);
@@ -925,7 +964,7 @@ async function joinRoom(){
   finally{$("rjoin").disabled=false}}
 function guestData(d){if(!d||typeof d!=="object")return;
   if(d.k==="pong"){const now=performance.now(),rtt=now-d.c;R.sync.push({rtt,off:d.h-(d.c+rtt/2)});R.sync.sort((a,b)=>a.rtt-b.rtt);R.offset=R.sync[0].off;return}
-  if(d.k==="mem"){R.members=d.list;d.list.forEach(x=>{if(x.id!==R.peer.id)otherOf(x.id,x.name)});renderParty();return}
+  if(d.k==="mem"){R.members=(Array.isArray(d.list)?d.list:[]).map(x=>({id:x.id,name:String(x.name||"").slice(0,12),host:!!x.host,ava:safeAva(x.ava)}));R.members.forEach(x=>{if(x.id!==R.peer.id)otherOf(x.id,x.name,x.ava)});renderParty();return}
   if(d.k==="song"){R.song=d.title;const k=songs().findIndex(x=>x.title===d.title);if(k>=0){const s=songs()[k];if(isMedia(s))loadMedia(s).catch(()=>{})}renderParty();return}
   if(d.k==="p"){onPitch(d);return}
   if(d.k==="results"){R.results=d.list;renderParty();return}
@@ -950,7 +989,7 @@ function renderParty(){
   $("rcodev").textContent=R.code;$("rrole").textContent=R.host?"部屋番号（友達に伝えてください）":"部屋番号";
   $("rhint").textContent=R.host?"あなたがホストです":"ホストの合図で一斉に始まります";
   const box=$("rmem");box.textContent="";
-  (R.members.length?R.members:[{id:R.peer&&R.peer.id,name:myName,host:R.host}]).forEach(m=>{const li=el("li","bitem");li.appendChild(el("span","rk num",m.host?"H":"・"));
+  (R.members.length?R.members:[{id:R.peer&&R.peer.id,name:myName,host:R.host,ava:myAva()}]).forEach(m=>{const li=el("li","bitem");const av=el("span","ava sm");paintAva(av,m.ava,m.name);li.appendChild(av);
     const d=el("div","rm");d.appendChild(el("b","",m.name));d.appendChild(el("small","",m.host?"ホスト":"メンバー"));li.appendChild(d);
     const me=R.peer&&m.id===R.peer.id;li.appendChild(el("span","tag"+(me?" me":""),me?"あなた":"黄色"));box.appendChild(li)});
   $("rsong").textContent=R.song||"まだ選ばれていません";
@@ -965,8 +1004,32 @@ $("rpick").onclick=()=>{R.pick=true;go("search")};
 $("rgo").onclick=()=>roomStart();
 $("rleave").onclick=()=>leaveRoom("");
 addEventListener("pagehide",()=>{try{R.peer&&R.peer.destroy()}catch(e){}});
+// ===== プロフィール画像（この端末に保存。部屋ではアイコンを友達に送る）
+const profKey=()=>"karaoke-prof:"+(acct?acct.name:"");
+function getProf(){try{return JSON.parse(localStorage.getItem(profKey()))||{}}catch(e){return{}}}
+function setProf(p){try{localStorage.setItem(profKey(),JSON.stringify(p));return true}catch(e){return false}}
+function paintAva(e,src,name){e.style.backgroundImage=src?`url("${src}")`:"";e.textContent=src?"":(name||"?").slice(0,1)}
+function paintProfile(){if(!acct)return;const p=getProf();
+  paintAva($("profAva"),p.ava,acct.name);paintAva($("pfAva"),p.ava,acct.name);$("pfName").textContent=acct.name;
+  ["profBg","pfBg"].forEach(id=>{$(id).style.backgroundImage=p.bg?`url("${p.bg}")`:""})}
+async function toJpeg(file,w,h,q){const url=URL.createObjectURL(file);
+  try{const img=await new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);i.onerror=()=>rej(new Error("img"));i.src=url});
+    const c=document.createElement("canvas");c.width=w;c.height=h;const g=c.getContext("2d");g.fillStyle="#111";g.fillRect(0,0,w,h);
+    const sc=Math.max(w/img.naturalWidth,h/img.naturalHeight),dw=img.naturalWidth*sc,dh=img.naturalHeight*sc;g.drawImage(img,(w-dw)/2,(h-dh)/2,dw,dh);
+    return c.toDataURL("image/jpeg",q)}finally{URL.revokeObjectURL(url)}}
+async function upload(inp,kind){const f=inp.files&&inp.files[0];inp.value="";if(!f)return;$("pfErr").textContent="";
+  if(!/^image\//.test(f.type)&&f.type){$("pfErr").textContent="画像ファイルを選んでください";return}
+  try{const p=getProf();
+    if(kind==="ava"){p.ava=await toJpeg(f,256,256,.86);p.ava96=await toJpeg(f,96,96,.8)}else p.bg=await toJpeg(f,1200,480,.8);
+    if(!setProf(p)){$("pfErr").textContent="保存できませんでした（端末の空き容量が足りません）";return}
+    paintProfile();if(kind==="ava"&&R.code)roomAva()}
+  catch(e){$("pfErr").textContent="この画像は読み込めませんでした。別の画像を選んでください"}}
+$("upAva").onchange=e=>upload(e.target,"ava");$("upBg").onchange=e=>upload(e.target,"bg");
+$("rmAva").onclick=()=>{const p=getProf();delete p.ava;delete p.ava96;setProf(p);paintProfile();if(R.code)roomAva()};
+$("rmBg").onclick=()=>{const p=getProf();delete p.bg;setProf(p);paintProfile()};
+const myAva=()=>getProf().ava96||null;
 function go(v,fromHash){
-  if(!["home","search","sing","party","rank","popular","login","lock"].includes(v))v="home";
+  if(!["home","search","sing","party","rank","popular","login","lock","profile"].includes(v))v="home";
   if(lockedUntil()>Date.now())v="lock";else if(v==="lock")v="login";
   if(v!=="lock"){if(!acct)v="login";else if(v==="login")v="home"}
   clearInterval(lockTimer);if(v==="lock")showLock();
@@ -976,7 +1039,8 @@ function go(v,fromHash){
   view=v;document.body.dataset.view=v;scrollTo(0,0);
   if(v==="search"){renderSearch();setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
-  if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name}
+  if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name;paintProfile()}
+  if(v==="profile")paintProfile();
   if(v==="party")renderParty();if(v!=="search")R.pick=false;if(v==="rank")renderRank();if(v==="popular")renderPop();
   whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
@@ -1356,7 +1420,10 @@ function draw(t,disp){
         if(b.h){cx.strokeStyle="#FFE14D";cx.lineWidth=4;cx.shadowColor="#FFD000";cx.shadowBlur=12}else{cx.strokeStyle="#FFE14D80";cx.lineWidth=3;cx.shadowBlur=0}
         cx.beginPath();cx.moveTo(X(a.t),y(a.m));cx.lineTo(X(b.t),y(b.m));cx.stroke();last=b}
       cx.shadowBlur=0;
-      if(last&&t-last.t<0.6){cx.fillStyle="#FFE14D";cx.fillText(o.name,X(last.t)+8,y(last.m)-10)}})}
+      if(last&&t-last.t<0.6){const lx=X(last.t),ly=y(last.m);let tx=lx+8;
+        if(o.img){const r=11,ax=lx+8+r,ay=ly-14;cx.save();cx.beginPath();cx.arc(ax,ay,r,0,7);cx.clip();cx.drawImage(o.img,ax-r,ay-r,2*r,2*r);cx.restore();
+          cx.strokeStyle="#FFE14D";cx.lineWidth=2;cx.beginPath();cx.arc(ax,ay,r,0,7);cx.stroke();tx=ax+r+5}
+        cx.fillStyle="#FFE14D";cx.fillText(o.name,tx,ly-10)}})}
   if(disp!=null){cx.shadowColor="#3DFFB0";cx.shadowBlur=18;cx.fillStyle="#fff";cx.beginPath();cx.arc(px,y(disp),6.5,0,7);cx.fill();cx.shadowBlur=0;cx.strokeStyle="#3DFFB0";cx.lineWidth=2;cx.beginPath();cx.arc(px,y(disp),10,0,7);cx.stroke()}
 }
 
