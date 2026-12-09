@@ -1043,13 +1043,13 @@ function frame(){
       $("ndl").style.left=(50+Math.max(-50,Math.min(50,e/4)))+"%"}
   }
   if(t>=0)onsets(t-lag,user!=null);
-  if(disp!=null&&t>=0){
+  if(n&&disp!=null&&t>=0){
     trail.push({t,m:disp,hit:n?Math.abs(cents(user,n.midi+key))<50:false});
   }
   if(trail.length>3000)trail.splice(0,1000);
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
   $("live").textContent=stats.voiced?(100*stats.pitch/stats.voiced).toFixed(1)+"%":"—";
-  lyrics(t);draw(t,disp);
+  lyrics(t);draw(t,n?disp:null);
   if(song.media?t>song.dur:(t>song.end+1.5||(song.yt&&ytEnded)))finish(true);
 }
 
