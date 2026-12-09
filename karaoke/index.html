@@ -184,7 +184,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* 画面切り替え */
 .view{display:none}
-body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login,body[data-view=lock] #lock,body[data-view=profile] #profile,body[data-view=pledge] #pledge{display:block}
+body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login,body[data-view=lock] #lock,body[data-view=profile] #profile,body[data-view=pledge] #pledge,body[data-view=players] #players{display:block}
 .back{padding:0 16px;font-size:16px}
 .pick h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:900;letter-spacing:.02em;line-height:1.2}
 /* ホーム */
@@ -602,6 +602,7 @@ body.reduce .sh-art img{animation:none}
 .sh-go::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 #FF3D8B88;animation:gopulse 2.2s ease-out infinite;pointer-events:none}
 .sh-go:active{transform:scale(.97)}
 @keyframes gopulse{0%{box-shadow:0 0 0 0 #FF3D8B77}100%{box-shadow:0 0 0 22px #FF3D8B00}}
+.admin-btn{display:block;margin:18px auto 0;font-size:13px;padding:8px 16px}
 </style>
 </head>
 <body data-view="home">
@@ -620,6 +621,7 @@ body.reduce .sh-art img{animation:none}
     <button type="button" class="tile t-rank" data-go="rank"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0V4zM7 6H4v1.5A3.5 3.5 0 0 0 7.5 11M17 6h3v1.5a3.5 3.5 0 0 1-3.5 3.5M12 14v4M8 21h8M9.5 18h5"/></svg></span><span class="tx"><b>ランキング</b><small>みんなのベスト記録</small></span></button>
     <button type="button" class="tile t-pop" data-go="popular"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21c-4 0-7-2.8-7-6.6 0-3.4 2.6-5.3 3.6-8.4.6 1.8 1.6 2.9 2.8 3.4C11.6 6.3 13 4 15.2 2.5c-.3 3 1.3 5 2.6 6.9 1 1.5 1.2 3 1.2 4.4C19 18.2 16 21 12 21z"/><path d="M12 21c-1.8 0-3-1.3-3-3 0-1.9 1.5-2.6 2-4.3 1.6 1.2 4 2.3 4 4.4 0 1.6-1.3 2.9-3 2.9z"/></svg></span><span class="tx"><b>人気曲TOP15</b><small>よく歌われている曲</small></span></button>
   </div>
+  <button type="button" class="ghost admin-btn" id="adminBtn" data-go="players" hidden>登録プレイヤー</button>
   <div class="study">
     <button type="button" class="study-btn" id="studyBtn">勉強に戻る</button>
     <div class="study-pick" id="studyPick" hidden>
@@ -712,6 +714,15 @@ body.reduce .sh-art img{animation:none}
     <div class="prow"><button type="button" class="pbtn sub" id="rleave">部屋を出る</button></div>
     <p class="perr" id="rerr2"></p>
   </div>
+</section>
+</div>
+
+<div class="view" id="players">
+<header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
+<section class="page">
+  <h1 class="ptitle">登録プレイヤー</h1>
+  <p class="plead" id="plHint">この画面は管理者にだけ見えています。</p>
+  <ol class="board" id="plList"></ol>
 </section>
 </div>
 
@@ -1264,7 +1275,7 @@ function bgmWant(w,target){BG.want=w&&!!acct;const tg=target&&target.media&&targ
 // 自動再生はブラウザに止められるので、最初のタップで始める
 document.addEventListener("pointerdown",()=>{if(BG.want&&BG.on&&!BG.src.length&&!BG.loading){const x=uiCtx();if(x)bgmPlay()}},true);
 function go(v,fromHash){
-  if(!["home","search","sing","party","rank","popular","login","lock","profile","pledge"].includes(v))v="home";
+  if(!["home","search","sing","party","rank","popular","login","lock","profile","pledge","players"].includes(v)||(v==="players"&&!isAdmin()))v="home";
   if(lockedUntil()>Date.now())v="lock";else if(v==="lock")v="login";
   if(v!=="lock"){if(!acct)v="login";else if(!pledged())v="pledge";else if(v==="login"||v==="pledge")v="home"}
   if(v==="pledge")showPledge();
@@ -1276,7 +1287,7 @@ function go(v,fromHash){
   if(v==="search"){renderSearch();if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
   if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name;paintProfile()}
-  if(v==="profile")paintProfile();
+  if(v==="profile")paintProfile();if(v==="players")renderPlayers();$("adminBtn").hidden=!isAdmin();
   if(v==="party")renderParty();if(v!=="search")R.pick=false;if(v==="rank")renderRank();if(v==="popular")renderPop();
   if(v==="sing")bgmWant(mode==="idle"&&!R.code,sel());else bgmWant(["home","search","rank","popular","profile"].includes(v));whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
@@ -1323,6 +1334,17 @@ function renderSongInfo(){const s=sel();if(!s)return;const all=LS("karaoke-rank"
     li.appendChild(el("span","rs num",x.s.toFixed(3)));li.onclick=()=>openUser(x.n);box.appendChild(li)});
   const ly=$("siLyr");ly.textContent="";const L=linesOf(s);if(!L.length)ly.appendChild(el("p","","歌詞はありません。"));L.forEach(t=>ly.appendChild(el("p","",t)))}
 function myRankText(title){const B=bestPerUser(title),i=B.findIndex(x=>x.n===myName);return i<0?"":`この曲のあなたの順位 <b>${i+1}</b>位 / ${B.length}人`}
+const isAdmin=()=>!!acct&&acct.name==="歯学部の王";
+async function renderPlayers(){const box=$("plList");box.textContent="";box.appendChild(el("p","empty","読み込み中…"));
+  let rows;try{rows=await krpc("players",{n:acct.name,k:acct.ak})}catch(e){box.textContent="";box.appendChild(el("p","empty","読み込めませんでした。通信を確かめてください。"));return}
+  box.textContent="";rows=rows||[];$("plHint").textContent="全 "+rows.length+" 人。この画面は管理者にだけ見えています。押すとプロフィールが開きます。";
+  const R=LS("karaoke-rank",[]);
+  rows.forEach((x,i)=>{const n=x.name,li=el("button","bitem rrow");li.type="button";li.appendChild(el("span","rk num",String(i+1)));
+    const m=el("div","rm ruser"),av=el("span","ava sm");const pf=userProf(n);paintAva(av,pf.ava96||pf.ava,n);m.appendChild(av);
+    const tx=el("div","rtx");tx.appendChild(el("b","",n));tx.appendChild(el("small","","登録 "+fmtDate(x.created_at)));
+    const pl=userPlays(n),cnt=Object.values(pl).reduce((a,b)=>a+b,0),fv=favSong(n);tx.appendChild(el("small","rfav",cnt+" 回歌唱"+(fv?"　よく歌う曲："+fv.t:"")));m.appendChild(tx);li.appendChild(m);
+    const my=R.filter(r=>r.n===n);li.appendChild(el("span","rs num",my.length?Math.max(...my.map(r=>r.s)).toFixed(3):"—"));li.onclick=()=>openUser(n);box.appendChild(li)});
+  if(!rows.length)box.appendChild(el("p","empty","まだ誰も登録していません。"))}
 function renderRank(){
   $("myname").value=myName;
   const sel=$("rsel"),cur=sel.value;sel.textContent="";sel.appendChild(new Option("全曲",""));songs().forEach(x=>sel.appendChild(new Option(x.title,x.title)));sel.value=cur;

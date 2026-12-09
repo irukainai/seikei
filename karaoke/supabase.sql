@@ -104,12 +104,17 @@ begin
   on conflict (name, title) do update set cnt = karaoke_plays.cnt + 1, last = greatest(karaoke_plays.last, excluded.last);
 end $$;
 
-create or replace function karaoke_names() returns setof text
-language sql security definer set search_path = public as
-$$ select name from karaoke_accounts order by created_at $$;
+drop function if exists karaoke_names();
+-- 登録プレイヤーの一覧は管理者（歯学部の王）だけが見られる
+create or replace function karaoke_players(n text, k text) returns table(name text, created_at timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return; end if;
+  return query select a.name, a.created_at from karaoke_accounts a order by a.created_at;
+end $$;
 
 revoke all on function karaoke_ok(text, text) from public, anon, authenticated;
-grant execute on function karaoke_names(), karaoke_signup(text, text), karaoke_login(text, text), karaoke_name_taken(text),
+grant execute on function karaoke_players(text, text), karaoke_signup(text, text), karaoke_login(text, text), karaoke_name_taken(text),
   karaoke_add_score(text, text, text, real, bigint), karaoke_del_score(text, text, text, bigint),
   karaoke_set_profile(text, text, text, text, text), karaoke_add_play(text, text, text, bigint)
   to anon, authenticated;
