@@ -768,7 +768,7 @@ body.reduce .sh-art img{animation:none}
 <header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
 <section class="page">
   <h1 class="ptitle">ランキング</h1>
-  <p class="plead">この端末で歌った記録のベスト30です。名前はログイン中の名前で記録されます。</p>
+  <p class="plead">みんなの記録のベスト30です。どの端末から歌っても同じランキングに載ります。名前はログイン中の名前で記録されます。</p>
   <div class="rctl">
     <label class="rfield">あなたの名前<input id="myname" maxlength="12" readonly></label>
     <label class="rfield">曲<select id="rsel"></select></label>
@@ -981,15 +981,65 @@ $("authf").addEventListener("submit",async e=>{e.preventDefault();
   if(signup&&p!==$("apass2").value)return aerr("確認用の合言葉が一致しません");
   $("asub").disabled=true;aerr("確認中…");
   try{const nk="n-"+await h128("berandakyo|name|"+n),ak="a-"+await h128("berandakyo|acct|"+n+"|"+p);
-    if(signup){if(await authGet(nk))return aerr("その名前はもう使われています。別の名前にしてください");await authHit(nk);await authHit(ak)}
-    else{if(!await authGet(ak))return aerr("名前か合言葉がちがいます");authHit(ak).catch(()=>{});authHit(nk).catch(()=>{})}
+    if(signup){if(await krpc("name_taken",{n})||await authGet(nk).catch(()=>false))return aerr("その名前はもう使われています。別の名前にしてください");
+      if(!await krpc("signup",{n,k:ak}))return aerr("その名前はもう使われています。別の名前にしてください");authHit(nk).catch(()=>{})}
+    else{let ok=await krpc("login",{n,k:ak});
+      if(!ok&&!await krpc("name_taken",{n})&&await authGet(ak).catch(()=>false))ok=await krpc("signup",{n,k:ak});
+      if(!ok)return aerr("名前か合言葉がちがいます")}
+    CL.ok=true;
     acct={name:n,nk,ak,ts:Date.now()};SS("karaoke-user",acct);myName=n;SS("karaoke-name",n);
-    $("apass").value=$("apass2").value="";aerr("");try{sessionStorage.removeItem("karaoke-pledged")}catch(e){}go("home")}
+    $("apass").value=$("apass2").value="";aerr("");try{sessionStorage.removeItem("karaoke-pledged")}catch(e){}go("home");cloudMigrate().then(cloudSync).catch(()=>{})}
   catch(x){aerr("通信できませんでした。電波のよい所でもう一度試してください")}
   finally{$("asub").disabled=false}});
-$("logout").onclick=()=>{acct=null;try{localStorage.removeItem("karaoke-user")}catch(e){}setTab(false);$("aname").value="";go("login")};
+$("logout").onclick=()=>{acct=null;CL.ok=false;try{localStorage.removeItem("karaoke-user")}catch(e){}setTab(false);$("aname").value="";go("login")};
 // 長く使っていない名前が消えないよう、ログイン中は週に一度だけ鍵を更新する
 if(acct&&acct.nk&&Date.now()-(acct.ts||0)>7*864e5){Promise.all([authHit(acct.nk),authHit(acct.ak)]).then(()=>{acct.ts=Date.now();SS("karaoke-user",acct)}).catch(()=>{})}
+// ===== クラウド保存（政経と同じ Supabase。表と関数はすべて karaoke_ で始まる）
+const SB_URL="https://ipztkjhosfkccmrdckhz.supabase.co",SB_KEY="sb_publishable_Au5EeIpZ0m7GnoSBgtu3nw_Ag91xSRH";
+async function sbFetch(path,opt={}){const ctl=new AbortController(),tm=setTimeout(()=>ctl.abort(),15000);
+  try{const r=await fetch(SB_URL+"/rest/v1/"+path,{...opt,signal:ctl.signal,headers:{apikey:SB_KEY,"Content-Type":"application/json",...(opt.headers||{})}});
+    const tx=await r.text();if(!r.ok){const e=new Error("http "+r.status);e.status=r.status;e.body=tx;throw e}return tx?JSON.parse(tx):null}
+  finally{clearTimeout(tm)}}
+const krpc=(fn,args)=>sbFetch("rpc/karaoke_"+fn,{method:"POST",body:JSON.stringify(args)});
+const CL={ok:false,busy:null,plays:null,prof:{},full:{}};
+async function cloudLogin(n,ak,legacy){
+  if(await krpc("login",{n,k:ak}))return true;
+  if(legacy&&await krpc("signup",{n,k:ak}))return true;
+  return false}
+// 一度だけ：この端末にある自分の記録とプロフィールを送る
+async function cloudMigrate(){if(!acct)return;const key="karaoke-moved:"+acct.name;if(LS(key,0))return;const n=acct.name,k=acct.ak;
+  const mine=LS("karaoke-rank",[]).filter(x=>x.n===n);
+  const have=await sbFetch("karaoke_scores?select=d,title&name=eq."+encodeURIComponent(n)).catch(()=>[]);const hs=new Set((have||[]).map(x=>x.d+"|"+x.title));
+  for(const x of mine)if(!hs.has(x.d+"|"+x.t))await krpc("add_score",{n,k,t:x.t,s:x.s,dd:x.d}).catch(()=>{});
+  const U=(LS("karaoke-uplays",{})[n])||{},Lz=(LS("karaoke-ulast",{})[n])||{};
+  const hp=await sbFetch("karaoke_plays?select=title&name=eq."+encodeURIComponent(n)).catch(()=>null);const hpt=new Set((hp||[]).map(x=>x.title));
+  if(hp)for(const t in U)if(!hpt.has(t))for(let i=0;i<Math.min(U[t],30);i++)await krpc("add_play",{n,k,t,dd:Lz[t]||0}).catch(()=>{});
+  const p=getProf();if(p.ava||p.bg)await krpc("set_profile",{n,k,a96:p.ava96||null,a:p.ava||null,b:p.bg||null}).catch(()=>{});
+  SS(key,1)}
+async function cloudPull(){
+  const [sc,pl,pf]=await Promise.all([
+    sbFetch("karaoke_scores?select=name,title,score,d&order=score.desc&limit=5000"),
+    sbFetch("karaoke_plays?select=name,title,cnt,last&limit=10000"),
+    sbFetch("karaoke_profiles?select=name,ava96,updated_at&limit=2000")]);
+  SS("karaoke-rank",(sc||[]).map(x=>({n:x.name,s:+x.score,t:x.title,d:+x.d})));
+  const U={},Lz={};(pl||[]).forEach(x=>{(U[x.name]=U[x.name]||{})[x.title]=x.cnt;(Lz[x.name]=Lz[x.name]||{})[x.title]=+x.last});
+  SS("karaoke-uplays",U);SS("karaoke-ulast",Lz);CL.plays=pl||[];
+  CL.prof={};(pf||[]).forEach(x=>{CL.prof[x.name]={ava96:x.ava96,ava:x.ava96,u:x.updated_at}});
+  // 自分の画像は別の端末で入れたものも取り込む
+  if(acct&&CL.prof[acct.name]){const loc=getProf();if(!loc.ava&&!loc.bg||LS("karaoke-profu:"+acct.name,"")!==CL.prof[acct.name].u){
+    const r=await sbFetch("karaoke_profiles?select=ava96,ava,bg,updated_at&name=eq."+encodeURIComponent(acct.name)).catch(()=>null);
+    if(r&&r[0]){const q={};if(r[0].ava){q.ava=r[0].ava;q.ava96=r[0].ava96}if(r[0].bg)q.bg=r[0].bg;
+      try{localStorage.setItem(profKey(),JSON.stringify(q))}catch(e){}SS("karaoke-profu:"+acct.name,r[0].updated_at)}}}
+  else if(acct&&!CL.prof[acct.name]){const loc=getProf();if(loc.ava||loc.bg)cloudProf(loc)}
+}
+async function cloudSync(){if(CL.busy)return CL.busy;
+  CL.busy=(async()=>{try{
+    if(acct&&!CL.ok){const ok=await cloudLogin(acct.name,acct.ak,true);if(!ok)throw new Error("auth");CL.ok=true;await cloudMigrate()}
+    await cloudPull();cloudRepaint()}catch(e){console.warn("cloud",e)}finally{CL.busy=null}})();return CL.busy}
+function cloudRepaint(){if(view==="rank")renderRank();if(view==="popular")renderPop();if(view==="search")renderSearch();
+  if(view==="sing")renderSongInfo();if(view==="home"||view==="profile")paintProfile()}
+const cloudCall=(fn,a)=>{if(!acct)return;krpc(fn,{n:acct.name,k:acct.ak,...a}).catch(e=>console.warn("cloud",fn,e))};
+function cloudProf(p){cloudCall("set_profile",{a96:p.ava96||null,a:p.ava||null,b:p.bg||null})}
 // ===== 勉強に戻る：選んだ時間だけログアウトしてロックする
 const lockedUntil=()=>{try{return +localStorage.getItem("karaoke-lock")||0}catch(e){return 0}};
 let lockTimer=0,studyMin=30;
@@ -1136,7 +1186,7 @@ addEventListener("pagehide",()=>{try{R.peer&&R.peer.destroy()}catch(e){}});
 // ===== プロフィール画像（この端末に保存。部屋ではアイコンを友達に送る）
 const profKey=()=>"karaoke-prof:"+(acct?acct.name:"");
 function getProf(){try{return JSON.parse(localStorage.getItem(profKey()))||{}}catch(e){return{}}}
-function setProf(p){try{localStorage.setItem(profKey(),JSON.stringify(p));return true}catch(e){return false}}
+function setProf(p){cloudProf(p);try{localStorage.setItem(profKey(),JSON.stringify(p));return true}catch(e){return true}}
 function paintAva(e,src,name){e.style.backgroundImage=src?`url("${src}")`:"";e.textContent=src?"":(name||"?").slice(0,1)}
 function paintProfile(){if(!acct)return;const p=getProf();
   paintAva($("profAva"),p.ava,acct.name);paintAva($("pfAva"),p.ava,acct.name);$("pfName").textContent=acct.name;
@@ -1228,14 +1278,15 @@ const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let inParty=false,myName=acct?acct.name:LS("karaoke-name","ゲスト");
 const curName=()=>myName;
 $("solo").addEventListener("click",()=>{inParty=false});
-function addRank(x){const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
+function addRank(x){if(acct&&x.n===acct.name)cloudCall("add_score",{t:x.t,s:x.s,dd:x.d});const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
 const fmtDate=d=>{const t=new Date(d);return`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`};
 // ===== ランキングの人のプロフィール
-const userProf=n=>{try{return JSON.parse(localStorage.getItem("karaoke-prof:"+n))||{}}catch(e){return{}}};
+const userProf=n=>{if(acct&&n===acct.name)return getProf();let p={};try{p=JSON.parse(localStorage.getItem("karaoke-prof:"+n))||{}}catch(e){}return{...p,...(CL.prof[n]||{}),...(CL.full[n]||{})}};
 function userPlays(n){const U=LS("karaoke-uplays",{});const m={...(U[n]||{})};
   if(!Object.keys(m).length)LS("karaoke-rank",[]).filter(x=>x.n===n).forEach(x=>{m[x.t]=(m[x.t]||0)+1});return m}
 function favSong(n){const m=userPlays(n);let b=null;for(const t in m)if(!b||m[t]>b.c)b={t,c:m[t]};return b}
-function openUser(n){const p=userProf(n),m=userPlays(n),fv=favSong(n),R=LS("karaoke-rank",[]).filter(x=>x.n===n);
+function openUser(n){if(!CL.full[n]&&CL.prof[n]&&!(acct&&n===acct.name))sbFetch("karaoke_profiles?select=ava,bg&name=eq."+encodeURIComponent(n)).then(r=>{if(r&&r[0]){CL.full[n]={ava:r[0].ava||CL.prof[n].ava96,bg:r[0].bg};if($("uprof").classList.contains("show")&&$("upName").textContent===n)openUser(n)}}).catch(()=>{});
+  const p=userProf(n),m=userPlays(n),fv=favSong(n),R=LS("karaoke-rank",[]).filter(x=>x.n===n);
   $("uBg").style.backgroundImage=p.bg?`url("${p.bg}")`:"";paintAva($("uAva"),p.ava,n);$("upName").textContent=n;
   $("upBest").textContent=R.length?Math.max(...R.map(x=>x.s)).toFixed(3):"—";
   $("upCount").textContent=Object.values(m).reduce((a,b)=>a+b,0)||"—";
@@ -1298,6 +1349,7 @@ if(location.protocol.startsWith("http")){
 }else $("filewarn").hidden=false;
 fillSongs(0);
 go((location.hash||"#home").slice(1),true);
+cloudSync();setInterval(()=>{if(!document.hidden&&mode==="idle")cloudSync()},60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)cloudSync()});
 
 $("cadd").onclick=()=>{
   try{const s={title:$("ctitle").value.trim()||"マイソング",bpm:+$("cbpm").value||100,text:$("ctext").value};parseText(s.text,s.bpm);
@@ -1464,7 +1516,7 @@ async function startSong(atPerf){
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
   {const pl=LS("karaoke-plays",{});pl[song.title]=(pl[song.title]||0)+1;SS("karaoke-plays",pl)}
-  countPlay(song.title);
+  countPlay(song.title);cloudCall("add_play",{t:song.title,dd:Date.now()});
   {const U=LS("karaoke-uplays",{}),m=U[myName]||(U[myName]={});m[song.title]=(m[song.title]||0)+1;SS("karaoke-uplays",U);const Lz=LS("karaoke-ulast",{}),z=Lz[myName]||(Lz[myName]={});z[song.title]=Date.now();SS("karaoke-ulast",Lz)}
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
@@ -1747,7 +1799,7 @@ function showResult(){setTimeout(()=>sfx("fan"),50);
 }
 let lastRank=null;
 $("rnorank").onclick=()=>{if(!lastRank)return;const b=$("rnorank"),off=!b.classList.contains("on");
-  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);b.textContent="ランキングから外しました（戻す）"}
+  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);if(acct&&lastRank.n===acct.name)cloudCall("del_score",{t:lastRank.t,dd:lastRank.d});b.textContent="ランキングから外しました（戻す）"}
   else{addRank(lastRank);b.textContent="ランキングに載せない"}
   b.classList.toggle("on",off);$("rrank").innerHTML=off?"ランキングには載せていません":myRankText(lastRank.t);renderSongInfo()};
 $("upClose").onclick=()=>$("uprof").classList.remove("show");$("uprof").addEventListener("click",e=>{if(e.target.id==="uprof")$("uprof").classList.remove("show")});
