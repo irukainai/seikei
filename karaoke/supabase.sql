@@ -146,3 +146,26 @@ begin
   return c;
 end $$;
 grant execute on function karaoke_import(jsonb) to anon, authenticated;
+
+-- 人気曲：曲ごとの歌われた回数（全員分）
+create table if not exists karaoke_song_plays (
+  title text primary key,
+  cnt   int not null default 0,
+  updated_at timestamptz default now()
+);
+alter table karaoke_song_plays enable row level security;
+drop policy if exists karaoke_r_song_plays on karaoke_song_plays;
+create policy karaoke_r_song_plays on karaoke_song_plays for select using (true);
+grant select on karaoke_song_plays to anon, authenticated;
+
+create or replace function karaoke_hit(t text) returns int
+language plpgsql security definer set search_path = public as $$
+declare c int;
+begin
+  if length(t) < 1 or length(t) > 200 then return null; end if;
+  insert into karaoke_song_plays(title, cnt) values (t, 1)
+  on conflict (title) do update set cnt = karaoke_song_plays.cnt + 1, updated_at = now()
+  returning cnt into c;
+  return c;
+end $$;
+grant execute on function karaoke_hit(text) to anon, authenticated;

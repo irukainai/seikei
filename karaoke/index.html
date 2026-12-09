@@ -1361,12 +1361,12 @@ $("rsel").addEventListener("change",renderRank);
 // 全員の再生回数（共有カウンター。手元で試すときは数えない）
 const CNT="https://abacus.jasoncameron.dev",CNS="berandakyo-karaoke",LOCALHOST=/^(localhost|127\.|\[::1\])/.test(location.hostname);
 const ckey=t=>{let h=0x811c9dc5;for(const ch of t){h^=ch.codePointAt(0);h=Math.imul(h,0x01000193)>>>0}return "play-"+h.toString(16).padStart(8,"0")};
-function countPlay(t){if(LOCALHOST||!location.protocol.startsWith("http"))return;fetch(CNT+"/hit/"+CNS+"/"+ckey(t)).catch(()=>{})}
+function countPlay(t){if(LOCALHOST||!location.protocol.startsWith("http"))return;krpc("hit",{t}).catch(()=>{})}
 let popSeq=0;
 async function renderPop(){
   const seq=++popSeq,box=$("plist"),list=songs();box.textContent="";box.appendChild(el("p","plead","読み込み中…"));
   let counts,shared=true;
-  try{counts=await Promise.all(list.map(x=>fetch(CNT+"/get/"+CNS+"/"+ckey(x.title)).then(r=>r.status===404?{value:0}:r.ok?r.json():Promise.reject()).then(j=>+j.value||0)))}
+  try{const rows=await sbFetch("karaoke_song_plays?select=title,cnt");const m={};(rows||[]).forEach(r=>{m[r.title]=r.cnt});counts=list.map(x=>m[x.title]||0)}
   catch(e){shared=false;const pl=LS("karaoke-plays",{});counts=list.map(x=>pl[x.title]||0)}
   if(seq!==popSeq)return;
   $("plead").textContent=shared?"みんなが歌った回数の多い順です。押すとすぐ歌えます。":"通信できなかったので、この端末で歌った回数の順に表示しています。";
