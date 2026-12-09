@@ -1560,7 +1560,7 @@ function frame(){
   $("count").textContent=t<0&&!song.yt&&song.spb?Math.ceil(-t/song.spb):"";
   const key=song.key,n=noteAt(t-lag),ref=n||nearest(t);
   let disp=null;
-  if(user!=null&&ref){disp=$("fold").checked?ref.midi+key+cents(user,ref.midi+key)/100:user}
+  if(user!=null){disp=ref&&$("fold").checked?ref.midi+key+cents(user,ref.midi+key)/100:user}
   if(n&&t>=0&&dt>0){
     stats.tot+=dt;n.dur+=dt;
     if(user!=null){const e=cents(user,n.midi+key),tl=song.mode==="rap"?[100,220]:[40,110],s=Math.max(0,Math.min(1,1-(Math.abs(e)-tl[0])/tl[1]));
@@ -1569,14 +1569,14 @@ function frame(){
       $("ndl").style.left=(50+Math.max(-50,Math.min(50,e/4)))+"%"}
   }
   if(t>=0)onsets(t-lag,user!=null);
-  if(n&&disp!=null&&t>=0){
-    const hit=Math.abs(cents(user,n.midi+key))<50;trail.push({t,m:disp,hit});
+  if(disp!=null&&t>=0){
+    const hit=!!n&&Math.abs(cents(user,n.midi+key))<50;trail.push({t,m:disp,hit});
     if(R.code&&t-R.lastSend>=0.04){R.lastSend=t;sendPitch({k:"p",t:+t.toFixed(3),m:+disp.toFixed(2),h:hit?1:0})}
   }
   if(trail.length>3000)trail.splice(0,1000);
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
   $("live").textContent=stats.voiced?(100*stats.pitch/stats.voiced).toFixed(1)+"%":"—";
-  lyrics(t);draw(t,n?disp:null);
+  lyrics(t);draw(t,disp);
   if(song.media?t>song.dur:(t>song.end+1.5||(song.yt&&ytEnded)))finish(true);
 }
 
