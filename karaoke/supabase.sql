@@ -169,3 +169,28 @@ begin
   return c;
 end $$;
 grant execute on function karaoke_hit(text) to anon, authenticated;
+
+-- 歌詞の手直し（管理者だけが書ける。全員に反映される）
+create table if not exists karaoke_lyrics (
+  title text primary key,
+  lines jsonb not null,
+  updated_at timestamptz default now()
+);
+alter table karaoke_lyrics enable row level security;
+drop policy if exists karaoke_r_lyrics on karaoke_lyrics;
+create policy karaoke_r_lyrics on karaoke_lyrics for select using (true);
+grant select on karaoke_lyrics to anon, authenticated;
+
+create or replace function karaoke_set_lyrics(n text, k text, t text, l jsonb) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return false; end if;
+  if l is null or jsonb_typeof(l) <> 'array' then
+    delete from karaoke_lyrics where title = t;
+  else
+    insert into karaoke_lyrics(title, lines, updated_at) values (t, l, now())
+    on conflict (title) do update set lines = excluded.lines, updated_at = now();
+  end if;
+  return true;
+end $$;
+grant execute on function karaoke_set_lyrics(text, text, text, jsonb) to anon, authenticated;
