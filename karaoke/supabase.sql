@@ -113,3 +113,31 @@ grant execute on function karaoke_names(), karaoke_signup(text, text), karaoke_l
   karaoke_add_score(text, text, text, real, bigint), karaoke_del_score(text, text, text, bigint),
   karaoke_set_profile(text, text, text, text, text), karaoke_add_play(text, text, text, bigint)
   to anon, authenticated;
+
+-- 端末に残っていた記録をまとめて取り込む（同じ記録は二重に入らない）
+create or replace function karaoke_import(j jsonb) returns int
+language plpgsql security definer set search_path = public as $$
+declare c int := 0;
+begin
+  if jsonb_array_length(coalesce(j->'scores','[]')) > 3000 then return 0; end if;
+  insert into karaoke_scores(name, title, score, d)
+  select distinct on (x->>'n', x->>'t', (x->>'d')::bigint) x->>'n', x->>'t', (x->>'s')::real, (x->>'d')::bigint
+  from jsonb_array_elements(coalesce(j->'scores','[]')) x
+  where length(x->>'n') between 1 and 12 and length(x->>'t') between 1 and 200
+    and (x->>'s')::real between 0 and 100 and (x->>'d')::bigint > 0
+    and not exists (select 1 from karaoke_scores s where s.name = x->>'n' and s.title = x->>'t' and s.d = (x->>'d')::bigint);
+  get diagnostics c = row_count;
+  insert into karaoke_plays(name, title, cnt, last)
+  select x->>'n', x->>'t', least((x->>'c')::int, 500), coalesce((x->>'l')::bigint, 0)
+  from jsonb_array_elements(coalesce(j->'plays','[]')) x
+  where length(x->>'n') between 1 and 12 and length(x->>'t') between 1 and 200 and (x->>'c')::int > 0
+  on conflict (name, title) do update set cnt = greatest(karaoke_plays.cnt, excluded.cnt), last = greatest(karaoke_plays.last, excluded.last);
+  insert into karaoke_profiles(name, ava96, ava, bg)
+  select x->>'n', x->>'a96', x->>'a', x->>'b'
+  from jsonb_array_elements(coalesce(j->'profiles','[]')) x
+  where length(x->>'n') between 1 and 12
+    and length(coalesce(x->>'a','')) + length(coalesce(x->>'b','')) <= 1500000
+  on conflict (name) do nothing;
+  return c;
+end $$;
+grant execute on function karaoke_import(jsonb) to anon, authenticated;

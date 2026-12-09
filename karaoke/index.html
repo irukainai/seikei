@@ -1002,6 +1002,18 @@ async function sbFetch(path,opt={}){const ctl=new AbortController(),tm=setTimeou
   finally{clearTimeout(tm)}}
 const krpc=(fn,args)=>sbFetch("rpc/karaoke_"+fn,{method:"POST",body:JSON.stringify(args)});
 const CL={ok:false,busy:null,plays:null,prof:{},full:{}};
+// 端末に残っていたデータは、クラウドの内容で上書きする前に控えておき、一度だけ全部送る
+(()=>{try{if(localStorage.getItem("karaoke-imported")||localStorage.getItem("karaoke-backup"))return;
+  const g=k=>{try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}};const prof={};
+  for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(k&&k.startsWith("karaoke-prof:")){const v=g(k);if(v&&(v.ava||v.bg))prof[k.slice(13)]=v}}
+  localStorage.setItem("karaoke-backup",JSON.stringify({rank:g("karaoke-rank")||[],uplays:g("karaoke-uplays")||{},ulast:g("karaoke-ulast")||{},prof}))}
+  catch(e){try{localStorage.setItem("karaoke-backup",JSON.stringify({rank:JSON.parse(localStorage.getItem("karaoke-rank")||"[]"),uplays:{},ulast:{},prof:{}}))}catch(e2){}}})();
+async function cloudImport(){if(LS("karaoke-imported",0))return;const B=LS("karaoke-backup",null);if(!B){SS("karaoke-imported",1);return}
+  const scores=(B.rank||[]).filter(x=>x&&x.n&&x.t&&x.d).map(x=>({n:String(x.n),t:String(x.t),s:+x.s,d:+x.d}));
+  const plays=[];for(const n in B.uplays||{})for(const t in B.uplays[n])plays.push({n,t,c:+B.uplays[n][t]||0,l:+((B.ulast||{})[n]||{})[t]||0});
+  const profiles=Object.entries(B.prof||{}).map(([n,v])=>({n,a96:v.ava96||null,a:v.ava||null,b:v.bg||null}));
+  if(scores.length||plays.length||profiles.length)await krpc("import",{j:{scores,plays,profiles}});
+  SS("karaoke-imported",1)}
 async function cloudLogin(n,ak,legacy){
   if(await krpc("login",{n,k:ak}))return true;
   if(legacy&&await krpc("signup",{n,k:ak}))return true;
@@ -1034,6 +1046,7 @@ async function cloudPull(){
 }
 async function cloudSync(){if(CL.busy)return CL.busy;
   CL.busy=(async()=>{try{
+    await cloudImport();
     if(acct&&!CL.ok){const ok=await cloudLogin(acct.name,acct.ak,true);if(!ok)throw new Error("auth");CL.ok=true;await cloudMigrate()}
     await cloudPull();cloudRepaint()}catch(e){console.warn("cloud",e)}finally{CL.busy=null}})();return CL.busy}
 function cloudRepaint(){if(view==="rank")renderRank();if(view==="popular")renderPop();if(view==="search")renderSearch();
