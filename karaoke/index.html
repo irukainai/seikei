@@ -3,10 +3,10 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>採点カラオケ</title>
+<title>ベランダ教カラオケ</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Outfit:wght@200;300;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=M+PLUS+Rounded+1c:wght@500;700;800;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Outfit:wght@200;300;500;700;800;900&display=swap" rel="stylesheet">
 <style>
 /* VOICE: 夜の花火を見上げる、静かで上質なカラオケ
    IDEA: 映画館のスクリーン。映像の上に音程バーと歌詞が浮かぶ
@@ -15,6 +15,7 @@
    LAYOUT: 細いトップバー、スクリーン、計器の帯、曲の管理は最下部に畳む */
 :root{color-scheme:dark;--bg:#0c0a17;--bg2:#141126;--line:#ffffff14;--ink:#f4f1fb;--dim:#9c95b8;--pink:#ff6fae;--ice:#8fe3ff;--violet:#a98bff}
 *{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:15px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;
   background:radial-gradient(1200px 600px at 70% -10%,#2a1f55 0%,transparent 60%),radial-gradient(900px 500px at 10% 0%,#3a1640 0%,transparent 55%),var(--bg)}
@@ -174,7 +175,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* 画面切り替え */
 .view{display:none}
-body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing{display:block}
+body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular{display:block}
 .back{padding:0 16px;font-size:16px}
 .pick h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:900;letter-spacing:.02em;line-height:1.2}
 /* ホーム */
@@ -237,20 +238,173 @@ body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #
   .hud>div{border-left:0;padding:10px 4px;border-top:1px solid var(--line)}
 }
 @media(prefers-reduced-motion:reduce){.needle i{transition:none}}
+/* ===== ポップテーマ（太字・太い線・ずらし影） ===== */
+:root{color-scheme:light;--bg:#FFF5E1;--bg2:#fff;--line:#1E1B2E;--ink:#1E1B2E;--dim:#5F587A;--pink:#FF4F9A;--ice:#1FB2F0;--violet:#8A5CF6;--yellow:#FFD23F;--green:#2BD68B;--sh:5px 5px 0 #1E1B2E}
+html{background:var(--bg)}
+body{font-family:"M PLUS Rounded 1c","Zen Kaku Gothic New",system-ui,sans-serif;font-weight:700;color:var(--ink);
+  background:radial-gradient(#1E1B2E16 1.6px,transparent 1.8px) 0 0/24px 24px,var(--bg)}
+.num{font-family:Outfit,system-ui,sans-serif;font-weight:800}
+:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.top{padding:16px max(4vw,16px)}
+.ghost{background:#fff;border:3px solid var(--ink);box-shadow:3px 3px 0 var(--ink);font-weight:800;transition:transform .1s,box-shadow .1s}
+.ghost:hover{background:#fff;transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--ink)}
+.ghost:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--ink)}
+.ghost[aria-expanded=true]{background:var(--yellow)}
+.play{background:var(--pink);color:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);font-weight:900;transition:transform .1s,box-shadow .1s}
+.play:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.play:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.play.on{background:#fff;color:var(--ink);border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)}
+.pick h1{font-weight:900}
+.who{display:inline-flex;align-items:center;min-height:40px;padding:0 16px;border:3px solid var(--ink);border-radius:999px;background:var(--yellow);font-weight:900;white-space:nowrap}
+.who[hidden]{display:none}
+/* 調整パネル */
+.panel .in{background:#fff;border:3px solid var(--ink);box-shadow:var(--sh);backdrop-filter:none}
+.ctl{color:var(--dim);font-weight:700}.ctl b{font-weight:900}
+input[type=range]::-webkit-slider-runnable-track{height:6px;background:#1E1B2E22}
+input[type=range]::-moz-range-track{height:6px;background:#1E1B2E22}
+input[type=range]::-webkit-slider-thumb{width:22px;height:22px;margin-top:-8px;background:var(--pink);border:3px solid var(--ink);box-shadow:none}
+input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--pink);border:3px solid var(--ink)}
+.step input{background:#fff;border:3px solid var(--ink);font-weight:800}
+.chk{font-weight:800}
+/* スクリーン（暗いまま、太枠で囲む） */
+.screen{border:3.5px solid var(--ink);box-shadow:7px 7px 0 var(--ink)}
+.lyr .now.plain{color:#fff}
+/* 計器 */
+.hud>div{border-left:3px solid var(--ink)}
+.hud small{color:var(--dim);font-weight:800}
+.hud b{font:800 clamp(22px,2.4vw,30px)/1.25 Outfit,"M PLUS Rounded 1c",sans-serif}
+.needle{height:6px;border:2px solid var(--ink);background:linear-gradient(90deg,#FF7A7A,#fff 30%,var(--green) 50%,#fff 70%,#FF7A7A)}
+.needle i{top:-7px;width:5px;height:16px;background:var(--ink)}
+.bar{height:8px;border:2px solid var(--ink);background:#fff}.bar i{background:var(--green)}
+@media(max-width:760px){.hud>div{border-top:3px solid var(--ink)}}
+/* 検索 */
+.sbox h1{font-weight:900;text-shadow:4px 4px 0 var(--yellow)}
+.sfield input{background:#fff;border:3.5px solid var(--ink);box-shadow:var(--sh);font-weight:800;color:var(--ink)}
+.sfield input:focus{border-color:var(--ink);box-shadow:5px 5px 0 var(--pink)}
+.sicon{border:3px solid var(--ink)}.sicon::after{background:var(--ink);height:3px}
+.shint{color:var(--dim);font-weight:700}
+.results{gap:14px}
+.row2{background:#fff;border:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s}
+.row2:hover,.row2:focus-visible{background:#fff;transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.row2 .thumb{border:2.5px solid var(--ink)}
+.row2 .t{font-weight:900}.row2 .l{color:var(--dim);font-weight:700}
+.row2 mark{color:var(--pink);font-weight:900}
+.row2 .go{color:var(--dim);font-weight:800}
+.thumb{background-color:#2a2440}
+.thumb b{background:var(--ink);font-weight:800}
+.thumb i{background:var(--yellow);color:var(--ink);border:2px solid var(--ink);font-weight:900}
+.empty{color:var(--dim);font-weight:700}
+/* ホーム */
+.hub{max-width:760px;margin:0 auto;padding:clamp(28px,6vh,64px) 20px 64px;display:grid;gap:20px}
+.logo{margin:0;font-size:clamp(40px,8.5vw,76px);font-weight:900;line-height:1.08;letter-spacing:.01em;text-shadow:4px 4px 0 var(--yellow)}
+.logo span{color:var(--pink);display:inline-block}
+.lead{margin:-6px 0 8px;color:var(--dim);font-size:16px;font-weight:700}
+.tile{all:unset;box-sizing:border-box;position:relative;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;justify-content:center;gap:6px;
+  min-height:150px;padding:26px 30px;border:3.5px solid var(--ink);border-radius:28px;box-shadow:7px 7px 0 var(--ink);transition:transform .12s,box-shadow .12s}
+.tile::after{content:"";position:absolute;right:-36px;bottom:-56px;width:170px;height:170px;border-radius:50%;border:16px solid currentColor;opacity:.16}
+.tile::before{content:"";position:absolute;right:28px;top:50%;width:18px;height:18px;border-top:5px solid currentColor;border-right:5px solid currentColor;transform:translateY(-50%) rotate(45deg)}
+.tile:hover{transform:translate(-2px,-2px);box-shadow:9px 9px 0 var(--ink)}
+.tile:active{transform:translate(4px,4px);box-shadow:3px 3px 0 var(--ink)}
+.tile:focus-visible{outline:4px solid var(--ice);outline-offset:4px}
+.tile b{font-size:clamp(30px,6.2vw,50px);font-weight:900;line-height:1.1;position:relative}
+.tile small{font-size:clamp(13px,2vw,16px);font-weight:800;opacity:.9;position:relative}
+.t-solo{background:var(--pink);color:#fff}
+.t-party{background:var(--yellow);color:var(--ink)}
+.tiles2{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.tiles2 .tile{min-height:128px;padding:20px 22px;border-radius:24px}
+.tiles2 .tile b{font-size:clamp(21px,4.4vw,32px)}
+.tiles2 .tile::before{display:none}
+.tiles2 .tile::after{width:120px;height:120px;right:-30px;bottom:-46px;border-width:12px}
+.t-rank{background:var(--ice);color:var(--ink)}
+.t-pop{background:var(--green);color:var(--ink)}
+@media(max-width:460px){.tiles2{gap:14px}.tiles2 .tile{padding:16px}}
+/* サブページ */
+.page{max-width:780px;margin:0 auto;padding:4px 20px 64px}
+.ptitle{font-size:clamp(34px,6.5vw,54px);font-weight:900;margin:4px 0 6px;text-shadow:4px 4px 0 var(--yellow)}
+.plead{color:var(--dim);margin:0 0 18px;font-weight:700}
+.h2{font-size:20px;font-weight:900;margin:30px 0 12px}
+.pbtn{all:unset;box-sizing:border-box;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;min-height:52px;padding:0 26px;border:3px solid var(--ink);border-radius:999px;
+  background:var(--pink);color:#fff;font-weight:900;font-size:17px;box-shadow:4px 4px 0 var(--ink);transition:transform .1s,box-shadow .1s;white-space:nowrap}
+.pbtn:hover{transform:translate(-1px,-1px);box-shadow:5px 5px 0 var(--ink)}
+.pbtn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.pbtn:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.pbtn.sub{background:#fff;color:var(--ink)}
+.pbtn.small{min-height:44px;padding:0 16px;font-size:14px}
+.prow{display:flex;gap:12px;flex-wrap:wrap;margin-top:18px}
+.perr{color:#E0245E;font-weight:800;min-height:1.4em}
+.pnames{display:grid;gap:12px}
+.pname{display:flex;gap:10px;align-items:center}
+.pname input,.rfield input,.rfield select{flex:1;min-height:52px;border:3px solid var(--ink);border-radius:14px;padding:0 16px;font-size:18px;font-weight:800;background:#fff;color:var(--ink)}
+.turn{border:3.5px solid var(--ink);border-radius:26px;background:var(--yellow);box-shadow:7px 7px 0 var(--ink);padding:22px 26px;display:grid;gap:4px;justify-items:start}
+.turn small{font-weight:800;font-size:14px}
+.turn b{font-size:clamp(30px,6vw,46px);font-weight:900;line-height:1.2;margin-bottom:10px;overflow-wrap:anywhere}
+.board,.rlist,.plist{list-style:none;padding:0;margin:0;display:grid;gap:12px}
+.bitem,.pitem{all:unset;box-sizing:border-box;display:grid;grid-template-columns:52px minmax(0,1fr) auto;gap:14px;align-items:center;padding:12px 18px 12px 12px;
+  background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:4px 4px 0 var(--ink)}
+.pitem{grid-template-columns:52px 112px minmax(0,1fr);cursor:pointer;transition:transform .1s,box-shadow .1s}
+.pitem:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
+.pitem:focus-visible{outline:3px solid var(--ice);outline-offset:3px}
+.pitem .thumb{border:2.5px solid var(--ink);border-radius:10px;font-size:22px}
+.pitem .thumb b{font-size:11px;left:5px;bottom:5px}.pitem .thumb i{font-size:10px;top:5px;right:5px;padding:0 5px}
+.rk{width:44px;height:44px;display:grid;place-items:center;border:3px solid var(--ink);border-radius:50%;background:#fff;font-size:20px}
+.top1 .rk,.first .rk{background:var(--yellow)}.top2 .rk{background:#E3E7F1}.top3 .rk{background:#FFC59A}
+.bitem.first{background:#FFF0F6}
+.rm{display:grid;gap:2px;min-width:0}
+.rm b{font-size:19px;font-weight:900;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rm small{font-size:13px;color:var(--dim);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rs{font-size:clamp(20px,3.6vw,28px)}
+.plog{display:grid;gap:8px}
+.lrow{display:grid;grid-template-columns:minmax(0,auto) minmax(0,1fr) auto;gap:12px;align-items:center;padding:10px 14px;border:2.5px solid var(--ink);border-radius:14px;background:#fff}
+.lrow b,.lrow span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.lrow span:nth-child(2){color:var(--dim)}
+.rctl{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:20px}
+.rfield{display:grid;gap:6px;font-weight:800;font-size:14px}
+@media(max-width:560px){.rctl{grid-template-columns:1fr}.pitem{grid-template-columns:44px 88px minmax(0,1fr);padding:10px}.rk{width:38px;height:38px;font-size:17px}.bitem{padding:10px 14px 10px 10px;grid-template-columns:44px minmax(0,1fr) auto}}
+/* 結果 */
+#res{background:#1E1B2E99;backdrop-filter:blur(4px)}
+.card{background:#fff;border:3.5px solid var(--ink);box-shadow:9px 9px 0 var(--ink)}
+.card::before{display:none}
+.rhead{color:var(--dim);font-weight:800}
+.rtag{color:var(--ink);font-weight:900}
+.rtag::before{background:var(--pink);box-shadow:none;border:2px solid var(--ink)}
+#rwho{display:inline-block;padding:2px 12px;margin-bottom:6px;border:2.5px solid var(--ink);border-radius:999px;background:var(--yellow);font-weight:900;font-size:14px}
+#rkey{color:var(--dim);font-weight:700}
+.score{font:800 clamp(64px,10.5vw,100px)/1 Outfit,sans-serif;background:none;-webkit-text-fill-color:var(--ink);color:var(--ink);text-shadow:5px 5px 0 var(--pink)}
+.score span{font-weight:800}
+.score small{font:900 20px "M PLUS Rounded 1c",sans-serif;text-shadow:none}
+.rbonus{color:var(--dim);font-weight:800}.rbonus b{color:#D23A7E;font-weight:800}
+.msg{font-weight:900;font-size:17px}
+.rhist>div{background:var(--bg);border:2.5px solid var(--ink)}
+.rhist dt{color:var(--dim);font-weight:800}
+.rhist dd{font-weight:800}
+.rhist dd.up{color:#D23A7E}
+#radar .grid{stroke:#1E1B2E26;stroke-width:1.5}
+#radar .grid.o{stroke:#1E1B2E;stroke-width:2.5}
+#radar .ax{stroke:#1E1B2E22;stroke-width:1.5}
+#radar .avg{fill:#1FB2F01f;stroke:var(--ice);stroke-width:2.5}
+#radar .me{fill:#FF4F9A55;stroke:var(--pink);stroke-width:3.5;filter:none}
+#radar .lb{fill:var(--ink);font:800 12px "M PLUS Rounded 1c",sans-serif}
+#radar .vl{fill:var(--ink);font:800 17px Outfit,sans-serif}
+.rleg{color:var(--dim);font-weight:800}
+.report{background:var(--bg);border:2.5px solid var(--ink)}
+.report h3{font-weight:900}
+#rrep{color:var(--ink);font-weight:700}
+.rfacts span{background:#fff;border:2px solid var(--ink);color:var(--dim);font-weight:700}
+.rfacts b{font-weight:900}
+
 </style>
 </head>
 <body data-view="home">
 <div class="view" id="home">
-<header class="top"><div class="brand"><i></i>採点カラオケ</div></header>
-<section class="hero" id="hero">
-  <div class="heroBg" id="heroBg" aria-hidden="true"></div>
-  <div class="heroIn">
-    <h1>採点カラオケ</h1>
-    <p>マイクで歌うと、音程とリズムをその場で採点します。<br>ヘッドホンを用意して、曲を選んでください。</p>
-    <div class="heroActs"><button class="play big" data-go="search">歌う</button></div>
+<section class="hub">
+  <h1 class="logo">ベランダ教<span>カラオケ</span></h1>
+  <p class="lead">マイクで歌うと、音程とリズムをその場で採点します。</p>
+  <button type="button" class="tile t-solo" id="solo" data-go="search"><b>ひとりで歌う</b><small>曲を選んで、すぐに採点</small></button>
+  <button type="button" class="tile t-party" data-go="party"><b>友達と歌う</b><small>順番に歌って、点数で勝負</small></button>
+  <div class="tiles2">
+    <button type="button" class="tile t-rank" data-go="rank"><b>ランキング</b><small>みんなのベスト記録</small></button>
+    <button type="button" class="tile t-pop" data-go="popular"><b>人気曲TOP15</b><small>よく歌われている曲</small></button>
   </div>
 </section>
-<section class="shelf"><div class="shelfHead"><h2>収録曲</h2><span id="count2" class="num"></span></div><div class="cards" id="cards"></div></section>
 <section class="manage" hidden>
   <h2>曲の管理</h2>
   <details id="ytpanel">
@@ -301,7 +455,7 @@ body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #
 </div>
 
 <div class="view" id="search">
-<header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
+<header class="top"><button class="ghost back" data-go="home">← ホーム</button><span class="who" id="who2" hidden></span></header>
 <section class="sbox">
   <h1>曲を探す</h1>
   <label class="sfield"><span class="sicon" aria-hidden="true"></span><input id="q" type="search" placeholder="曲名・歌詞で検索" autocomplete="off" aria-label="曲名・歌詞で検索"></label>
@@ -310,10 +464,54 @@ body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #
 </section>
 </div>
 
+<div class="view" id="party">
+<header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
+<section class="page">
+  <h1 class="ptitle">友達と歌う</h1>
+  <div id="psetup">
+    <p class="plead">歌う人の名前を入れてください（2〜8人）。順番に1曲ずつ歌って、合計点で勝負します。</p>
+    <div id="pnames" class="pnames"></div>
+    <div class="prow"><button type="button" class="pbtn sub" id="padd">人を追加</button><button type="button" class="pbtn" id="pstart">はじめる</button></div>
+    <p class="perr" id="perr"></p>
+  </div>
+  <div id="pgame" hidden>
+    <div class="turn"><small>つぎに歌う人</small><b id="pturn"></b><button type="button" class="pbtn" id="ppick">曲を選ぶ</button></div>
+    <h2 class="h2">スコアボード</h2>
+    <ol class="board" id="pboard"></ol>
+    <h2 class="h2">これまでの記録</h2>
+    <div class="plog" id="plog"></div>
+    <div class="prow"><button type="button" class="pbtn sub" id="pend">勝負を終える</button></div>
+  </div>
+</section>
+</div>
+
+<div class="view" id="rank">
+<header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
+<section class="page">
+  <h1 class="ptitle">ランキング</h1>
+  <p class="plead">この端末で歌った記録のベスト30です。</p>
+  <div class="rctl">
+    <label class="rfield">あなたの名前<input id="myname" maxlength="12" autocomplete="nickname"></label>
+    <label class="rfield">曲<select id="rsel"></select></label>
+  </div>
+  <div class="rlist" id="rlist"></div>
+</section>
+</div>
+
+<div class="view" id="popular">
+<header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
+<section class="page">
+  <h1 class="ptitle">人気曲TOP15</h1>
+  <p class="plead">この端末でよく歌われている順です。押すとすぐ歌えます。</p>
+  <div class="plist" id="plist"></div>
+</section>
+</div>
+
 <div class="view" id="sing">
 <header class="top">
   <button class="ghost back" data-go="search" aria-label="曲を探す">←</button>
   <div class="pick"><select id="song" aria-label="曲" hidden></select><h1 id="stitle"></h1></div>
+  <span class="who" id="who" hidden></span>
   <button class="ghost" id="tune" aria-expanded="false" aria-controls="panel">調整</button>
   <button class="play" id="start">歌う</button>
 </header>
@@ -348,7 +546,7 @@ body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #
   <div class="rhead"><span class="rtag">RESULT</span><span id="rdate"></span></div>
   <div class="rgrid">
     <div class="rleft">
-      <h2 id="rttl"></h2><div id="rkey"></div>
+      <div id="rwho"></div><h2 id="rttl"></h2><div id="rkey"></div>
       <div class="score" id="rscore" aria-live="polite">0<small>点</small></div>
       <div class="rbonus" id="rbonus">テクニックボーナス <b id="rbval">+0.000</b></div>
       <div class="msg" id="rmsg"></div>
@@ -437,13 +635,7 @@ function thumb(s){const t=el("div","thumb"),u=posterOf(s);if(u)t.style.backgroun
   const d=durOf(s);if(d)t.appendChild(el("b","",fmt(d)));if(s.mode==="rap")t.appendChild(el("i","","RAP"));return t}
 function bestTxt(s){return best[s.title]!=null?best[s.title].toFixed(2):null}
 function openSong(k){$("song").value=k;go("sing")}
-function renderHome(){
-  const box=$("cards");box.textContent="";const list=songs();$("count2").textContent=list.length+" 曲";
-  list.forEach((s,k)=>{const c=el("button","scard");c.type="button";c.appendChild(thumb(s));const m=el("div","meta");m.appendChild(el("div","t",s.title));
-    const sub=el("div","s");const b=bestTxt(s);if(b){sub.append("ベスト ");sub.appendChild(el("span","num",b));sub.append(" 点")}else sub.textContent=s.mode==="rap"?"ラップ":"まだ歌っていません";
-    m.appendChild(sub);c.appendChild(m);c.onclick=()=>openSong(k);box.appendChild(c)});
-  const bg=$("heroBg");bg.textContent="";list.map(posterOf).filter(Boolean).slice(0,3).forEach(u=>{const d=el("div");d.style.backgroundImage=`url("${encodeURI(u)}")`;bg.appendChild(d)});
-}
+function renderHome(){}
 function markText(txt,q){const f=document.createDocumentFragment();const n=norm(txt);
   // 正規化前後で長さが変わる文字があるので、1文字ずつ対応をとる
   const map=[];let acc="";for(let i=0;i<txt.length;i++){const c=norm(txt[i]);for(let j=0;j<c.length;j++)map.push(i);acc+=c}
@@ -463,20 +655,71 @@ function renderSearch(){
   if(!n){const e=el("p","empty","「"+$("q").value+"」に合う曲はありません。");box.appendChild(e)}
 }
 function go(v,fromHash){
-  if(v!=="home"&&v!=="search"&&v!=="sing")v="home";
+  if(!["home","search","sing","party","rank","popular"].includes(v))v="home";
   if(v!=="sing"&&mode!=="idle")finish(false);
   if(v!=="sing"&&player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
   $("res").classList.remove("show");
   view=v;document.body.dataset.view=v;scrollTo(0,0);
   if(v==="search"){renderSearch();setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
-  if(v==="home")renderHome();
+  if(v==="home"){renderHome();inParty=false}
+  if(v==="party")renderParty();if(v==="rank")renderRank();if(v==="popular")renderPop();
+  whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
 }
 addEventListener("hashchange",()=>go((location.hash||"#home").slice(1),true));
 addEventListener("keydown",e=>{if(e.key==="Escape"&&$("res").classList.contains("show"))$("res").classList.remove("show")});
 addEventListener("popstate",()=>go((location.hash||"#home").slice(1),true));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
+/* ---- 友達と歌う・ランキング・人気曲 ---- */
+const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
+const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
+let P=LS("karaoke-party",{players:[],turn:0,log:[]}),inParty=false,myName=LS("karaoke-name","ゲスト");
+const curName=()=>inParty&&P.players.length?P.players[P.turn%P.players.length]:myName;
+function whoBadge(){["who","who2"].forEach(id=>{const e=$(id);e.hidden=!inParty;if(inParty)e.textContent=curName()+" さんの番"})}
+$("solo").addEventListener("click",()=>{inParty=false});
+function addName(v){const row=el("div","pname"),inp=el("input");inp.maxLength=12;inp.placeholder=($("pnames").children.length+1)+"人目の名前";inp.value=v||"";inp.setAttribute("aria-label",inp.placeholder);
+  const x=el("button","pbtn sub small","削除");x.type="button";x.onclick=()=>{if($("pnames").children.length>2)row.remove()};row.append(inp,x);$("pnames").appendChild(row);return inp}
+$("padd").onclick=()=>{if($("pnames").children.length<8)addName("").focus()};
+$("pstart").onclick=()=>{const ns=[...$("pnames").querySelectorAll("input")].map(i=>i.value.trim()).filter(Boolean);
+  if(ns.length<2){$("perr").textContent="2人以上の名前を入れてください";return}
+  if(new Set(ns).size!==ns.length){$("perr").textContent="同じ名前があります";return}
+  $("perr").textContent="";P={players:ns,turn:0,log:[]};SS("karaoke-party",P);renderParty()};
+$("ppick").onclick=()=>{inParty=true;go("search")};
+$("pend").onclick=()=>{P={players:[],turn:0,log:[]};SS("karaoke-party",P);inParty=false;$("pnames").textContent="";renderParty()};
+function renderParty(){
+  const on=P.players.length>=2;$("psetup").hidden=on;$("pgame").hidden=!on;
+  if(!on){if(!$("pnames").children.length){addName("");addName("")}return}
+  $("pturn").textContent=P.players[P.turn%P.players.length]+" さん";
+  const st=P.players.map(n=>{const L=P.log.filter(x=>x.n===n);return{n,tot:L.reduce((a,x)=>a+x.s,0),cnt:L.length,best:L.length?Math.max(...L.map(x=>x.s)):0}}).sort((a,b)=>b.tot-a.tot);
+  const box=$("pboard");box.textContent="";
+  st.forEach((x,i)=>{const li=el("li","bitem"+(i===0&&x.cnt?" first":""));li.appendChild(el("span","rk num",String(i+1)));
+    const m=el("div","rm");m.appendChild(el("b","",x.n));m.appendChild(el("small","",x.cnt?`${x.cnt}曲　平均 ${(x.tot/x.cnt).toFixed(1)}点　最高 ${x.best.toFixed(1)}点`:"まだ歌っていません"));li.appendChild(m);
+    li.appendChild(el("span","rs num",x.tot.toFixed(1)));box.appendChild(li)});
+  const lg=$("plog");lg.textContent="";
+  if(!P.log.length)lg.appendChild(el("p","empty","まだ誰も歌っていません。"));
+  P.log.slice().reverse().slice(0,12).forEach(x=>{const r=el("div","lrow");r.append(el("b","",x.n),el("span","",x.t),el("span","num",x.s.toFixed(3)+" 点"));lg.appendChild(r)});
+}
+function addRank(x){const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
+const fmtDate=d=>{const t=new Date(d);return`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`};
+function renderRank(){
+  $("myname").value=myName;
+  const sel=$("rsel"),cur=sel.value;sel.textContent="";sel.appendChild(new Option("全曲",""));songs().forEach(x=>sel.appendChild(new Option(x.title,x.title)));sel.value=cur;
+  const R=LS("karaoke-rank",[]).filter(x=>!sel.value||x.t===sel.value).slice(0,30),box=$("rlist");box.textContent="";
+  if(!R.length){box.appendChild(el("p","empty","まだ記録がありません。歌うとここに載ります。"));return}
+  R.forEach((x,i)=>{const li=el("div","bitem"+(i<3?" top"+(i+1):""));li.appendChild(el("span","rk num",String(i+1)));
+    const m=el("div","rm");m.appendChild(el("b","",x.n));m.appendChild(el("small","",x.t+"　"+fmtDate(x.d)));li.appendChild(m);
+    li.appendChild(el("span","rs num",x.s.toFixed(3)));box.appendChild(li)});
+}
+$("myname").addEventListener("change",()=>{myName=$("myname").value.trim().slice(0,12)||"ゲスト";$("myname").value=myName;SS("karaoke-name",myName)});
+$("rsel").addEventListener("change",renderRank);
+function renderPop(){
+  const pl=LS("karaoke-plays",{}),box=$("plist");box.textContent="";
+  songs().map((x,k)=>({x,k,c:pl[x.title]||0})).sort((a,b)=>b.c-a.c||a.k-b.k).slice(0,15).forEach((o,i)=>{
+    const r=el("button","pitem"+(i<3?" top"+(i+1):""));r.type="button";r.appendChild(el("span","rk num",String(i+1)));r.appendChild(thumb(o.x));
+    const m=el("div","rm");m.appendChild(el("b","",o.x.title));m.appendChild(el("small","",o.c?o.c+" 回歌われました":"まだ歌われていません"));r.appendChild(m);
+    r.onclick=()=>{inParty=false;openSong(o.k)};box.appendChild(r)});
+}
 $("q").addEventListener("input",renderSearch);
 $("q").addEventListener("keydown",e=>{if(e.key==="Enter"){const f=$("results").querySelector(".row2");if(f)f.click()}});
 function valid(s){return s&&typeof s.title==="string"&&(typeof s.text==="string"||Array.isArray(s.notes))}
@@ -636,6 +879,7 @@ $("start").onclick=async()=>{
   if(!await ensureMic())return;await ac.resume();
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
+  {const pl=LS("karaoke-plays",{});pl[song.title]=(pl[song.title]||0)+1;SS("karaoke-plays",pl)}
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
   nextNote=0;
@@ -872,6 +1116,10 @@ function showResult(){
   const past=H[title]||[],prev=past.length?past[past.length-1].s:null;
   const avg=past.length?past.reduce((a,x)=>a+x.s,0)/past.length:null;
   const avgR=past.length?AX.map((a,k)=>past.reduce((s,x)=>s+(x.r?x.r[k]:0),0)/past.length):null;
+  const who=curName();$("rwho").textContent=who+" さん";
+  if(r.n>=20){addRank({n:who,s:+r.score.toFixed(3),t:title,d:Date.now()});
+    if(inParty){P.log.push({n:who,t:title,s:+r.score.toFixed(3)});P.turn=(P.turn+1)%P.players.length;SS("karaoke-party",P);whoBadge()}}
+  $("again").hidden=inParty;$("rfind").textContent=inParty?"スコアボードへ":"曲を探す";
   const pb=best[title]!=null?best[title]:null,isBest=r.n>=20&&(pb==null||r.score>pb);
   if(r.n>=20){past.push({s:+r.score.toFixed(3),d:Date.now(),r:AX.map(a=>+r[a[1]].toFixed(3))});H[title]=past.slice(-30);
     try{localStorage.setItem("karaoke-hist",JSON.stringify(H))}catch(e){}}
@@ -894,7 +1142,7 @@ function showResult(){
   $("res").classList.add("show");$("again").focus({preventScroll:true});
 }
 $("close").onclick=()=>$("res").classList.remove("show");
-$("rfind").onclick=()=>{$("res").classList.remove("show");go("search")};
+$("rfind").onclick=()=>{$("res").classList.remove("show");go(inParty?"party":"search")};
 $("again").onclick=()=>{$("res").classList.remove("show");$("start").click()};
 
 /* ---- 書き出し・読み込み ---- */
