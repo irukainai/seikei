@@ -571,19 +571,17 @@ label.pbtn{cursor:pointer}
 .unsung{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 7px;border-radius:6px;background:#FFD84D22;font-size:11px;font-weight:900;color:#FFD84D;letter-spacing:.06em}
 .rrank{margin:6px 0 4px;font-weight:900;font-size:15px;color:#FFD84D}
 .rrank b{font:900 22px Outfit,sans-serif;margin:0 2px}
-.bgm{display:flex;align-items:center;gap:10px;margin:-6px auto 14px;max-width:520px;padding:10px 10px 10px 16px;border-radius:18px;border:1px solid var(--line2);background:var(--glass)}
-.bgm .bt{flex:1;min-width:0;display:grid}
-.bgm small{font-size:11px;font-weight:800;color:var(--dim)}
-.bgm b{font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.bgm .ghost{padding:8px 12px;font-size:13px;flex:none}
-.bgm .eq{display:flex;align-items:flex-end;gap:3px;height:20px;flex:none}
-.bgm .eq i{width:4px;height:100%;border-radius:2px;background:linear-gradient(#ffcf7a,#ff4f8b);transform-origin:bottom;animation:eqb 0.9s ease-in-out infinite}
-.bgm .eq i:nth-child(2){animation-delay:-.3s}.bgm .eq i:nth-child(3){animation-delay:-.6s}.bgm .eq i:nth-child(4){animation-delay:-.15s}
-.bgm.off .eq i{animation:none;transform:scaleY(.2)}
+.bgm{position:fixed;top:0;left:0;right:0;z-index:40;height:22px;display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;font-size:11px;font-weight:800;color:var(--dim);background:#07060Ecc;-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);pointer-events:none}
+.bgm #bgmT{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:80vw}
+.bgm .eq{display:flex;align-items:flex-end;gap:2px;height:10px;flex:none}
+.bgm .eq i{width:2px;height:100%;border-radius:1px;background:linear-gradient(#ffcf7a,#ff4f8b);transform-origin:bottom;animation:eqb 0.9s ease-in-out infinite}
+.bgm .eq i:nth-child(2){animation-delay:-.3s}.bgm .eq i:nth-child(3){animation-delay:-.6s}
+body.bgmon{padding-top:22px}
 @keyframes eqb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
 </style>
 </head>
 <body data-view="home">
+<div class="bgm" id="bgm" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i></span><span id="bgmT"></span></div>
 <div class="view" id="home">
 <section class="hub">
   <div class="prof" id="profCard">
@@ -592,7 +590,6 @@ label.pbtn{cursor:pointer}
       <span class="prof-act"><button type="button" class="ghost" data-go="profile">プロフィール</button><button type="button" class="ghost" id="logout">ログアウト</button></span></div>
   </div>
   <h1 class="hero-logo"><svg class="halo" viewBox="0 0 1024 1024" aria-hidden="true"><defs><radialGradient id="hg"><stop offset="0" stop-color="#ffcf7a" stop-opacity=".55"/><stop offset=".7" stop-color="#ff9a3d" stop-opacity=".12"/><stop offset="1" stop-color="#ff9a3d" stop-opacity="0"/></radialGradient></defs><circle class="hglow" cx="511" cy="402" r="300" fill="url(#hg)"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:0.0s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-1.5s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-3.0s"/><circle class="ring" cx="511" cy="402" r="250" style="animation-delay:-4.5s"/><circle class="ring2" cx="511" cy="402" r="262"/><circle class="ring2" cx="511" cy="402" r="290"/><circle class="ring3" cx="511" cy="402" r="318"/><circle cx="511" cy="402" r="214" fill="#07060E"/><rect class="wb" x="94" y="394" width="4" height="16" rx="2" style="animation-delay:-0.00s"/><rect class="wb" x="103" y="380" width="4" height="43" rx="2" style="animation-delay:-0.13s"/><rect class="wb" x="112" y="373" width="4" height="58" rx="2" style="animation-delay:-0.26s"/><rect class="wb" x="121" y="364" width="4" height="75" rx="2" style="animation-delay:-0.39s"/><rect class="wb" x="130" y="356" width="4" height="92" rx="2" style="animation-delay:-0.52s"/><rect class="wb" x="139" y="357" width="4" height="91" rx="2" style="animation-delay:-0.65s"/><rect class="wb" x="148" y="343" width="4" height="119" rx="2" style="animation-delay:-0.78s"/><rect class="wb" x="157" y="356" width="4" height="92" rx="2" style="animation-delay:-0.91s"/><rect class="wb" x="166" y="335" width="4" height="134" rx="2" style="animation-delay:-1.04s"/><rect class="wb" x="175" y="361" width="4" height="82" rx="2" style="animation-delay:-0.07s"/><rect class="wb" x="184" y="335" width="4" height="135" rx="2" style="animation-delay:-0.20s"/><rect class="wb" x="193" y="356" width="4" height="92" rx="2" style="animation-delay:-0.33s"/><rect class="wb" x="202" y="342" width="4" height="121" rx="2" style="animation-delay:-0.46s"/><rect class="wb" x="211" y="356" width="4" height="92" rx="2" style="animation-delay:-0.59s"/><rect class="wb" x="220" y="354" width="4" height="95" rx="2" style="animation-delay:-0.72s"/><rect class="wb" x="229" y="363" width="4" height="78" rx="2" style="animation-delay:-0.85s"/><rect class="wb" x="238" y="371" width="4" height="62" rx="2" style="animation-delay:-0.98s"/><rect class="wb" x="247" y="378" width="4" height="49" rx="2" style="animation-delay:-0.01s"/><rect class="wb" x="256" y="390" width="4" height="23" rx="2" style="animation-delay:-0.14s"/><rect class="wb" x="265" y="394" width="4" height="16" rx="2" style="animation-delay:-0.27s"/><rect class="wb" x="274" y="394" width="4" height="16" rx="2" style="animation-delay:-0.40s"/><rect class="wb" x="283" y="394" width="4" height="16" rx="2" style="animation-delay:-0.53s"/><rect class="wb" x="728" y="394" width="4" height="16" rx="2" style="animation-delay:-0.00s"/><rect class="wb" x="737" y="394" width="4" height="16" rx="2" style="animation-delay:-0.13s"/><rect class="wb" x="746" y="394" width="4" height="16" rx="2" style="animation-delay:-0.26s"/><rect class="wb" x="755" y="390" width="4" height="25" rx="2" style="animation-delay:-0.39s"/><rect class="wb" x="764" y="378" width="4" height="48" rx="2" style="animation-delay:-0.52s"/><rect class="wb" x="773" y="373" width="4" height="59" rx="2" style="animation-delay:-0.65s"/><rect class="wb" x="782" y="359" width="4" height="86" rx="2" style="animation-delay:-0.78s"/><rect class="wb" x="791" y="365" width="4" height="74" rx="2" style="animation-delay:-0.91s"/><rect class="wb" x="800" y="345" width="4" height="115" rx="2" style="animation-delay:-1.04s"/><rect class="wb" x="809" y="364" width="4" height="76" rx="2" style="animation-delay:-0.07s"/><rect class="wb" x="818" y="337" width="4" height="131" rx="2" style="animation-delay:-0.20s"/><rect class="wb" x="827" y="355" width="4" height="95" rx="2" style="animation-delay:-0.33s"/><rect class="wb" x="836" y="336" width="4" height="132" rx="2" style="animation-delay:-0.46s"/><rect class="wb" x="845" y="349" width="4" height="107" rx="2" style="animation-delay:-0.59s"/><rect class="wb" x="854" y="342" width="4" height="120" rx="2" style="animation-delay:-0.72s"/><rect class="wb" x="863" y="348" width="4" height="108" rx="2" style="animation-delay:-0.85s"/><rect class="wb" x="872" y="354" width="4" height="96" rx="2" style="animation-delay:-0.98s"/><rect class="wb" x="881" y="355" width="4" height="94" rx="2" style="animation-delay:-0.01s"/><rect class="wb" x="890" y="369" width="4" height="66" rx="2" style="animation-delay:-0.14s"/><rect class="wb" x="899" y="369" width="4" height="65" rx="2" style="animation-delay:-0.27s"/><rect class="wb" x="908" y="385" width="4" height="34" rx="2" style="animation-delay:-0.40s"/><rect class="wb" x="917" y="394" width="4" height="16" rx="2" style="animation-delay:-0.53s"/></svg><img src="logo.png" alt="ベランダ教カラオケ" width="655" height="750"></h1>
-  <div class="bgm" id="bgm" hidden><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span class="bt"><small>いま流れている曲</small><b id="bgmT"></b></span><button type="button" class="ghost" id="bgmSkip" aria-label="次の曲">次へ</button><button type="button" class="ghost" id="bgmTog">止める</button></div>
   <button type="button" class="tile t-solo" id="solo" data-go="search"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="tx"><b>ひとりで歌う</b><small>曲を選んで、すぐに採点</small></span><span class="ar" aria-hidden="true"></span></button>
   <button type="button" class="tile t-party" data-go="party"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.9 4.5 4.8"/></svg></span><span class="tx"><b>友達と歌う</b><small>順番に歌って、点数で勝負</small></span><span class="ar" aria-hidden="true"></span></button>
   <div class="tiles2">
@@ -1150,26 +1147,23 @@ document.addEventListener("pointerdown",e=>{const b=e.target.closest("button,.ro
   if(b.closest("#grades"))sfx("sel");else if(b.classList.contains("back")||b.id==="studyCancel"||b.id==="close")sfx("back");else if(b.classList.contains("play")||b.id==="pledgeGo")sfx("ok");else sfx("tap")},true);
 
 const BG={on:true,src:[],gain:null,song:null,tok:0,want:false};
-try{BG.on=localStorage.getItem("karaoke-bgm-off")!=="1"}catch(e){}
-function bgmPaint(){$("bgm").classList.toggle("off",!BG.on||!BG.src.length);$("bgmTog").textContent=BG.on?"止める":"流す";$("bgmT").textContent=BG.song?BG.song.title:(BG.on?"読み込み中…":"停止中")}
-function bgmStopNow(fade){const g=BG.gain,src=BG.src;BG.src=[];BG.gain=null;BG.tok++;if(!g)return;const x=uac;try{g.gain.cancelScheduledValues(x.currentTime);g.gain.setValueAtTime(g.gain.value,x.currentTime);g.gain.linearRampToValueAtTime(0,x.currentTime+(fade||.4))}catch(e){}
+function bgmPaint(){const on=BG.want&&!!BG.song&&BG.src.length>0;$("bgm").hidden=!on;document.body.classList.toggle("bgmon",on);$("bgmT").textContent=on?BG.song.title:""}
+function bgmStopNow(fade){BG.loading=false;const g=BG.gain,src=BG.src;BG.src=[];BG.gain=null;BG.tok++;if(!g)return;const x=uac;try{g.gain.cancelScheduledValues(x.currentTime);g.gain.setValueAtTime(g.gain.value,x.currentTime);g.gain.linearRampToValueAtTime(0,x.currentTime+(fade||.4))}catch(e){}
   setTimeout(()=>src.forEach(n=>{try{n.stop()}catch(e){}}),(fade||.4)*1000+60)}
 async function bgmPlay(){const x=uiCtx();if(!x)return;bgmStopNow(.3);const tok=++BG.tok;
   const list=BUILTIN.filter(s=>s.media&&s.media.inst&&s.media.vocal&&s!==BG.song);const pool=list.length?list:BUILTIN.filter(s=>s.media&&s.media.inst);if(!pool.length)return;
-  const s=pool[Math.floor(Math.random()*pool.length)];BG.song=s;bgmPaint();
+  const s=pool[Math.floor(Math.random()*pool.length)];BG.song=s;BG.loading=true;bgmPaint();
   try{const bufs=await Promise.all([s.media.inst,s.media.vocal].map(async u=>x.decodeAudioData(await (await fetch(u)).arrayBuffer())));
     if(tok!==BG.tok||!BG.want||!BG.on)return;
     const g=x.createGain();g.connect(ubus);g.gain.value=0;const t=x.currentTime+.05;
     const first=Array.isArray(s.lines)&&s.lines.length?Math.max(0,s.lines[0][0]-2):0;
     const src=bufs.map(b=>{const n=x.createBufferSource();n.buffer=b;n.connect(g);n.start(t,first);return n});
-    g.gain.linearRampToValueAtTime(1.2,t+1.5);BG.gain=g;BG.src=src;bgmPaint();
+    g.gain.linearRampToValueAtTime(.45,t+1.5);BG.gain=g;BG.loading=false;BG.src=src;bgmPaint();
     src[0].onended=()=>{if(tok===BG.tok&&BG.want&&BG.on)bgmPlay()}}
-  catch(e){if(tok===BG.tok){BG.song=null;bgmPaint()}}}
-function bgmWant(w){BG.want=w&&!!acct;$("bgm").hidden=!acct;if(!BG.want||!BG.on){bgmStopNow();bgmPaint();return}if(!BG.src.length&&uac&&uac.state==="running")bgmPlay();else bgmPaint()}
+  catch(e){if(tok===BG.tok){BG.song=null;BG.loading=false;bgmPaint()}}}
+function bgmWant(w){BG.want=w&&!!acct;if(!BG.want||!BG.on){bgmStopNow();bgmPaint();return}if(!BG.src.length&&!BG.loading&&uac&&uac.state==="running")bgmPlay();else bgmPaint()}
 // 自動再生はブラウザに止められるので、最初のタップで始める
-document.addEventListener("pointerdown",()=>{if(BG.want&&BG.on&&!BG.src.length){const x=uiCtx();if(x)bgmPlay()}},true);
-$("bgmTog").onclick=()=>{BG.on=!BG.on;try{localStorage.setItem("karaoke-bgm-off",BG.on?"0":"1")}catch(e){}if(BG.on)bgmPlay();else{bgmStopNow();bgmPaint()}};
-$("bgmSkip").onclick=()=>{if(!BG.on){BG.on=true;try{localStorage.setItem("karaoke-bgm-off","0")}catch(e){}}bgmPlay()};
+document.addEventListener("pointerdown",()=>{if(BG.want&&BG.on&&!BG.src.length&&!BG.loading){const x=uiCtx();if(x)bgmPlay()}},true);
 function go(v,fromHash){
   if(!["home","search","sing","party","rank","popular","login","lock","profile","pledge"].includes(v))v="home";
   if(lockedUntil()>Date.now())v="lock";else if(v==="lock")v="login";
@@ -1185,7 +1179,7 @@ function go(v,fromHash){
   if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name;paintProfile()}
   if(v==="profile")paintProfile();
   if(v==="party")renderParty();if(v!=="search")R.pick=false;if(v==="rank")renderRank();if(v==="popular")renderPop();
-  bgmWant(v==="home");whoBadge();
+  bgmWant(["home","search","rank","popular","profile"].includes(v));whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
 }
 addEventListener("hashchange",()=>go((location.hash||"#home").slice(1),true));
