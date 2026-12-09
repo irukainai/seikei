@@ -115,19 +115,61 @@ button:disabled{opacity:.35;cursor:default}
 .file input{font-size:13px;max-width:220px}
 
 /* 結果 */
-#res{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#07060fcc;backdrop-filter:blur(14px)}
-#res.show{display:grid}
-.card{width:min(460px,100%);padding:34px 30px 28px;border-radius:26px;text-align:center;border:1px solid var(--line);
-  background:radial-gradient(120% 80% at 50% 0%,#3a1f55,#15112a 70%);box-shadow:0 40px 100px #000a}
-#rsong{color:var(--dim);font-size:14px}
-.score{font:200 clamp(64px,16vw,96px)/1 Outfit,sans-serif;margin:10px 0 4px;background:linear-gradient(180deg,#fff,#ffb3d6);-webkit-background-clip:text;background-clip:text;color:transparent}
-.score small{font:500 22px "Zen Kaku Gothic New",sans-serif;margin-left:4px;color:var(--dim);-webkit-text-fill-color:var(--dim)}
-.msg{font-size:16px;font-weight:700;margin:6px 0 20px}
-.rows{text-align:left;margin:0 0 24px;display:grid;gap:12px}
-.rows>div{font-size:13px;color:var(--dim)}
-.rows>div b{float:right;color:var(--ink);font:500 14px Outfit,"Zen Kaku Gothic New",sans-serif}
-.rows .bar i{background:linear-gradient(90deg,var(--violet),var(--pink))}
+#res{position:fixed;inset:0;z-index:10;display:none;place-items:center;padding:16px;background:#07060fd9;backdrop-filter:blur(16px);overflow-y:auto}
+#res.show{display:flex}
+.card{position:relative;width:min(860px,100%);padding:26px 32px 26px;border-radius:28px;border:1px solid var(--line);overflow:hidden;margin:auto;
+  background:radial-gradient(90% 70% at 18% 0%,#3a1f55,transparent 70%),radial-gradient(70% 60% at 100% 100%,#16304a99,transparent 70%),#120f22;box-shadow:0 40px 120px #000c}
+.card::before{content:"";position:absolute;inset:0;pointer-events:none;background:radial-gradient(1.5px 1.5px at 12% 20%,#fff8,transparent),radial-gradient(1px 1px at 70% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 88% 40%,#fff5,transparent),radial-gradient(1px 1px at 40% 8%,#fff7,transparent)}
+.rhead{display:flex;justify-content:space-between;align-items:center;gap:10px;font:300 12px Outfit,"Zen Kaku Gothic New",sans-serif;color:var(--dim);letter-spacing:.08em}
+.rtag{font-weight:500;letter-spacing:.32em;color:var(--ink)}
+.rtag::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:10px;background:linear-gradient(135deg,var(--pink),var(--violet));box-shadow:0 0 12px var(--pink);vertical-align:1px}
+.rgrid{display:grid;grid-template-columns:1.05fr 1fr;gap:10px 26px;align-items:center;margin-top:14px}
+.rleft{min-width:0}
+#rttl{margin:0;font-size:clamp(18px,2.6vw,22px);font-weight:900;line-height:1.35;overflow-wrap:anywhere}
+#rkey{color:var(--dim);font-size:12px;margin-top:4px;min-height:1em}
+.score{font:200 clamp(66px,11vw,104px)/1 Outfit,sans-serif;margin:14px 0 2px;letter-spacing:-.02em;white-space:nowrap;
+  background:linear-gradient(180deg,#fff 30%,#ffb3d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.score span{font-size:.46em;font-weight:300;letter-spacing:0}
+.score small{font:500 20px "Zen Kaku Gothic New",sans-serif;margin-left:6px;color:var(--dim);-webkit-text-fill-color:var(--dim)}
+.rbonus{display:inline-flex;align-items:center;gap:8px;font-size:12px;color:var(--dim);opacity:0;transform:translateY(6px);transition:.5s}
+.rbonus b{font:500 15px Outfit,sans-serif;color:#ffe08a}
+.rbonus.on{opacity:1;transform:none}
+.msg{font-size:15px;font-weight:700;margin:10px 0 16px;min-height:1.4em}
+.rhist{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0}
+.rhist>div{border:1px solid var(--line);background:#ffffff08;border-radius:14px;padding:9px 12px}
+.rhist dt{font-size:11px;color:var(--dim)}
+.rhist dd{margin:2px 0 0;font:300 19px Outfit,sans-serif}
+.rhist dd small{font-size:11px;color:var(--dim);margin-left:2px}
+.rhist dd.up{color:#ffb3d6}
+.rright{display:grid;justify-items:center}
+#radar{width:100%;max-width:380px;height:auto;overflow:visible}
+#radar .grid{fill:none;stroke:#ffffff14}
+#radar .grid.o{stroke:#ffffff2e}
+#radar .ax{stroke:#ffffff12}
+#radar .avg{fill:#8fe3ff14;stroke:var(--ice);stroke-width:1.2;stroke-dasharray:4 4}
+#radar .me{fill:url(#rgf);stroke:var(--pink);stroke-width:2;stroke-linejoin:round;filter:drop-shadow(0 0 10px #ff6fae88);transform:scale(.02);transition:transform 1.1s cubic-bezier(.2,.9,.25,1.15) .25s}
+#res.show #radar .me.on{transform:scale(1)}
+#radar circle{fill:#fff}
+#radar .lb{fill:var(--dim);font:500 11.5px "Zen Kaku Gothic New",sans-serif;text-anchor:middle}
+#radar .vl{fill:var(--ink);font:300 16px Outfit,sans-serif;text-anchor:middle}
+.rleg{display:flex;gap:16px;font-size:11px;color:var(--dim);margin-top:2px}
+.rleg i{display:inline-block;width:14px;height:0;border-top:2px solid var(--pink);vertical-align:3px;margin-right:6px}
+.rleg i.av{border-top:2px dashed var(--ice)}
+.report{margin:18px 0 20px;padding:16px 18px;border-radius:18px;border:1px solid var(--line);background:#ffffff07}
+.report h3{margin:0 0 8px;font-size:13px;letter-spacing:.12em;color:var(--ink);display:flex;align-items:center;gap:8px}
+.report h3::before{content:"";width:3px;height:14px;border-radius:2px;background:linear-gradient(var(--pink),var(--violet))}
+#rrep{margin:0;font-size:14px;line-height:1.85;color:#ddd8ee}
+.rfacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.rfacts span{font-size:11.5px;color:var(--dim);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
+.rfacts b{color:var(--ink);font-weight:500;margin-left:4px}
 .card .acts{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+@media (max-width:720px){
+  .card{padding:20px 18px 20px;border-radius:22px}
+  .rgrid{grid-template-columns:1fr;text-align:center}
+  .rhist{text-align:left}
+  #radar{max-width:330px;margin-top:14px}
+  .rhist dd{font-size:17px}
+}
 
 
 /* 画面切り替え */
@@ -302,12 +344,21 @@ body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #
 
 </div>
 
-<div id="res" role="dialog" aria-modal="true" aria-labelledby="rscore"><div class="card">
-  <div id="rsong"></div>
-  <div class="score" id="rscore">0<small>点</small></div>
-  <div class="msg" id="rmsg"></div>
-  <div class="rows" id="rrows"></div>
-  <div class="acts"><button class="play" id="again">もう一度</button><button class="ghost" id="close">閉じる</button></div>
+<div id="res" role="dialog" aria-modal="true" aria-labelledby="rttl"><div class="card">
+  <div class="rhead"><span class="rtag">RESULT</span><span id="rdate"></span></div>
+  <div class="rgrid">
+    <div class="rleft">
+      <h2 id="rttl"></h2><div id="rkey"></div>
+      <div class="score" id="rscore" aria-live="polite">0<small>点</small></div>
+      <div class="rbonus" id="rbonus">テクニックボーナス <b id="rbval">+0.000</b></div>
+      <div class="msg" id="rmsg"></div>
+      <dl class="rhist"><div><dt>前回</dt><dd id="rprev">—</dd></div><div><dt>最高</dt><dd id="rbest">—</dd></div><div><dt>あなたの平均</dt><dd id="ravg">—</dd></div></dl>
+    </div>
+    <div class="rright"><svg id="radar" viewBox="-175 -150 350 300" role="img" aria-label="5項目の評価チャート"></svg>
+      <div class="rleg"><span><i></i>今回</span><span id="rlegav"><i class="av"></i>あなたの平均</span></div></div>
+  </div>
+  <div class="report"><h3>分析レポート</h3><p id="rrep"></p><div class="rfacts" id="rfacts"></div></div>
+  <div class="acts"><button class="play" id="again">もう一度歌う</button><button class="ghost" id="rfind">曲を探す</button><button class="ghost" id="close">閉じる</button></div>
 </div></div>
 
 <script>
@@ -410,6 +461,7 @@ function go(v,fromHash){
   if(v!=="home"&&v!=="search"&&v!=="sing")v="home";
   if(v!=="sing"&&mode!=="idle")finish(false);
   if(v!=="sing"&&player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
+  $("res").classList.remove("show");
   view=v;document.body.dataset.view=v;scrollTo(0,0);
   if(v==="search"){renderSearch();setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
@@ -417,6 +469,7 @@ function go(v,fromHash){
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
 }
 addEventListener("hashchange",()=>go((location.hash||"#home").slice(1),true));
+addEventListener("keydown",e=>{if(e.key==="Escape"&&$("res").classList.contains("show"))$("res").classList.remove("show")});
 addEventListener("popstate",()=>go((location.hash||"#home").slice(1),true));
 document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b)go(b.dataset.go)});
 $("q").addEventListener("input",renderSearch);
@@ -579,7 +632,8 @@ $("start").onclick=async()=>{
   if(!await ensureMic())return;await ac.resume();
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
-  song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[]};lastLine=-2;
+  song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
+  song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
   nextNote=0;
   if(song.media){
     let bs;try{bs=await loadMedia(s)}catch(e){$("now").className="now plain";$("now").textContent="曲を読み込めませんでした："+e.message;return}
@@ -682,8 +736,10 @@ function frame(){
     stats.tot+=dt;n.dur+=dt;
     if(user!=null){const e=cents(user,n.midi+key),tl=song.mode==="rap"?[100,220]:[40,110],s=Math.max(0,Math.min(1,1-(Math.abs(e)-tl[0])/tl[1]));
       stats.voiced+=dt;stats.pitch+=dt*s;n.score+=dt*s;stats.dev.push(e);
+      if(rms>0)stats.db.push(20*Math.log10(rms));if(n.cs)n.cs.push([t,e]);
       $("ndl").style.left=(50+Math.max(-50,Math.min(50,e/4)))+"%"}
   }
+  if(t>=0)onsets(t-lag,user!=null);
   if(disp!=null&&t>=0)trail.push({t,m:disp,hit:n?Math.abs(cents(user,n.midi+key))<50:false});
   if(trail.length>3000)trail.splice(0,1000);
   $("tgt").textContent=n?nname(n.midi+key):"—";$("you").textContent=user!=null?nname(user):"—";
@@ -733,21 +789,98 @@ function draw(t,disp){
   if(disp!=null){cx.shadowColor="#8fe3ff";cx.shadowBlur=18;cx.fillStyle="#e9fbff";cx.beginPath();cx.arc(px,y(disp),6,0,7);cx.fill();cx.shadowBlur=0}
 }
 
-function showResult(){
+function onsets(tv,v){
+  if(!v)return;
+  if(tv-stats.lastV>0.09){let b=null,d=0.4;
+    for(const n of song.notes){if(n.t0>tv+0.4)break;if(n.fresh&&n.od==null&&Math.abs(tv-n.t0)<d){d=Math.abs(tv-n.t0);b=n}}
+    if(b)b.od=tv-b.t0}
+  for(const n of song.notes){if(n.t0>tv)break;if(tv<n.t0+0.25)n.early=true}
+  stats.lastV=tv;
+}
+const clamp=x=>Math.max(0,Math.min(1,x));
+function sdv(a){if(!a.length)return 0;const m=a.reduce((x,y)=>x+y,0)/a.length;return Math.sqrt(a.reduce((x,y)=>x+(y-m)**2,0)/a.length)}
+function pct(a,q){const b=[...a].sort((x,y)=>x-y);return b[Math.min(b.length-1,Math.floor(q*b.length))]}
+function analyse(){
   const acc=stats.voiced?stats.pitch/stats.voiced:0,cov=stats.tot?stats.voiced/stats.tot:0;
-  const d=stats.dev,mean=d.length?d.reduce((a,b)=>a+b,0)/d.length:0,sd=d.length?Math.sqrt(d.reduce((a,b)=>a+(b-mean)**2,0)/d.length):300;
-  const stab=d.length?Math.max(0,Math.min(1,1-(sd-35)/130)):0;
-  const w=song.mode==="rap"?[0.45,0.1,0.45]:[0.7,0.15,0.15],score=Math.min(100,100*(w[0]*acc+w[1]*stab+w[2]*cov));
-  $("rsong").textContent=song.title+(song.key?`（キー ${song.key>0?"+":""}${song.key}）`:"");
-  $("rscore").innerHTML=score.toFixed(2)+"<small>点</small>";
-  $("rmsg").textContent=score>=95?"プロ級！完璧な音程です":score>=85?"とても上手！音程が安定しています":score>=70?"いい感じ！もう少しで高得点":score>=50?"音程バーをよく見て歌ってみよう":"まずはお手本をよく聴いてから再挑戦！";
-  const tend=!d.length?"—":Math.abs(mean)<15?"ほぼぴったり":mean>0?`平均 ${mean.toFixed(0)} セント高め`:`平均 ${(-mean).toFixed(0)} セント低め`;
-  const rows=[["音程正確率",acc],["安定性",stab],["声が出ていた割合",cov]];
-  $("rrows").innerHTML=rows.map(r=>`<div>${r[0]}<b>${(r[1]*100).toFixed(1)}%</b><div class="bar"><i style="width:${r[1]*100}%"></i></div></div>`).join("")+`<div>音程の傾向<b>${tend}</b></div>`;
-  if(best[song.title]==null||score>best[song.title]){best[song.title]=score;try{localStorage.setItem("karaoke-best",JSON.stringify(best))}catch(e){}$("rmsg").textContent+="（ベスト更新！）";fillSongs()}
-  $("res").classList.add("show");
+  const d=stats.dev,mean=d.length?d.reduce((a,b)=>a+b,0)/d.length:0,sd=d.length?sdv(d):300;
+  const stab=d.length?clamp(1-(sd-35)/130):0;
+  const end=clock()-lag,fr=song.notes.filter(n=>n.fresh&&n.t1<=end);
+  const rhy=fr.length?fr.reduce((a,n)=>a+(n.od!=null?clamp(1-(Math.abs(n.od)-0.08)/0.35):n.early?0.7:0),0)/fr.length:0;
+  const ods=fr.filter(n=>n.od!=null).map(n=>n.od),lean=ods.length?ods.reduce((a,b)=>a+b,0)/ods.length:0;
+  const db=stats.db,range=db.length>30?pct(db,0.9)-pct(db,0.1):0,expr=clamp((range-2)/11);
+  let lq=0,lc=0,vib=0;
+  for(const n of song.notes){const c=n.cs;if(!c||c.length<20)continue;
+    const a=c.filter(x=>x[0]>=n.t0+0.15);if(a.length<15)continue;
+    const span=a[a.length-1][0]-a[0][0];if(span<0.5)continue;
+    const tr=a.map((x,k)=>{let s=0,m=0;for(let j=k;j>=0&&a[j][0]>=x[0]-0.125;j--){s+=a[j][1];m++}for(let j=k+1;j<a.length&&a[j][0]<=x[0]+0.125;j++){s+=a[j][1];m++}return s/m});
+    const res=a.map((x,k)=>x[1]-tr[k]);let zc=0;for(let k=1;k<res.length;k++)if((res[k-1]<0)!==(res[k]<0))zc++;
+    const hz=zc/2/span,amp=sdv(res)*Math.SQRT2;
+    lc++;lq+=clamp(1-(sdv(tr)-10)/50);
+    if(hz>=4&&hz<=8&&amp>=15&&amp<=120)vib++}
+  const vl=lc?clamp(0.6*lq/lc+0.4*Math.min(1,vib/Math.max(1,lc*0.3))):stab*0.8;
+  const w=song.mode==="rap"?[0.45,0.1,0.45]:[0.7,0.15,0.15];
+  const base=Math.min(100,100*(w[0]*acc+w[1]*stab+w[2]*cov)),bonus=d.length?expr+vl:0;
+  return{acc,cov,stab,rhy,expr,vl,mean,lean,vib,lc,base,bonus,score:Math.min(100,base+bonus),n:d.length};
+}
+const AX=[["音程","acc"],["安定性","stab"],["リズム","rhy"],["表現力","expr"],["ビブラート&","vl","ロングトーン"]];
+function radar(r,avg){
+  const P=(k,v)=>{const a=-Math.PI/2+k*2*Math.PI/5;return[Math.cos(a)*v,Math.sin(a)*v]},R=105;
+  const poly=vals=>vals.map((v,k)=>P(k,R*Math.max(0.03,v)).map(x=>x.toFixed(1)).join(",")).join(" ");
+  let h='<defs><radialGradient id="rgf"><stop offset="0" stop-color="#ff6fae" stop-opacity=".15"/><stop offset="1" stop-color="#a98bff" stop-opacity=".5"/></radialGradient></defs>';
+  for(let g=1;g<=5;g++)h+=`<polygon class="grid${g===5?" o":""}" points="${poly(Array(5).fill(g/5))}"/>`;
+  for(let k=0;k<5;k++){const[x,y]=P(k,R);h+=`<line class="ax" x1="0" y1="0" x2="${x.toFixed(1)}" y2="${y.toFixed(1)}"/>`}
+  if(avg)h+=`<polygon class="avg" points="${poly(avg)}"/>`;
+  const me=AX.map(a=>r[a[1]]);
+  h+=`<polygon class="me" points="${poly(me)}"/>`;
+  AX.forEach((a,k)=>{const[x,y]=P(k,R+(k===1||k===4?42:30)),dy=k===0?-14:k>2?6:0;
+    h+=`<text class="lb" x="${x.toFixed(1)}" y="${(y+dy).toFixed(1)}">${a[0]}${a[2]?`<tspan x="${x.toFixed(1)}" dy="13">${a[2]}</tspan>`:""}</text>`;
+    h+=`<text class="vl" x="${x.toFixed(1)}" y="${(y+dy+(a[2]?31:18)).toFixed(1)}">${Math.round(me[k]*100)}</text>`});
+  const sv=$("radar");sv.innerHTML=h;
+  requestAnimationFrame(()=>requestAnimationFrame(()=>sv.querySelector(".me").classList.add("on")));
+}
+function report(r,prev){
+  const nm={acc:"音程",stab:"安定性",rhy:"リズム",expr:"表現力",vl:"ビブラート&ロングトーン"};
+  const good={acc:"メロディの音の高さをしっかり捉えられています。",stab:"声の揺れが少なく、ブレない芯のある歌声です。",rhy:"歌い出しのタイミングがよく合っていて、ノリの良さが光ります。",expr:"声の強弱がはっきりしていて、聴かせる表現ができています。",vl:"伸ばす音がきれいに保たれ、余韻まで丁寧です。"};
+  const tip={acc:"ガイドメロディの音量を上げて、バーの高さを目で追いながら歌ってみましょう。",stab:"息の量を一定に保つと、音のふらつきが減ります。",rhy:"歌い出しが"+(r.lean>0.04?"少し遅れがち":r.lean<-0.04?"少し走りがち":"ばらつきがち")+"です。伴奏のリズムを体で取ってみましょう。",expr:"サビは強く、Aメロは優しくなど、強弱をつけるとさらに良くなります。",vl:"長い音は最後まで息を残して、音程をまっすぐ保ってみましょう。"};
+  const ks=Object.keys(nm),sorted=ks.slice().sort((a,b)=>r[b]-r[a]),hi=sorted[0],lo=sorted[ks.length-1];
+  let t=r.n<20?"声がほとんど検出されませんでした。マイクの許可と入力レベルを確認して、もう一度挑戦してみましょう。":
+    `いちばんの武器は「${nm[hi]}」。${good[hi]}`+(r[lo]<0.85?`伸びしろは「${nm[lo]}」。${tip[lo]}`:"全体的にバランスよく高いレベルでまとまっています。");
+  if(prev!=null&&r.n>=20){const df=r.score-prev;t+=Math.abs(df)<0.5?"前回とほぼ同じ点数、安定した実力です。":df>0?`前回より ${df.toFixed(2)} 点アップ！`:`前回より ${(-df).toFixed(2)} 点ダウン。次はきっと取り返せます。`}
+  $("rrep").textContent=t;
+  const tend=!r.n?"—":Math.abs(r.mean)<15?"ほぼぴったり":r.mean>0?"やや高め":"やや低め";
+  const f=[["音程の傾向",tend],["ビブラート",r.vib+" 回"],["ロングトーン",r.lc+" 回"],["声が出ていた割合",Math.round(r.cov*100)+"%"]];
+  $("rfacts").innerHTML=f.map(x=>`<span>${x[0]}<b>${x[1]}</b></span>`).join("");
+}
+let countAnim=0;
+function showResult(){
+  const r=analyse(),title=song.title;
+  let H={};try{H=JSON.parse(localStorage.getItem("karaoke-hist")||"{}")||{}}catch(e){}
+  const past=H[title]||[],prev=past.length?past[past.length-1].s:null;
+  const avg=past.length?past.reduce((a,x)=>a+x.s,0)/past.length:null;
+  const avgR=past.length?AX.map((a,k)=>past.reduce((s,x)=>s+(x.r?x.r[k]:0),0)/past.length):null;
+  const pb=best[title]!=null?best[title]:null,isBest=r.n>=20&&(pb==null||r.score>pb);
+  if(r.n>=20){past.push({s:+r.score.toFixed(3),d:Date.now(),r:AX.map(a=>+r[a[1]].toFixed(3))});H[title]=past.slice(-30);
+    try{localStorage.setItem("karaoke-hist",JSON.stringify(H))}catch(e){}}
+  if(isBest){best[title]=r.score;try{localStorage.setItem("karaoke-best",JSON.stringify(best))}catch(e){}fillSongs()}
+  const dt=new Date();$("rdate").textContent=`${dt.getFullYear()}.${String(dt.getMonth()+1).padStart(2,"0")}.${String(dt.getDate()).padStart(2,"0")} ${String(dt.getHours()).padStart(2,"0")}:${String(dt.getMinutes()).padStart(2,"0")}`;
+  $("rttl").textContent=title;
+  $("rkey").textContent=(song.mode==="rap"?"RAP 採点":"メロディ採点")+(song.key?`　・　キー ${song.key>0?"+":""}${song.key}`:"");
+  const sc=r.score;
+  $("rmsg").textContent=(sc>=95?"圧巻の歌唱！":sc>=90?"すばらしい！かなりの実力者です":sc>=85?"とても上手！安定感があります":sc>=75?"いい感じ！高得点まであと少し":sc>=60?"ナイストライ！バーをよく見て歌おう":"まずはお手本をよく聴いてから再挑戦！")+(isBest&&pb!=null?"　自己ベスト更新！":"");
+  const fmt=v=>v==null?"—":`${v.toFixed(3)}<small>点</small>`;
+  $("rprev").innerHTML=fmt(prev);$("rbest").innerHTML=fmt(isBest?sc:pb);$("rbest").classList.toggle("up",isBest&&pb!=null);$("ravg").innerHTML=fmt(avg);
+  $("rlegav").style.visibility=avgR?"visible":"hidden";
+  report(r,prev);radar(r,avgR);
+  $("rbval").textContent="+"+r.bonus.toFixed(3);$("rbonus").classList.remove("on");
+  const el=$("rscore"),put=v=>{const[a,b]=v.toFixed(3).split(".");el.innerHTML=`${a}<span>.${b}</span><small>点</small>`};
+  cancelAnimationFrame(countAnim);const t0=performance.now(),D=matchMedia("(prefers-reduced-motion: reduce)").matches?0:1600;
+  const step=now=>{const p=D?Math.min(1,(now-t0)/D):1,e=1-Math.pow(1-p,4);put(r.base*e+(p>=1?r.bonus:0));
+    if(p<1)countAnim=requestAnimationFrame(step);else $("rbonus").classList.add("on")};
+  put(0);countAnim=requestAnimationFrame(step);
+  $("res").classList.add("show");$("again").focus({preventScroll:true});
 }
 $("close").onclick=()=>$("res").classList.remove("show");
+$("rfind").onclick=()=>{$("res").classList.remove("show");go("search")};
 $("again").onclick=()=>{$("res").classList.remove("show");$("start").click()};
 
 /* ---- 書き出し・読み込み ---- */
