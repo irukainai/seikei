@@ -182,7 +182,7 @@ button:disabled{opacity:.35;cursor:default}
 
 /* 画面切り替え */
 .view{display:none}
-body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular{display:block}
+body[data-view=home] #home,body[data-view=search] #search,body[data-view=sing] #sing,body[data-view=party] #party,body[data-view=rank] #rank,body[data-view=popular] #popular,body[data-view=login] #login{display:block}
 .back{padding:0 16px;font-size:16px}
 .pick h1{margin:0;font-size:clamp(20px,2.6vw,28px);font-weight:900;letter-spacing:.02em;line-height:1.2}
 /* ホーム */
@@ -452,11 +452,30 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 .rfacts span{background:#ffffff08;border:1px solid var(--line);color:var(--dim);font-weight:700}
 .rfacts b{font-weight:900;color:var(--ink)}
 @media(prefers-reduced-motion:reduce){body::before,.logo span,.who::before{animation:none}.tile,.tile::before,.row2,.pitem,.pbtn,.play,.ghost{transition:none}}
+
+/* ===== ログイン ===== */
+.auth{max-width:440px;padding-top:clamp(8px,3vh,32px)}
+.auth-logo{display:block;width:min(240px,60%);height:auto;margin:0 auto 18px}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:6px;padding:6px;border-radius:999px;background:var(--glass);border:1px solid var(--line2);margin-bottom:18px}
+.seg button{min-height:44px;border:0;border-radius:999px;background:transparent;color:var(--dim);font:900 16px 'M PLUS Rounded 1c',sans-serif;cursor:pointer}
+.seg button.on{background:var(--gPink);color:#fff;box-shadow:0 8px 24px -8px #FF3D8BAA}
+#authf{display:grid;gap:14px}
+#authf input{background:#ffffff0d;border:1px solid var(--line2);border-radius:14px;min-height:50px;padding:0 16px;font:800 17px 'M PLUS Rounded 1c',sans-serif;color:var(--ink);letter-spacing:0}
+#authf input:focus{outline:2px solid #3DD6FF;outline-offset:1px}
+#authf .play{justify-content:center;min-height:54px;font-size:18px;margin-top:4px}
+#authf .play:disabled{opacity:.6}
+#authf .play::before{display:none}
+.aerr{min-height:1.4em;margin:0;color:#FF8FB8;font-weight:800;font-size:14px}
+.anote{color:var(--dim);font-weight:700;font-size:13px;margin-top:18px;line-height:1.7}
+.ubar{display:flex;align-items:center;justify-content:space-between;gap:12px;font-weight:900;color:var(--dim)}
+.ubar b{color:var(--ink)}
+.ubar .ghost{min-height:38px;padding:0 16px;font-size:13px}
 </style>
 </head>
 <body data-view="home">
 <div class="view" id="home">
 <section class="hub">
+  <div class="ubar"><span><b id="uname"></b> さん</span><button type="button" class="ghost" id="logout">ログアウト</button></div>
   <h1 class="hero-logo"><img src="logo.png" alt="ベランダ教カラオケ" width="655" height="750"></h1>
   <button type="button" class="tile t-solo" id="solo" data-go="search"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21M8.5 21h7"/></svg></span><span class="tx"><b>ひとりで歌う</b><small>曲を選んで、すぐに採点</small></span><span class="ar" aria-hidden="true"></span></button>
   <button type="button" class="tile t-party" data-go="party"><span class="ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3.2"/><path d="M3 20c.6-3.6 3-5.6 6-5.6s5.4 2 6 5.6"/><circle cx="17" cy="9" r="2.6"/><path d="M16.5 14.2c2.4.2 4 1.9 4.5 4.8"/></svg></span><span class="tx"><b>友達と歌う</b><small>順番に歌って、点数で勝負</small></span><span class="ar" aria-hidden="true"></span></button>
@@ -545,13 +564,28 @@ input[type=range]::-webkit-slider-thumb{background:linear-gradient(135deg,#fff,#
 </section>
 </div>
 
+<div class="view" id="login">
+<section class="page auth">
+  <img class="auth-logo" src="logo.png" alt="ベランダ教カラオケ" width="655" height="750">
+  <div class="seg" role="tablist"><button type="button" id="tabIn" class="on">ログイン</button><button type="button" id="tabUp">新規登録</button></div>
+  <form id="authf" novalidate>
+    <label class="rfield">名前<input id="aname" maxlength="12" autocomplete="username"></label>
+    <label class="rfield">合言葉<input id="apass" type="password" maxlength="64" autocomplete="current-password"></label>
+    <label class="rfield" id="apass2w" hidden>合言葉（もう一度）<input id="apass2" type="password" maxlength="64" autocomplete="new-password"></label>
+    <p class="aerr" id="aerr" role="alert"></p>
+    <button class="play" id="asub" type="submit">ログイン</button>
+  </form>
+  <p class="anote">はじめての人は「新規登録」で、名前と自分だけの合言葉を決めてください。合言葉を忘れると、その名前ではログインできなくなります。</p>
+</section>
+</div>
+
 <div class="view" id="rank">
 <header class="top"><button class="ghost back" data-go="home">← ホーム</button></header>
 <section class="page">
   <h1 class="ptitle">ランキング</h1>
-  <p class="plead">この端末で歌った記録のベスト30です。</p>
+  <p class="plead">この端末で歌った記録のベスト30です。名前はログイン中の名前で記録されます。</p>
   <div class="rctl">
-    <label class="rfield">あなたの名前<input id="myname" maxlength="12" autocomplete="nickname"></label>
+    <label class="rfield">あなたの名前<input id="myname" maxlength="12" readonly></label>
     <label class="rfield">曲<select id="rsel"></select></label>
   </div>
   <div class="rlist" id="rlist"></div>
@@ -714,15 +748,42 @@ function renderSearch(){
   $("shint").textContent=q?(n?n+" 曲見つかりました":""):"全 "+songs().length+" 曲。曲名だけでなく、歌詞の一部でも探せます。";
   if(!n){const e=el("p","empty","「"+$("q").value+"」に合う曲はありません。");box.appendChild(e)}
 }
+// ===== ログイン（名前＋自分で決めた合言葉。共有カウンターに鍵の有無だけを記録する）
+let acct=null;try{acct=JSON.parse(localStorage.getItem("karaoke-user"))}catch(e){}if(!acct||!acct.name)acct=null;
+const AUTH_API="https://abacus.jasoncameron.dev",AUTH_NS="berandakyo-karaoke-acct"+(/^(localhost|127\.|\[::1\])/.test(location.hostname)?"-dev":"");
+async function h128(t){const b=await crypto.subtle.digest("SHA-256",new TextEncoder().encode(t));return [...new Uint8Array(b)].slice(0,16).map(x=>x.toString(16).padStart(2,"0")).join("")}
+const authGet=k=>fetch(AUTH_API+"/get/"+AUTH_NS+"/"+k).then(r=>r.status===404?false:r.ok?true:Promise.reject(new Error("net")));
+const authHit=k=>fetch(AUTH_API+"/hit/"+AUTH_NS+"/"+k).then(r=>r.ok?true:Promise.reject(new Error("net")));
+let signup=false;
+function setTab(up){signup=up;$("tabIn").classList.toggle("on",!up);$("tabUp").classList.toggle("on",up);$("apass2w").hidden=!up;
+  $("asub").textContent=up?"登録してはじめる":"ログイン";$("apass").autocomplete=up?"new-password":"current-password";$("aerr").textContent=""}
+$("tabIn").onclick=()=>setTab(false);$("tabUp").onclick=()=>setTab(true);
+const aerr=t=>{$("aerr").textContent=t};
+$("authf").addEventListener("submit",async e=>{e.preventDefault();
+  const n=$("aname").value.normalize("NFKC").trim().slice(0,12),p=$("apass").value;
+  if(!n)return aerr("名前を入れてください");if(p.length<4)return aerr("合言葉は4文字以上にしてください");
+  if(signup&&p!==$("apass2").value)return aerr("確認用の合言葉が一致しません");
+  $("asub").disabled=true;aerr("確認中…");
+  try{const nk="n-"+await h128("berandakyo|name|"+n),ak="a-"+await h128("berandakyo|acct|"+n+"|"+p);
+    if(signup){if(await authGet(nk))return aerr("その名前はもう使われています。別の名前にしてください");await authHit(nk);await authHit(ak)}
+    else{if(!await authGet(ak))return aerr("名前か合言葉がちがいます");authHit(ak).catch(()=>{});authHit(nk).catch(()=>{})}
+    acct={name:n,nk,ak,ts:Date.now()};SS("karaoke-user",acct);myName=n;SS("karaoke-name",n);
+    $("apass").value=$("apass2").value="";aerr("");go("home")}
+  catch(x){aerr("通信できませんでした。電波のよい所でもう一度試してください")}
+  finally{$("asub").disabled=false}});
+$("logout").onclick=()=>{acct=null;try{localStorage.removeItem("karaoke-user")}catch(e){}setTab(false);$("aname").value="";go("login")};
+// 長く使っていない名前が消えないよう、ログイン中は週に一度だけ鍵を更新する
+if(acct&&acct.nk&&Date.now()-(acct.ts||0)>7*864e5){Promise.all([authHit(acct.nk),authHit(acct.ak)]).then(()=>{acct.ts=Date.now();SS("karaoke-user",acct)}).catch(()=>{})}
 function go(v,fromHash){
-  if(!["home","search","sing","party","rank","popular"].includes(v))v="home";
+  if(!["home","search","sing","party","rank","popular","login"].includes(v))v="home";
+  if(!acct)v="login";else if(v==="login")v="home";
   if(v!=="sing"&&mode!=="idle")finish(false);
   if(v!=="sing"&&player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
   $("res").classList.remove("show");
   view=v;document.body.dataset.view=v;scrollTo(0,0);
   if(v==="search"){renderSearch();setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
-  if(v==="home"){renderHome();inParty=false}
+  if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name}
   if(v==="party")renderParty();if(v==="rank")renderRank();if(v==="popular")renderPop();
   whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
@@ -734,7 +795,7 @@ document.addEventListener("click",e=>{const b=e.target.closest("[data-go]");if(b
 /* ---- 友達と歌う・ランキング・人気曲 ---- */
 const LS=(k,d)=>{try{const v=JSON.parse(localStorage.getItem(k));return v??d}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-let P=LS("karaoke-party",{players:[],turn:0,log:[]}),inParty=false,myName=LS("karaoke-name","ゲスト");
+let P=LS("karaoke-party",{players:[],turn:0,log:[]}),inParty=false,myName=acct?acct.name:LS("karaoke-name","ゲスト");
 const curName=()=>inParty&&P.players.length?P.players[P.turn%P.players.length]:myName;
 function whoBadge(){["who","who2"].forEach(id=>{const e=$(id);e.hidden=!inParty;if(inParty)e.textContent=curName()+" さんの番"})}
 $("solo").addEventListener("click",()=>{inParty=false});
