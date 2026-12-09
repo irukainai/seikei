@@ -21,7 +21,7 @@
 :root{color-scheme:dark;--bg:#0c0a17;--bg2:#141126;--line:#ffffff14;--ink:#f4f1fb;--dim:#9c95b8;--pink:#ff6fae;--ice:#8fe3ff;--violet:#a98bff}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
-body.singing .hud{display:none}
+body.singing .hud,body.singing .sinfo{display:none}
 body.singing .tip{padding-top:20px}
 html{background:var(--bg)}
 body{margin:0;color:var(--ink);font:15px/1.6 "Zen Kaku Gothic New",system-ui,sans-serif;overflow-x:clip;
@@ -546,6 +546,20 @@ label.pbtn{cursor:pointer}
 .ufav b{font-size:20px;font-weight:900;color:#FFD84D}
 .ufav span{font-weight:800;color:var(--dim)}
 #upList .lrow{grid-template-columns:minmax(0,1fr) auto}#upList .lrow span:nth-child(2){color:var(--ink);font-weight:900}
+
+/* ===== 曲の記録・歌詞 ===== */
+.sinfo{max-width:1100px;margin:18px auto 0;padding:0 20px}
+.sstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.sstats div{padding:12px 14px;border-radius:16px;border:1px solid var(--line2);background:var(--glass);display:grid;gap:2px;min-width:0}
+.sstats small{font-weight:800;color:var(--dim);font-size:12px}
+.sstats b{font:900 clamp(20px,5vw,28px) Outfit,sans-serif}
+.sstats span{font-weight:800;color:var(--dim);font-size:12px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sinfo .h2{margin:22px 0 10px}
+.slyr{padding:16px 18px;border-radius:18px;border:1px solid var(--line2);background:var(--glass);display:grid;gap:6px;font-weight:700;line-height:1.7;max-height:420px;overflow:auto}
+.slyr p{margin:0}
+.unsung{display:inline-block;vertical-align:middle;margin-left:8px;padding:2px 7px;border-radius:6px;background:#FFD84D22;font-size:11px;font-weight:900;color:#FFD84D;letter-spacing:.06em}
+.rrank{margin:6px 0 4px;font-weight:900;font-size:15px;color:#FFD84D}
+.rrank b{font:900 22px Outfit,sans-serif;margin:0 2px}
 </style>
 </head>
 <body data-view="home">
@@ -751,6 +765,15 @@ label.pbtn{cursor:pointer}
   <div><small>音程の正確さ</small><b id="live" class="num">—</b></div>
   <div><small>マイク</small><b id="lvtxt">待機中</b><div class="bar"><i id="lv"></i></div></div>
 </section>
+<section class="sinfo" id="sinfo" aria-label="この曲の記録">
+  <div class="sstats">
+    <div><small>最高点</small><b class="num" id="siBest">—</b><span id="siBestBy"></span></div>
+    <div><small>平均点</small><b class="num" id="siAvg">—</b><span id="siCnt"></span></div>
+    <div><small>自己ベスト</small><b class="num" id="siMine">—</b><span id="siMineRk"></span></div>
+  </div>
+  <h2 class="h2">トップ3</h2><ol class="board" id="siTop"></ol>
+  <h2 class="h2">歌詞</h2><div class="slyr" id="siLyr"></div>
+</section>
 <p class="tip">ヘッドホンで歌ってください。スピーカーだと曲の音をマイクが拾い、採点が甘くなります。</p>
 
 </div>
@@ -770,6 +793,7 @@ label.pbtn{cursor:pointer}
       <div class="score" id="rscore" aria-live="polite">0<small>点</small></div>
       <div class="rbonus" id="rbonus">テクニックボーナス <b id="rbval">+0.000</b></div>
       <div class="msg" id="rmsg"></div>
+      <div class="rrank" id="rrank"></div>
       <dl class="rhist"><div><dt>前回</dt><dd id="rprev">—</dd></div><div><dt>最高</dt><dd id="rbest">—</dd></div><div><dt>あなたの平均</dt><dd id="ravg">—</dd></div></dl>
     </div>
     <div class="rright"><svg id="radar" viewBox="-175 -150 350 300" role="img" aria-label="5項目の評価チャート"></svg>
@@ -863,11 +887,12 @@ function markText(txt,q){const f=document.createDocumentFragment();const n=norm(
   const a=map[at],b=map[at+q.length-1]+1;f.append(txt.slice(0,a));f.appendChild(el("mark","",txt.slice(a,b)));f.append(txt.slice(b));return f}
 function renderSearch(){
   const q=norm($("q").value),box=$("results");box.textContent="";let n=0;
-  songs().forEach((s,k)=>{
+  const LST=lastSungMap();
+  songs().map((s,k)=>({s,k,ls:LST[s.title]||0})).sort((a,b)=>b.ls-a.ls||a.k-b.k).forEach(({s,k,ls})=>{
     const inTitle=!q||norm(s.title).includes(q);const hit=q&&!inTitle?linesOf(s).find(l=>norm(l).includes(q)):null;
     if(!inTitle&&!hit)return;n++;
     const r=el("button","row2");r.type="button";r.appendChild(thumb(s));const m=el("div");
-    const t=el("div","t");t.appendChild(markText(s.title,inTitle?q:""));m.appendChild(t);
+    const t=el("div","t");t.appendChild(markText(s.title,inTitle?q:""));if(!ls)t.appendChild(el("small","unsung","未歌唱"));m.appendChild(t);
     const l=el("div","l");if(hit)l.appendChild(markText(hit,q));else l.textContent=linesOf(s).slice(0,2).join(" / ");m.appendChild(l);r.appendChild(m);
     const g=el("div","go");const b=bestTxt(s);if(b){g.append("ベスト ");g.appendChild(el("span","num",b))}else g.textContent=fmt(durOf(s));r.appendChild(g);
     r.onclick=()=>{if(R.pick){R.pick=false;roomSetSong(s.title);go("party");return}openSong(k)};box.appendChild(r)});
@@ -1076,7 +1101,7 @@ function go(v,fromHash){
   if(v!=="sing"&&player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
   $("res").classList.remove("show");
   view=v;document.body.dataset.view=v;scrollTo(0,0);
-  if(v==="search"){renderSearch();setTimeout(()=>$("q").focus(),50)}
+  if(v==="search"){renderSearch();if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>$("q").focus(),50)}
   if(v==="sing"){onSong();requestAnimationFrame(()=>{lastLine=-2})}
   if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name;paintProfile()}
   if(v==="profile")paintProfile();
@@ -1109,6 +1134,22 @@ function openUser(n){const p=userProf(n),m=userPlays(n),fv=favSong(n),R=LS("kara
   const L=$("upList");L.textContent="";R.slice(0,5).forEach(x=>{const r=el("div","lrow");r.append(el("span","",x.t),el("span","num",x.s.toFixed(3)+" 点"));L.appendChild(r)});
   if(!R.length)L.appendChild(el("p","empty","まだ記録がありません。"));
   $("uprof").classList.add("show");$("upClose").focus({preventScroll:true})}
+// ===== 履歴順・曲の記録
+function lastSungMap(){const m={};const H=LS("karaoke-hist",{});for(const t in H){const a=H[t];if(a&&a.length)m[t]=a[a.length-1].d||0}
+  const U=(LS("karaoke-ulast",{})[myName])||{};for(const t in U)m[t]=Math.max(m[t]||0,U[t]);return m}
+function bestPerUser(title){const b={};LS("karaoke-rank",[]).filter(x=>x.t===title).forEach(x=>{if(!b[x.n]||x.s>b[x.n].s)b[x.n]=x});return Object.values(b).sort((a,c)=>c.s-a.s)}
+function renderSongInfo(){const s=sel();if(!s)return;const all=LS("karaoke-rank",[]).filter(x=>x.t===s.title),B=bestPerUser(s.title);
+  $("siBest").textContent=B.length?B[0].s.toFixed(3):"—";$("siBestBy").textContent=B.length?B[0].n+" さん":"まだ記録なし";
+  $("siAvg").textContent=all.length?(all.reduce((a,x)=>a+x.s,0)/all.length).toFixed(3):"—";$("siCnt").textContent=all.length?all.length+" 回分":"";
+  const mi=B.findIndex(x=>x.n===myName);$("siMine").textContent=mi>=0?B[mi].s.toFixed(3):"—";$("siMineRk").textContent=mi>=0?(mi+1)+" 位 / "+B.length+" 人":"まだ歌っていません";
+  const box=$("siTop");box.textContent="";
+  if(!B.length)box.appendChild(el("p","empty","まだ誰も歌っていません。最初の記録を作ろう。"));
+  B.slice(0,3).forEach((x,i)=>{const li=el("button","bitem rrow top"+(i+1));li.type="button";li.appendChild(el("span","rk num",String(i+1)));
+    const m=el("div","rm ruser"),av=el("span","ava sm");const p=userProf(x.n);paintAva(av,p.ava96||p.ava,x.n);m.appendChild(av);
+    const tx=el("div","rtx");tx.appendChild(el("b","",x.n));tx.appendChild(el("small","",fmtDate(x.d)));m.appendChild(tx);li.appendChild(m);
+    li.appendChild(el("span","rs num",x.s.toFixed(3)));li.onclick=()=>openUser(x.n);box.appendChild(li)});
+  const ly=$("siLyr");ly.textContent="";const L=linesOf(s);if(!L.length)ly.appendChild(el("p","","歌詞はありません。"));L.forEach(t=>ly.appendChild(el("p","",t)))}
+function myRankText(title){const B=bestPerUser(title),i=B.findIndex(x=>x.n===myName);return i<0?"":`この曲のあなたの順位 <b>${i+1}</b>位 / ${B.length}人`}
 function renderRank(){
   $("myname").value=myName;
   const sel=$("rsel"),cur=sel.value;sel.textContent="";sel.appendChild(new Option("全曲",""));songs().forEach(x=>sel.appendChild(new Option(x.title,x.title)));sel.value=cur;
@@ -1212,7 +1253,7 @@ function ytTime(){
   return player.getPlayerState()===1?yc.base+(now-yc.at)/1000:raw;
 }
 function onSong(){
-  const s=sel();if(!s)return;$("stitle").textContent=s.title;
+  const s=sel();if(!s)return;$("stitle").textContent=s.title;renderSongInfo();
   if(view!=="sing")return;$("volw").style.display=isYT(s)?"none":"";$("vvolw").style.display=isMedia(s)?"":"none";
   $("mv").hidden=!isMedia(s);$("yt").style.display=isMedia(s)?"none":"";
   if(isMedia(s)){$("main").classList.add("yt");if($("mv").getAttribute("src")!==s.media.video)$("mv").src=s.media.video;loadMedia(s).catch(()=>{})}
@@ -1307,7 +1348,7 @@ async function startSong(atPerf){
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
   {const pl=LS("karaoke-plays",{});pl[song.title]=(pl[song.title]||0)+1;SS("karaoke-plays",pl)}
   countPlay(song.title);
-  {const U=LS("karaoke-uplays",{}),m=U[myName]||(U[myName]={});m[song.title]=(m[song.title]||0)+1;SS("karaoke-uplays",U)}
+  {const U=LS("karaoke-uplays",{}),m=U[myName]||(U[myName]={});m[song.title]=(m[song.title]||0)+1;SS("karaoke-uplays",U);const Lz=LS("karaoke-ulast",{}),z=Lz[myName]||(Lz[myName]={});z[song.title]=Date.now();SS("karaoke-ulast",Lz)}
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
   nextNote=0;
@@ -1563,7 +1604,7 @@ function showResult(){
   const avgR=past.length?AX.map((a,k)=>past.reduce((s,x)=>s+(x.r?x.r[k]:0),0)/past.length):null;
   const who=curName();$("rwho").textContent=who+" さん";
   lastRank=null;if(r.n>=20){lastRank={n:who,s:+r.score.toFixed(3),t:title,d:Date.now()};addRank(lastRank)}
-  $("rnorank").hidden=!lastRank;$("rnorank").textContent="ランキングに載せない";$("rnorank").classList.remove("on");
+  $("rrank").innerHTML=lastRank?myRankText(title):"";$("rnorank").hidden=!lastRank;$("rnorank").textContent="ランキングに載せない";$("rnorank").classList.remove("on");
   if(R.code)roomResult(title,r.n>=20?+r.score.toFixed(3):null);
   $("again").hidden=!!R.code;$("rfind").textContent=R.code?"部屋に戻る":"曲を探す";
   const pb=best[title]!=null?best[title]:null,isBest=r.n>=20&&(pb==null||r.score>pb);
@@ -1591,9 +1632,9 @@ let lastRank=null;
 $("rnorank").onclick=()=>{if(!lastRank)return;const b=$("rnorank"),off=!b.classList.contains("on");
   if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);b.textContent="ランキングから外しました（戻す）"}
   else{addRank(lastRank);b.textContent="ランキングに載せない"}
-  b.classList.toggle("on",off)};
+  b.classList.toggle("on",off);$("rrank").innerHTML=off?"ランキングには載せていません":myRankText(lastRank.t);renderSongInfo()};
 $("upClose").onclick=()=>$("uprof").classList.remove("show");$("uprof").addEventListener("click",e=>{if(e.target.id==="uprof")$("uprof").classList.remove("show")});
-$("close").onclick=()=>$("res").classList.remove("show");
+$("close").onclick=()=>{$("res").classList.remove("show");renderSongInfo()};
 $("rfind").onclick=()=>{$("res").classList.remove("show");go(R.code?"party":"search")};
 $("again").onclick=()=>{$("res").classList.remove("show");$("start").click()};
 
