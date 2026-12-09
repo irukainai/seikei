@@ -578,6 +578,28 @@ label.pbtn{cursor:pointer}
 .bgm .eq i:nth-child(2){animation-delay:-.3s}.bgm .eq i:nth-child(3){animation-delay:-.6s}
 body.bgmon{padding-top:22px}
 @keyframes eqb{0%,100%{transform:scaleY(.25)}50%{transform:scaleY(1)}}
+
+/* ===== 歌う前の画面 ===== */
+.hud{display:none!important}
+body:not(.singing) #sing #main{display:none}
+body:not(.singing) #sing .top #start{display:none}
+body:not(.singing) #sing .top .pick{display:none}
+body:not(.singing) #sing .top{display:flex;flex-direction:row;align-items:center;justify-content:space-between}
+body.singing .shero{display:none}
+.shero{position:relative;max-width:900px;margin:0 auto;padding:6px 20px 8px;display:grid;justify-items:center;text-align:center;isolation:isolate}
+.sh-bg{position:absolute;inset:-40px 0 -20px;z-index:-1;background-size:cover;background-position:center;filter:blur(48px) saturate(1.4);opacity:.32;-webkit-mask-image:radial-gradient(closest-side,#000 40%,transparent);mask-image:radial-gradient(closest-side,#000 40%,transparent)}
+.sh-art{--w:min(330px,68vw);width:var(--w);aspect-ratio:655/560;position:relative;margin-top:18px}
+.sh-art .halo{left:-28.24%;top:-28.57%}
+.sh-art img{position:absolute;z-index:1;left:49.77%;top:43.22%;width:65.3%;aspect-ratio:1;transform:translate(-50%,-50%);border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #ffffff22,0 18px 60px -10px #FF3D8B88;animation:spinslow 30s linear infinite}
+body.reduce .sh-art img{animation:none}
+@keyframes spinslow{to{transform:translate(-50%,-50%) rotate(360deg)}}
+.sh-title{margin:-6px 0 4px;font:900 clamp(26px,7vw,40px)/1.2 "M PLUS Rounded 1c",sans-serif;letter-spacing:.02em;background:linear-gradient(90deg,#fff,#ffd9a8);-webkit-background-clip:text;background-clip:text;color:transparent}
+.sh-msg{margin:0 0 18px;color:var(--dim);font-weight:700;font-size:14px;min-height:1.4em}
+.sh-go{position:relative;display:inline-flex;align-items:center;justify-content:center;gap:12px;width:min(420px,100%);height:76px;border:0;border-radius:999px;cursor:pointer;color:#fff;font:900 28px/1 "M PLUS Rounded 1c",sans-serif;letter-spacing:.12em;background:var(--gPink);box-shadow:0 16px 44px -10px #FF3D8BCC,inset 0 1px 0 #ffffff70;transition:transform .15s var(--ease)}
+.sh-go svg{width:30px;height:30px;fill:#fff}
+.sh-go::before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 0 0 0 #FF3D8B88;animation:gopulse 2.2s ease-out infinite;pointer-events:none}
+.sh-go:active{transform:scale(.97)}
+@keyframes gopulse{0%{box-shadow:0 0 0 0 #FF3D8B77}100%{box-shadow:0 0 0 22px #FF3D8B00}}
 </style>
 </head>
 <body data-view="home">
@@ -779,6 +801,14 @@ body.bgmon{padding-top:22px}
   <div class="ctl"><b>キー</b><div class="step"><input id="key" class="num" type="number" min="-12" max="12" value="0" aria-label="キー"><span>半音（メロディのみ）</span></div></div>
   <label class="chk"><input id="fold" type="checkbox" checked> オクターブ違いも正解にする</label>
 </div></div>
+
+<section class="shero" id="shero">
+  <div class="sh-bg" id="shBg"></div>
+  <div class="sh-art" id="shArt"><img id="shPoster" alt=""></div>
+  <h2 class="sh-title" id="shTitle"></h2>
+  <p class="sh-msg" id="shMsg"></p>
+  <button type="button" class="sh-go" id="shGo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5.5v13l11-6.5z"/></svg>歌う</button>
+</section>
 
 <section class="screen" id="main">
   <div class="vid"><div id="yt"></div><video id="mv" playsinline muted preload="auto" hidden></video></div>
@@ -1151,9 +1181,9 @@ function bgmPaint(){const on=BG.want&&!!BG.song&&BG.src.length>0;$("bgm").hidden
 function bgmStopNow(fade){BG.loading=false;const g=BG.gain,src=BG.src;BG.src=[];BG.gain=null;BG.tok++;if(!g)return;const x=uac;try{g.gain.cancelScheduledValues(x.currentTime);g.gain.setValueAtTime(g.gain.value,x.currentTime);g.gain.linearRampToValueAtTime(0,x.currentTime+(fade||.4))}catch(e){}
   setTimeout(()=>src.forEach(n=>{try{n.stop()}catch(e){}}),(fade||.4)*1000+60)}
 async function bgmPlay(){const x=uiCtx();if(!x)return;bgmStopNow(.3);const tok=++BG.tok;
-  const list=BUILTIN.filter(s=>s.media&&s.media.inst&&s.media.vocal&&s!==BG.song);const pool=list.length?list:BUILTIN.filter(s=>s.media&&s.media.inst);if(!pool.length)return;
-  const s=pool[Math.floor(Math.random()*pool.length)];BG.song=s;BG.loading=true;bgmPaint();
-  try{const bufs=await Promise.all([s.media.inst,s.media.vocal].map(async u=>x.decodeAudioData(await (await fetch(u)).arrayBuffer())));
+  let s=BG.target;if(!s||!s.media||!s.media.inst){const list=BUILTIN.filter(s=>s.media&&s.media.inst&&s.media.vocal&&s!==BG.song);const pool=list.length?list:BUILTIN.filter(s=>s.media&&s.media.inst);if(!pool.length)return;
+  s=pool[Math.floor(Math.random()*pool.length)]}BG.song=s;BG.loading=true;bgmPaint();
+  try{const bufs=await Promise.all([s.media.inst,s.media.vocal].filter(Boolean).map(async u=>x.decodeAudioData(await (await fetch(u)).arrayBuffer())));
     if(tok!==BG.tok||!BG.want||!BG.on)return;
     const g=x.createGain();g.connect(ubus);g.gain.value=0;const t=x.currentTime+.05;
     const first=Array.isArray(s.lines)&&s.lines.length?Math.max(0,s.lines[0][0]-2):0;
@@ -1161,7 +1191,7 @@ async function bgmPlay(){const x=uiCtx();if(!x)return;bgmStopNow(.3);const tok=+
     g.gain.linearRampToValueAtTime(.45,t+1.5);BG.gain=g;BG.loading=false;BG.src=src;bgmPaint();
     src[0].onended=()=>{if(tok===BG.tok&&BG.want&&BG.on)bgmPlay()}}
   catch(e){if(tok===BG.tok){BG.song=null;BG.loading=false;bgmPaint()}}}
-function bgmWant(w){BG.want=w&&!!acct;if(!BG.want||!BG.on){bgmStopNow();bgmPaint();return}if(!BG.src.length&&!BG.loading&&uac&&uac.state==="running")bgmPlay();else bgmPaint()}
+function bgmWant(w,target){BG.want=w&&!!acct;const tg=target&&target.media&&target.media.inst?target:null;if(tg!==BG.target){BG.target=tg;bgmStopNow(.3)}if(!BG.want||!BG.on){bgmStopNow();bgmPaint();return}if(!BG.src.length&&!BG.loading&&uac&&uac.state==="running")bgmPlay();else bgmPaint()}
 // 自動再生はブラウザに止められるので、最初のタップで始める
 document.addEventListener("pointerdown",()=>{if(BG.want&&BG.on&&!BG.src.length&&!BG.loading){const x=uiCtx();if(x)bgmPlay()}},true);
 function go(v,fromHash){
@@ -1179,7 +1209,7 @@ function go(v,fromHash){
   if(v==="home"){renderHome();inParty=false;$("uname").textContent=acct.name;paintProfile()}
   if(v==="profile")paintProfile();
   if(v==="party")renderParty();if(v!=="search")R.pick=false;if(v==="rank")renderRank();if(v==="popular")renderPop();
-  bgmWant(["home","search","rank","popular","profile"].includes(v));whoBadge();
+  if(v==="sing")bgmWant(mode==="idle"&&!R.code,sel());else bgmWant(["home","search","rank","popular","profile"].includes(v));whoBadge();
   const h=v==="home"?"":"#"+v;if(!fromHash&&location.hash!==h){if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}
 }
 addEventListener("hashchange",()=>go((location.hash||"#home").slice(1),true));
@@ -1326,7 +1356,7 @@ function ytTime(){
   return player.getPlayerState()===1?yc.base+(now-yc.at)/1000:raw;
 }
 function onSong(){
-  const s=sel();if(!s)return;$("stitle").textContent=s.title;renderSongInfo();
+  const s=sel();if(!s)return;$("stitle").textContent=s.title;renderSongInfo();paintHero(s);
   if(view!=="sing")return;$("volw").style.display=isYT(s)?"none":"";$("vvolw").style.display=isMedia(s)?"":"none";
   $("mv").hidden=!isMedia(s);$("yt").style.display=isMedia(s)?"none":"";
   if(isMedia(s)){$("main").classList.add("yt");if($("mv").getAttribute("src")!==s.media.video)$("mv").src=s.media.video;loadMedia(s).catch(()=>{})}
@@ -1334,6 +1364,14 @@ function onSong(){
   if(mode==="idle"){$("now").className="now plain";$("now").textContent=isYT(s)&&!(s.notes&&s.notes.length)?"この曲はまだお手本が録音されていません（下の「YouTube の自分の曲を登録する」から）":"「歌う」を押すと始まります";$("next").textContent=""}
 }
 $("song").onchange=()=>onSong();
+/* 歌う前の画面 */
+function paintHero(s){$("shTitle").textContent=s.title;const pu=s.poster||(s.media&&s.media.poster)||"";const im=$("shPoster");if(pu){im.src=pu;im.hidden=false;$("shBg").style.backgroundImage="url('"+pu+"')"}else{im.hidden=true;$("shBg").style.backgroundImage=""}}
+(()=>{const h=document.querySelector("#home .halo");if(h)$("shArt").prepend(h.cloneNode(true))})();
+$("shGo").onclick=()=>$("start").click();
+new MutationObserver(()=>{const t=$("now").textContent;$("shMsg").textContent=/押すと始まり/.test(t)?"":t}).observe($("now"),{childList:true,characterData:true,subtree:true});
+$("start").addEventListener("click",()=>{if(!document.body.classList.contains("singing"))bgmWant(false)},true);
+$("close").addEventListener("click",()=>{if(view==="sing"&&!R.code&&mode==="idle")bgmWant(true,sel())});
+
 
 /* ---- 状態 ---- */
 const cv=$("cv"),cx=cv.getContext("2d");
