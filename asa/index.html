@@ -615,7 +615,7 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   <div class="card">
     <h2>出現率</h2>
     <div class="rates"><div><span class="rb R">R</span><b>50%</b></div><div><span class="rb SR">SR</span><b>30%</b></div><div><span class="rb SSR">SSR</span><b>14%</b></div><div><span class="rb UR">UR</span><b>5%</b></div><div><span class="rb LR">LR</span><b>1%</b></div></div>
-    <p class="small" style="margin:12px 0 0">どの花が咲くかは、種を蒔いた日に決まります。咲くまでは何が出るかわかりません。</p>
+    <p class="small" style="margin:12px 0 0">どの花が咲くかは、種を蒔いた日に決まります。8日目、咲いた花は枯れて種を残し、その種からは<b>1ランク以上上の花が確定</b>で咲きます（LRのあとはふつうの種）。起きられずに枯れたときも、ふつうの種からやり直しです。同じランクの中では、まだ図鑑にない花が優先して出ます。</p>
   </div>
 </section>
 
@@ -1335,14 +1335,20 @@ function flowerOnly(f,o={}){const vb={lotus:'40 96 120 124',tree:'26 30 148 148'
 
 /* 起床記録 → 畑の状態と図鑑 */
 const addD=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return key(d)};
+// 種の決定：前の花より1ランク以上上が確定（LRの後・新しい連続はふつう）。同じランクで図鑑にない花を優先
+function pickF2(uid,s,c,mn,have){const r=rng(hash(`${uid}|${s}|${c}|asa`)),ks=RK.slice(mn),tot=ks.reduce((a,k)=>a+RAR[k].p,0);let roll=r()*tot,acc=0,rk=ks[ks.length-1];
+  for(const k of ks){acc+=RAR[k].p;if(roll<acc){rk=k;break}}let pool=FL.filter(f=>f.r===rk);const fresh=pool.filter(f=>!have.has(f.id));if(fresh.length)pool=fresh;return pool[Math.floor(r()*pool.length)]}
+const nextSeed=f=>f.r==='LR'?'ふつうの種':RK[RK.indexOf(f.r)+1]+'以上確定の種';
 function garden(u){
   const days=u.wake.filter(w=>w[2]).map(w=>w[0]).sort(),runs=[];
   days.forEach(k=>{const r=runs[runs.length-1];if(r&&addD(r.e,1)===k){r.e=k;r.L++}else runs.push({s:k,e:k,L:1})});
-  const col=[];runs.forEach(r=>{for(let c=1;c<=Math.floor((r.L-1)/7);c++)col.push({f:pickF(u.id,r.s,c-1),at:addD(r.s,7*c),k:r.s+'|'+(c-1)})});
+  const col=[],have=new Set();runs.forEach(r=>{const n=Math.floor((r.L-1)/7);let pf=null;r.fl=[];
+    for(let c=0;c<=n;c++){const mn=pf&&pf.r!=='LR'?RK.indexOf(pf.r)+1:0,f=pickF2(u.id,r.s,c,mn,have);r.fl.push({f,mn});
+      if(c<n){col.push({f,at:addD(r.s,7*(c+1)),k:r.s+'|'+c});have.add(f.id)}pf=f}});
   const n=new Date(),tk=key(n),yk=addD(tk,-1),min=n.getHours()*60+n.getMinutes(),last=runs[runs.length-1];
   let cur=null;
   if(last){const live=last.e===tk||(last.e===yk&&min<dlOf(u)+1),day=((last.L-1)%7)+1,cyc=Math.floor((last.L-1)/7);
-    cur={f:pickF(u.id,last.s,cyc),day,stage:day-1,live,dead:!live,today:last.e===tk,justReg:live&&day===1&&last.L>1,reg:col[col.length-1],key:last.s+'|'+cyc}}
+    cur={f:last.fl[cyc].f,mn:last.fl[cyc].mn,day,stage:day-1,live,dead:!live,today:last.e===tk,justReg:live&&day===1&&last.L>1,reg:col[col.length-1],key:last.s+'|'+cyc}}
   return{col,cur};
 }
 const rb=r=>`<span class="rb ${r}">${r}</span>`;
@@ -1359,9 +1365,9 @@ function gardenUI(){
     flowerView($('gstage'),f,0,{empty:true,dead:true,cls:'gempty',interactive:1,scroll:1});}
   else{f=c.f;stage=c.stage;dead=c.dead;dayTxt='DAY '+c.day;
     if(dead){title='枯れてしまいました';text='1日休むと枯れます。明日の4:00〜'+hmM(DLm())+'に起きれば、新しい種から始まります。';dayTxt='WILTED'}
-    else if(c.day===7){title=`${f.n}が咲いた`;text=`明日も起きると、図鑑に登録されて種が手に入ります。`;badge=rb(f.r)}
-    else{title=STAGE[stage]+(c.today?'':'（今日はまだ）');text=c.today?`あと${7-c.day}日で花が咲きます。明日も4:00〜${hmM(DLm())}に。`:`今日${hmM(DLm())}までに起きれば${c.day+1}日目へ。過ぎると枯れます。`;badge='<span class="rb unk">???</span>'}
-    if(c.justReg&&c.reg)text=`昨日咲いた${c.reg.f.n}を図鑑に登録しました。新しい種を蒔きました。`;
+    else if(c.day===7){title=`${f.n}が咲いた`;text=`明日も起きると図鑑に登録され、花は役目を終えて「${nextSeed(f)}」を残します。`;badge=rb(f.r)}
+    else{title=STAGE[stage]+(c.today?'':'（今日はまだ）');text=c.today?`あと${7-c.day}日で花が咲きます。明日も4:00〜${hmM(DLm())}に。`:`今日${hmM(DLm())}までに起きれば${c.day+1}日目へ。過ぎると枯れます。`;badge='<span class="rb unk">???</span>'+(c.mn>0?` <span class="rb ${RK[c.mn]}">${RK[c.mn]}以上確定</span>`:'')}
+    if(c.justReg&&c.reg)text=`昨日咲いた${c.reg.f.n}を図鑑に登録しました。花は枯れて「${nextSeed(c.reg.f)}」を残し、新しく蒔きました。`;
     flowerView($('gstage'),f,stage,{dead,interactive:1,scroll:1});}
   $('gday').textContent=dayTxt;$('gtitle').textContent=title;$('gtext').textContent=text;$('gbadge').innerHTML=badge;
   $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${c&&!dead&&i<c.day?'on':''}${c&&!dead&&i===c.day-1?' now':''}${dead&&c&&i<c.day?' dead':''}"><i></i>${t}</div>`).join('');
@@ -1396,7 +1402,7 @@ function reveal(kind,f,cb){
   revCb=cb||null;const r=$('rbox');
   $('rtag').textContent=kind==='reg'?'図鑑に登録':'開花';
   flowerView($('rstage'),f,6,{interactive:1});$('rname').textContent=f.n;$('rrb').innerHTML=rb(f.r);
-  $('rtext').textContent=kind==='reg'?'種を手に入れて、新しく蒔きました。次の7日間が始まります。':f.x;
+  $('rtext').textContent=kind==='reg'?`花は枯れて「${nextSeed(f)}」を残しました。新しく蒔いて、次の7日間が始まります。`:f.x;
   r.className='rbox on r-'+f.r;$('rok').focus();
 }
 $('rok').addEventListener('click',()=>{$('rbox').className='rbox';const c=revCb;revCb=null;if(c)c()});
