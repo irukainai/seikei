@@ -338,6 +338,7 @@ svg.gempty{opacity:.75}
 .zc.UR:not(.lock){border-color:#c88bff;box-shadow:0 6px 24px -8px rgba(190,100,255,.75)}
 .zc.LR:not(.lock){border-color:#ffd36a;box-shadow:0 0 0 2px #fff3c4,0 8px 28px -6px rgba(255,190,90,.85)}
 .zc.LR:not(.lock)::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.35) 45%,transparent 60%);background-size:250% 100%;animation:shine2 3s linear infinite;pointer-events:none}
+.rtab{width:100%;border-collapse:separate;border-spacing:4px;text-align:center;font-size:12px}.rtab th{text-align:left;font-weight:700;font-size:11.5px;white-space:nowrap;color:var(--mute)}.rtab td{padding:8px 2px;border-radius:10px;background:var(--soft);font:13px "Dela Gothic One"}.rtab tr:first-child td{background:none;padding:0 0 2px}.rtab td.hi{background:color-mix(in srgb,var(--sun) 32%,var(--soft))}.rtab td.no{opacity:.35;font-family:inherit}
 .rates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
 .rates div{padding:10px 4px;border-radius:14px;background:var(--soft)}
 .rates b{display:block;font:15px "Dela Gothic One";margin-top:8px}
@@ -614,8 +615,8 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   </div>
   <div class="card">
     <h2>出現率</h2>
-    <div class="rates"><div><span class="rb R">R</span><b>50%</b></div><div><span class="rb SR">SR</span><b>30%</b></div><div><span class="rb SSR">SSR</span><b>14%</b></div><div><span class="rb UR">UR</span><b>5%</b></div><div><span class="rb LR">LR</span><b>1%</b></div></div>
-    <p class="small" style="margin:12px 0 0">どの花が咲くかは、種を蒔いた日に決まります。8日目、咲いた花は枯れて種を残し、その種からは<b>1ランク以上上の花が確定</b>で咲きます（LRのあとはふつうの種）。起きられずに枯れたときも、ふつうの種からやり直しです。同じランクの中では、まだ図鑑にない花が優先して出ます。</p>
+    <table class="rtab"><tr><th></th><td><span class="rb R">R</span></td><td><span class="rb SR">SR</span></td><td><span class="rb SSR">SSR</span></td><td><span class="rb UR">UR</span></td><td><span class="rb LR">LR</span></td></tr><tr><th>ふつうの種</th><td class="hi">50%</td><td>35%</td><td>10%</td><td>4%</td><td>1%</td></tr><tr><th>SR以上確定</th><td class="no">—</td><td class="hi">85%</td><td>10%</td><td>4%</td><td>1%</td></tr><tr><th>SSR以上確定</th><td class="no">—</td><td class="no">—</td><td class="hi">95%</td><td>4%</td><td>1%</td></tr><tr><th>UR以上確定</th><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="hi">99%</td><td>1%</td></tr></table>
+    <p class="small" style="margin:12px 0 0">どの花が咲くかは、種を蒔いた日に決まります。8日目、咲いた花は枯れて種を残し、その種からは<b>1ランク以上上の花が確定</b>で咲きます（LRのあとはふつうの種）。確定の種では、すぐ上のランクがほとんどで、さらに上のランクの確率はふつうの種と同じです。起きられずに枯れたときも、ふつうの種からやり直しです。同じランクの中では、まだ図鑑にない花が優先して出ます。</p>
   </div>
 </section>
 
@@ -1066,7 +1067,7 @@ function steps(){const s=dev==='ios'?iosSteps():andSteps();$('steps').innerHTML=
 
 /* ---------- タブ ---------- */
 /* ---------- 花（育成と図鑑） ---------- */
-const RAR={R:{p:50,c:'#b9c6dc',g:'#8fa3c4'},SR:{p:30,c:'#5bbcff',g:'#2f8cff'},SSR:{p:14,c:'#ffd36b',g:'#ffb21e'},UR:{p:5,c:'#e48bff',g:'#a85bff'},LR:{p:1,c:'#fff1b8',g:'#ffcf5a'}};
+const RAR={R:{p:50,c:'#b9c6dc',g:'#8fa3c4'},SR:{p:35,c:'#5bbcff',g:'#2f8cff'},SSR:{p:10,c:'#ffd36b',g:'#ffb21e'},UR:{p:4,c:'#e48bff',g:'#a85bff'},LR:{p:1,c:'#fff1b8',g:'#ffcf5a'}};
 const RK=['R','SR','SSR','UR','LR'];
 const lay=(n,s,L,W,c1,c2,rot=0,st)=>({n,s,L,W,c1,c2,rot,st});
 const FL=[
@@ -1335,8 +1336,8 @@ function flowerOnly(f,o={}){const vb={lotus:'40 96 120 124',tree:'26 30 148 148'
 /* 起床記録 → 畑の状態と図鑑 */
 const addD=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return key(d)};
 // 種の決定：前の花より1ランク以上上が確定（LRの後・新しい連続はふつう）。同じランクで図鑑にない花を優先
-function pickF2(uid,s,c,mn,have){const r=rng(hash(`${uid}|${s}|${c}|asa`)),ks=RK.slice(mn),tot=ks.reduce((a,k)=>a+RAR[k].p,0);let roll=r()*tot,acc=0,rk=ks[ks.length-1];
-  for(const k of ks){acc+=RAR[k].p;if(roll<acc){rk=k;break}}let pool=FL.filter(f=>f.r===rk);const fresh=pool.filter(f=>!have.has(f.id));if(fresh.length)pool=fresh;return pool[Math.floor(r()*pool.length)]}
+function pickF2(uid,s,c,mn,have){const r=rng(hash(`${uid}|${s}|${c}|asa`)),ks=RK.slice(mn),w=k=>k===ks[0]?RK.slice(0,mn+1).reduce((a,x)=>a+RAR[x].p,0):RAR[k].p;let roll=r()*100,acc=0,rk=ks[ks.length-1];
+  for(const k of ks){acc+=w(k);if(roll<acc){rk=k;break}}let pool=FL.filter(f=>f.r===rk);const fresh=pool.filter(f=>!have.has(f.id));if(fresh.length)pool=fresh;return pool[Math.floor(r()*pool.length)]}
 const nextSeed=f=>f.r==='LR'?'ふつうの種':RK[RK.indexOf(f.r)+1]+'以上確定の種';
 function garden(u){
   const days=u.wake.filter(w=>w[2]).map(w=>w[0]).sort(),runs=[];
