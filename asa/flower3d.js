@@ -279,7 +279,7 @@ function stage3(f,stage,o){
       if(head){const hg=new THREE.Group();hg.add(head);
         if(ctx.water){hg.position.y=.03;hy=.35}
         else if(f.sp==='tree'||ctx.noStem){hy=1.25}
-        else{hg.position.y=top;hg.rotation.x=f.t==='spike'?0:f.t==='tulip'?.18:f.t==='rose'?.38:.5;hg.scale.setScalar((f.z||1)*1.22);hy=top+.1;if(f.t==='spike')hy=top+.3}
+        else{hg.position.y=top;hg.rotation.x=f.t==='spike'?0:f.t==='tulip'?.18:f.t==='rose'?.38:.5;hg.scale.setScalar((f.z||1)*1.35);hy=top+.1;if(f.t==='spike')hy=top+.3}
         plant.add(hg)}
       else hy=top*.75+.1;
     }
@@ -337,7 +337,7 @@ function fxOf(f,R,ctx,scene,bill,c){
 /* ---------- 描画 ---------- */
 function setup(r){r.toneMapping=THREE.ACESFilmicToneMapping;r.toneMappingExposure=.92;r.outputColorSpace=THREE.SRGBColorSpace;const pm=new THREE.PMREMGenerator(r);r.__env=pm.fromScene(new RoomEnvironment(),.04).texture;pm.dispose()}
 function composer(r,w,h){const c=new EffectComposer(r);const rp=new RenderPass(new THREE.Scene(),new THREE.PerspectiveCamera());const bp=new UnrealBloomPass(new THREE.Vector2(w,h),.5,.5,.9);c.addPass(rp);c.addPass(bp);c.addPass(new OutputPass());c.setSize(w,h);return{c,rp,bp}}
-function camera(){const cam=new THREE.PerspectiveCamera(28,200/234,.1,50);cam.position.set(0,1.75,6.5);cam.lookAt(0,1.08,0);return cam}
+function camera(){const cam=new THREE.PerspectiveCamera(26,200/234,.1,50);cam.position.set(0,1.75,6.5);cam.lookAt(0,1.08,0);return cam}
 function disposeScene(s){s.traverse(o=>{if(o.geometry)o.geometry.dispose();const m=o.material;if(m)(Array.isArray(m)?m:[m]).forEach(x=>x.dispose())})}
 const views=new Set();let clock=new THREE.Clock();
 function frame(){
@@ -364,7 +364,7 @@ function mount(el,f,stage,o={}){
   const comp=composer(r,W,H);comp.rp.scene=st.scene;comp.rp.camera=cam;comp.bp.strength=BLOOM[st.R||'none'];
   el.innerHTML='';el.appendChild(cv);
   const v={cv,r,st,cam,comp,ups:st.ups,t:Math.random()*10,vis:true};
-  if(o.interactive){v.ctl=new OrbitControls(cam,cv);v.ctl.target.set(0,1.08,0);v.ctl.enableZoom=false;v.ctl.enablePan=false;v.ctl.enableDamping=true;v.ctl.minPolarAngle=1.05;v.ctl.maxPolarAngle=1.72;v.ctl.minAzimuthAngle=-1.1;v.ctl.maxAzimuthAngle=1.1;v.ctl.addEventListener('start',()=>v.drag=1);v.ctl.addEventListener('end',()=>v.drag=0)}
+  if(o.interactive){v.ctl=new OrbitControls(cam,cv);v.ctl.target.set(0,1.08,0);v.ctl.enableZoom=false;v.ctl.enablePan=false;v.ctl.enableDamping=true;v.ctl.minPolarAngle=1.05;v.ctl.maxPolarAngle=1.72;v.ctl.rotateSpeed=.8;if(o.scroll)cv.style.touchAction='pan-y';v.ctl.addEventListener('start',()=>v.drag=1);v.ctl.addEventListener('end',()=>v.drag=0)}
   const io=new IntersectionObserver(es=>es.forEach(e=>v.vis=e.isIntersecting));io.observe(cv);
   const ro=new ResizeObserver(()=>{const w=el.clientWidth;if(!w)return;const h=Math.round(w*1.17);r.setSize(w,h,false);comp.c.setSize(w,h)});ro.observe(el);
   v.kill=()=>{views.delete(v);io.disconnect();ro.disconnect();if(v.ctl)v.ctl.dispose();disposeScene(st.scene);r.__env.dispose();comp.c.dispose();r.dispose();r.forceContextLoss()};
