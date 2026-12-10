@@ -79,6 +79,9 @@ h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 .tb button.on{background:linear-gradient(180deg,#ffd36a,#ff9a3c);color:#3a1500}
 .tb .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #1b1546;display:none}
 .tb .dot.on{display:block}
+body.subtab .over,body.subtab .go{display:none}
+body.subtab .sky{height:calc(58px + env(safe-area-inset-top));min-height:0}
+body.subtab .wrap{padding-top:8px}
 .tb{overflow:visible;align-items:flex-end}
 .tb button.sun{flex:0 0 74px;min-height:74px;margin-top:-26px;border-radius:50%;color:#3a1500;font-size:12px;background:radial-gradient(circle at 50% 30%,#fff3c4,#ffd36a 40%,#ff9a3c 75%,#ff6a3d);box-shadow:0 0 0 5px #1b1546,0 8px 26px rgba(255,140,60,.65)}
 .tb button.sun svg{width:30px;height:30px}
@@ -1247,7 +1250,7 @@ $('gpv').addEventListener('click',()=>{
 });
 
 function go(t){[...$('tb').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
-  if(t!=='asa')window.scrollTo({top:Math.max(0,document.querySelector('.wrap').offsetTop-80),behavior:'smooth'});
+  document.body.classList.toggle('subtab',t!=='asa');window.scrollTo({top:0});
   if((t==='ph'||t==='me'||t==='all')&&!me){go2gate(t)}}
 function go2gate(t){if(t==='ph'){$('t-ph').querySelectorAll('.card').forEach((c,i)=>c.hidden=true);$('t-ph').insertAdjacentHTML('afterbegin',`<div class="card" data-g>${gate('スマホ時間の記録にはログインが必要です')}</div>`)}
   if(t==='me'){go('asa')}}
