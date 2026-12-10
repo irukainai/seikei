@@ -10,6 +10,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="flower3d.js"></script>
+<script src="fx.js" defer></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff4ee,#120f2e);--ink:light-dark(#241a3d,#f6ecff);--mute:light-dark(#6d5f86,#b4a8d6);--card:light-dark(#ffffff,#1d1945);--line:light-dark(#f0dcd4,#2d2862);--soft:light-dark(#fbeee8,#262056);--sun:#ffb238;--pink:#ff5d8f;--red:#ff3b55;--ok:#1fbf8f}
 *{box-sizing:border-box;min-width:0}
@@ -20,6 +21,63 @@ h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 .sub{font-size:13px;color:var(--mute);margin:0 0 14px}
 .num{font-family:"Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;font-weight:400}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+
+/* ================= 幻想テーマ ================= */
+#fxsky{position:fixed;inset:0;z-index:-2;display:block;pointer-events:none}
+body.fx{color-scheme:dark;--bg:#07051a;--ink:#f4ecff;--mute:#b9abe6;--card:#1a1342;--line:rgba(205,185,255,.2);--soft:rgba(255,255,255,.065);--pink:#ff7ab8;background:#07051a}
+body.fx .scene,body.fx .bgimg{display:none}
+body.fx .sky{background:linear-gradient(180deg,rgba(7,5,26,.35),rgba(7,5,26,0) 40%)}
+body.fx .brand{font-family:"Zen Old Mincho",serif;font-weight:700;letter-spacing:.14em;text-shadow:0 0 14px rgba(200,170,255,.9)}
+body.fx .brand i{background:radial-gradient(circle at 35% 30%,#fff,#d8c6ff 40%,#7a5cff);box-shadow:0 0 14px rgba(190,160,255,.9)}
+body.fx .brand i::before{background:#fff6d0;box-shadow:0 0 8px #ffd36a}
+body.fx .clock{font-family:"Zen Old Mincho",serif;font-weight:700;letter-spacing:.04em;color:#fffaf2;text-shadow:0 0 18px rgba(255,255,255,.55),0 0 46px rgba(190,150,255,.85),0 0 110px rgba(255,120,190,.55)}
+body.fx .clock small{color:#e6d8ff}
+body.fx .date{letter-spacing:.2em;font-family:"Zen Old Mincho",serif}
+body.fx .say,body.fx .mechip{background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.04));border:1px solid rgba(255,255,255,.22);box-shadow:0 0 30px rgba(160,120,255,.25),inset 0 1px 0 rgba(255,255,255,.25);backdrop-filter:blur(12px) saturate(1.5);-webkit-backdrop-filter:blur(12px) saturate(1.5)}
+body.fx .note{background:rgba(20,14,60,.5);color:#efe6ff;border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(12px)}
+body.fx .card{background:linear-gradient(160deg,rgba(70,48,160,.36),rgba(18,12,56,.62) 55%,rgba(40,20,90,.5)) padding-box,linear-gradient(140deg,rgba(255,225,250,.6),rgba(150,125,255,.16) 30%,rgba(120,235,255,.14) 62%,rgba(255,200,130,.5)) border-box;border:1px solid transparent;
+  box-shadow:0 24px 60px -24px rgba(0,0,0,.8),0 0 40px -18px rgba(170,130,255,.55),inset 0 1px 0 rgba(255,255,255,.14);backdrop-filter:blur(20px) saturate(1.45);-webkit-backdrop-filter:blur(20px) saturate(1.45);position:relative}
+body.fx .card::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(120% 60% at 0% 0%,rgba(255,255,255,.09),transparent 50%)}
+body.fx h2{font-family:"Zen Old Mincho",serif;font-weight:700;letter-spacing:.08em;background:linear-gradient(90deg,#fff6e0,#ffc8ea 45%,#c9b6ff 80%,#a7f0ff);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 10px rgba(200,160,255,.45))}
+body.fx .btn{position:relative;overflow:hidden;font-family:"Zen Old Mincho",serif;font-weight:700;letter-spacing:.12em}
+body.fx .btn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 30%,rgba(255,255,255,.65) 45%,transparent 60%);background-size:260% 100%;animation:fxsh 3.2s ease-in-out infinite;mix-blend-mode:overlay;pointer-events:none}
+@keyframes fxsh{0%{background-position:130% 0}60%,100%{background-position:-60% 0}}
+body.fx .btn:not(.lock):not(.late):not(.done){color:#2a0f3d;background:radial-gradient(130% 160% at 50% 0%,#fffaf0,#ffd99a 28%,#ff9fc8 62%,#a387ff);box-shadow:0 0 0 1px rgba(255,255,255,.7) inset,0 8px 0 #7d4fd0,0 0 40px rgba(255,170,220,.75),0 0 100px rgba(150,120,255,.55)}
+body.fx .btn.lock{color:#e8deff;background:linear-gradient(180deg,rgba(110,90,220,.55),rgba(40,26,110,.7));box-shadow:0 0 0 1px rgba(220,200,255,.35) inset,0 8px 0 #1c124e,0 0 40px rgba(130,100,255,.35);backdrop-filter:blur(10px)}
+body.fx .btn.late{background:linear-gradient(180deg,#b7a6ff,#6a55d6);box-shadow:0 0 0 1px rgba(255,255,255,.4) inset,0 8px 0 #3a2a8a,0 0 40px rgba(150,120,255,.5)}
+body.fx .btn.done{color:#06322a;background:linear-gradient(180deg,#c8fff0,#5ee0c0 55%,#7aa8ff);box-shadow:0 0 0 1px rgba(255,255,255,.6) inset,0 8px 0 #2a6a8a,0 0 44px rgba(110,255,220,.55)}
+body.fx .tb{background:linear-gradient(180deg,rgba(40,28,100,.55),rgba(12,8,40,.75)) padding-box,linear-gradient(90deg,rgba(255,200,240,.5),rgba(150,130,255,.2),rgba(120,240,255,.5)) border-box;border:1px solid transparent;box-shadow:0 10px 40px rgba(0,0,0,.6),0 0 30px -8px rgba(170,130,255,.6);backdrop-filter:blur(18px) saturate(1.5)}
+body.fx .tb button{color:#cdbff5}
+body.fx .tb button.on:not(.sun){background:linear-gradient(160deg,rgba(255,220,250,.95),rgba(190,160,255,.95) 55%,rgba(140,230,255,.95));color:#24124a;box-shadow:0 0 18px rgba(200,160,255,.7)}
+body.fx .tb button.sun{position:relative;background:radial-gradient(circle at 40% 30%,#fffdf5,#f3e6ff 40%,#b9a0ff 75%,#7a5cff);color:#2a1460;box-shadow:0 0 0 5px #120c36,0 0 30px rgba(190,160,255,.8)}
+body.fx .tb button.sun::before{content:"";position:absolute;inset:-9px;border-radius:50%;background:conic-gradient(from 0deg,transparent,rgba(255,200,240,.9),transparent 30%,rgba(140,230,255,.9),transparent 60%,rgba(255,230,160,.9),transparent 85%);-webkit-mask:radial-gradient(circle,transparent 62%,#000 64%,#000 68%,transparent 70%);mask:radial-gradient(circle,transparent 62%,#000 64%,#000 68%,transparent 70%);animation:fxspin 6s linear infinite;pointer-events:none}
+@keyframes fxspin{to{transform:rotate(360deg)}}
+body.fx .tb button.sun.on{animation:none;box-shadow:0 0 0 5px #120c36,0 0 0 8px rgba(200,170,255,.45),0 0 50px rgba(200,160,255,.95)}
+body.fx .pb:not(.sub){background:linear-gradient(135deg,#ff9fd0,#b08cff 60%,#7fd8ff);color:#1d0d3c;box-shadow:0 0 22px -4px rgba(200,150,255,.8)}
+body.fx .pb.sub{border-color:rgba(210,190,255,.35);background:rgba(255,255,255,.04)}
+body.fx .seg{background:rgba(255,255,255,.06)}
+body.fx .seg button.on{background:linear-gradient(135deg,rgba(255,220,250,.25),rgba(170,140,255,.3));color:#fff;box-shadow:0 0 16px -4px rgba(190,150,255,.8),inset 0 0 0 1px rgba(255,255,255,.25)}
+body.fx .fcard,body.fx .psheet,body.fx .qcard{background:linear-gradient(170deg,#241a5c,#120c36 60%,#1c0f3e);box-shadow:0 0 0 1px rgba(220,200,255,.25),0 30px 80px rgba(0,0,0,.6),0 0 60px -10px rgba(170,130,255,.6)}
+body.fx .mem2,body.fx .favnow,body.fx .pstats div,body.fx .ptoday,body.fx .pgd div,body.fx .pchart{background:linear-gradient(150deg,rgba(255,255,255,.08),rgba(255,255,255,.03));box-shadow:inset 0 0 0 1px rgba(220,200,255,.12)}
+body.fx .mem2.me{box-shadow:inset 0 0 0 1.5px rgba(255,170,230,.6),0 0 24px -8px rgba(255,140,220,.7)}
+body.fx .av{box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 16px -2px hsl(var(--h) 90% 65% / .8)}
+body.fx .hero{box-shadow:0 0 0 1px rgba(255,220,250,.3),0 0 50px -10px rgba(190,140,255,.7)}
+body.fx ::selection{background:#b08cff;color:#fff}
+/* デザイン切り替え */
+.thm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
+.thm button{border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;background:var(--soft);color:var(--ink);font:900 14px "Zen Maru Gothic",sans-serif;box-shadow:inset 0 0 0 2px var(--line);transition:transform .15s}
+.thm button:active{transform:scale(.97)}
+.thm button.on{box-shadow:inset 0 0 0 3px var(--pink),0 0 20px -6px var(--pink)}
+.thm .pv{height:92px;position:relative;overflow:hidden}
+.thm .pv.n{background:linear-gradient(180deg,#0c0a26,#2c2366 60%,#ff9a5a 100%)}
+.thm .pv.n::before{content:"";position:absolute;left:50%;bottom:-18px;width:56px;height:56px;margin-left:-28px;border-radius:50%;background:radial-gradient(#fff6d8,#ffc94d 45%,#ff8a3d);box-shadow:0 0 30px #ffb238}
+.thm .pv.n::after{content:"";position:absolute;left:0;right:0;bottom:0;height:24px;background:#1a1440;clip-path:polygon(0 60%,20% 20%,38% 55%,58% 10%,78% 50%,100% 25%,100% 100%,0 100%)}
+.thm .pv.f{background:radial-gradient(60% 50% at 80% 20%,rgba(255,240,255,.9) 0 9%,rgba(200,170,255,.35) 10%,transparent 40%),linear-gradient(180deg,#05031a,#2b1a63 55%,#ff7fa8 100%)}
+.thm .pv.f::before{content:"";position:absolute;inset:0;background:linear-gradient(170deg,transparent 20%,rgba(90,255,200,.45) 32%,transparent 45%),linear-gradient(175deg,transparent 30%,rgba(200,130,255,.45) 42%,transparent 55%);filter:blur(4px);animation:fxaur 5s ease-in-out infinite alternate}
+.thm .pv.f::after{content:"";position:absolute;inset:0;background-image:radial-gradient(1.5px 1.5px at 10% 20%,#fff,transparent),radial-gradient(1px 1px at 30% 40%,#fff,transparent),radial-gradient(1.5px 1.5px at 55% 15%,#fff,transparent),radial-gradient(1px 1px at 70% 50%,#fff,transparent),radial-gradient(2px 2px at 40% 70%,#ffd36a,transparent),radial-gradient(2px 2px at 85% 75%,#8ff,transparent)}
+@keyframes fxaur{to{transform:translateX(8%) skewX(-6deg)}}
+.thm span{display:block;padding:9px 0 11px}
 
 /* ---------- sky ---------- */
 .scene{position:fixed;inset:0;z-index:-2;width:100%;height:100%;display:block}
@@ -689,6 +747,11 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
 <!-- ======== 設定 ======== -->
 <section class="tab" id="t-me">
   <div class="card">
+    <h2>デザイン</h2>
+    <p class="sub">いつでも切り替えられます。</p>
+    <div class="thm" id="thm"><button data-th="n"><div class="pv n"></div><span>ふつう</span></button><button data-th="f"><div class="pv f"></div><span>✦ 幻想</span></button></div>
+  </div>
+  <div class="card">
     <h2>プロフィール</h2>
     <div class="row" style="margin:12px 0"><div class="av" id="pav" style="width:64px;height:64px;font-size:28px">?</div><div><div style="font-weight:900;font-size:20px" id="pname"></div><div class="small">ログイン中</div></div></div>
     <div class="row" style="margin:0 0 14px"><button class="pb" id="avpick">写真を選ぶ</button><button class="pb sub" id="avclear">写真を外す</button></div>
@@ -900,6 +963,10 @@ let hueT;$('hue').addEventListener('input',e=>{const h=+e.target.value;me.hue=h;
 $('wipe').addEventListener('click',async()=>{if(!confirm('スマホ時間の記録をすべて消します。よろしいですか？'))return;await rpc('asa_delete_use',{t:tok});await load();toast('消しました')});
 $('rekey').addEventListener('click',async()=>{if(!confirm('連携コードを作り直すと、今のショートカット/マクロのURLは使えなくなります。作り直しますか？'))return;const k=await rpc('asa_rekey',{t:tok});if(k){me.k=k;urls();toast('新しい連携コードにしました。URLを貼り直してください')}});
 function setAv(){if(!me)return;const img=avImg(me.id,me.avat);[$('meav'),$('pav')].forEach(e=>{e.style.setProperty('--h',me.hue);e.classList.toggle('pic',!!img);e.style.backgroundImage=img?`url('${img}')`:'';e.textContent=[...me.name][0]});$('mename').textContent=me.name;$('pname').textContent=me.name;$('hue').value=me.hue}
+function theme(t,save){const f=t==='f';document.body.classList.toggle('fx',f);if(window.FX)f?FX.on():FX.off();
+  document.querySelectorAll('#thm button').forEach(b=>b.classList.toggle('on',b.dataset.th===t));const mt=document.querySelector('meta[name=theme-color]');if(mt)mt.content=f?'#07051a':'#1b1546';if(save)store.set('asa.theme',t)}
+$('thm').addEventListener('click',e=>{const b=e.target.closest('[data-th]');if(b){theme(b.dataset.th,1);toast(b.dataset.th==='f'?'✦ 幻想デザインにしました':'ふつうのデザインにしました')}});
+theme(store.get('asa.theme','n'));
 function view(){applyDL();dlUI();const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
 
 /* ---------- データ ---------- */
