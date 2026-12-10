@@ -474,7 +474,6 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   <path d="M0 640 L150 580 L300 620 L450 570 L620 630 L780 575 L950 620 L1100 580 L1200 605 L1200 900 L0 900Z" fill="url(#m2)"/>
 </svg>
 <div class="bgimg" id="bgimg" aria-hidden="true"></div>
-<div class="pvbar" id="pvbar">プレビュー中・記録されません <button id="pvx">終了</button></div>
 
 <section class="sky" aria-label="時計">
   <div class="brand"><i></i>6時の約束</div>
@@ -493,7 +492,6 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
     <span id="btnT">4:00から押せます</span>
   </button>
   <p class="note" id="note">4:00〜<span class="dlt">6:00</span>に押すと達成。<span class="dlt">6:00</span>を過ぎても12:00までは「遅刻」として起きた時刻をみんなに共有します。</p>
-  <button class="pvb" id="pv">プレビュー</button>
 </div>
 
 <main class="wrap">
@@ -790,12 +788,6 @@ $('qnext').addEventListener('click',()=>quote(1));
 $('qbox').addEventListener('click',e=>{if(e.target.id==='qbox')$('qbox').classList.remove('on')});
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('qbox').classList.remove('on')});
 $('wbox').addEventListener('click',e=>{if(e.target.id==='wbox'&&$('wgo').classList.contains('on'))$('wbox').classList.remove('on')});
-$('pv').addEventListener('click',()=>{
-  if(prev){prev=null;$('pvbar').classList.remove('on');$('pv').textContent='プレビュー'}
-  else{const t=new Date();t.setHours(5,58,30,0);prev=t-Date.now();$('pvbar').classList.add('on');$('pv').textContent='プレビュー終了'}
-  state='';tick();
-});
-$('pvx').addEventListener('click',()=>$('pv').click());
 
 /* ---------- 連続記録 ---------- */
 streakOf.best=w=>{let best=0,run=0,pk=null;Object.keys(w).sort().forEach(k=>{if(w[k].ok&&pk&&w[pk].ok&&(new Date(k)-new Date(pk))/864e5<1.5)run++;else run=w[k].ok?1:0;best=Math.max(best,run);pk=k});return best};
