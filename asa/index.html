@@ -8,6 +8,8 @@
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1546'/%3E%3Ccircle cx='32' cy='40' r='14' fill='%23ffb238'/%3E%3Crect x='6' y='40' width='52' height='18' fill='%231b1546'/%3E%3Crect x='10' y='40' width='44' height='3' rx='1.5' fill='%23ff5d8f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script type="module" src="flower3d.js"></script>
 <style>
 :root{color-scheme:light dark;--bg:light-dark(#fff4ee,#120f2e);--ink:light-dark(#241a3d,#f6ecff);--mute:light-dark(#6d5f86,#b4a8d6);--card:light-dark(#ffffff,#1d1945);--line:light-dark(#f0dcd4,#2d2862);--soft:light-dark(#fbeee8,#262056);--sun:#ffb238;--pink:#ff5d8f;--red:#ff3b55;--ok:#1fbf8f}
 *{box-sizing:border-box;min-width:0}
@@ -329,6 +331,14 @@ svg.gempty{opacity:.75}
 .rbox.on .fcard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff,transparent 60%);animation:flash 1s ease-out forwards;pointer-events:none}
 @keyframes flash{from{opacity:.9}to{opacity:0}}
 .rbox.r-LR .fcard,.rbox.r-UR .fcard,.rbox.r-SSR .fcard{box-shadow:0 0 0 2px var(--rc),0 0 60px -10px var(--rc),0 30px 80px rgba(0,0,0,.45)}
+canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radius:18px}
+.gstage:has(canvas.f3){padding:0;background:none}
+.fcard .fig:has(canvas.f3){padding:0}
+.fig canvas.f3{cursor:grab;touch-action:none}
+.zc .zi img{width:100%;height:100%;object-fit:cover;display:block}
+.zc .zi:has(img){background:none}
+.rbox.on .fig canvas{animation:bloomIn 1.2s cubic-bezier(.2,.9,.2,1) both}
+.f3hint{font-size:11.5px;color:var(--mute);margin:8px 0 0}
 /* 花のアニメーション */
 .twk path,.twk circle,path.twk{animation:ftwk 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
 @keyframes ftwk{50%{opacity:.15;transform:scale(.6)}}
@@ -1175,18 +1185,22 @@ function garden(u){
 }
 const rb=r=>`<span class="rb ${r}">${r}</span>`;
 let myG=null;
+const has3=()=>window.F3&&F3.ok;
+function flowerView(el,f,stage,o={}){if(has3()){try{if(F3.mount(el,f,stage,o))return}catch(e){console.warn(e)}}el.innerHTML=plantSVG(f,stage,o)}
+function flowerSnap(el,f){if(!has3())return;F3.snap(f,6).then(u=>{if(u&&el.isConnected)el.innerHTML=`<img src="${u}" alt="">`})}
+window.addEventListener('f3ready',()=>{if(typeof gardenUI==='function')gardenUI()});
 function gardenUI(){
   const u=B&&me?B.users.find(x=>x.id===me.id):null;
   myG=u?garden(u):{col:[],cur:null};const c=myG.cur;
   let stage=0,dead=false,f=FL[0],title,text,dayTxt='DAY 0',badge='';
   if(!c){title='まだ何も植わっていません';text='4:00〜6:00に起きると、種が蒔かれます。7日続けると花が咲きます。';dayTxt='DAY 0';stage=0;f=FL[0];
-    $('gstage').innerHTML=plantSVG(f,0,{dead:true,cls:'gempty'}).replace(/<ellipse cx="100" cy="201"[^>]*\/>/,'');}
+    flowerView($('gstage'),f,0,{empty:true,dead:true,cls:'gempty'});}
   else{f=c.f;stage=c.stage;dead=c.dead;dayTxt='DAY '+c.day;
     if(dead){title='枯れてしまいました';text='1日休むと枯れます。明日の4:00〜6:00に起きれば、新しい種から始まります。';dayTxt='WILTED'}
     else if(c.day===7){title=`${f.n}が咲いた`;text=`明日も起きると、図鑑に登録されて種が手に入ります。`;badge=rb(f.r)}
     else{title=STAGE[stage]+(c.today?'':'（今日はまだ）');text=c.today?`あと${7-c.day}日で花が咲きます。明日も4:00〜6:00に。`:`今日6:00までに起きれば${c.day+1}日目へ。過ぎると枯れます。`;badge='<span class="rb unk">???</span>'}
     if(c.justReg&&c.reg)text=`昨日咲いた${c.reg.f.n}を図鑑に登録しました。新しい種を蒔きました。`;
-    $('gstage').innerHTML=plantSVG(f,stage,{dead});}
+    flowerView($('gstage'),f,stage,{dead});}
   $('gday').textContent=dayTxt;$('gtitle').textContent=title;$('gtext').textContent=text;$('gbadge').innerHTML=badge;
   $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${c&&!dead&&i<c.day?'on':''}${c&&!dead&&i===c.day-1?' now':''}${dead&&c&&i<c.day?' dead':''}"><i></i>${t}</div>`).join('');
   $('gcount').textContent=`${new Set(myG.col.map(x=>x.f.id)).size}/${FL.length}`;
@@ -1198,12 +1212,13 @@ function zukan(){
   const col=myG?myG.col:[],got={};col.forEach(x=>{(got[x.f.id]=got[x.f.id]||[]).push(x.at)});
   const kinds=Object.keys(got).length;
   $('zsum').innerHTML=`<div class="zbig"><b>${kinds}</b><span>/ ${FL.length} 種</span></div><div class="zbar"><i style="width:${kinds/FL.length*100}%"></i></div><div class="zr">${RK.map(r=>{const all=FL.filter(f=>f.r===r).length,h=FL.filter(f=>f.r===r&&got[f.id]).length;return`<span>${rb(r)}<em>${h}/${all}</em></span>`}).join('')}</div><p class="small" style="margin:10px 0 0">これまでに咲かせた花 ${col.length}本</p>`;
-  $('zgrid').innerHTML=FL.filter(f=>zf==='ALL'||f.r===zf).map(f=>{const g=got[f.id];
-    return`<button class="zc ${f.r}${g?'':' lock'}" data-f="${f.id}" aria-label="${g?f.n:'未発見'}">${g?`<span class="zn">×${g.length}</span>`:''}<div class="zi">${g?plantSVG(f,6,{lite:1}):flowerOnly(f)}</div><b>${g?f.n:'？？？'}</b>${rb(f.r)}</button>`}).join('');
+  const zh=FL.filter(f=>zf==='ALL'||f.r===zf).map(f=>{const g=got[f.id];
+    return`<button class="zc ${f.r}${g?'':' lock'}" data-f="${f.id}" aria-label="${g?f.n:'未発見'}">${g?`<span class="zn">×${g.length}</span>`:''}<div class="zi"${g?` data-z="${f.id}"`:''}>${g?(has3()&&F3.cached(f)?`<img src="${F3.cached(f)}" alt="">`:plantSVG(f,6,{lite:1})):flowerOnly(f)}</div><b>${g?f.n:'？？？'}</b>${rb(f.r)}</button>`}).join('');
+  $('zgrid').innerHTML=zh;if(has3())$('zgrid').querySelectorAll('[data-z]').forEach(el=>{if(!el.querySelector('img'))flowerSnap(el,FL.find(x=>x.id===+el.dataset.z))});
 }
 function showFlower(f,opt={}){
   const col=myG?myG.col.filter(x=>x.f.id===f.id):[];const known=col.length||opt.force;
-  $('fbig').innerHTML=known?plantSVG(f,6,{}):plantSVG(f,6,{cls:'sil'});
+  if(known)flowerView($('fbig'),f,6,{interactive:1});else $('fbig').innerHTML=plantSVG(f,6,{cls:'sil'});
   $('fname').textContent=known?f.n:'？？？';$('frb').innerHTML=rb(f.r);
   $('ftext').textContent=known?f.x:'まだ見つけていない花。7日続けて起きると出会えるかも。';
   $('fmeta').textContent=col.length?`${col.length}本 咲かせた・はじめて ${col[0].at.replace(/-/g,'.')}`:'';
@@ -1218,7 +1233,7 @@ let revCb=null;
 function reveal(kind,f,cb){
   revCb=cb||null;const r=$('rbox');
   $('rtag').textContent=kind==='reg'?'図鑑に登録':'開花';
-  $('rstage').innerHTML=plantSVG(f,6,{});$('rname').textContent=f.n;$('rrb').innerHTML=rb(f.r);
+  flowerView($('rstage'),f,6,{interactive:1});$('rname').textContent=f.n;$('rrb').innerHTML=rb(f.r);
   $('rtext').textContent=kind==='reg'?'種を手に入れて、新しく蒔きました。次の7日間が始まります。':f.x;
   r.className='rbox on r-'+f.r;$('rok').focus();
 }
@@ -1233,9 +1248,9 @@ function markSeen(id){const s=store.get('asa.rev',[]);s.push(id);store.set('asa.
 /* 成長プレビュー */
 $('gpv').addEventListener('click',()=>{
   const f=pickF(Math.random()*1e9|0,'pv',0);let st=0;$('gpv').disabled=true;
-  const step=()=>{$('gstage').innerHTML=plantSVG(f,st,{});$('gday').textContent='DAY '+(st+1);$('gtitle').textContent=STAGE[st];
+  const step=()=>{flowerView($('gstage'),f,st,{});$('gday').textContent='DAY '+(st+1);$('gtitle').textContent=STAGE[st];
     $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${i<=st?'on':''}${i===st?' now':''}"><i></i>${t}</div>`).join('');
-    if(st<6){st++;setTimeout(step,650)}else setTimeout(()=>reveal('bloom',f,()=>{$('gpv').disabled=false;gardenUI()}),700)};
+    if(st<6){st++;setTimeout(step,has3()?1000:650)}else setTimeout(()=>reveal('bloom',f,()=>{$('gpv').disabled=false;gardenUI()}),700)};
   step();
 });
 
@@ -1247,7 +1262,10 @@ function go2gate(t){if(t==='ph'){$('t-ph').querySelectorAll('.card').forEach((c,
 function ungate(){document.querySelectorAll('[data-g]').forEach(e=>e.remove());$('t-ph').querySelectorAll('.card').forEach(c=>c.hidden=false)}
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ungate();go(b.dataset.t)});
 
-if(location.hash==='#flora'){document.body.insertAdjacentHTML('afterbegin',`<div style="position:relative;z-index:99;background:#1b1546;color:#fff;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${FL.map(f=>`<div style="text-align:center;font-size:11px">${plantSVG(f,6,{})}<br>${f.n} ${rb(f.r)}</div>`).join('')}${[0,1,2,3,4,5].map(i=>`<div style="text-align:center;font-size:11px">${plantSVG(FL[8],i,{})}<br>stage ${i}</div>`).join('')}${[1,3,5].map(i=>`<div style="text-align:center;font-size:11px">${plantSVG(FL[8],i,{dead:1})}<br>dead ${i}</div>`).join('')}</div>`)}
+if(location.hash==='#flora'){const L=[...FL.map(f=>[f,6,{},f.n+' '+rb(f.r)]),...[0,1,2,3,4,5].map(i=>[FL[8],i,{},'stage '+i]),...[1,3,5].map(i=>[FL[8],i,{dead:1},'dead '+i])];
+  document.body.insertAdjacentHTML('afterbegin',`<div id="flora" style="position:relative;z-index:99;background:#1b1546;color:#fff;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${L.map((x,i)=>`<div style="text-align:center;font-size:11px"><div data-fl="${i}">${plantSVG(x[0],x[1],x[2])}</div>${x[3]}</div>`).join('')}</div>`);
+  const go3=()=>{let n=0;L.forEach((x,i)=>F3.snap(x[0],x[1],x[2]).then(u=>{document.querySelector(`[data-fl="${i}"]`).innerHTML=`<img src="${u}" style="width:100%;border-radius:12px">`;if(++n===L.length)document.body.dataset.flora='done'}))};
+  if(has3())go3();else window.addEventListener('f3ready',go3)}
 tick();setInterval(tick,1000);mine();urls();load();
 setInterval(()=>{if(tok&&!document.hidden)load()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok)load()});
