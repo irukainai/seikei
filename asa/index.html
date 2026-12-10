@@ -7,7 +7,7 @@
 <title>6時の約束</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1546'/%3E%3Ccircle cx='32' cy='40' r='14' fill='%23ffb238'/%3E%3Crect x='6' y='40' width='52' height='18' fill='%231b1546'/%3E%3Crect x='10' y='40' width='44' height='3' rx='1.5' fill='%23ff5d8f'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Old+Mincho:wght@500;700;900&display=swap" rel="stylesheet">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
 <script type="module" src="flower3d.js"></script>
 <script src="fx.js" defer></script>
@@ -64,6 +64,14 @@ body.fx .mem2.me{box-shadow:inset 0 0 0 1.5px rgba(255,170,230,.6),0 0 24px -8px
 body.fx .av{box-shadow:0 0 0 2px rgba(255,255,255,.25),0 0 16px -2px hsl(var(--h) 90% 65% / .8)}
 body.fx .hero{box-shadow:0 0 0 1px rgba(255,220,250,.3),0 0 50px -10px rgba(190,140,255,.7)}
 body.fx ::selection{background:#b08cff;color:#fff}
+
+/* 幻想：フォントを明朝に統一 */
+body.fx,body.fx *{font-family:"Zen Old Mincho",serif!important}
+body.fx{font-weight:500}
+body.fx svg text{font-family:"Zen Old Mincho",serif!important}
+body.fx .av,body.fx .brand,body.fx .btn,body.fx .clock,body.fx .cmclock b,body.fx .cmk,body.fx .d i,body.fx .dlbig,body.fx .exam b,body.fx .favnow b,body.fx .fcard h3,body.fx .gday,body.fx .hb .v,body.fx .hbig b,body.fx .hfirst b,body.fx .hk,body.fx .hring span,body.fx .keybox code,body.fx .kh b,body.fx .mem .wt b,body.fx .mem2 .rk,body.fx .mem2 .wt b,body.fx .num,body.fx .pcal i,body.fx .pfav b,body.fx .pgd div b,body.fx .phead h3,body.fx .pod .bar,body.fx .pod .tm,body.fx .pstats b,body.fx .ptoday .t,body.fx .qrec,body.fx .rates b,body.fx .rb,body.fx .ring b,body.fx .ring2 .c b,body.fx .rtab td,body.fx .rtag,body.fx .step h3::before,body.fx .tl2 .pin i,body.fx .tl2 .tk,body.fx .wgo,body.fx .wtag,body.fx .wtx,body.fx .zbig b,body.fx .zc .zn,body.fx /* ---------- stats ---------- */
+.big,body.fx [style*="Dela"],body.fx .num,body.fx b,body.fx strong,body.fx h2,body.fx h3{font-weight:900!important;letter-spacing:.02em}
+body.fx .clock{font-weight:700!important}
 /* デザイン切り替え */
 .thm{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 .thm button{border:0;padding:0;border-radius:20px;overflow:hidden;cursor:pointer;background:var(--soft);color:var(--ink);font:900 14px "Zen Maru Gothic",sans-serif;box-shadow:inset 0 0 0 2px var(--line);transition:transform .15s}
