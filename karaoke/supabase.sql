@@ -204,3 +204,14 @@ begin
   update karaoke_song_plays set cnt = cnt - 1, updated_at = now() where title = t and cnt > 0;
 end $$;
 grant execute on function karaoke_unplay(text, text, text) to anon, authenticated;
+
+create table if not exists karaoke_gone(name text, title text, d bigint, primary key(name, title, d));
+alter table karaoke_gone enable row level security;
+create or replace function karaoke_gone_chk() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists(select 1 from karaoke_gone g where g.name = new.name and g.title = new.title and g.d = new.d) then return null; end if;
+  return new;
+end $$;
+drop trigger if exists karaoke_gone_trg on karaoke_scores;
+create trigger karaoke_gone_trg before insert on karaoke_scores for each row execute function karaoke_gone_chk();
