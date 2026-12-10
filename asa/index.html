@@ -628,7 +628,7 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   </div>
   <div class="card" id="zcard">
     <h2>花図鑑</h2>
-    <p class="sub">4:00〜<span class="dlt">6:00</span>に7日続けて起きると花が咲き、8日目に図鑑に登録されます。1日でも休むと枯れます。</p>
+    <p class="sub">4:00〜<span class="dlt">6:00</span>に7日続けて起きると7日目に花が咲いて図鑑に登録され、8日目は新しい種の1日目になります。咲くまで何の花かはひみつ。1日でも休むと枯れます。</p>
     <div id="zsum"></div>
     <div class="seg" id="zseg" style="margin-top:16px"><button class="on" data-v="ALL">すべて</button><button data-v="R">R</button><button data-v="SR">SR</button><button data-v="SSR">SSR</button><button data-v="UR">UR</button><button data-v="LR">LR</button></div>
     <div class="zgrid" id="zgrid"></div>
@@ -636,7 +636,7 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   <div class="card">
     <h2>出現率</h2>
     <table class="rtab"><tr><th></th><td><span class="rb R">R</span></td><td><span class="rb SR">SR</span></td><td><span class="rb SSR">SSR</span></td><td><span class="rb UR">UR</span></td><td><span class="rb LR">LR</span></td></tr><tr><th>ふつうの種</th><td class="hi">50%</td><td>35%</td><td>10%</td><td>4%</td><td>1%</td></tr><tr><th>SR以上確定</th><td class="no">—</td><td class="hi">85%</td><td>10%</td><td>4%</td><td>1%</td></tr><tr><th>SSR以上確定</th><td class="no">—</td><td class="no">—</td><td class="hi">95%</td><td>4%</td><td>1%</td></tr><tr><th>UR以上確定</th><td class="no">—</td><td class="no">—</td><td class="no">—</td><td class="hi">99%</td><td>1%</td></tr></table>
-    <p class="small" style="margin:12px 0 0">どの花が咲くかは、種を蒔いた日に決まります。8日目、咲いた花は枯れて種を残し、その種からは<b>1ランク以上上の花が確定</b>で咲きます（LRのあとはふつうの種）。確定の種では、すぐ上のランクがほとんどで、さらに上のランクの確率はふつうの種と同じです。起きられずに枯れたときも、ふつうの種からやり直しです。同じランクの中では、まだ図鑑にない花が優先して出ます。</p>
+    <p class="small" style="margin:12px 0 0">どの花が咲くかは種を蒔いた日に決まり、7日目に咲くまではひみつです。咲いた花は図鑑に登録されて種を残し、その種からは<b>1ランク以上上の花が確定</b>で咲きます（LRのあとはふつうの種）。確定の種では、すぐ上のランクがほとんどで、さらに上のランクの確率はふつうの種と同じです。起きられずに枯れたときも、ふつうの種からやり直しです。同じランクの中では、まだ図鑑にない花が優先して出ます。</p>
   </div>
 </section>
 
@@ -792,7 +792,7 @@ $('btn').addEventListener('click',async()=>{
   try{const r=await rpc('asa_wake_press',{t:tok});
     if(r.err){toast(r.err);if(r.err.includes('ログイン'))logout()}
     else{await load();const q=()=>quote(1,(r.ok?'達成 ':'遅刻 ')+hm(r.at)+' に起床'),pr=pendingReveal();
-      if(pr){markSeen(pr.id);if(pr.kind==='reg'){reveal('reg',pr.f,q)}else reveal('bloom',pr.f,q)}else q()}}
+      if(pr){markSeen(pr.id);reveal(pr.kind,pr.f,q)}else q()}}
   catch(e){toast('通信できませんでした。もう一度押してください')}
   $('btn').disabled=false;
 });
@@ -1371,15 +1371,16 @@ function garden(u){
   days.forEach(k=>{const r=runs[runs.length-1];if(r&&addD(r.e,1)===k){r.e=k;r.L++}else runs.push({s:k,e:k,L:1})});
   const col=[],have=new Set();runs.forEach(r=>{const n=Math.floor((r.L-1)/7);let pf=null;r.fl=[];
     for(let c=0;c<=n;c++){const mn=pf&&pf.r!=='LR'?RK.indexOf(pf.r)+1:0,f=pickF2(u.id,r.s,c,mn,have);r.fl.push({f,mn});
-      if(c<n){col.push({f,at:addD(r.s,7*(c+1)),k:r.s+'|'+c});have.add(f.id)}pf=f}});
+      if(r.L>=7*(c+1)){col.push({f,at:addD(r.s,7*c+6),k:r.s+'|'+c});have.add(f.id)}pf=f}});
   const n=new Date(),tk=key(n),yk=addD(tk,-1),min=n.getHours()*60+n.getMinutes(),last=runs[runs.length-1];
   let cur=null;
   if(last){const live=last.e===tk||(last.e===yk&&min<dlOf(u)+1),day=((last.L-1)%7)+1,cyc=Math.floor((last.L-1)/7);
-    cur={f:last.fl[cyc].f,mn:last.fl[cyc].mn,day,stage:day-1,live,dead:!live,today:last.e===tk,justReg:live&&day===1&&last.L>1,reg:col[col.length-1],key:last.s+'|'+cyc}}
+    cur={f:last.fl[cyc].f,mn:last.fl[cyc].mn,day,stage:day-1,live,dead:!live,today:last.e===tk,justReg:false,reg:col[col.length-1],key:last.s+'|'+cyc}}
   const gifts=(u.gift||[]).map(([id,at])=>({f:FL.find(f=>f.id===id),at:key(new Date(at)),k:'g'+at,gift:1})).filter(x=>x.f);
   if(gifts.length){col.push(...gifts);col.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0)}
   return{col,cur,gifts};
 }
+const SECRET={...FL[0],id:0,n:'？？？',r:'R',col:'#9fd88a'};
 const rb=r=>`<span class="rb ${r}">${r}</span>`;
 /* お気に入りの花 */
 const rcs=f=>`--rc:${RAR[f.r].c}`;
@@ -1411,10 +1412,10 @@ function gardenUI(){
     flowerView($('gstage'),f,0,{empty:true,dead:true,cls:'gempty',interactive:1,scroll:1});}
   else{f=c.f;stage=c.stage;dead=c.dead;dayTxt='DAY '+c.day;
     if(dead){title='枯れてしまいました';text='1日休むと枯れます。明日の4:00〜'+hmM(DLm())+'に起きれば、新しい種から始まります。';dayTxt='WILTED'}
-    else if(c.day===7){title=`${f.n}が咲いた`;text=`明日も起きると図鑑に登録され、花は役目を終えて「${nextSeed(f)}」を残します。`;badge=rb(f.r)}
+    else if(c.day===7){title=`${f.n}が咲いた`;text=`図鑑に登録しました。花は役目を終えて「${nextSeed(f)}」を残し、明日から1日目（種）が始まります。`;badge=rb(f.r)}
     else{title=STAGE[stage]+(c.today?'':'（今日はまだ）');text=c.today?`あと${7-c.day}日で花が咲きます。明日も4:00〜${hmM(DLm())}に。`:`今日${hmM(DLm())}までに起きれば${c.day+1}日目へ。過ぎると枯れます。`;badge='<span class="rb unk">???</span>'+(c.mn>0?` <span class="rb ${RK[c.mn]}">${RK[c.mn]}以上確定</span>`:'')}
     if(c.justReg&&c.reg)text=`昨日咲いた${c.reg.f.n}を図鑑に登録しました。花は枯れて「${nextSeed(c.reg.f)}」を残し、新しく蒔きました。`;
-    flowerView($('gstage'),f,stage,{dead,interactive:1,scroll:1});}
+    flowerView($('gstage'),c.day<7?SECRET:f,stage,{dead,interactive:1,scroll:1});}
   $('gday').textContent=dayTxt;$('gtitle').textContent=title;$('gtext').textContent=text;$('gbadge').innerHTML=badge;
   $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${c&&!dead&&i<c.day?'on':''}${c&&!dead&&i===c.day-1?' now':''}${dead&&c&&i<c.day?' dead':''}"><i></i>${t}</div>`).join('');
   $('gcount').textContent=`${new Set(myG.col.map(x=>x.f.id)).size}/${FL.length}`;
@@ -1447,9 +1448,9 @@ $('gzukan').addEventListener('click',()=>$('zcard').scrollIntoView({behavior:'sm
 let revCb=null;
 function reveal(kind,f,cb){
   revCb=cb||null;const r=$('rbox');
-  $('rtag').textContent=kind==='reg'?'図鑑に登録':kind==='gift'?'授かりもの':'開花';
+  $('rtag').textContent=kind==='reg'?'図鑑に登録':kind==='gift'?'授かりもの':'開花・図鑑に登録';
   flowerView($('rstage'),f,6,{interactive:1});$('rname').textContent=f.n;$('rrb').innerHTML=rb(f.r);
-  $('rtext').textContent=kind==='gift'?`特別に${f.n}が授けられました。図鑑に登録されています。${f.x}`:kind==='reg'?`花は枯れて「${nextSeed(f)}」を残しました。新しく蒔いて、次の7日間が始まります。`:f.x;
+  $('rtext').textContent=kind==='gift'?`特別に${f.n}が授けられました。図鑑に登録されています。${f.x}`:kind==='reg'?`花は枯れて「${nextSeed(f)}」を残しました。新しく蒔いて、次の7日間が始まります。`:`${f.x}　図鑑に登録しました。次は「${nextSeed(f)}」から。`;
   r.className='rbox on r-'+f.r;$('rok').focus();
 }
 $('rok').addEventListener('click',()=>{$('rbox').className='rbox';const c=revCb;revCb=null;if(c)c()});
@@ -1457,7 +1458,6 @@ function pendingReveal(){ // 今日の開花/登録を、まだ見ていなけ�
   const gs=store.get('asa.rev',[]),gf=myG&&myG.gifts&&myG.gifts.find(g=>!gs.includes(g.k));if(gf)return{kind:'gift',f:gf.f,id:gf.k};
   if(!myG||!myG.cur||!myG.cur.today||myG.cur.dead)return null;const c=myG.cur,seen=store.get('asa.rev',[]);
   if(c.day===7&&!seen.includes('b|'+c.key))return{kind:'bloom',f:c.f,id:'b|'+c.key};
-  if(c.justReg&&c.reg&&!seen.includes('r|'+c.reg.k))return{kind:'reg',f:c.reg.f,id:'r|'+c.reg.k};
   return null;
 }
 function markSeen(id){const s=store.get('asa.rev',[]);s.push(id);store.set('asa.rev',s.slice(-60))}
