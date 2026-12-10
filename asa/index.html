@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#1b1546">
+<title>6時の約束</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1546'/%3E%3Ccircle cx='32' cy='40' r='14' fill='%23ffb238'/%3E%3Crect x='6' y='40' width='52' height='18' fill='%231b1546'/%3E%3Crect x='10' y='40' width='44' height='3' rx='1.5' fill='%23ff5d8f'/%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff4ee,#120f2e);--ink:light-dark(#241a3d,#f6ecff);--mute:light-dark(#6d5f86,#b4a8d6);--card:light-dark(#ffffff,#1d1945);--line:light-dark(#f0dcd4,#2d2862);--soft:light-dark(#fbeee8,#262056);--sun:#ffb238;--pink:#ff5d8f;--red:#ff3b55;--ok:#1fbf8f}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
+h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
+.sub{font-size:13px;color:var(--mute);margin:0 0 14px}
+.num{font-family:"Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;font-weight:400}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* ---------- sky ---------- */
+.bgimg{position:fixed;inset:0;z-index:-1;background:#cfe3ef url(bg.jpg) center 18%/cover no-repeat}
+.bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,38,0) 40%,color-mix(in srgb,var(--bg) 55%,transparent) 75%,var(--bg))}
+.sky{position:relative;height:min(64vh,540px);min-height:400px;color:#fff;background:linear-gradient(180deg,rgba(12,10,38,.66),rgba(12,10,38,.3) 34%,rgba(12,10,38,0) 55%)}
+.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(52px + env(safe-area-inset-top)) 16px 16px;gap:4px;text-shadow:0 2px 18px rgba(10,6,40,.6)}
+.clock{font:clamp(64px,19vw,120px)/1 "Dela Gothic One",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
+.clock small{font-size:.38em;opacity:.8}
+.date{font-size:15px;opacity:.9;font-weight:700}
+.say{margin-top:8px;max-width:24em;font-size:15px;font-weight:700;background:rgba(15,10,45,.58);padding:6px 16px;border-radius:999px;text-wrap:balance;backdrop-filter:blur(6px)}
+.cd{font-size:13px;opacity:.92;font-variant-numeric:tabular-nums;margin-top:2px}
+.brand{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;display:flex;align-items:center;gap:8px;font:15px "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
+.brand i{width:26px;height:26px;border-radius:8px;background:#1b1546;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
+.brand i::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);transform:translateY(3px);clip-path:inset(0 0 45% 0)}
+.mechip{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(15,10,45,.55);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:14px;border:0;cursor:pointer}
+.mechip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* ---------- button ---------- */
+.go{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:-50px;position:relative;z-index:2;padding:0 16px}
+.btn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:84px;min-width:min(340px,92vw);padding:0 34px;border-radius:999px;font:24px/1 "Dela Gothic One",sans-serif;color:#3a1500;background:linear-gradient(180deg,#ffe07a,#ffab2e 60%,#ff7f3f);box-shadow:0 10px 0 #c4561e,0 18px 40px rgba(255,120,60,.45);transition:transform .12s,box-shadow .12s}
+.btn:active{transform:translateY(8px);box-shadow:0 2px 0 #c4561e,0 8px 20px rgba(255,120,60,.4)}
+.btn:focus-visible{outline:4px solid var(--pink);outline-offset:6px}
+.btn.live{animation:beat 1.1s ease-in-out infinite}
+@keyframes beat{50%{transform:scale(1.05)}}
+.btn.lock{color:#d9d2f2;background:linear-gradient(180deg,#4b4489,#2c2766);box-shadow:0 10px 0 #17134a,0 14px 30px rgba(10,6,40,.4);cursor:not-allowed}
+.btn.late{color:#fff;background:linear-gradient(180deg,#a99be0,#6d61a3);box-shadow:0 10px 0 #3e3575,0 14px 30px rgba(10,6,40,.35)}
+.btn.done{color:#08352a;background:linear-gradient(180deg,#9ff3d2,#36c99a);box-shadow:0 10px 0 #17795d,0 14px 30px rgba(20,140,100,.35)}
+.btn svg{width:30px;height:30px;flex:none}
+.note{font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--card) 84%,transparent);padding:8px 16px;border-radius:14px;text-align:center;max-width:32em;margin:0;backdrop-filter:blur(8px)}
+.pvb{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.pvb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
+.pvbar{position:fixed;top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:15;display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(255,93,143,.4)}
+.pvbar.on{display:flex}
+.pvbar button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:#fff;color:#c2185b;font:700 13px "Zen Maru Gothic",sans-serif;cursor:pointer}
+
+/* ---------- layout ---------- */
+.wrap{max-width:620px;margin:0 auto;padding:22px 14px 0;display:grid;gap:16px}
+.card{background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgba(36,26,61,.05),0 14px 34px -18px rgba(36,26,61,.35)}
+.tab{display:none}.tab.on{display:grid;gap:16px;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sp{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
+.pb{min-height:46px;padding:0 18px;border-radius:14px;border:0;font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer;background:var(--pink);color:#fff}
+.pb.sub{background:transparent;color:var(--ink);border:2px solid var(--line)}
+.pb.dark{background:#241a3d;color:#fff}
+.pb:disabled{opacity:.45;cursor:wait}
+.pb:focus-visible,.chip:focus-visible,.seg button:focus-visible,.tb button:focus-visible,.cheer button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+
+/* ---------- tab bar ---------- */
+.tb{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:flex;gap:4px;padding:6px;border-radius:26px;background:color-mix(in srgb,#1b1546 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(20,12,60,.45),inset 0 0 0 1px rgba(255,255,255,.08);width:min(440px,calc(100vw - 20px))}
+.tb button{flex:1;border:0;background:transparent;color:#bdb3e6;border-radius:20px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px "Zen Maru Gothic",sans-serif;cursor:pointer;transition:background .2s,color .2s;position:relative}
+.tb button svg{width:24px;height:24px}
+.tb button.on{background:linear-gradient(180deg,#ffd36a,#ff9a3c);color:#3a1500}
+.tb .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #1b1546;display:none}
+.tb .dot.on{display:block}
+
+/* ---------- stats ---------- */
+.big{font:clamp(54px,14vw,76px)/1 "Dela Gothic One",sans-serif;color:var(--pink)}
+.big small{font:900 17px "Zen Maru Gothic";color:var(--ink);margin-left:6px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
+.d{text-align:center;font-size:12px;color:var(--mute);font-weight:700}
+.d i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;margin:4px auto 0;max-width:42px;background:var(--line);font:normal 10px "Dela Gothic One";color:#3a1500}
+.d i.ok{background:radial-gradient(circle at 35% 35%,#fff3c4,var(--sun) 55%,#ff7f3f)}
+.d i.ng{background:linear-gradient(180deg,#b7acdf,#8a7cc4);color:#fff}
+.kt{margin-top:18px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--sun) 22%,transparent),color-mix(in srgb,var(--pink) 18%,transparent))}
+.kh{font-weight:900;font-size:17px}
+.kh b{font:clamp(40px,11vw,60px)/1.05 "Dela Gothic One",sans-serif;color:var(--pink);font-variant-numeric:tabular-nums}
+.exam{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:15px}
+.exam b{font:22px "Dela Gothic One",sans-serif}
+.small{font-size:12.5px;color:var(--mute)}
+
+/* ---------- account ---------- */
+.acc{display:flex;flex-wrap:wrap;gap:10px}
+.acc input{font:16px "Zen Maru Gothic",sans-serif;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 160px}
+.acc input:focus-visible{outline:none;border-color:var(--pink)}
+.msg{font-size:13.5px;color:var(--mute);margin:10px 0 0;min-height:1.4em}
+.msg.err{color:var(--red);font-weight:700}
+.av{--h:20;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:19px "Dela Gothic One",sans-serif;color:#fff;background:radial-gradient(circle at 32% 28%,hsl(var(--h) 95% 80%),hsl(var(--h) 75% 55%) 55%,hsl(calc(var(--h) + 30) 70% 40%));flex:none;text-shadow:0 1px 4px rgba(0,0,0,.25);position:relative}
+.av.s{width:28px;height:28px;font-size:13px}
+.gate{text-align:center;padding:28px 20px}
+.gate svg{width:64px;height:64px;margin-bottom:6px}
+
+/* ---------- board ---------- */
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:6px 0 4px}
+.pod{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
+.pod .av{width:52px;height:52px;font-size:22px}
+.pod .nm{font-weight:900;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pod .tm{font:20px "Dela Gothic One";font-variant-numeric:tabular-nums}
+.pod .bar{width:100%;border-radius:16px 16px 6px 6px;display:grid;place-items:start center;padding-top:8px;font:22px "Dela Gothic One";color:#3a1500}
+.pod.p1 .bar{height:96px;background:linear-gradient(180deg,#ffe07a,#ffab2e)}
+.pod.p2 .bar{height:70px;background:linear-gradient(180deg,#f1ecff,#c4b9ec)}
+.pod.p3 .bar{height:54px;background:linear-gradient(180deg,#ffd9c2,#f2a383)}
+.pod.p1 .av{box-shadow:0 0 0 3px #ffd36a,0 0 26px #ffb238}
+.pod.empty{opacity:.35}
+.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
+.mem:first-of-type{border-top:0}
+.mem .nm{font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.mem .wt{text-align:right}
+.mem .wt b{display:block;font:24px/1.1 "Dela Gothic One";font-variant-numeric:tabular-nums}
+.mem .wt span{font-size:11.5px;font-weight:900}
+.p-ok{background:color-mix(in srgb,var(--sun) 26%,transparent);color:light-dark(#8a4b00,#ffd36a)}
+.p-late{background:color-mix(in srgb,#8a7cc4 25%,transparent);color:light-dark(#4a3d8a,#c9bdf5)}
+.p-zz{background:var(--soft);color:var(--mute)}
+.p-fire{background:color-mix(in srgb,var(--pink) 18%,transparent);color:light-dark(#c2185b,#ff9ab8)}
+.p-ph{background:color-mix(in srgb,#4aa3ff 18%,transparent);color:light-dark(#1d5fae,#9bcbff)}
+.live{background:var(--red);color:#fff;animation:pulse 1.6s ease-in-out infinite}
+@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 0%,transparent)}0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}}
+.cheer{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.cheer button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:34px;padding:0 10px;font-size:14px;cursor:pointer;display:inline-flex;gap:4px;align-items:center;transition:transform .15s}
+.cheer button b{font-size:12px;font-weight:900;color:var(--mute)}
+.cheer button.mine{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--bg))}
+.cheer button:active{transform:scale(.9)}
+.cheer .got{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:4px}
+svg.chart{width:100%;height:auto;display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;font-weight:700}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.legend i{width:10px;height:10px;border-radius:50%}
+.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
+.hb .tr{height:16px;border-radius:99px;background:var(--soft);overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.hb .v{font:14px "Dela Gothic One";font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+
+/* ---------- phone ---------- */
+.ringw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
+.ring2{position:relative;width:148px;aspect-ratio:1}
+.ring2 svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring2 .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring2 .c b{font:30px/1 "Dela Gothic One";font-variant-numeric:tabular-nums}
+.ring2 .c span{font-size:12px;color:var(--mute);font-weight:700}
+.apps{display:grid;gap:8px}
+.approw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;font-weight:700}
+.approw i{width:12px;height:12px;border-radius:4px}
+.tl{position:relative;height:34px;border-radius:10px;background:var(--soft);margin-top:18px;overflow:hidden}
+.tl i{position:absolute;top:5px;bottom:5px;border-radius:4px;min-width:2px}
+.tlx{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);font-weight:700;margin-top:4px}
+.empty{padding:18px;border-radius:16px;background:var(--soft);text-align:center;font-size:14px;color:var(--mute)}
+.goal{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;margin-top:12px}
+.goal input{accent-color:var(--pink);flex:1}
+
+/* ---------- setup ---------- */
+.seg{display:inline-flex;padding:4px;border-radius:16px;background:var(--soft);gap:4px;width:100%}
+.seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:900;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(36,26,61,.15)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:10px;height:10px;border-radius:3px}
+.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
+.keybox{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#241a3d,#3b2a7a);color:#fff}
+.keybox code{font:20px "Dela Gothic One";letter-spacing:.06em;flex:1;overflow-wrap:anywhere}
+.urlb{margin-top:10px;border:2px dashed var(--line);border-radius:16px;padding:12px 14px}
+.urlb .lab{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
+.urlb code{display:block;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);overflow-wrap:anywhere;margin:6px 0 8px;user-select:all}
+.copy{min-height:38px;padding:0 14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:900;font-size:13px;cursor:pointer}
+.copy.done{background:var(--ok);color:#fff}
+.steps{counter-reset:st;display:grid;gap:14px;margin-top:6px}
+.step{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--soft)}
+.step h3{margin:0 0 4px;font-size:15.5px;font-weight:900;display:flex;gap:8px;align-items:flex-start}
+.step h3::before{counter-increment:st;content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:13px "Dela Gothic One";margin-top:-1px}
+.step p{margin:0;font-size:13.5px;color:var(--mute)}
+.step p b{color:var(--ink)}
+@media (max-width:420px){.step{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px}}
+
+/* mini phone mockups */
+.ph{position:relative;width:100%;aspect-ratio:9/18.5;border-radius:22px;background:#0d0b1c;padding:5px;box-shadow:0 10px 24px -10px rgba(20,12,60,.55)}
+.ph .sc{position:relative;height:100%;border-radius:17px;overflow:hidden;background:#f2f2f7;color:#111;font:600 8px/1.3 -apple-system,"Hiragino Sans","Zen Maru Gothic",sans-serif;display:flex;flex-direction:column}
+.ph.and .sc{background:#fbfbfe}
+.ph .isl{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:9px;border-radius:9px;background:#0d0b1c;z-index:3}
+.ph.and .isl{width:7px;height:7px;top:10px}
+.ph .sb{height:22px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:7px;font-weight:800}
+.ph .hd{padding:4px 9px 6px;display:flex;align-items:center;justify-content:space-between;font-size:8px;color:#0a64d8}
+.ph .hd b{color:#111;font-size:9px}
+.ph .tt{font-size:15px;font-weight:900;padding:0 9px 6px;letter-spacing:-.02em}
+.ph .grp{margin:0 7px 7px;background:#fff;border-radius:8px;overflow:hidden}
+.ph .it{display:flex;align-items:center;gap:6px;padding:6px 7px;border-top:.5px solid #e5e5ea;position:relative}
+.ph .it:first-child{border-top:0}
+.ph .ic{width:13px;height:13px;border-radius:3.5px;flex:none;display:grid;place-items:center;color:#fff;font-size:7px}
+.ph .chk{margin-left:auto;color:#0a64d8;font-weight:900}
+.ph .tog{margin-left:auto;width:18px;height:11px;border-radius:9px;background:#34c759;position:relative}
+.ph .tog::after{content:"";position:absolute;right:1.5px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#fff}
+.ph .tog.off{background:#d1d1d6}.ph .tog.off::after{right:auto;left:1.5px}
+.ph .tabs{margin-top:auto;display:flex;justify-content:space-around;padding:5px 0 9px;background:rgba(249,249,249,.95);border-top:.5px solid #ddd;font-size:6.5px;color:#999;text-align:center}
+.ph .tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
+.ph .tabs span::before{content:"";width:11px;height:11px;border-radius:3px;background:currentColor;opacity:.8}
+.ph .tabs .a{color:#0a64d8}
+.ph .srch{margin:0 7px 7px;padding:5px 7px;border-radius:7px;background:#e4e4e9;color:#8e8e93}
+.ph .btnp{margin:6px 9px;padding:7px;border-radius:8px;background:#0a64d8;color:#fff;text-align:center;font-weight:800;position:relative}
+.ph .act{margin:0 7px 7px;background:#fff;border-radius:8px;padding:7px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;position:relative}
+.ph .act .tk{padding:1px 5px;border-radius:4px;background:#e8f0fe;color:#0a64d8}
+.ph .and-top{background:#e9eaff;padding:6px 9px 8px;font-size:10px;font-weight:900;color:#1f1f5c;display:flex;justify-content:space-between;align-items:center}
+.ph .card2{margin:5px 7px;padding:7px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
+.ph .card2 .t{font-size:7px;color:#5b5bd6;font-weight:900;margin-bottom:3px}
+.ph .fab{position:absolute;right:9px;bottom:14px;width:22px;height:22px;border-radius:7px;background:#5b5bd6;color:#fff;display:grid;place-items:center;font-size:13px}
+.ph .navb{margin-top:auto;height:12px;display:grid;place-items:center}.ph .navb::after{content:"";width:34%;height:2.5px;border-radius:2px;background:#222}
+.tap{position:relative;z-index:1}
+.tap::after{content:"";position:absolute;inset:-3px;border-radius:7px;border:2px solid var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 30%,transparent);animation:tap 1.6s ease-out infinite;pointer-events:none}
+@keyframes tap{0%{opacity:1}70%{opacity:.25}100%{opacity:1}}
+.ph .it.tap::after,.ph .srch.tap::after{inset:1px;border-radius:6px}.ph .it.tap>.fg{right:3px;bottom:-4px}
+.tap>.fg{position:absolute;right:-6px;bottom:-12px;width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--pink) 55%,transparent);border:2px solid #fff;z-index:4;pointer-events:none}
+
+/* ---------- modals ---------- */
+.qbox{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(12,8,38,.72);backdrop-filter:blur(8px)}
+.qbox.on{display:grid;animation:fade .35s ease}
+@keyframes fade{from{opacity:0}}
+.qcard{position:relative;width:min(560px,100%);border-radius:28px;padding:clamp(28px,6vw,48px) clamp(22px,5vw,40px) 24px;color:#2a1640;background:linear-gradient(170deg,#fff6e0 0%,#ffd9c2 55%,#ffb3c8 100%);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;text-align:center}
+.qcard::before{content:"";position:absolute;left:50%;top:-120px;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#ffc94d 45%,rgba(255,138,61,0) 70%)}
+.qlab{position:relative;font-size:14px;font-weight:900;color:#a3405f;margin:0 0 14px}
+.qrec{position:relative;display:inline-block;margin:0 0 14px;padding:4px 14px;border-radius:999px;background:#2a1640;color:#ffe07a;font:16px "Dela Gothic One"}
+.qt{position:relative;font:700 clamp(22px,5.4vw,32px)/1.5 "Zen Old Mincho",serif;margin:0;text-wrap:balance}
+.qw{position:relative;margin:16px 0 26px;font-size:16px;color:#5d4170}
+.qrow{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+.qrow button{min-height:48px;padding:0 22px;border-radius:14px;font:700 16px "Zen Maru Gothic",sans-serif;cursor:pointer;border:2px solid #2a1640;background:transparent;color:#2a1640}
+.qrow button.p{background:#2a1640;color:#fff6e0}
+.wbox{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);padding:24px;text-align:center;color:#fff;background:#14060c}
+.wbox.on{display:flex}
+.wbox::before,.wbox::after{content:"";position:absolute;left:0;right:0;height:26px;background:repeating-linear-gradient(-45deg,#ffcc00 0 22px,#14060c 22px 44px)}
+.wbox::before{top:0}.wbox::after{bottom:0}
+.wtag{font:clamp(18px,4vw,22px) "Dela Gothic One",sans-serif;color:#14060c;background:#ff2d3d;padding:6px 18px;border-radius:8px;animation:blink .8s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.wtx{margin:0;max-width:16em;font:clamp(28px,7.4vw,54px)/1.3 "Dela Gothic One",sans-serif;text-wrap:balance;text-shadow:0 0 30px rgba(255,45,61,.55)}
+.ring{position:relative;width:clamp(130px,32vw,180px);aspect-ratio:1}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:10}
+.ring .bg{stroke:#3a1520}.ring .fg{stroke:#ff2d3d;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:clamp(56px,14vw,84px)/1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums}
+.wsub{font-size:15px;color:#f3c9d0;margin:0;min-height:1.6em}
+.wgo{display:none;min-height:56px;align-items:center;padding:0 28px;border-radius:999px;background:#ff2d3d;color:#fff;font:20px "Dela Gothic One",sans-serif;text-decoration:none}
+.wgo.on{display:inline-flex}
+.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;padding:10px 18px;border-radius:14px;background:#241a3d;color:#fff;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+</style>
+</head>
+<body>
+<div class="bgimg" aria-hidden="true"></div>
+<div class="pvbar" id="pvbar">プレビュー中・記録されません <button id="pvx">終了</button></div>
+
+<section class="sky" aria-label="時計">
+  <div class="brand"><i></i>6時の約束</div>
+  <button class="mechip" id="mechip" hidden><span class="av s" id="meav">?</span><span id="mename"></span></button>
+  <div class="over">
+    <div class="clock" id="clock">--:--<small>:--</small></div>
+    <div class="date" id="date"></div>
+    <div class="say" id="say">…</div>
+    <div class="cd" id="cd"></div>
+  </div>
+</section>
+
+<div class="go">
+  <button type="button" id="btn" class="btn lock">
+    <svg id="ico" viewBox="0 0 24 24" fill="currentColor"></svg>
+    <span id="btnT">4:00から押せます</span>
+  </button>
+  <p class="note" id="note">4:00〜6:00に押すと達成。6:00を過ぎても12:00までは「遅刻」として起きた時刻をみんなに共有します。</p>
+  <button class="pvb" id="pv">プレビュー</button>
+</div>
+
+<main class="wrap">
+
+<!-- ======== 朝 ======== -->
+<section class="tab on" id="t-asa">
+  <div class="card" id="acccard">
+    <h2>アカウント</h2>
+    <p class="sub">名前と合言葉で、起床時刻とスマホ時間をみんなと共有します。</p>
+    <div class="acc">
+      <input id="nm" autocomplete="username" placeholder="名前（12文字まで）" maxlength="12" aria-label="名前">
+      <input id="pw" type="password" autocomplete="current-password" placeholder="合言葉（4文字以上）" maxlength="64" aria-label="合言葉">
+    </div>
+    <div class="row" style="margin-top:10px"><button class="pb" id="login">ログイン</button><button class="pb sub" id="make">新しく作る</button></div>
+    <p class="msg" id="amsg"></p>
+    <p class="small" style="margin:6px 0 0">合言葉は他のサービスのパスワードと同じにしないでください。名前・起床時刻・スマホ時間は、このアプリを使う全員に表示されます。</p>
+  </div>
+  <div class="card">
+    <h2>4:00〜6:00 起床の連続記録</h2>
+    <div class="big"><span id="streak">0</span><small>日連続</small></div>
+    <div class="small" id="best">最高記録 0日</div>
+    <div class="week" id="week"></div>
+    <div class="kt"><div class="small">共通テスト（2027年1月16日 土）まで</div><div class="kh">あと <b id="kth">---</b> 時間</div><div class="small" id="ktd"></div></div>
+    <div class="exam">阪大 前期日程まで <b id="exam">--</b> 日<div class="small">2027年2月25日（例年の日程）で計算。正式な日付は募集要項で確認してください。</div></div>
+  </div>
+</section>
+
+<!-- ======== みんな ======== -->
+<section class="tab" id="t-all">
+  <div class="card">
+    <div class="row"><h2>今朝のおはよう</h2><span class="sp"></span><span class="small" id="upd"></span></div>
+    <p class="sub" id="allsub">起きた順に並びます</p>
+    <div class="podium" id="podium"></div>
+    <div id="members"></div>
+  </div>
+  <div class="card">
+    <h2>7日間の起床時刻</h2>
+    <p class="sub">金色の帯が 4:00〜6:00。点が上にあるほど早起き</p>
+    <div id="wchart"></div>
+    <div class="legend" id="wleg"></div>
+  </div>
+  <div class="card">
+    <h2>スマホ時間</h2>
+    <div class="seg" id="pseg" style="margin:6px 0 6px"><button class="on" data-v="0">今日</button><button data-v="1">昨日</button><button data-v="7">7日平均</button></div>
+    <div id="pall"></div>
+    <p class="small" style="margin:8px 0 0">連携したアプリの時間だけを数えます。使用中のアプリは赤く表示されます。</p>
+  </div>
+</section>
+
+<!-- ======== スマホ ======== -->
+<section class="tab" id="t-ph">
+  <div class="card">
+    <h2>今日のスマホ時間</h2>
+    <p class="sub" id="phsub">連携したアプリを開いていた時間</p>
+    <div class="ringw">
+      <div class="ring2"><svg viewBox="0 0 120 120" id="ringsvg"></svg><div class="c"><b id="phtot">0分</b><span id="phgoal">目標 2時間</span></div></div>
+      <div class="apps" id="phapps"></div>
+    </div>
+    <div class="tl" id="tl"></div>
+    <div class="tlx"><span>0時</span><span>6</span><span>12</span><span>18</span><span>24時</span></div>
+    <label class="goal">1日の目標 <input type="range" id="goalr" min="15" max="360" step="15"> <b id="goalv"></b></label>
+  </div>
+  <div class="card">
+    <h2>7日間</h2>
+    <div id="ph7"></div>
+  </div>
+  <div class="card" id="setup">
+    <h2>スマホと連携する</h2>
+    <p class="sub">最初に1回設定すれば、あとは自動で記録されます。<b>アプリごとに「開いた時」「閉じた時」の2つ</b>を設定します。</p>
+    <div class="keybox"><div style="flex:1"><div class="small" style="color:#cfc4ff">あなたの連携コード（他の人に教えない）</div><code id="kcode">--------</code></div><button class="copy" id="rekey" style="background:#fff;color:#241a3d">作り直す</button></div>
+    <h3 style="margin:18px 0 8px;font-size:15px">① 使っているスマホ</h3>
+    <div class="seg" id="dev"><button class="on" data-v="ios">iPhone</button><button data-v="and">Android</button></div>
+    <h3 style="margin:18px 0 8px;font-size:15px">② 記録したいアプリ（1つずつ設定）</h3>
+    <div class="chips" id="appchips"></div>
+    <div class="row" style="margin-top:8px"><input id="appadd" placeholder="ほかのアプリ名" maxlength="20" style="flex:1;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:15px 'Zen Maru Gothic'"><button class="copy" id="appaddb">追加</button></div>
+    <h3 style="margin:18px 0 0;font-size:15px">③ この2つのURLを使います</h3>
+    <div class="urlb"><div class="lab"><span class="pill p-ok">開いた時</span><span id="u1n"></span><span class="sp"></span><button class="copy" data-c="u1">コピー</button></div><code id="u1"></code></div>
+    <div class="urlb"><div class="lab"><span class="pill p-late">閉じた時</span><span id="u2n"></span><span class="sp"></span><button class="copy" data-c="u2">コピー</button></div><code id="u2"></code></div>
+    <h3 style="margin:20px 0 4px;font-size:15px">④ 設定のしかた</h3>
+    <div class="steps" id="steps"></div>
+    <div class="row" style="margin-top:16px"><button class="pb dark" id="test">テスト送信</button><span class="small" id="testmsg">押すと「テスト」というアプリで記録を送ります</span></div>
+  </div>
+</section>
+
+<!-- ======== 設定 ======== -->
+<section class="tab" id="t-me">
+  <div class="card">
+    <h2>プロフィール</h2>
+    <div class="row" style="margin:12px 0"><div class="av" id="pav" style="width:64px;height:64px;font-size:28px">?</div><div><div style="font-weight:900;font-size:20px" id="pname"></div><div class="small">ログイン中</div></div></div>
+    <label class="small" style="display:block;font-weight:700">アイコンの色</label>
+    <input type="range" id="hue" min="0" max="359" style="width:100%;accent-color:var(--pink)">
+    <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
+  </div>
+  <div class="card">
+    <h2>このアプリについて</h2>
+    <p class="small" style="margin:0">起床ボタンは端末の時計ではなくサーバーの時刻で判定します。スマホ時間は、設定したアプリを開いてから閉じるまでの時間です（6時間を超える記録は無視します）。データは同じアプリを使う全員に表示されます。</p>
+  </div>
+</section>
+</main>
+
+<nav class="tb" id="tb" aria-label="画面切り替え">
+  <button class="on" data-t="asa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4v3M4.9 9.3l2 1.4M19.1 9.3l-2 1.4"/></svg>朝</button>
+  <button data-t="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16.4 14.2A5 5 0 0 1 21.6 19"/></svg>みんな<i class="dot" id="alldot"></i></button>
+  <button data-t="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>スマホ</button>
+  <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>設定</button>
+</nav>
+
+<div class="qbox" id="qbox" role="dialog" aria-modal="true" aria-labelledby="qt">
+  <div class="qcard">
+    <p class="qlab">今朝のことば</p>
+    <div class="qrec" id="qrec" hidden></div>
+    <p class="qt" id="qt"></p>
+    <p class="qw" id="qw"></p>
+    <div class="qrow"><button id="qnext">別のことば</button><button class="p" id="qclose">次へ</button></div>
+  </div>
+</div>
+<div class="wbox" id="wbox" role="alertdialog" aria-modal="true" aria-labelledby="wtx">
+  <div class="wtag">警告</div>
+  <p class="wtx" id="wtx">今すぐ布団を畳んで電気をつけろ弱者男性。</p>
+  <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="wfg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b id="wn">10</b></div>
+  <p class="wsub" id="wsub">10秒後に音楽のページへ移動します</p>
+  <a class="wgo" id="wgo" href="https://m.youtube.com/watch?v=sstKlhr6Y-c&amp;list=RDsstKlhr6Y-c&amp;start_radio=1&amp;pp=ygUFcGhvbmugBwE%3D" rel="noopener">音楽を開く</a>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script>
+{
+const SB='https://ipztkjhosfkccmrdckhz.supabase.co',AK='sb_publishable_Au5EeIpZ0m7GnoSBgtu3nw_Ag91xSRH';
+const PING=SB+'/functions/v1/asa-ping';
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
+const hm=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
+const dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?String(m%60).padStart(2,'0')+'分':'')};
+const durS=ms=>{const m=Math.round(ms/6e4);return m<60?m+'m':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
+async function rpc(fn,args){
+  const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:AK,'content-type':'application/json'},body:JSON.stringify(args)});
+  if(!r.ok)throw new Error(await r.text());return r.json();
+}
+
+let tok=store.get('asa.tok',null),me=null,B=null,prev=null,state='',qi=-1,lastRec=null;
+const now=()=>new Date(Date.now()+(prev||0));
+
+/* ---------- 時計と朝の空 ---------- */
+const msgs={
+  before:["4:00から押せます。早めに寝よう","受付は4:00から。目覚ましをセットしておこう","明日の朝、4:00〜6:00に押そう"],
+  live:["受付中。6:00までに押そう","起きる時間です。ボタンを押して一日を始めよう","今起きれば、今日の勉強時間が増える"],
+  late:["6:00を過ぎました。起きたら押して時刻を共有しよう","遅刻でも、起きた時刻はみんなに届きます","明日こそ6:00までに"],
+  done:["今日も達成","時間内に起きられました。このまま勉強へ","達成。阪大合格へ一日ずつ積み上げよう"],
+  donelate:["記録しました。明日は6:00までに","起きた時刻を共有しました","明日は4:00〜6:00に押そう"]
+};
+const quotes=[["千里の行も足下に始まる","老子"],["為せば成る 為さねば成らぬ何事も 成らぬは人の為さぬなりけり","上杉鷹山"],["天才とは1%のひらめきと99%の努力である","トーマス・エジソン"],["明日死ぬかのように生きよ。永遠に生きるかのように学べ","マハトマ・ガンディー"],["今日できることを明日に延ばすな","ベンジャミン・フランクリン"],["少年老い易く学成り難し 一寸の光陰軽んずべからず","朱熹（伝）"],["継続は力なり","住岡夜晃"],["志を立てて以て万事の源と為す","吉田松陰"],["学びて思わざれば則ち罔し、思いて学ばざれば則ち殆うし","孔子『論語』"],["人間は努力する限り迷うものだ","ゲーテ『ファウスト』"],["早起きは三文の徳","ことわざ"],["笑われて、笑われて、つよくなる","太宰治"]];
+const pick=a=>a[new Date().getDate()%a.length];
+const ICO={lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/>',play:'<circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 7.5l6 4.5-6 4.5z"/>',ok:'<circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 12.5l3.3 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'};
+const fmt=r=>`${Math.floor(r/3600)}時間${String(Math.floor(r%3600/60)).padStart(2,'0')}分${String(r%60).padStart(2,'0')}秒`;
+const myWake=()=>{if(!B||!me)return{};const u=B.users.find(x=>x.id===me.id);const o={};(u?u.wake:[]).forEach(w=>o[w[0]]={at:w[1],ok:w[2]});return o};
+
+function tick(){
+  const n=now(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds(),min=h*60+m;
+  $('clock').innerHTML=`${h}:${String(m).padStart(2,'0')}<small>:${String(s).padStart(2,'0')}</small>`;
+  $('date').textContent=n.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'long'});
+  {const r=new Date(2027,0,16)-new Date(),hh=Math.max(0,Math.ceil(r/36e5));$('kth').textContent=hh.toLocaleString('ja-JP');$('ktd').textContent=r>0?`（${Math.floor(hh/24)}日と${hh%24}時間）・1月16日 0時までで計算`:'本番です。がんばれ'}
+  const rec=prev?null:myWake()[key(n)];
+  const open=min>=240&&min<361, lateW=min>=361&&min<720;
+  let ns=rec?(rec.ok?'done':'donelate'):open?'live':lateW?'late':'before';
+  if(open){const t=new Date(n);t.setHours(6,1,0,0);$('cd').textContent=`受付終了（6:00）まで 残り ${fmt(Math.floor((t-n)/1000))}`}
+  else{const t=new Date(n);t.setHours(4,0,0,0);if(n>=t)t.setDate(t.getDate()+1);$('cd').textContent=`次の受付（4:00）まで あと ${fmt(Math.floor((t-n)/1000))}`}
+  const sig=ns+(rec?rec.at:'');
+  if(sig!==state){state=sig;
+    $('btn').className='btn '+({before:'lock',live:'live',late:'late',done:'done',donelate:'late'})[ns];
+    $('btn').dataset.s=ns;
+    $('ico').innerHTML=ns==='before'?ICO.lock:ns.startsWith('done')?ICO.ok:ICO.play;
+    $('btnT').textContent=({before:'4:00から押せます',live:'起きた！',late:'起きた（遅刻）',done:`達成 ${rec?hm(rec.at):''}`,donelate:`記録済み ${rec?hm(rec.at):''}`})[ns];
+    $('say').textContent=pick(msgs[ns]);
+  }
+}
+function quote(step,recTxt){
+  qi=qi<0?Math.floor(Math.random()*quotes.length):(qi+(step||0))%quotes.length;
+  const [q,w]=quotes[qi];$('qt').textContent=q;$('qw').textContent='— '+w;
+  if(recTxt!==undefined){$('qrec').hidden=!recTxt;$('qrec').textContent=recTxt||''}
+  $('qbox').classList.add('on');$('qclose').focus();
+}
+$('btn').addEventListener('click',async()=>{
+  const s=$('btn').dataset.s;
+  if(s==='before'){$('say').textContent='このボタンは4:00から押せます';return}
+  if(prev){quote(1,'プレビュー');return}
+  if(s==='done'||s==='donelate'){quote(1,'');return}
+  if(!tok){go('asa');$('acccard').scrollIntoView({behavior:'smooth',block:'center'});msg('起きた時刻を記録するにはログインしてください',1);return}
+  $('btn').disabled=true;
+  try{const r=await rpc('asa_wake_press',{t:tok});
+    if(r.err){toast(r.err);if(r.err.includes('ログイン'))logout()}
+    else{await load();quote(1,(r.ok?'達成 ':'遅刻 ')+hm(r.at)+' に起床')}}
+  catch(e){toast('通信できませんでした。もう一度押してください')}
+  $('btn').disabled=false;
+});
+let wt=null;
+function warn(){
+  $('qbox').classList.remove('on');
+  if(!prev&&!$('btn').dataset.s.startsWith('done'))return;
+  $('wbox').classList.add('on');$('wgo').classList.remove('on');
+  let n=10;const C=326.7;$('wn').textContent=n;$('wfg').style.transition='none';$('wfg').style.strokeDashoffset=0;
+  $('wsub').textContent='10秒後に音楽のページへ移動します';requestAnimationFrame(()=>{$('wfg').style.transition=''});
+  clearInterval(wt);
+  wt=setInterval(()=>{n--;$('wn').textContent=Math.max(n,0);$('wfg').style.strokeDashoffset=C*(10-n)/10;
+    if(n<=0){clearInterval(wt);$('wsub').textContent='音楽のページを開いています。開かない場合は下のボタンを押してください';$('wgo').classList.add('on');$('wgo').click()}},1000);
+}
+$('qclose').addEventListener('click',warn);
+$('qnext').addEventListener('click',()=>quote(1));
+$('qbox').addEventListener('click',e=>{if(e.target.id==='qbox')$('qbox').classList.remove('on')});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')$('qbox').classList.remove('on')});
+$('wbox').addEventListener('click',e=>{if(e.target.id==='wbox'&&$('wgo').classList.contains('on'))$('wbox').classList.remove('on')});
+$('pv').addEventListener('click',()=>{
+  if(prev){prev=null;$('pvbar').classList.remove('on');$('pv').textContent='プレビュー'}
+  else{const t=new Date();t.setHours(5,58,30,0);prev=t-Date.now();$('pvbar').classList.add('on');$('pv').textContent='プレビュー終了'}
+  state='';tick();
+});
+$('pvx').addEventListener('click',()=>$('pv').click());
+
+/* ---------- 連続記録 ---------- */
+function streakOf(w){
+  let n=0;const d=new Date();if(!w[key(d)])d.setDate(d.getDate()-1);
+  while(w[key(d)]&&w[key(d)].ok){n++;d.setDate(d.getDate()-1)}
+  let best=0,run=0;Object.keys(w).sort().forEach((k,i,a)=>{const pv=i?new Date(a[i-1]):null,cur=new Date(k);
+    if(w[k].ok&&pv&&w[a[i-1]].ok&&(cur-pv)/864e5<1.5)run++;else run=w[k].ok?1:0;best=Math.max(best,run)});
+  return{n,best:Math.max(best,n)};
+}
+function mine(){
+  const w=myWake(),{n,best}=streakOf(w);
+  $('streak').textContent=n;$('best').textContent=`最高記録 ${best}日`;
+  const out=[],names='日月火水木金土';
+  for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const v=w[key(x)];
+    out.push(`<div class="d">${i?names[x.getDay()]:'今日'}<i class="${v?v.ok?'ok':'ng':''}" title="${v?hm(v.at):''}">${v?hm(v.at):''}</i></div>`)}
+  $('week').innerHTML=out.join('');
+  const td=new Date();td.setHours(0,0,0,0);$('exam').textContent=Math.max(0,Math.round((new Date(2027,1,25)-td)/864e5));
+}
+
+/* ---------- アカウント ---------- */
+const msg=(t,err)=>{$('amsg').textContent=t;$('amsg').className='msg'+(err?' err':'')};
+async function enter(create){
+  const n=$('nm').value.trim(),p=$('pw').value;
+  if(!n||p.length<4){msg('名前と4文字以上の合言葉を入力してください',1);return}
+  $('login').disabled=$('make').disabled=true;msg('接続中…');
+  try{const r=await rpc(create?'asa_signup':'asa_login',{n,p});
+    if(r.err)msg(r.err,1);else{tok=r.tok;store.set('asa.tok',tok);$('pw').value='';msg('');await load();toast(`ようこそ、${r.name}さん`)}}
+  catch(e){msg('接続できませんでした。もう一度押してください',1)}
+  $('login').disabled=$('make').disabled=false;
+}
+$('login').addEventListener('click',()=>enter(false));
+$('make').addEventListener('click',()=>enter(true));
+$('pw').addEventListener('keydown',e=>{if(e.key==='Enter')enter(false)});
+function logout(){tok=null;me=null;B=null;store.del('asa.tok');view();render();go('asa')}
+$('logout').addEventListener('click',logout);
+$('mechip').addEventListener('click',()=>go('me'));
+let hueT;$('hue').addEventListener('input',e=>{const h=+e.target.value;me.hue=h;setAv();clearTimeout(hueT);hueT=setTimeout(()=>rpc('asa_hue',{t:tok,h}).then(load),400)});
+$('wipe').addEventListener('click',async()=>{if(!confirm('スマホ時間の記録をすべて消します。よろしいですか？'))return;await rpc('asa_delete_use',{t:tok});await load();toast('消しました')});
+$('rekey').addEventListener('click',async()=>{if(!confirm('連携コードを作り直すと、今のショートカット/マクロのURLは使えなくなります。作り直しますか？'))return;const k=await rpc('asa_rekey',{t:tok});if(k){me.k=k;urls();toast('新しい連携コードにしました。URLを貼り直してください')}});
+function setAv(){if(!me)return;[$('meav'),$('pav')].forEach(e=>{e.style.setProperty('--h',me.hue);e.textContent=[...me.name][0]});$('mename').textContent=me.name;$('pname').textContent=me.name;$('hue').value=me.hue}
+function view(){const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
+
+/* ---------- データ ---------- */
+async function load(){
+  if(!tok){view();render();return}
+  try{
+    const [m,b]=await Promise.all([rpc('asa_me',{t:tok}),rpc('asa_board',{t:tok})]);
+    if(m.err){logout();msg('もう一度ログインしてください',1);return}
+    me=m;B=b;B.skew=b.now-Date.now();
+  }catch(e){$('upd').textContent='通信エラー'}
+  view();render();
+}
+const PAL=['#ff5d8f','#ffb238','#4aa3ff','#1fbf8f','#9b6bff','#ff7a45','#2bc4d8','#e0569b','#7cc943'];
+const appColor=a=>{let h=0;for(const c of a)h=(h*31+c.codePointAt(0))>>>0;return PAL[h%PAL.length]};
+const uColor=u=>`hsl(${u.hue} 78% 58%)`;
+const dayStart=(o=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-o);return+d};
+function useIn(u,from,to){ // ms per app within [from,to)
+  const r={};let tot=0;const nowT=Date.now();
+  const add=(a,s,e)=>{if(a==='テスト')return;const v=Math.max(0,Math.min(e,to)-Math.max(s,from));if(v>0){r[a]=(r[a]||0)+v;tot+=v}};
+  u.use.forEach(([a,s,e])=>add(a,s,e));u.open.forEach(([a,s])=>add(a,s,nowT));
+  return{by:r,tot};
+}
+function render(){
+  tick();mine();
+  if(!B||!me){['podium','members','wchart','wleg','pall'].forEach(i=>$(i).innerHTML='');
+    $('members').innerHTML=gate('みんなの起床時刻を見るにはログインしてください');$('phapps').innerHTML='';return}
+  board();wchart();pall();phone();
+  $('upd').textContent='更新 '+hm(Date.now());
+}
+const gate=t=>`<div class="gate"><svg viewBox="0 0 64 64"><circle cx="32" cy="40" r="16" fill="#ffb238"/><rect x="4" y="40" width="56" height="20" fill="var(--card)"/><rect x="8" y="40" width="48" height="3" rx="1.5" fill="#ff5d8f"/></svg><p style="margin:0 0 12px;font-weight:700">${t}</p><button class="pb" onclick="document.querySelector('[data-t=asa]').click();document.getElementById('nm').focus()">ログイン / 新規作成</button></div>`;
+
+function board(){
+  const tk=key(new Date()),nowMin=new Date().getHours()*60+new Date().getMinutes();
+  const rows=B.users.map(u=>{const w={};u.wake.forEach(x=>w[x[0]]={at:x[1],ok:x[2]});return{u,w,t:w[tk],st:streakOf(w),ph:useIn(u,dayStart(),Date.now()+1)}});
+  rows.sort((a,b)=>(a.t?0:1)-(b.t?0:1)||(a.t&&b.t?(b.t.ok-a.t.ok)||(a.t.at-b.t.at):b.st.n-a.st.n));
+  const up=rows.filter(r=>r.t).length;
+  $('allsub').textContent=`${B.users.length}人中 ${up}人が起きました`;
+  const pod=[1,0,2].map(i=>{const r=rows[i];if(!r||!r.t)return`<div class="pod p${i+1} empty"><div class="av" style="--h:250">?</div><div class="nm">—</div><div class="tm">--:--</div><div class="bar">${i+1}</div></div>`;
+    return`<div class="pod p${i+1}"><div class="av" style="--h:${r.u.hue}">${esc([...r.u.name][0])}</div><div class="nm">${esc(r.u.name)}</div><div class="tm">${hm(r.t.at)}</div><div class="bar">${i+1}</div></div>`}).join('');
+  $('podium').innerHTML=pod;
+  $('members').innerHTML=rows.map(r=>{
+    const u=r.u,isMe=u.id===me.id,cs={};u.cheer.forEach(([e,s])=>{(cs[e]=cs[e]||[]).push(s)});
+    const st=r.t?(r.t.ok?`<span class="pill p-ok">達成</span>`:`<span class="pill p-late">遅刻</span>`):nowMin<720?`<span class="pill p-zz">まだ寝てる？</span>`:`<span class="pill p-zz">記録なし</span>`;
+    const live=u.open.filter(o=>o[0]!=='テスト').map(o=>`<span class="pill live">● ${esc(o[0])} 使用中 ${durS(Date.now()-o[1])}</span>`).join('');
+    const emos=['👏','🔥','☀️','📵'];
+    const ch=isMe?(Object.keys(cs).length?`<span class="got">もらった応援 ${Object.entries(cs).map(([e,a])=>e+a.length).join(' ')}</span>`:''):
+      emos.map(e=>`<button data-u="${u.id}" data-e="${e}" class="${(cs[e]||[]).includes(me.id)?'mine':''}" aria-label="${esc(u.name)}に${e}">${e}${cs[e]?`<b>${cs[e].length}</b>`:''}</button>`).join('');
+    return`<div class="mem"><div class="av" style="--h:${u.hue}">${esc([...u.name][0])}</div>
+      <div><div class="nm">${esc(u.name)}${isMe?' <span class="small">（あなた）</span>':''}</div>
+      <div class="meta">${st}${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${live}</div></div>
+      <div class="wt"><b>${r.t?hm(r.t.at):'--:--'}</b><span style="color:var(--mute)">起床</span></div>
+      <div class="cheer">${ch}</div></div>`}).join('');
+}
+$('members').addEventListener('click',async e=>{const b=e.target.closest('button[data-e]');if(!b)return;b.style.transform='scale(1.25)';
+  await rpc('asa_cheer_add',{t:tok,d:+b.dataset.u,e:b.dataset.e});await load()});
+
+function wchart(){
+  const W=340,H=210,L=34,R=8,T=10,Bm=24,y0=4*60-30,y1=9*60;
+  const ys=m=>T+(Math.min(Math.max(m,y0),y1)-y0)/(y1-y0)*(H-T-Bm),xs=i=>L+(i+.5)*(W-L-R)/7;
+  let g=`<rect x="${L}" y="${ys(240)}" width="${W-L-R}" height="${ys(361)-ys(240)}" rx="6" fill="#ffb238" opacity=".2"/>`;
+  for(let h=4;h<=9;h++)g+=`<line x1="${L}" x2="${W-R}" y1="${ys(h*60)}" y2="${ys(h*60)}" stroke="var(--line)" ${h===6?'stroke-dasharray="4 3" stroke="#ffb238"':''}/><text x="${L-6}" y="${ys(h*60)+3.5}" text-anchor="end" font-size="10" fill="var(--mute)" font-weight="700">${h}:00</text>`;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
+  days.forEach((d,i)=>g+=`<text x="${xs(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mute)" font-weight="700">${i===6?'今日':(d.getMonth()+1)+'/'+d.getDate()}</text>`);
+  B.users.forEach(u=>{const w={};u.wake.forEach(x=>w[x[0]]=x);const c=uColor(u);let seg=[],segs=[];
+    const pts=days.map((d,i)=>{const x=w[key(d)];if(!x){if(seg.length)segs.push(seg);seg=[];return null}const dt=new Date(x[1]);const m=dt.getHours()*60+dt.getMinutes();const p=[xs(i),ys(m),x[2],m];seg.push(p);return p});
+    if(seg.length)segs.push(seg);
+    segs.forEach(s=>{if(s.length>1)g+=`<polyline points="${s.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" opacity="${u.id===me.id?1:.55}"/>`});
+    pts.forEach(p=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u.id===me.id?5.5:4.5}" fill="${p[2]?c:'var(--card)'}" stroke="${c}" stroke-width="2.4"><title>${esc(u.name)} ${Math.floor(p[3]/60)}:${String(p[3]%60).padStart(2,'0')}</title></circle>`});
+  });
+  $('wchart').innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="7日間の起床時刻">${g}</svg>`;
+  $('wleg').innerHTML=B.users.map(u=>`<span><i style="background:${uColor(u)}"></i>${esc(u.name)}</span>`).join('')+'<span class="small">○ は遅刻</span>';
+}
+let pmode=0;
+$('pseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pmode=+b.dataset.v;[...$('pseg').children].forEach(x=>x.classList.toggle('on',x===b));pall()});
+function pall(){
+  const rng=pmode===0?[dayStart(),Date.now()+1,1]:pmode===1?[dayStart(1),dayStart(),1]:[dayStart(7),dayStart(),7];
+  const rows=B.users.map(u=>({u,v:useIn(u,rng[0],rng[1]).tot/rng[2]})).sort((a,b)=>a.v-b.v);
+  const mx=Math.max(36e5,...rows.map(r=>r.v));
+  $('pall').innerHTML=rows.map(r=>{const live=pmode===0&&r.u.open.some(o=>o[0]!=='テスト');
+    return`<div class="hb"><div class="row" style="gap:8px;min-width:6.5em;flex-wrap:nowrap"><div class="av s" style="--h:${r.u.hue}">${esc([...r.u.name][0])}</div><b style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em">${esc(r.u.name)}</b></div>
+    <div class="tr"><i style="width:${Math.max(r.v?3:0,r.v/mx*100)}%;background:${live?'var(--red)':`linear-gradient(90deg,hsl(${r.u.hue} 80% 70%),hsl(${r.u.hue} 75% 55%))`}"></i></div><div class="v">${durS(r.v)}</div></div>`}).join('')||'<div class="empty">まだ記録がありません</div>';
+}
+function phone(){
+  const u=B.users.find(x=>x.id===me.id);if(!u)return;
+  const goal=store.get('asa.goal',120);$('goalr').value=goal;$('goalv').textContent=dur(goal*6e4);$('phgoal').textContent='目標 '+dur(goal*6e4);
+  const t=useIn(u,dayStart(),Date.now()+1),C=2*Math.PI*50;
+  let off=0,arcs=`<circle cx="60" cy="60" r="50" fill="none" stroke="var(--soft)" stroke-width="14"/>`;
+  const ents=Object.entries(t.by).sort((a,b)=>b[1]-a[1]),cap=Math.max(goal*6e4,t.tot);
+  ents.forEach(([a,v])=>{const l=v/cap*C;arcs+=`<circle cx="60" cy="60" r="50" fill="none" stroke="${appColor(a)}" stroke-width="14" stroke-dasharray="${Math.max(0,l-1.5)} ${C}" stroke-dashoffset="${-off}"/>`;off+=l});
+  if(t.tot>goal*6e4)arcs+=`<circle cx="60" cy="60" r="50" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="${C}" opacity=".9"/>`;
+  $('ringsvg').innerHTML=arcs;
+  $('phtot').textContent=durS(t.tot);$('phtot').style.color=t.tot>goal*6e4?'var(--red)':'';
+  $('phapps').innerHTML=ents.length?ents.map(([a,v])=>`<div class="approw"><i style="background:${appColor(a)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a)}${u.open.some(o=>o[0]===a)?' <span class="pill live" style="font-size:10px;padding:1px 6px">使用中</span>':''}</span><b class="num" style="font-size:13px">${durS(v)}</b></div>`).join(''):'<div class="empty">今日の記録はまだありません。下の「スマホと連携する」から設定してください</div>';
+  const d0=dayStart(),D=864e5;
+  $('tl').innerHTML=[...u.use,...u.open.map(o=>[o[0],o[1],Date.now()])].filter(x=>x[0]!=='テスト'&&x[2]>d0).map(([a,s,e])=>{const l=Math.max(0,(s-d0)/D*100),r=Math.min(100,(e-d0)/D*100);return`<i style="left:${l}%;width:${Math.max(.4,r-l)}%;background:${appColor(a)}" title="${esc(a)} ${hm(s)}〜${hm(e)}"></i>`}).join('')+`<i style="left:${(Date.now()-d0)/D*100}%;width:2px;background:var(--ink);top:0;bottom:0"></i>`;
+  // 7日
+  const days=[...Array(7)].map((_,i)=>6-i).map(o=>({o,v:useIn(u,dayStart(o),o?dayStart(o-1):Date.now()+1)}));
+  const mx=Math.max(goal*6e4,...days.map(d=>d.v.tot)),W=340,H=170,bw=30,gap=(W-7*bw)/7;
+  let g=`<line x1="0" x2="${W}" y1="${H-22-(goal*6e4/mx)*(H-40)}" y2="${H-22-(goal*6e4/mx)*(H-40)}" stroke="var(--pink)" stroke-dasharray="5 4"/><text x="${W}" y="${H-26-(goal*6e4/mx)*(H-40)}" text-anchor="end" font-size="10" fill="var(--pink)" font-weight="900">目標</text>`;
+  days.forEach((d,i)=>{const x=gap/2+i*(bw+gap);let y=H-22;
+    Object.entries(d.v.by).sort((a,b)=>b[1]-a[1]).forEach(([a,v])=>{const h=v/mx*(H-40);y-=h;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0,h-1)}" rx="5" fill="${appColor(a)}"><title>${esc(a)} ${durS(v)}</title></rect>`});
+    if(!d.v.tot)g+=`<rect x="${x}" y="${H-26}" width="${bw}" height="4" rx="2" fill="var(--line)"/>`;
+    g+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)">${d.v.tot?durS(d.v.tot):''}</text>`;
+    const dd=new Date(dayStart(d.o));g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mute)" font-weight="700">${d.o?(dd.getMonth()+1)+'/'+dd.getDate():'今日'}</text>`});
+  $('ph7').innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="7日間のスマホ時間">${g}</svg>`;
+}
+$('goalr').addEventListener('input',e=>{store.set('asa.goal',+e.target.value);if(B&&me)phone()});
+
+/* ---------- 連携の設定 ---------- */
+let apps=store.get('asa.apps',['Instagram','TikTok','YouTube','X','LINE']),cur=apps[0],dev=store.get('asa.dev',/android/i.test(navigator.userAgent)?'and':'ios');
+const mkURL=e=>`${PING}?k=${encodeURIComponent(me?me.k:'')}&a=${encodeURIComponent(cur)}&e=${e}`;
+function chips(){$('appchips').innerHTML=apps.map(a=>`<button class="chip ${a===cur?'on':''}" data-a="${esc(a)}"><i style="background:${appColor(a)}"></i>${esc(a)}</button>`).join('')}
+function urls(){chips();$('u1').textContent=mkURL('open');$('u2').textContent=mkURL('close');$('u1n').textContent=cur;$('u2n').textContent=cur;steps()}
+$('appchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.a;urls()});
+$('appaddb').addEventListener('click',()=>{const v=$('appadd').value.trim();if(!v)return;if(!apps.includes(v))apps.push(v);store.set('asa.apps',apps);cur=v;$('appadd').value='';urls()});
+[...$('dev').children].forEach(b=>{b.classList.toggle('on',b.dataset.v===dev);b.addEventListener('click',()=>{dev=b.dataset.v;store.set('asa.dev',dev);[...$('dev').children].forEach(x=>x.classList.toggle('on',x===b));steps()})});
+document.addEventListener('click',async e=>{const b=e.target.closest('.copy[data-c]');if(!b)return;const t=$(b.dataset.c).textContent;
+  try{await navigator.clipboard.writeText(t)}catch(_){const r=document.createRange();r.selectNodeContents($(b.dataset.c));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
+  b.textContent='コピーしました';b.classList.add('done');setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)});
+$('test').addEventListener('click',async()=>{if(!me)return;$('testmsg').textContent='送信中…';
+  try{const a=await (await fetch(`${PING}?k=${me.k}&a=${encodeURIComponent('テスト')}&e=open`)).text();await new Promise(r=>setTimeout(r,800));const b=await (await fetch(`${PING}?k=${me.k}&a=${encodeURIComponent('テスト')}&e=close`)).text();
+    $('testmsg').textContent=a.startsWith('ok')&&b.startsWith('ok')?'✓ サーバーに届きました。あとはスマホ側の設定だけです':'うまくいきませんでした：'+b}catch(_){$('testmsg').textContent='通信できませんでした'}});
+
+/* 手順のイラスト（スマホ画面のミニ模型） */
+const sb=a=>`<div class="isl"></div><div class="sb"><span>${a?'9:41':'9:41'}</span><span>●●● ▮</span></div>`;
+const T='<i class="fg"></i>';
+const ic=(c,t='')=>`<span class="ic" style="background:${c}">${t}</span>`;
+const iosSteps=()=>{const A=esc(cur),c=appColor(cur);return[
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span></span><span class="tap" style="font-size:12px">＋${T}</span></div><div class="tt">オートメーション</div><div class="grp"><div class="it" style="justify-content:center;color:#0a64d8;padding:10px">新規オートメーション</div></div><div class="tabs"><span>ショートカット</span><span class="a tap">オートメーション${T}</span><span>ギャラリー</span></div></div></div>`,
+  '「ショートカット」アプリを開く',`下の<b>「オートメーション」</b>を開き、右上の<b>「＋」</b>（または「新規オートメーション」）をタップ。`],
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>キャンセル</span><b>新規</b><span></span></div><div class="srch">検索</div><div class="grp"><div class="it">${ic('#5856d6','◷')}時刻</div><div class="it">${ic('#ff9500','⏰')}アラーム</div><div class="it">${ic('#34c759','➜')}到着</div><div class="it tap">${ic('#0a64d8','▦')}App${T}</div><div class="it">${ic('#ff3b30','✈')}機内モード</div><div class="it">${ic('#8e8e93','◐')}集中モード</div></div></div></div>`,
+  '「App」を選ぶ','一覧から<b>「App」</b>をタップします（下にスクロールすると見つかります）。'],
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>‹ 戻る</span><b>App</b><span class="tap">次へ${T}</span></div><div class="grp"><div class="it tap">App<span class="chk" style="display:flex;gap:3px;align-items:center">${ic(c,A[0])}${A}</span>${T}</div></div><div class="grp"><div class="it tap">開いている<span class="chk">✓</span>${T}</div><div class="it">閉じている<span class="chk"></span></div></div><div class="grp"><div class="it">実行前に確認</div><div class="it tap">すぐに実行<span class="chk">✓</span>${T}</div><div class="it">実行時に通知<span class="tog off"></span></div></div></div></div>`,
+  `${A} の「開いている」だけにする`,`「選択」で<b>${A}</b>を選び、<b>「開いている」だけ</b>にチェック。<b>「すぐに実行」</b>を選び、「実行時に通知」はオフ。右上の<b>「次へ」</b>。`],
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>‹ 戻る</span><b></b><span></span></div><div class="grp"><div class="it tap" style="color:#0a64d8">＋ 新規の空のオートメーション${T}</div></div><div style="padding:0 9px 4px;color:#888">マイショートカット</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 7px"><div style="height:34px;border-radius:7px;background:#ff9500"></div><div style="height:34px;border-radius:7px;background:#34c759"></div><div style="height:34px;border-radius:7px;background:#5856d6"></div><div style="height:34px;border-radius:7px;background:#ff2d55"></div></div></div></div>`,
+  '「新規の空のオートメーション」','いちばん上の<b>「新規の空のオートメーション」</b>をタップします。'],
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span></span><b>新規オートメーション</b><span></span></div><div class="srch tap" style="color:#111">URLの内容を取得${T}</div><div class="grp"><div class="it">${ic('#0a64d8','↓')}<b>URLの内容を取得</b></div><div class="it">${ic('#0a64d8','⌘')}URL</div></div></div></div>`,
+  '「URLの内容を取得」を追加','<b>「アクションを追加」</b>を押し、検索欄に<b>「URLの内容を取得」</b>と入れてタップ。'],
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span></span><b>新規オートメーション</b><span class="tap">完了${T}</span></div><div class="act"><span><b>URLの内容を取得</b></span><span class="tk tap" style="word-break:break-all">${esc(PING.replace('https://',''))}?…e=open${T}</span></div><div style="padding:0 9px;color:#888;font-size:7px">方法: GET（そのままでOK）</div></div></div>`,
+  '「開いた時」のURLを貼る',`青い<b>URL</b>の部分をタップして、上でコピーした<b>「開いた時」のURL</b>を貼り付け、<b>「完了」</b>。`],
+ [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>‹ 戻る</span><b>App</b><span>次へ</span></div><div class="grp"><div class="it">App<span class="chk" style="display:flex;gap:3px;align-items:center">${ic(c,A[0])}${A}</span></div></div><div class="grp"><div class="it">開いている<span class="chk"></span></div><div class="it tap">閉じている<span class="chk">✓</span>${T}</div></div><div class="grp"><div class="it">すぐに実行<span class="chk">✓</span></div></div></div></div>`,
+  'もう1つ「閉じている」で作る',`1〜6をくり返し、今度は<b>「閉じている」だけ</b>にチェックして、<b>「閉じた時」のURL</b>を貼ります。ほかのアプリも同じように設定します。`]]};
+const andSteps=()=>{const A=esc(cur),c=appColor(cur);return[
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">Play ストア</div><div class="card2" style="display:flex;gap:6px;align-items:center"><span class="ic" style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#5b5bd6,#ff5d8f)">M</span><div><b style="font-size:8.5px">MacroDroid</b><div style="color:#666;font-size:6.5px">デバイスの自動化</div></div></div><div class="btnp tap" style="background:#1f8a5c;border-radius:14px">インストール${T}</div></div></div>`,
+  'MacroDroid を入れる','Play ストアで<b>「MacroDroid」</b>を検索してインストール（無料）。開いて<b>「マクロを追加」</b>をタップ。'],
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">マクロを追加</div><div class="card2 tap"><div class="t" style="color:#e05252">トリガー ＋</div>アプリの起動/終了${T}</div><div class="card2"><div class="t" style="color:#2a7de1">アクション ＋</div></div><div class="card2"><div class="t" style="color:#888">条件 ＋</div></div></div></div>`,
+  'トリガー：アプリの起動/終了','<b>トリガーの「＋」</b> → <b>「アプリ」</b> → <b>「アプリの起動/終了」</b>を選びます。'],
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">アプリの起動/終了</div><div class="card2"><div class="it tap" style="padding:3px 0;border:0;display:flex;gap:5px;align-items:center">◉ 起動時${T}</div><div style="padding:3px 0;color:#888">○ 終了時</div></div><div class="card2 tap" style="display:flex;gap:5px;align-items:center">${ic(c,A[0])}${A}<span style="margin-left:auto;color:#5b5bd6">☑</span>${T}</div><div class="btnp" style="background:#5b5bd6">OK</div></div></div>`,
+  `「起動時」で ${A} を選ぶ`,`<b>「起動時」</b>を選び、アプリ一覧から<b>${A}</b>にチェックして<b>OK</b>。`],
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">HTTPリクエスト</div><div class="card2"><div class="t">方法</div>GET</div><div class="card2 tap"><div class="t">URL</div><span style="word-break:break-all;color:#333">${esc(PING.replace('https://',''))}?…e=open</span>${T}</div><div class="btnp" style="background:#5b5bd6">OK</div></div></div>`,
+  'アクション：HTTPリクエスト',`<b>アクションの「＋」</b> → <b>「Web連携」</b> → <b>「HTTPリクエスト」</b>。方法は<b>GET</b>、URLに<b>「開いた時」のURL</b>を貼って OK。`],
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top"><span>マクロ名: ${A} 開いた</span><span class="tap" style="font-size:12px">✓${T}</span></div><div class="card2"><div class="t" style="color:#e05252">トリガー</div>アプリ起動: ${A}</div><div class="card2"><div class="t" style="color:#2a7de1">アクション</div>HTTPリクエスト (GET)</div><div class="fab">✓</div></div></div>`,
+  '名前をつけて保存',`マクロ名を「${A} 開いた」などにして、右上（または右下）の<b>✓</b>で保存。`],
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">アプリの起動/終了</div><div class="card2"><div style="padding:3px 0;color:#888">○ 起動時</div><div class="tap" style="padding:3px 0">◉ 終了時${T}</div></div><div class="card2" style="display:flex;gap:5px;align-items:center">${ic(c,A[0])}${A}<span style="margin-left:auto;color:#5b5bd6">☑</span></div></div></div>`,
+  'もう1つ「終了時」で作る',`2〜5をくり返し、<b>「終了時」</b>にして<b>「閉じた時」のURL</b>を貼ります。ほかのアプリも同じように設定します。`],
+ [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">使用状況へのアクセス</div><div class="card2" style="display:flex;align-items:center;gap:5px"><span class="ic" style="background:linear-gradient(135deg,#5b5bd6,#ff5d8f)">M</span>MacroDroid<span class="tog tap" style="margin-left:auto">${T}</span></div><div class="and-top" style="background:transparent;font-size:8px;padding-top:2px">電池の最適化</div><div class="card2 tap">MacroDroid：<b>制限なし</b>${T}</div></div></div>`,
+  '許可と電池の設定','「使用状況へのアクセス」を求められたら<b>オン</b>。設定 → アプリ → MacroDroid → 電池 を<b>「制限なし」</b>にすると止まりにくくなります。']]};
+function steps(){const s=dev==='ios'?iosSteps():andSteps();$('steps').innerHTML=s.map(([ph,h,p])=>`<div class="step">${ph}<div><h3>${h}</h3><p>${p}</p></div></div>`).join('')+
+  `<p class="small" style="margin:4px 0 0">${dev==='ios'?'iOSのバージョンによって表示が少し違うことがあります。オートメーションは iOS 17 以降で「閉じている」が使えます。':'MacroDroidのバージョンによって項目名が少し違うことがあります。'}</p>`}
+
+/* ---------- タブ ---------- */
+function go(t){[...$('tb').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
+  if(t!=='asa')window.scrollTo({top:Math.max(0,document.querySelector('.wrap').offsetTop-80),behavior:'smooth'});
+  if((t==='ph'||t==='me'||t==='all')&&!me){go2gate(t)}}
+function go2gate(t){if(t==='ph'){$('t-ph').querySelectorAll('.card').forEach((c,i)=>c.hidden=true);$('t-ph').insertAdjacentHTML('afterbegin',`<div class="card" data-g>${gate('スマホ時間の記録にはログインが必要です')}</div>`)}
+  if(t==='me'){go('asa')}}
+function ungate(){document.querySelectorAll('[data-g]').forEach(e=>e.remove());$('t-ph').querySelectorAll('.card').forEach(c=>c.hidden=false)}
+$('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ungate();go(b.dataset.t)});
+
+tick();setInterval(tick,1000);mine();urls();load();
+setInterval(()=>{if(tok&&!document.hidden)load()},30000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok)load()});
+}
+</script>
+</body>
+</html>
