@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>広目天 3Dモデル</title>
+<meta name="claude:search" content="東大寺戒壇堂の四天王像・広目天をもとにした、回して見られる3Dモデル。筆と巻物を持ち邪鬼を踏む姿を、灰緑の塑像の質感で表す。照明を戒壇堂・教室の机・展示室に切り替え、各部の解説と天平文化の入試ポイント、確認クイズも付く。仏像ビューア、日本史の文化史学習。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;700&display=swap">
+<style>
+/* VOICE: 夜の仏像展示室。静かで厳か、細部は精密に。
+   IDEA: 博物館の展示ケースとキャプション。像は光の中、解説は縦書きの名札と白い札で。
+   PICTURE: 灰緑の塑像（広目天と邪鬼）を、照明を変えて回して見られる3D。
+   COLOUR/TYPE: 墨黒の堂内＋灯明の金＋塑像の灰緑。Shippori Mincho B1 の見出し、Zen Kaku Gothic New の本文。
+   LAYOUT: 全幅の3D展示ケース、右に縦書き名札、下に操作帯。続けて解説札・入試ポイント・確認問題。 */
+:root{color-scheme:light dark;
+  --bg:light-dark(#ece8e0,#0c0d10);--ink:light-dark(#1d1b18,#ece6da);--sub:light-dark(#5b564d,#a39b8c);
+  --gold:light-dark(#9a6a16,#e2b360);--card:light-dark(#fbfaf6,#16181d);--line:light-dark(#d6cfc2,#2a2c33);
+  --stage:#0c0d10;--ok:light-dark(#1f7a4a,#5fd39a);--ng:light-dark(#b23a22,#ff8a6b);
+  --f-t:"Shippori Mincho B1","Hiragino Mincho ProN","Yu Mincho",serif;--f-b:"Zen Kaku Gothic New","Hiragino Kaku Gothic ProN","Yu Gothic",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 var(--f-b);overflow-x:clip}
+button{font:inherit;color:inherit;cursor:pointer}
+button:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+.stage{position:relative;height:min(92vh,900px);min-height:520px;background:var(--stage);overflow:hidden;color:#ece6da}
+#c{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:none}
+.veil{position:absolute;inset:0;pointer-events:none;background:radial-gradient(120% 90% at 50% 45%,transparent 55%,rgba(0,0,0,.55));}
+.fade{position:absolute;inset:0;background:#000;opacity:0;pointer-events:none;transition:opacity .35s}
+.name{position:absolute;top:clamp(18px,4vh,44px);right:clamp(14px,4vw,56px);writing-mode:vertical-rl;display:flex;gap:14px;align-items:flex-start;pointer-events:none;text-shadow:0 2px 18px rgba(0,0,0,.6)}
+.name h1{margin:0;white-space:nowrap;font:800 clamp(44px,7vw,84px)/1 var(--f-t);letter-spacing:.12em;color:#f3ead8}
+.name p{margin:0;font:600 15px/1.6 var(--f-t);color:#d8c9a8;letter-spacing:.2em}
+.stage[data-light=desk] .name h1,.stage[data-light=museum] .name h1{color:#2a241c;text-shadow:none}.stage[data-light=desk] .name p,.stage[data-light=museum] .name p{color:#6b4a10;text-shadow:none}.stage[data-light=desk] .name small,.stage[data-light=museum] .name small,.stage[data-light=desk] .note,.stage[data-light=museum] .note{color:#5b564d;text-shadow:none}
+.name small{font:400 13px/1.6 var(--f-b);color:#a39b8c;letter-spacing:.08em}
+.load{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);text-align:center;font:600 15px/1.6 var(--f-t);color:#d8c9a8;letter-spacing:.2em}
+.load i{display:block;width:180px;height:2px;margin:12px auto 0;background:#2a2c33;overflow:hidden}
+.load i b{display:block;height:100%;width:0;background:#e2b360;transition:width .2s}
+.bar{position:absolute;left:0;right:0;bottom:0;padding:14px max(3vw,12px) 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;background:linear-gradient(transparent,rgba(5,6,8,.82) 40%)}
+.grp{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.grp span{font-size:13px;color:#a39b8c;margin-right:4px}
+.chip{min-height:44px;padding:0 14px;border-radius:22px;border:1px solid rgba(226,179,96,.28);background:rgba(20,21,26,.6);font-size:14px;backdrop-filter:blur(6px)}
+.chip[aria-pressed=true]{background:#e2b360;color:#16120a;border-color:#e2b360;font-weight:700}
+.chip:hover{border-color:#e2b360}
+.hs{position:absolute;left:0;top:0;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;min-height:32px;padding:0 10px 0 4px;border-radius:16px;border:1px solid rgba(226,179,96,.55);background:rgba(12,13,16,.72);color:#f3ead8;font:700 13px/1 var(--f-b);transition:opacity .25s;backdrop-filter:blur(4px)}
+.hs::before{content:"";width:22px;height:22px;border-radius:50%;background:radial-gradient(#e2b360 30%,transparent 34%),radial-gradient(transparent 55%,rgba(226,179,96,.7) 58%,transparent 64%)}
+.hs.off{opacity:0;pointer-events:none}
+.hs[aria-pressed=true]{background:#e2b360;color:#16120a}
+.cap{position:absolute;left:max(3vw,12px);top:clamp(18px,4vh,44px);width:min(340px,calc(100% - 140px));background:rgba(245,240,229,.96);color:#1d1b18;border-radius:4px;padding:16px 18px 14px;box-shadow:0 18px 50px rgba(0,0,0,.45);transform:translateY(-8px);opacity:0;pointer-events:none;transition:.3s}
+.cap.on{opacity:1;transform:none;pointer-events:auto}
+.cap h3{margin:0 0 6px;font:800 22px/1.25 var(--f-t)}
+.cap p{margin:0;font-size:15px;line-height:1.75}
+.cap .ex{margin-top:10px;padding-top:8px;border-top:1px solid #d6cfc2;font-size:14px;color:#6b4a10}
+.cap .x{position:absolute;right:4px;top:4px;width:40px;height:40px;border:0;background:none;font-size:22px;color:#5b564d}
+.note{position:absolute;right:clamp(14px,4vw,56px);bottom:84px;font-size:13px;color:#8d877c;text-align:right;pointer-events:none}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1120px;margin:0 auto}
+h2{font:800 clamp(28px,4vw,40px)/1.15 var(--f-t);margin:0 0 18px;text-wrap:balance}
+.lede{max-width:66ch;color:var(--sub);margin:0 0 28px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.card h3{margin:0 0 6px;font:800 19px/1.3 var(--f-t)}
+.card p{margin:0;font-size:15.5px}
+.card em{font-style:normal;color:var(--gold);font-weight:700}
+.dirs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:repeat(3,auto);gap:6px;max-width:300px;margin-top:10px;text-align:center;font-size:14px}
+.dirs div{padding:8px 4px;border:1px solid var(--line);border-radius:4px}
+.dirs .me{background:var(--gold);color:var(--card);font-weight:700;border-color:var(--gold)}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:6px}
+th,td{text-align:left;padding:8px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-weight:700;color:var(--sub);font-size:14px}
+.quiz{display:grid;gap:16px}
+.q{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:18px 20px}
+.q h3{margin:0 0 12px;font:700 17px/1.5 var(--f-b)}
+.q h3 b{font:800 15px var(--f-t);color:var(--gold);margin-right:8px}
+.opts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,200px),1fr));gap:8px}
+.opt{min-height:48px;text-align:left;padding:10px 14px;border-radius:6px;border:1px solid var(--line);background:transparent;font-size:15.5px}
+.opt:hover:not(:disabled){border-color:var(--gold)}
+.opt.ok{background:var(--ok);color:var(--card);border-color:var(--ok);font-weight:700}
+.opt.ng{border-color:var(--ng);color:var(--ng)}
+.opt:disabled{cursor:default}
+.why{margin:10px 0 0;font-size:15px;color:var(--sub);display:none}
+.q.done .why{display:block}
+.score{display:flex;gap:16px;align-items:center;flex-wrap:wrap;margin-top:18px}
+.score strong{font:800 32px var(--f-t);color:var(--gold)}
+.btn{min-height:44px;padding:0 18px;border-radius:22px;border:1px solid var(--gold);background:transparent;color:var(--gold);font-weight:700}
+footer{padding:24px max(5vw,16px) 40px;color:var(--sub);font-size:13px;text-align:center}
+@media(max-width:600px){.stage{height:82vh;min-height:520px}.name{top:12px;right:8px;gap:8px}.name h1{font-size:40px}.name p{font-size:12px;letter-spacing:.1em}.name small{display:none}.note{display:none}.cap{top:auto;bottom:74px;left:10px;width:calc(100% - 20px)}.bar{flex-wrap:nowrap;overflow-x:auto;gap:8px;padding:30px 10px 10px;scrollbar-width:none}.bar::-webkit-scrollbar{display:none}.grp{flex-wrap:nowrap;flex:none}.chip{padding:0 12px;font-size:13px;white-space:nowrap}.grp span{display:none}table{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.cap,.hs,.fade{transition:none}}
+</style>
+</head>
+<body>
+<section class="stage" aria-label="広目天の3Dモデル">
+  <canvas id="c" aria-label="ドラッグで回転、ピンチやホイールで拡大できる3Dモデル"></canvas>
+  <div class="veil"></div>
+  <div class="name"><h1>広目天</h1><p>東大寺戒壇堂 四天王像より</p><small>塑像・奈良時代（天平）</small></div>
+  <div id="hsLayer"></div>
+  <div class="cap" id="cap" role="dialog" aria-live="polite"><button class="x" id="capX" aria-label="閉じる">×</button><h3 id="capT"></h3><p id="capB"></p><p class="ex" id="capE"></p></div>
+  <div class="load" id="load">像を据えています<i><b id="loadBar"></b></i><span id="loadTxt"></span></div>
+  <div class="note">ドラッグで回転・ホイールで拡大</div>
+  <div class="bar">
+    <div class="grp" role="group" aria-label="照明"><span>照明</span>
+      <button class="chip" data-light="hall" aria-pressed="true">戒壇堂</button>
+      <button class="chip" data-light="desk" aria-pressed="false">教室の机</button>
+      <button class="chip" data-light="museum" aria-pressed="false">展示室</button>
+    </div>
+    <div class="grp" role="group" aria-label="視点"><span>視点</span>
+      <button class="chip" data-view="front">正面</button>
+      <button class="chip" data-view="side">側面</button>
+      <button class="chip" data-view="back">背面</button>
+      <button class="chip" data-view="face">顔</button>
+      <button class="chip" data-view="demon">邪鬼</button>
+    </div>
+    <div class="grp">
+      <button class="chip" id="rot" aria-pressed="true">自動回転</button>
+      <button class="chip" id="tags" aria-pressed="true">解説</button>
+      <button class="chip" id="stl" hidden>STLを保存</button>
+    </div>
+  </div>
+  <div class="fade" id="fade"></div>
+</section>
+
+<section class="band"><div class="wrap">
+  <h2>入試で問われるのはここ</h2>
+  <p class="lede">広目天は四天王のひとり。東大寺戒壇堂（戒壇院）の四天王像は、天平彫刻の写実性を代表する塑像として、文化史の写真問題によく出ます。</p>
+  <div class="cards">
+    <div class="card"><h3>時代と文化</h3><p><em>奈良時代・天平文化</em>（8世紀中ごろ、聖武天皇の時代が中心）。唐の影響を強く受けた国際色豊かな仏教文化。</p></div>
+    <div class="card"><h3>技法は塑像</h3><p>木の心木に<em>粘土</em>を盛り上げて造る。同じ塑像に東大寺法華堂の<em>執金剛神像</em>・<em>日光・月光菩薩像</em>。</p></div>
+    <div class="card"><h3>乾漆像と区別</h3><p>漆と麻布で造るのが乾漆像。興福寺<em>阿修羅像</em>、法華堂<em>不空羂索観音像</em>、唐招提寺<em>鑑真像</em>は乾漆像。</p></div>
+    <div class="card"><h3>戒壇と鑑真</h3><p>来日した<em>鑑真</em>が754年、東大寺に戒壇を設けて聖武太上天皇らに授戒。のちの<em>天下三戒壇</em>は東大寺・下野薬師寺・筑紫観世音寺。</p></div>
+    <div class="card"><h3>四天王の方角</h3><p>須弥壇の四隅で四方を守る。広目天は<em>西</em>。多聞天は単独なら毘沙門天とよばれる。</p>
+      <div class="dirs" aria-label="四天王の配置"><div></div><div>多聞天<br>北</div><div></div><div class="me">広目天<br>西</div><div>本尊</div><div>持国天<br>東</div><div></div><div>増長天<br>南</div><div></div></div></div>
+    <div class="card"><h3>持物と表情</h3><p>戒壇堂の広目天は<em>筆と巻物</em>を持つ。眉をひそめ口を結んだ、怒りを内に秘めた表情。邪鬼を踏みつけて仏法を守る。</p></div>
+  </div>
+  <table class="stack" style="margin-top:28px">
+    <thead><tr><th>作品</th><th>所在</th><th>技法</th></tr></thead>
+    <tbody>
+      <tr><td>四天王像（広目天など）</td><td>東大寺戒壇堂</td><td>塑像</td></tr>
+      <tr><td>執金剛神像</td><td>東大寺法華堂</td><td>塑像</td></tr>
+      <tr><td>日光・月光菩薩像</td><td>東大寺（もと法華堂）</td><td>塑像</td></tr>
+      <tr><td>不空羂索観音像</td><td>東大寺法華堂</td><td>乾漆像</td></tr>
+      <tr><td>阿修羅像（八部衆像）</td><td>興福寺</td><td>乾漆像</td></tr>
+      <tr><td>鑑真像</td><td>唐招提寺</td><td>乾漆像</td></tr>
+    </tbody>
+  </table>
+</div></section>
+
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>確認問題</h2>
+  <div class="quiz" id="quiz"></div>
+  <div class="score"><span>正解</span><strong id="score">0 / 5</strong><button class="btn" id="again">もう一度</button></div>
+</div></section>
+<footer>フィギュアの写真11枚をもとに造形した再現モデルです。実物の像とは細部・比率が異なります。</footer>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"}}</script>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+<script>
+{
+  const Q=[
+    {q:'東大寺戒壇堂の四天王像の技法は？',o:['塑像','脱活乾漆像','一木造','寄木造'],a:0,w:'粘土で造る塑像。天平彫刻では塑像と乾漆像が中心で、一木造は平安初期、寄木造は平安後期（定朝）に発達。'},
+    {q:'東大寺に戒壇を設け、聖武太上天皇らに授戒した僧は？',o:['行基','鑑真','玄昉','道鏡'],a:1,w:'鑑真は754年に戒壇を設けた。のちに唐招提寺を開く。行基は大仏造立に協力した僧。'},
+    {q:'天下三戒壇に含まれないものは？',o:['東大寺','下野薬師寺','筑紫観世音寺','延暦寺'],a:3,w:'延暦寺の大乗戒壇は、最澄の死後の822年に勅許されたもので、天下三戒壇とは別。'},
+    {q:'次のうち、塑像でないものは？',o:['執金剛神像','日光菩薩像','阿修羅像','戒壇堂四天王像'],a:2,w:'興福寺阿修羅像は脱活乾漆像。ほかの三つは塑像。'},
+    {q:'四天王のうち、西方を守るのは？',o:['持国天','増長天','広目天','多聞天'],a:2,w:'東＝持国天、南＝増長天、西＝広目天、北＝多聞天（毘沙門天）。'},
+  ];
+  const box=document.getElementById('quiz'),sc=document.getElementById('score');
+  let right=0;
+  const render=()=>{right=0;sc.textContent='0 / '+Q.length;
+    box.innerHTML=Q.map((x,i)=>`<div class="q" data-i="${i}"><h3><b>問${i+1}</b>${x.q}</h3><div class="opts">${x.o.map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}</div><p class="why">${x.w}</p></div>`).join('');};
+  box.addEventListener('click',e=>{const b=e.target.closest('.opt');if(!b)return;const q=b.closest('.q'),x=Q[+q.dataset.i],j=+b.dataset.j;
+    q.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===x.a)o.classList.add('ok');});
+    if(j!==x.a)b.classList.add('ng');else right++;q.classList.add('done');sc.textContent=right+' / '+Q.length;});
+  document.getElementById('again').addEventListener('click',render);
+  render();
+}
+</script>
+<script type="module" src="viewer.js"></script>
+</body>
+</html>
