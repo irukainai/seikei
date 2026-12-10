@@ -1342,7 +1342,12 @@ const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
 let inParty=false,myName=acct?acct.name:LS("karaoke-name","ゲスト");
 const curName=()=>myName;
 $("solo").addEventListener("click",()=>{inParty=false});
-function addRank(x){if(acct&&x.n===acct.name)cloudCall("add_score",{t:x.t,s:x.s,dd:x.d});const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
+function tally(t,v){const nm=myName;
+  {const pl=LS("karaoke-plays",{});pl[t]=Math.max(0,(pl[t]||0)+v);SS("karaoke-plays",pl)}
+  {const U=LS("karaoke-uplays",{}),m=U[nm]||(U[nm]={});m[t]=Math.max(0,(m[t]||0)+v);if(!m[t])delete m[t];SS("karaoke-uplays",U)}
+  if(v>0){countPlay(t);cloudCall("add_play",{t,dd:Date.now()});const Lz=LS("karaoke-ulast",{}),z=Lz[nm]||(Lz[nm]={});z[t]=Date.now();SS("karaoke-ulast",Lz)}
+  else cloudCall("unplay",{t})}
+function addRank(x){if(acct&&x.n===acct.name){cloudCall("add_score",{t:x.t,s:x.s,dd:x.d});if(isAdmin()&&!x._c){x._c=1;tally(x.t,1)}}const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
 const fmtDate=d=>{const t=new Date(d);return`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`};
 // ===== ランキングの人のプロフィール
 const userProf=n=>{if(acct&&n===acct.name)return getProf();let p={};try{p=JSON.parse(localStorage.getItem("karaoke-prof:"+n))||{}}catch(e){}return{...p,...(CL.prof[n]||{}),...(CL.full[n]||{})}};
@@ -1626,9 +1631,7 @@ async function startSong(atPerf){
   if(!await ensureMic())return;await ac.resume();
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
-  {const pl=LS("karaoke-plays",{});pl[song.title]=(pl[song.title]||0)+1;SS("karaoke-plays",pl)}
-  countPlay(song.title);cloudCall("add_play",{t:song.title,dd:Date.now()});
-  {const U=LS("karaoke-uplays",{}),m=U[myName]||(U[myName]={});m[song.title]=(m[song.title]||0)+1;SS("karaoke-uplays",U);const Lz=LS("karaoke-ulast",{}),z=Lz[myName]||(Lz[myName]={});z[song.title]=Date.now();SS("karaoke-ulast",Lz)}
+  if(!isAdmin())tally(song.title,1);
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
   nextNote=0;
@@ -1910,7 +1913,7 @@ function showResult(){setTimeout(()=>sfx("fan"),50);
 }
 let lastRank=null;
 $("rnorank").onclick=()=>{if(!lastRank)return;const b=$("rnorank"),off=!b.classList.contains("on");
-  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);if(acct&&lastRank.n===acct.name)cloudCall("del_score",{t:lastRank.t,dd:lastRank.d});b.textContent="ランキングから外しました（戻す）"}
+  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);if(acct&&lastRank.n===acct.name){cloudCall("del_score",{t:lastRank.t,dd:lastRank.d});if(lastRank._c){lastRank._c=0;tally(lastRank.t,-1)}}b.textContent="ランキングから外しました（戻す）"}
   else{addRank(lastRank);b.textContent="ランキングに載せない"}
   b.classList.toggle("on",off);$("rrank").innerHTML=off?"ランキングには載せていません":myRankText(lastRank.t);renderSongInfo()};
 $("upClose").onclick=()=>$("uprof").classList.remove("show");$("uprof").addEventListener("click",e=>{if(e.target.id==="uprof")$("uprof").classList.remove("show")});

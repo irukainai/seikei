@@ -194,3 +194,13 @@ begin
   return true;
 end $$;
 grant execute on function karaoke_set_lyrics(text, text, text, jsonb) to anon, authenticated;
+
+create or replace function karaoke_unplay(n text, k text, t text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not karaoke_ok(n, k) then return; end if;
+  update karaoke_plays set cnt = cnt - 1 where name = n and title = t and cnt > 0;
+  delete from karaoke_plays where name = n and title = t and cnt <= 0;
+  update karaoke_song_plays set cnt = cnt - 1, updated_at = now() where title = t and cnt > 0;
+end $$;
+grant execute on function karaoke_unplay(text, text, text) to anon, authenticated;
