@@ -182,43 +182,19 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .step p b{color:var(--ink)}
 @media (max-width:420px){.step{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px}}
 
-/* mini phone mockups */
-.ph{position:relative;width:100%;aspect-ratio:9/18.5;border-radius:22px;background:#0d0b1c;padding:5px;box-shadow:0 10px 24px -10px rgba(20,12,60,.55)}
-.ph .sc{position:relative;height:100%;border-radius:17px;overflow:hidden;background:#f2f2f7;color:#111;font:600 8px/1.3 -apple-system,"Hiragino Sans","Zen Maru Gothic",sans-serif;display:flex;flex-direction:column}
-.ph.and .sc{background:#fbfbfe}
-.ph .isl{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:9px;border-radius:9px;background:#0d0b1c;z-index:3}
-.ph.and .isl{width:7px;height:7px;top:10px}
-.ph .sb{height:22px;flex:none;display:flex;justify-content:space-between;align-items:center;padding:0 12px;font-size:7px;font-weight:800}
-.ph .hd{padding:4px 9px 6px;display:flex;align-items:center;justify-content:space-between;font-size:8px;color:#0a64d8}
-.ph .hd b{color:#111;font-size:9px}
-.ph .tt{font-size:15px;font-weight:900;padding:0 9px 6px;letter-spacing:-.02em}
-.ph .grp{margin:0 7px 7px;background:#fff;border-radius:8px;overflow:hidden}
-.ph .it{display:flex;align-items:center;gap:6px;padding:6px 7px;border-top:.5px solid #e5e5ea;position:relative}
-.ph .it:first-child{border-top:0}
-.ph .ic{width:13px;height:13px;border-radius:3.5px;flex:none;display:grid;place-items:center;color:#fff;font-size:7px}
-.ph .chk{margin-left:auto;color:#0a64d8;font-weight:900}
-.ph .tog{margin-left:auto;width:18px;height:11px;border-radius:9px;background:#34c759;position:relative}
-.ph .tog::after{content:"";position:absolute;right:1.5px;top:1.5px;width:8px;height:8px;border-radius:50%;background:#fff}
-.ph .tog.off{background:#d1d1d6}.ph .tog.off::after{right:auto;left:1.5px}
-.ph .tabs{margin-top:auto;display:flex;justify-content:space-around;padding:5px 0 9px;background:rgba(249,249,249,.95);border-top:.5px solid #ddd;font-size:6.5px;color:#999;text-align:center}
-.ph .tabs span{display:flex;flex-direction:column;align-items:center;gap:2px;position:relative}
-.ph .tabs span::before{content:"";width:11px;height:11px;border-radius:3px;background:currentColor;opacity:.8}
-.ph .tabs .a{color:#0a64d8}
-.ph .srch{margin:0 7px 7px;padding:5px 7px;border-radius:7px;background:#e4e4e9;color:#8e8e93}
-.ph .btnp{margin:6px 9px;padding:7px;border-radius:8px;background:#0a64d8;color:#fff;text-align:center;font-weight:800;position:relative}
-.ph .act{margin:0 7px 7px;background:#fff;border-radius:8px;padding:7px;display:flex;gap:5px;align-items:center;flex-wrap:wrap;position:relative}
-.ph .act .tk{padding:1px 5px;border-radius:4px;background:#e8f0fe;color:#0a64d8}
-.ph .and-top{background:#e9eaff;padding:6px 9px 8px;font-size:10px;font-weight:900;color:#1f1f5c;display:flex;justify-content:space-between;align-items:center}
-.ph .card2{margin:5px 7px;padding:7px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
-.ph .card2 .t{font-size:7px;color:#5b5bd6;font-weight:900;margin-bottom:3px}
-.ph .fab{position:absolute;right:9px;bottom:14px;width:22px;height:22px;border-radius:7px;background:#5b5bd6;color:#fff;display:grid;place-items:center;font-size:13px}
-.ph .navb{margin-top:auto;height:12px;display:grid;place-items:center}.ph .navb::after{content:"";width:34%;height:2.5px;border-radius:2px;background:#222}
-.tap{position:relative;z-index:1}
-.tap::after{content:"";position:absolute;inset:-3px;border-radius:7px;border:2px solid var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 30%,transparent);animation:tap 1.6s ease-out infinite;pointer-events:none}
-@keyframes tap{0%{opacity:1}70%{opacity:.25}100%{opacity:1}}
-.ph .it.tap::after,.ph .srch.tap::after{inset:1px;border-radius:6px}.ph .it.tap>.fg{right:3px;bottom:-4px}
-.tap>.fg{position:absolute;right:-6px;bottom:-12px;width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--pink) 55%,transparent);border:2px solid #fff;z-index:4;pointer-events:none}
-
+/* guide images */
+.step{display:block!important}
+.shotw{margin-top:12px;display:flex;flex-direction:column;align-items:center;gap:8px}
+.shot{display:block;max-width:min(280px,100%);max-height:520px;border-radius:18px;box-shadow:0 10px 26px -12px rgba(20,12,60,.5);cursor:zoom-in;background:var(--card)}
+.drop{width:min(280px,100%);min-height:130px;padding:16px;border:2.5px dashed var(--line);border-radius:18px;display:grid;place-content:center;text-align:center;gap:6px;color:var(--mute);font-weight:900;font-size:14px;cursor:pointer;background:var(--bg);transition:border-color .2s,background .2s}
+.drop:hover,.drop:focus-visible{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 6%,var(--bg));outline:none}
+.drop svg{width:38px;height:38px;margin:0 auto;color:var(--pink)}
+.drop.busy{opacity:.5;pointer-events:none}
+.shotbtns{display:flex;gap:8px}
+.shotbtns button{min-height:34px;padding:0 12px;border-radius:10px;border:1.5px solid var(--line);background:var(--card);font-weight:900;font-size:12.5px;cursor:pointer}
+.lb{position:fixed;inset:0;z-index:50;background:rgba(10,6,30,.88);display:none;place-items:center;padding:20px;cursor:zoom-out}
+.lb.on{display:grid;animation:fade .25s}
+.lb img{max-width:100%;max-height:100%;border-radius:18px}
 /* ---------- modals ---------- */
 .qbox{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(12,8,38,.72);backdrop-filter:blur(8px)}
 .qbox.on{display:grid;animation:fade .35s ease}
@@ -366,6 +342,12 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     <input type="range" id="hue" min="0" max="359" style="width:100%;accent-color:var(--pink)">
     <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
   </div>
+  <div class="card" id="admcard">
+    <h2>管理者</h2>
+    <div id="admout"><p class="sub">管理者コードを入れると、連携手順の画像を入れられるようになります。</p>
+    <div class="row"><input id="admc" placeholder="管理者コード" autocomplete="off" style="flex:1;min-height:46px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px;font:16px 'Zen Maru Gothic';text-transform:uppercase"><button class="pb" id="admb">登録</button></div></div>
+    <div id="admin" hidden><p class="sub" style="margin:0">あなたは管理者です。「スマホ」タブの連携手順に、画像を入れたり差し替えたりできます。</p><button class="pb sub" id="admgo" style="margin-top:12px">手順の画像を編集する</button></div>
+  </div>
   <div class="card">
     <h2>このアプリについて</h2>
     <p class="small" style="margin:0">起床ボタンは端末の時計ではなくサーバーの時刻で判定します。スマホ時間は、設定したアプリを開いてから閉じるまでの時間です（6時間を超える記録は無視します）。データは同じアプリを使う全員に表示されます。</p>
@@ -397,6 +379,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
   <a class="wgo" id="wgo" href="https://m.youtube.com/watch?v=sstKlhr6Y-c&amp;list=RDsstKlhr6Y-c&amp;start_radio=1&amp;pp=ygUFcGhvbmugBwE%3D" rel="noopener">音楽を開く</a>
 </div>
 <div class="toast" id="toast" role="status"></div>
+<div class="lb" id="lb" onclick="this.classList.remove('on')"><img id="lbimg" alt=""></div>
 
 <script>
 {
@@ -527,12 +510,16 @@ $('make').addEventListener('click',()=>enter(true));
 $('pw').addEventListener('keydown',e=>{if(e.key==='Enter')enter(false)});
 function logout(){tok=null;me=null;B=null;store.del('asa.tok');view();render();go('asa')}
 $('logout').addEventListener('click',logout);
+$('admb').addEventListener('click',async()=>{const c=$('admc').value.trim();if(!c)return;
+  const ok=await rpc('asa_admin_claim',{t:tok,c}).catch(()=>false);
+  if(ok){me.admin=true;$('admc').value='';view();toast('管理者になりました')}else toast('コードが違います')});
+$('admgo').addEventListener('click',()=>{ungate();go('ph');setTimeout(()=>$('steps').scrollIntoView({behavior:'smooth',block:'start'}),350)});
 $('mechip').addEventListener('click',()=>go('me'));
 let hueT;$('hue').addEventListener('input',e=>{const h=+e.target.value;me.hue=h;setAv();clearTimeout(hueT);hueT=setTimeout(()=>rpc('asa_hue',{t:tok,h}).then(load),400)});
 $('wipe').addEventListener('click',async()=>{if(!confirm('スマホ時間の記録をすべて消します。よろしいですか？'))return;await rpc('asa_delete_use',{t:tok});await load();toast('消しました')});
 $('rekey').addEventListener('click',async()=>{if(!confirm('連携コードを作り直すと、今のショートカット/マクロのURLは使えなくなります。作り直しますか？'))return;const k=await rpc('asa_rekey',{t:tok});if(k){me.k=k;urls();toast('新しい連携コードにしました。URLを貼り直してください')}});
 function setAv(){if(!me)return;[$('meav'),$('pav')].forEach(e=>{e.style.setProperty('--h',me.hue);e.textContent=[...me.name][0]});$('mename').textContent=me.name;$('pname').textContent=me.name;$('hue').value=me.hue}
-function view(){const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
+function view(){const on=!!me;if(on)ungate();if(on){$('admout').hidden=!!me.admin;$('admin').hidden=!me.admin;steps()}$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
 
 /* ---------- データ ---------- */
 async function load(){
@@ -647,7 +634,7 @@ function chips(){$('appchips').innerHTML=apps.map(a=>`<button class="chip ${a===
 function urls(){chips();$('u1').textContent=mkURL('open');$('u2').textContent=mkURL('close');$('u1n').textContent=cur;$('u2n').textContent=cur;steps()}
 $('appchips').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;cur=b.dataset.a;urls()});
 $('appaddb').addEventListener('click',()=>{const v=$('appadd').value.trim();if(!v)return;if(!apps.includes(v))apps.push(v);store.set('asa.apps',apps);cur=v;$('appadd').value='';urls()});
-[...$('dev').children].forEach(b=>{b.classList.toggle('on',b.dataset.v===dev);b.addEventListener('click',()=>{dev=b.dataset.v;store.set('asa.dev',dev);[...$('dev').children].forEach(x=>x.classList.toggle('on',x===b));steps()})});
+[...$('dev').children].forEach(b=>{b.classList.toggle('on',b.dataset.v===dev);b.addEventListener('click',()=>{dev=b.dataset.v;store.set('asa.dev',dev);loadGuide(dev);[...$('dev').children].forEach(x=>x.classList.toggle('on',x===b));steps()})});
 document.addEventListener('click',async e=>{const b=e.target.closest('.copy[data-c]');if(!b)return;const t=$(b.dataset.c).textContent;
   try{await navigator.clipboard.writeText(t)}catch(_){const r=document.createRange();r.selectNodeContents($(b.dataset.c));getSelection().removeAllRanges();getSelection().addRange(r);document.execCommand('copy')}
   b.textContent='コピーしました';b.classList.add('done');setTimeout(()=>{b.textContent='コピー';b.classList.remove('done')},1800)});
@@ -655,42 +642,56 @@ $('test').addEventListener('click',async()=>{if(!me)return;$('testmsg').textCont
   try{const a=await (await fetch(`${PING}?k=${me.k}&a=${encodeURIComponent('テスト')}&e=open`)).text();await new Promise(r=>setTimeout(r,800));const b=await (await fetch(`${PING}?k=${me.k}&a=${encodeURIComponent('テスト')}&e=close`)).text();
     $('testmsg').textContent=a.startsWith('ok')&&b.startsWith('ok')?'✓ サーバーに届きました。あとはスマホ側の設定だけです':'うまくいきませんでした：'+b}catch(_){$('testmsg').textContent='通信できませんでした'}});
 
-/* 手順のイラスト（スマホ画面のミニ模型） */
-const sb=a=>`<div class="isl"></div><div class="sb"><span>${a?'9:41':'9:41'}</span><span>●●● ▮</span></div>`;
-const T='<i class="fg"></i>';
-const ic=(c,t='')=>`<span class="ic" style="background:${c}">${t}</span>`;
-const iosSteps=()=>{const A=esc(cur),c=appColor(cur);return[
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span></span><span class="tap" style="font-size:12px">＋${T}</span></div><div class="tt">オートメーション</div><div class="grp"><div class="it" style="justify-content:center;color:#0a64d8;padding:10px">新規オートメーション</div></div><div class="tabs"><span>ショートカット</span><span class="a tap">オートメーション${T}</span><span>ギャラリー</span></div></div></div>`,
-  '「ショートカット」アプリを開く',`下の<b>「オートメーション」</b>を開き、右上の<b>「＋」</b>（または「新規オートメーション」）をタップ。`],
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>キャンセル</span><b>新規</b><span></span></div><div class="srch">検索</div><div class="grp"><div class="it">${ic('#5856d6','◷')}時刻</div><div class="it">${ic('#ff9500','⏰')}アラーム</div><div class="it">${ic('#34c759','➜')}到着</div><div class="it tap">${ic('#0a64d8','▦')}App${T}</div><div class="it">${ic('#ff3b30','✈')}機内モード</div><div class="it">${ic('#8e8e93','◐')}集中モード</div></div></div></div>`,
-  '「App」を選ぶ','一覧から<b>「App」</b>をタップします（下にスクロールすると見つかります）。'],
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>‹ 戻る</span><b>App</b><span class="tap">次へ${T}</span></div><div class="grp"><div class="it tap">App<span class="chk" style="display:flex;gap:3px;align-items:center">${ic(c,A[0])}${A}</span>${T}</div></div><div class="grp"><div class="it tap">開いている<span class="chk">✓</span>${T}</div><div class="it">閉じている<span class="chk"></span></div></div><div class="grp"><div class="it">実行前に確認</div><div class="it tap">すぐに実行<span class="chk">✓</span>${T}</div><div class="it">実行時に通知<span class="tog off"></span></div></div></div></div>`,
-  `${A} の「開いている」だけにする`,`「選択」で<b>${A}</b>を選び、<b>「開いている」だけ</b>にチェック。<b>「すぐに実行」</b>を選び、「実行時に通知」はオフ。右上の<b>「次へ」</b>。`],
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>‹ 戻る</span><b></b><span></span></div><div class="grp"><div class="it tap" style="color:#0a64d8">＋ 新規の空のオートメーション${T}</div></div><div style="padding:0 9px 4px;color:#888">マイショートカット</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:5px;padding:0 7px"><div style="height:34px;border-radius:7px;background:#ff9500"></div><div style="height:34px;border-radius:7px;background:#34c759"></div><div style="height:34px;border-radius:7px;background:#5856d6"></div><div style="height:34px;border-radius:7px;background:#ff2d55"></div></div></div></div>`,
-  '「新規の空のオートメーション」','いちばん上の<b>「新規の空のオートメーション」</b>をタップします。'],
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span></span><b>新規オートメーション</b><span></span></div><div class="srch tap" style="color:#111">URLの内容を取得${T}</div><div class="grp"><div class="it">${ic('#0a64d8','↓')}<b>URLの内容を取得</b></div><div class="it">${ic('#0a64d8','⌘')}URL</div></div></div></div>`,
-  '「URLの内容を取得」を追加','<b>「アクションを追加」</b>を押し、検索欄に<b>「URLの内容を取得」</b>と入れてタップ。'],
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span></span><b>新規オートメーション</b><span class="tap">完了${T}</span></div><div class="act"><span><b>URLの内容を取得</b></span><span class="tk tap" style="word-break:break-all">${esc(PING.replace('https://',''))}?…e=open${T}</span></div><div style="padding:0 9px;color:#888;font-size:7px">方法: GET（そのままでOK）</div></div></div>`,
-  '「開いた時」のURLを貼る',`青い<b>URL</b>の部分をタップして、上でコピーした<b>「開いた時」のURL</b>を貼り付け、<b>「完了」</b>。`],
- [`<div class="ph"><div class="sc">${sb(1)}<div class="hd"><span>‹ 戻る</span><b>App</b><span>次へ</span></div><div class="grp"><div class="it">App<span class="chk" style="display:flex;gap:3px;align-items:center">${ic(c,A[0])}${A}</span></div></div><div class="grp"><div class="it">開いている<span class="chk"></span></div><div class="it tap">閉じている<span class="chk">✓</span>${T}</div></div><div class="grp"><div class="it">すぐに実行<span class="chk">✓</span></div></div></div></div>`,
-  'もう1つ「閉じている」で作る',`1〜6をくり返し、今度は<b>「閉じている」だけ</b>にチェックして、<b>「閉じた時」のURL</b>を貼ります。ほかのアプリも同じように設定します。`]]};
-const andSteps=()=>{const A=esc(cur),c=appColor(cur);return[
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">Play ストア</div><div class="card2" style="display:flex;gap:6px;align-items:center"><span class="ic" style="width:22px;height:22px;border-radius:6px;background:linear-gradient(135deg,#5b5bd6,#ff5d8f)">M</span><div><b style="font-size:8.5px">MacroDroid</b><div style="color:#666;font-size:6.5px">デバイスの自動化</div></div></div><div class="btnp tap" style="background:#1f8a5c;border-radius:14px">インストール${T}</div></div></div>`,
-  'MacroDroid を入れる','Play ストアで<b>「MacroDroid」</b>を検索してインストール（無料）。開いて<b>「マクロを追加」</b>をタップ。'],
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">マクロを追加</div><div class="card2 tap"><div class="t" style="color:#e05252">トリガー ＋</div>アプリの起動/終了${T}</div><div class="card2"><div class="t" style="color:#2a7de1">アクション ＋</div></div><div class="card2"><div class="t" style="color:#888">条件 ＋</div></div></div></div>`,
-  'トリガー：アプリの起動/終了','<b>トリガーの「＋」</b> → <b>「アプリ」</b> → <b>「アプリの起動/終了」</b>を選びます。'],
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">アプリの起動/終了</div><div class="card2"><div class="it tap" style="padding:3px 0;border:0;display:flex;gap:5px;align-items:center">◉ 起動時${T}</div><div style="padding:3px 0;color:#888">○ 終了時</div></div><div class="card2 tap" style="display:flex;gap:5px;align-items:center">${ic(c,A[0])}${A}<span style="margin-left:auto;color:#5b5bd6">☑</span>${T}</div><div class="btnp" style="background:#5b5bd6">OK</div></div></div>`,
-  `「起動時」で ${A} を選ぶ`,`<b>「起動時」</b>を選び、アプリ一覧から<b>${A}</b>にチェックして<b>OK</b>。`],
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">HTTPリクエスト</div><div class="card2"><div class="t">方法</div>GET</div><div class="card2 tap"><div class="t">URL</div><span style="word-break:break-all;color:#333">${esc(PING.replace('https://',''))}?…e=open</span>${T}</div><div class="btnp" style="background:#5b5bd6">OK</div></div></div>`,
-  'アクション：HTTPリクエスト',`<b>アクションの「＋」</b> → <b>「Web連携」</b> → <b>「HTTPリクエスト」</b>。方法は<b>GET</b>、URLに<b>「開いた時」のURL</b>を貼って OK。`],
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top"><span>マクロ名: ${A} 開いた</span><span class="tap" style="font-size:12px">✓${T}</span></div><div class="card2"><div class="t" style="color:#e05252">トリガー</div>アプリ起動: ${A}</div><div class="card2"><div class="t" style="color:#2a7de1">アクション</div>HTTPリクエスト (GET)</div><div class="fab">✓</div></div></div>`,
-  '名前をつけて保存',`マクロ名を「${A} 開いた」などにして、右上（または右下）の<b>✓</b>で保存。`],
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">アプリの起動/終了</div><div class="card2"><div style="padding:3px 0;color:#888">○ 起動時</div><div class="tap" style="padding:3px 0">◉ 終了時${T}</div></div><div class="card2" style="display:flex;gap:5px;align-items:center">${ic(c,A[0])}${A}<span style="margin-left:auto;color:#5b5bd6">☑</span></div></div></div>`,
-  'もう1つ「終了時」で作る',`2〜5をくり返し、<b>「終了時」</b>にして<b>「閉じた時」のURL</b>を貼ります。ほかのアプリも同じように設定します。`],
- [`<div class="ph and"><div class="sc">${sb()}<div class="and-top">使用状況へのアクセス</div><div class="card2" style="display:flex;align-items:center;gap:5px"><span class="ic" style="background:linear-gradient(135deg,#5b5bd6,#ff5d8f)">M</span>MacroDroid<span class="tog tap" style="margin-left:auto">${T}</span></div><div class="and-top" style="background:transparent;font-size:8px;padding-top:2px">電池の最適化</div><div class="card2 tap">MacroDroid：<b>制限なし</b>${T}</div></div></div>`,
-  '許可と電池の設定','「使用状況へのアクセス」を求められたら<b>オン</b>。設定 → アプリ → MacroDroid → 電池 を<b>「制限なし」</b>にすると止まりにくくなります。']]};
-function steps(){const s=dev==='ios'?iosSteps():andSteps();$('steps').innerHTML=s.map(([ph,h,p])=>`<div class="step">${ph}<div><h3>${h}</h3><p>${p}</p></div></div>`).join('')+
-  `<p class="small" style="margin:4px 0 0">${dev==='ios'?'iOSのバージョンによって表示が少し違うことがあります。オートメーションは iOS 17 以降で「閉じている」が使えます。':'MacroDroidのバージョンによって項目名が少し違うことがあります。'}</p>`}
+/* 手順（画像は管理者があとから入れる） */
+const STEPS={
+ ios:A=>[
+  ['「ショートカット」アプリを開く','下の<b>「オートメーション」</b>を開き、右上の<b>「＋」</b>（または「新規オートメーション」）をタップ。'],
+  ['「App」を選ぶ','一覧から<b>「App」</b>をタップします（下にスクロールすると見つかります）。'],
+  [`${A} の「開いている」だけにする`,`「選択」で<b>${A}</b>を選び、<b>「開いている」だけ</b>にチェック。<b>「すぐに実行」</b>を選び、「実行時に通知」はオフ。右上の<b>「次へ」</b>。`],
+  ['「新規の空のオートメーション」','いちばん上の<b>「新規の空のオートメーション」</b>をタップします。'],
+  ['「URLの内容を取得」を追加','<b>「アクションを追加」</b>を押し、検索欄に<b>「URLの内容を取得」</b>と入れてタップ。'],
+  ['「開いた時」のURLを貼る','青い<b>URL</b>の部分をタップして、上でコピーした<b>「開いた時」のURL</b>を貼り付け、<b>「完了」</b>。'],
+  ['もう1つ「閉じている」で作る','1〜6をくり返し、今度は<b>「閉じている」だけ</b>にチェックして、<b>「閉じた時」のURL</b>を貼ります。ほかのアプリも同じように設定します。']],
+ and:A=>[
+  ['MacroDroid を入れる','Play ストアで<b>「MacroDroid」</b>を検索してインストール（無料）。開いて<b>「マクロを追加」</b>をタップ。'],
+  ['トリガー：アプリの起動/終了','<b>トリガーの「＋」</b> → <b>「アプリ」</b> → <b>「アプリの起動/終了」</b>を選びます。'],
+  [`「起動時」で ${A} を選ぶ`,`<b>「起動時」</b>を選び、アプリ一覧から<b>${A}</b>にチェックして<b>OK</b>。`],
+  ['アクション：HTTPリクエスト','<b>アクションの「＋」</b> → <b>「Web連携」</b> → <b>「HTTPリクエスト」</b>。方法は<b>GET</b>、URLに<b>「開いた時」のURL</b>を貼って OK。'],
+  ['名前をつけて保存',`マクロ名を「${A} 開いた」などにして、<b>✓</b>で保存。`],
+  ['もう1つ「終了時」で作る','2〜5をくり返し、<b>「終了時」</b>にして<b>「閉じた時」のURL</b>を貼ります。ほかのアプリも同じように設定します。'],
+  ['許可と電池の設定','「使用状況へのアクセス」を求められたら<b>オン</b>。設定 → アプリ → MacroDroid → 電池 を<b>「制限なし」</b>にすると止まりにくくなります。']]
+};
+const GI={};let giLoading={};
+async function loadGuide(d,force){if(GI[d]&&!force)return;if(giLoading[d])return giLoading[d];
+  giLoading[d]=rpc('asa_guide_get',{d}).then(r=>{GI[d]={};r.forEach(x=>GI[d][x.n]=x.img)}).catch(()=>{GI[d]=GI[d]||{}}).finally(()=>{giLoading[d]=null});
+  await giLoading[d];if(d===dev)steps()}
+const UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-5-5L5 21"/></svg>';
+function steps(){
+  const A=esc(cur),s=STEPS[dev](A),g=GI[dev],adm=me&&me.admin;
+  if(!g)loadGuide(dev);
+  $('steps').innerHTML=s.map(([h,p],i)=>{const n=i+1,img=g&&g[n];
+    let pic='';
+    if(img)pic=`<div class="shotw"><img class="shot" src="${img}" alt="手順${n}の画面" loading="lazy" data-z>${adm?`<div class="shotbtns"><button data-up="${n}">差し替え</button><button data-del="${n}">削除</button></div>`:''}</div>`;
+    else if(adm)pic=`<div class="shotw"><button class="drop" data-up="${n}">${UP}画像を入れる<span class="small" style="font-weight:700">スクリーンショットを選ぶ</span></button></div>`;
+    return`<div class="step"><h3>${h}</h3><p>${p}</p>${pic}</div>`}).join('')+
+  `<p class="small" style="margin:4px 0 0">${dev==='ios'?'オートメーションの「閉じている」は iOS 17 以降で使えます。':'MacroDroidのバージョンによって項目名が少し違うことがあります。'}${adm?' 画像は管理者のあなたにだけ編集ボタンが見えます。':''}</p>`;
+}
+const fileIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',hidden:true});document.body.append(fileIn);
+let upN=0;
+function shrink(file){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,720/im.width,1400/im.height),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
+  let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>850000&&q>.4){q-=.1;u=c.toDataURL('image/jpeg',q)}ok(u)};im.onerror=ng;im.src=URL.createObjectURL(file)})}
+fileIn.addEventListener('change',async()=>{const f=fileIn.files[0];fileIn.value='';if(!f)return;
+  const el=document.querySelector(`[data-up="${upN}"]`);if(el)el.classList.add('busy');toast('アップロード中…');
+  try{const u=await shrink(f);const ok=await rpc('asa_guide_set',{t:tok,d:dev,nn:upN,im:u});
+    if(ok){GI[dev]=GI[dev]||{};GI[dev][upN]=u;toast(`手順${upN}に画像を入れました`)}else toast('保存できませんでした')}
+  catch(e){toast('画像を読み込めませんでした')}
+  steps()});
+$('steps').addEventListener('click',async e=>{
+  const z=e.target.closest('[data-z]');if(z){$('lbimg').src=z.src;$('lb').classList.add('on');return}
+  const u=e.target.closest('[data-up]');if(u){upN=+u.dataset.up;fileIn.click();return}
+  const d=e.target.closest('[data-del]');if(d){const n=+d.dataset.del;if(!confirm(`手順${n}の画像を削除しますか？`))return;
+    if(await rpc('asa_guide_set',{t:tok,d:dev,nn:n,im:''})){delete GI[dev][n];steps();toast('削除しました')}}
+});
 
 /* ---------- タブ ---------- */
 function go(t){[...$('tb').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
