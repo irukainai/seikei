@@ -3,190 +3,285 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#1b1546">
+<meta name="theme-color" content="#06060b">
 <title>6時の約束</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%231b1546'/%3E%3Ccircle cx='32' cy='40' r='14' fill='%23ffb238'/%3E%3Crect x='6' y='40' width='52' height='18' fill='%231b1546'/%3E%3Crect x='10' y='40' width='44' height='3' rx='1.5' fill='%23ff5d8f'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2306060b'/%3E%3Cpath d='M14 42a18 18 0 0 1 36 0z' fill='%23ffb547'/%3E%3Crect x='8' y='44' width='48' height='3' rx='1.5' fill='%23ff6a3d'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@200;300;500;700;900&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=JetBrains+Mono:wght@500;700&family=Zen+Old+Mincho:wght@700&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#fff4ee,#120f2e);--ink:light-dark(#241a3d,#f6ecff);--mute:light-dark(#6d5f86,#b4a8d6);--card:light-dark(#ffffff,#1d1945);--line:light-dark(#f0dcd4,#2d2862);--soft:light-dark(#fbeee8,#262056);--sun:#ffb238;--pink:#ff5d8f;--red:#ff3b55;--ok:#1fbf8f}
+/* DAWN PROTOCOL — 夜明け前の司令室
+   黒に近い藍の夜 / 朝日のアンバー / 細い巨大数字 / 等幅のHUDラベル */
+:root{color-scheme:dark;
+  --bg:#06060b;--bg2:#0b0b14;--ink:#f3efe6;--mute:#8d89a6;--dim:#5d5a74;
+  --card:rgba(17,16,30,.66);--soft:rgba(255,255,255,.045);--line:rgba(255,255,255,.085);--line2:rgba(255,255,255,.14);
+  --sun:#ffb547;--flare:#ff6a3d;--pink:#ff7a45;--violet:#8f7dff;--red:#ff3d5e;--ok:#3ee6a8;
+  --amb:linear-gradient(135deg,#ffd27a,#ffb547 40%,#ff6a3d);
+  --f-jp:"Zen Kaku Gothic New",system-ui,sans-serif;--f-num:"Unbounded",system-ui,sans-serif;--f-mono:"JetBrains Mono",ui-monospace,monospace}
 *{box-sizing:border-box;min-width:0}
-html{-webkit-text-size-adjust:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Zen Maru Gothic",system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+html{-webkit-text-size-adjust:100%;background:var(--bg)}
+body{margin:0;color:var(--ink);font:500 15.5px/1.65 var(--f-jp);overflow-x:clip;padding-bottom:calc(104px + env(safe-area-inset-bottom));-webkit-font-smoothing:antialiased}
 button{font:inherit;color:inherit}
-h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
-.sub{font-size:13px;color:var(--mute);margin:0 0 14px}
-.num{font-family:"Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums;font-weight:400}
+::selection{background:var(--sun);color:#1a0d00}
+h2{font:900 19px/1.3 var(--f-jp);margin:0 0 4px;letter-spacing:.01em}
+.sub{font-size:13px;color:var(--mute);margin:0 0 16px}
+.num{font-family:var(--f-num);font-variant-numeric:tabular-nums}
+.small{font-size:12.5px;color:var(--mute)}
+.lab{display:flex;align-items:center;gap:10px;font:700 10.5px/1 var(--f-mono);letter-spacing:.2em;text-transform:uppercase;color:var(--mute);margin:0 0 14px}
+.lab b{color:var(--sun);font-weight:700}
+.lab::after{content:"";flex:1;height:1px;background:linear-gradient(90deg,var(--line2),transparent)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
-/* ---------- sky ---------- */
-.scene{position:fixed;inset:0;z-index:-2;width:100%;height:100%;display:block}
-.bgimg{position:fixed;inset:0;z-index:-1;background:transparent center 50%/cover no-repeat;transition:opacity .5s}
-.bgimg:not(.has){background-image:none}
-.bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,38,0) 40%,color-mix(in srgb,var(--bg) 55%,transparent) 75%,var(--bg))}
-.sky{position:relative;height:min(64vh,540px);min-height:400px;color:#fff;background:linear-gradient(180deg,rgba(12,10,38,.66),rgba(12,10,38,.3) 34%,rgba(12,10,38,0) 55%)}
-.over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(52px + env(safe-area-inset-top)) 16px 16px;gap:4px;text-shadow:0 2px 18px rgba(10,6,40,.6)}
-.clock{font:clamp(64px,19vw,120px)/1 "Dela Gothic One",sans-serif;letter-spacing:.02em;font-variant-numeric:tabular-nums}
-.clock small{font-size:.38em;opacity:.8}
-.date{font-size:15px;opacity:.9;font-weight:700}
-.say{margin-top:8px;max-width:24em;font-size:15px;font-weight:700;background:rgba(15,10,45,.58);padding:6px 16px;border-radius:999px;text-wrap:balance;backdrop-filter:blur(6px)}
-.cd{font-size:13px;opacity:.92;font-variant-numeric:tabular-nums;margin-top:2px}
-.brand{position:absolute;top:calc(12px + env(safe-area-inset-top));left:16px;display:flex;align-items:center;gap:8px;font:15px "Dela Gothic One",sans-serif;color:#fff;text-shadow:0 2px 10px rgba(0,0,0,.4)}
-.brand i{width:26px;height:26px;border-radius:8px;background:#1b1546;display:grid;place-items:center;box-shadow:0 2px 10px rgba(0,0,0,.3)}
-.brand i::before{content:"";width:12px;height:12px;border-radius:50%;background:var(--sun);transform:translateY(3px);clip-path:inset(0 0 45% 0)}
-.mechip{position:absolute;top:calc(10px + env(safe-area-inset-top));right:12px;display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:rgba(15,10,45,.55);backdrop-filter:blur(8px);color:#fff;font-weight:700;font-size:14px;border:0;cursor:pointer}
-.mechip:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+/* ---------- backdrop ---------- */
+.scene{position:fixed;inset:0;z-index:-3;width:100%;height:100%;display:block}
+.bgimg{position:fixed;inset:0;z-index:-2;background:transparent center 50%/cover no-repeat}
+.bgimg:not(.has){display:none}
+.veil{position:fixed;inset:0;z-index:-1;pointer-events:none;background:
+  radial-gradient(120% 70% at 50% 0%,rgba(6,6,11,.15),rgba(6,6,11,.55) 70%),
+  linear-gradient(180deg,rgba(6,6,11,.55) 0%,rgba(6,6,11,0) 28%,rgba(6,6,11,.2) 52%,rgba(6,6,11,.86) 78%,var(--bg) 100%)}
+.grain{position:fixed;inset:-50%;z-index:-1;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
 
-/* ---------- button ---------- */
-.go{display:flex;flex-direction:column;align-items:center;gap:12px;margin-top:-50px;position:relative;z-index:2;padding:0 16px}
-.btn{border:0;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:12px;min-height:84px;min-width:min(340px,92vw);padding:0 34px;border-radius:999px;font:24px/1 "Dela Gothic One",sans-serif;color:#3a1500;background:linear-gradient(180deg,#ffe07a,#ffab2e 60%,#ff7f3f);box-shadow:0 10px 0 #c4561e,0 18px 40px rgba(255,120,60,.45);transition:transform .12s,box-shadow .12s}
-.btn:active{transform:translateY(8px);box-shadow:0 2px 0 #c4561e,0 8px 20px rgba(255,120,60,.4)}
-.btn:focus-visible{outline:4px solid var(--pink);outline-offset:6px}
-.btn.live{animation:beat 1.1s ease-in-out infinite}
-@keyframes beat{50%{transform:scale(1.05)}}
-.btn.lock{color:#d9d2f2;background:linear-gradient(180deg,#4b4489,#2c2766);box-shadow:0 10px 0 #17134a,0 14px 30px rgba(10,6,40,.4);cursor:not-allowed}
-.btn.late{color:#fff;background:linear-gradient(180deg,#a99be0,#6d61a3);box-shadow:0 10px 0 #3e3575,0 14px 30px rgba(10,6,40,.35)}
-.btn.done{color:#08352a;background:linear-gradient(180deg,#9ff3d2,#36c99a);box-shadow:0 10px 0 #17795d,0 14px 30px rgba(20,140,100,.35)}
-.btn svg{width:30px;height:30px;flex:none}
-.note{font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--card) 84%,transparent);padding:8px 16px;border-radius:14px;text-align:center;max-width:32em;margin:0;backdrop-filter:blur(8px)}
-.pvb{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Zen Maru Gothic",sans-serif;cursor:pointer}
-.pvb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.pvbar{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(255,93,143,.4)}
+/* ---------- top bar ---------- */
+.top{position:relative;z-index:3;display:flex;align-items:center;gap:12px;max-width:620px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px 0}
+.mark{width:30px;height:30px;border-radius:9px;background:#0d0c18;box-shadow:inset 0 0 0 1px var(--line2),0 6px 18px rgba(255,140,60,.18);display:grid;place-items:center;flex:none}
+.mark svg{width:20px;height:20px}
+.word{line-height:1.1}
+.word b{display:block;font:900 15px var(--f-jp);letter-spacing:.04em}
+.word span{font:700 8.5px var(--f-mono);letter-spacing:.28em;color:var(--sun)}
+.mechip{margin-left:auto;display:flex;align-items:center;gap:8px;padding:4px 14px 4px 4px;border-radius:999px;background:rgba(10,10,20,.6);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line2);font-weight:700;font-size:13.5px;cursor:pointer}
+.mechip:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+
+/* ---------- hero ---------- */
+.hero{position:relative;max-width:620px;margin:0 auto;padding:clamp(34px,8vh,72px) 16px 0;text-align:center}
+.meta{font:700 11px var(--f-mono);letter-spacing:.22em;color:var(--mute);text-transform:uppercase;display:flex;justify-content:center;gap:14px}
+.meta i{font-style:normal;color:var(--sun)}
+.clock{font:200 clamp(86px,27vw,156px)/.92 var(--f-num);letter-spacing:-.045em;font-variant-numeric:tabular-nums;margin:14px 0 0;text-shadow:0 10px 60px rgba(0,0,0,.45);display:flex;justify-content:center;align-items:flex-start}
+.clock .c{color:var(--sun);animation:colon 1s steps(1) infinite;margin:0 .02em;transform:translateY(-.04em)}
+@keyframes colon{50%{opacity:.25}}
+.clock .s{font:500 clamp(15px,4vw,20px)/1 var(--f-mono);letter-spacing:0;color:var(--mute);margin:.55em 0 0 .2em;width:2.2ch;text-align:left}
+.say{display:inline-flex;align-items:center;gap:10px;margin-top:18px;max-width:30em;font-size:14.5px;font-weight:700;padding:9px 18px;border-radius:999px;background:rgba(10,10,20,.5);border:1px solid var(--line);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);text-wrap:balance}
+.say::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--sun);box-shadow:0 0 12px var(--sun);flex:none}
+
+/* wake window track */
+.win{margin:30px auto 0;max-width:440px;text-align:left}
+.wtrack{position:relative;height:10px;border-radius:99px;background:rgba(255,255,255,.07);box-shadow:inset 0 0 0 1px var(--line)}
+.wtrack .z1{position:absolute;left:0;width:25%;top:0;bottom:0;border-radius:99px 0 0 99px;background:var(--amb);box-shadow:0 0 22px rgba(255,160,70,.45)}
+.wtrack .z2{position:absolute;left:25%;right:0;top:0;bottom:0;border-radius:0 99px 99px 0;background:linear-gradient(90deg,rgba(143,125,255,.5),rgba(143,125,255,.12))}
+.wtrack .now{position:absolute;top:50%;width:18px;height:18px;margin:-9px 0 0 -9px;border-radius:50%;background:#fff;box-shadow:0 0 0 4px rgba(255,255,255,.18),0 0 18px #fff;display:none}
+.wtrack .now.on{display:block}
+.wtrack .now::after{content:"NOW";position:absolute;bottom:24px;left:50%;transform:translateX(-50%);font:700 9px var(--f-mono);letter-spacing:.2em;color:#fff}
+.wtrack .me{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:3px;background:var(--ok);box-shadow:0 0 12px var(--ok);display:none}
+.wtrack .me.on{display:block}
+.wlab{position:relative;height:16px;margin-top:8px;font:700 10px var(--f-mono);color:var(--mute);letter-spacing:.06em}
+.wlab span{position:absolute;transform:translateX(-50%)}
+.wlab span:first-child{transform:none}.wlab span:last-child{transform:translateX(-100%)}
+.wlab .t1{color:var(--sun)}
+.cd{margin-top:6px;display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12px;color:var(--mute);font-weight:700}
+.cd b{font:500 15px var(--f-mono);color:var(--ink);letter-spacing:.04em}
+
+/* slide to wake */
+.go{max-width:620px;margin:0 auto;padding:30px 16px 0;display:flex;flex-direction:column;align-items:center;gap:14px}
+.slide{--kw:64px;position:relative;width:min(420px,100%);height:76px;border-radius:999px;padding:6px;background:rgba(12,11,22,.72);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:inset 0 0 0 1px var(--line2),0 24px 60px -24px rgba(0,0,0,.8);overflow:hidden;user-select:none;-webkit-user-select:none;touch-action:pan-y}
+.slide::before{content:"";position:absolute;inset:0;border-radius:inherit;padding:1px;background:linear-gradient(90deg,rgba(255,181,71,.0),rgba(255,181,71,.55),rgba(255,106,61,.0));-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;opacity:0;transition:opacity .3s}
+.slide.live::before,.slide.late::before{opacity:1}
+.sfill{position:absolute;left:6px;top:6px;bottom:6px;width:var(--kw);border-radius:999px;background:linear-gradient(90deg,rgba(255,181,71,.0),rgba(255,181,71,.28));pointer-events:none}
+.slide.done .sfill,.slide.donelate .sfill,.slide.before .sfill{display:none}
+.slide.late .sfill{background:linear-gradient(90deg,rgba(143,125,255,0),rgba(143,125,255,.3))}
+.slabel{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;padding-left:calc(var(--kw) + 10px);padding-right:18px;font:900 16px var(--f-jp);letter-spacing:.06em;color:var(--ink);pointer-events:none;white-space:nowrap}
+.slide.live .slabel span,.slide.late .slabel span{background:linear-gradient(90deg,rgba(243,239,230,.35) 0%,#fff 45%,rgba(243,239,230,.35) 60%);background-size:220% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shine 2.4s linear infinite}
+@keyframes shine{from{background-position:120% 0}to{background-position:-120% 0}}
+.knob{position:absolute;left:6px;top:6px;width:var(--kw);height:var(--kw);border-radius:50%;border:0;display:grid;place-items:center;cursor:grab;background:linear-gradient(180deg,#3a3854,#24223a);color:var(--mute);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 18px rgba(0,0,0,.5);transition:left .45s cubic-bezier(.2,.9,.2,1.15),background .3s,color .3s;touch-action:none}
+.knob:active{cursor:grabbing}
+.knob svg{width:26px;height:26px}
+.knob:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.slide.live .knob{background:var(--amb);color:#2a1100;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 6px rgba(255,181,71,.14),0 10px 30px rgba(255,120,50,.5);animation:breathe 1.8s ease-in-out infinite}
+@keyframes breathe{50%{box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 0 0 12px rgba(255,181,71,.06),0 10px 30px rgba(255,120,50,.5)}}
+.slide.late .knob{background:linear-gradient(135deg,#c3b8ff,#8f7dff 55%,#5a49d6);color:#120a3a;box-shadow:inset 0 1px 0 rgba(255,255,255,.5),0 10px 30px rgba(120,100,255,.45)}
+.slide.done{background:linear-gradient(90deg,rgba(62,230,168,.08),rgba(62,230,168,.22));box-shadow:inset 0 0 0 1px rgba(62,230,168,.4)}
+.slide.done .knob,.slide.donelate .knob{left:calc(100% - var(--kw) - 6px);cursor:pointer}
+.slide.done .knob{background:linear-gradient(135deg,#a8ffe0,#3ee6a8);color:#00321f;box-shadow:0 0 26px rgba(62,230,168,.5)}
+.slide.done .slabel,.slide.donelate .slabel{padding-left:18px;padding-right:calc(var(--kw) + 10px)}
+.slide.donelate{box-shadow:inset 0 0 0 1px rgba(143,125,255,.45);background:linear-gradient(90deg,rgba(143,125,255,.06),rgba(143,125,255,.2))}
+.slide.donelate .knob{background:linear-gradient(135deg,#c3b8ff,#8f7dff);color:#120a3a}
+.slide.before .slabel{color:var(--mute)}
+.slide.drag .knob{transition:none}
+.note{font-size:12.5px;color:var(--mute);text-align:center;max-width:34em;margin:0}
+.ghost{min-height:36px;padding:0 16px;border-radius:999px;border:1px solid var(--line2);background:rgba(10,10,20,.5);color:var(--mute);font:700 10.5px var(--f-mono);letter-spacing:.2em;cursor:pointer;backdrop-filter:blur(10px)}
+.ghost:hover{color:var(--ink);border-color:var(--sun)}
+.ghost:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.pvbar{position:fixed;bottom:calc(100px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--sun);color:#2a1100;font:700 12px var(--f-mono);letter-spacing:.08em;white-space:nowrap;box-shadow:0 10px 30px rgba(255,150,60,.45)}
 .pvbar.on{display:flex}
-.pvbar button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:#fff;color:#c2185b;font:700 13px "Zen Maru Gothic",sans-serif;cursor:pointer}
+.pvbar button{min-height:30px;padding:0 12px;border-radius:999px;border:0;background:#1a0d00;color:var(--sun);font:700 12px var(--f-jp);cursor:pointer}
 
 /* ---------- layout ---------- */
-.wrap{max-width:620px;margin:0 auto;padding:22px 14px 0;display:grid;gap:16px}
-.card{background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border:1px solid var(--line);border-radius:24px;padding:20px;box-shadow:0 1px 2px rgba(36,26,61,.05),0 14px 34px -18px rgba(36,26,61,.35)}
-.tab{display:none}.tab.on{display:grid;gap:16px;animation:rise .35s cubic-bezier(.2,.8,.2,1)}
-@keyframes rise{from{opacity:0;transform:translateY(10px)}}
+.wrap{max-width:620px;margin:0 auto;padding:40px 14px 0;display:grid;gap:14px}
+.card{position:relative;background:var(--card);backdrop-filter:blur(22px) saturate(1.3);-webkit-backdrop-filter:blur(22px) saturate(1.3);border-radius:26px;padding:22px 20px;box-shadow:inset 0 0 0 1px var(--line),inset 0 1px 0 rgba(255,255,255,.06),0 30px 60px -36px rgba(0,0,0,.9)}
+.tab{display:none}.tab.on{display:grid;gap:14px;animation:rise .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes rise{from{opacity:0;transform:translateY(14px)}}
 .row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
 .sp{flex:1}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:900;white-space:nowrap}
-.pb{min-height:46px;padding:0 18px;border-radius:14px;border:0;font:700 15px "Zen Maru Gothic",sans-serif;cursor:pointer;background:var(--pink);color:#fff}
-.pb.sub{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.pb.dark{background:#241a3d;color:#fff}
+.pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:7px;font:700 11.5px/1.4 var(--f-jp);white-space:nowrap}
+.pb{min-height:48px;padding:0 20px;border-radius:14px;border:0;font:900 15px var(--f-jp);cursor:pointer;background:var(--amb);color:#2a1100;box-shadow:0 10px 26px -10px rgba(255,120,50,.7)}
+.pb.sub{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.pb.dark{background:#f3efe6;color:#0b0b14;box-shadow:none}
 .pb:disabled{opacity:.45;cursor:wait}
-.pb:focus-visible,.chip:focus-visible,.seg button:focus-visible,.tb button:focus-visible,.cheer button:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.pb:focus-visible,.chip:focus-visible,.seg button:focus-visible,.tb button:focus-visible,.cheer button:focus-visible,.copy:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
 
 /* ---------- tab bar ---------- */
-.tb{position:fixed;left:50%;bottom:calc(10px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:flex;gap:4px;padding:6px;border-radius:26px;background:color-mix(in srgb,#1b1546 88%,transparent);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);box-shadow:0 14px 40px rgba(20,12,60,.45),inset 0 0 0 1px rgba(255,255,255,.08);width:min(440px,calc(100vw - 20px))}
-.tb button{flex:1;border:0;background:transparent;color:#bdb3e6;border-radius:20px;min-height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font:700 11px "Zen Maru Gothic",sans-serif;cursor:pointer;transition:background .2s,color .2s;position:relative}
-.tb button svg{width:24px;height:24px}
-.tb button.on{background:linear-gradient(180deg,#ffd36a,#ff9a3c);color:#3a1500}
-.tb .dot{position:absolute;top:8px;right:calc(50% - 20px);width:9px;height:9px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #1b1546;display:none}
+.tb{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);z-index:12;display:flex;padding:6px;border-radius:24px;background:rgba(12,11,22,.78);backdrop-filter:blur(20px) saturate(1.4);-webkit-backdrop-filter:blur(20px) saturate(1.4);box-shadow:inset 0 0 0 1px var(--line2),0 20px 50px rgba(0,0,0,.6);width:min(420px,calc(100vw - 24px))}
+.tb button{flex:1;border:0;background:transparent;color:var(--dim);border-radius:18px;min-height:56px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font:700 10.5px var(--f-jp);letter-spacing:.06em;cursor:pointer;transition:color .2s,background .2s;position:relative}
+.tb button svg{width:23px;height:23px}
+.tb button.on{color:var(--sun);background:radial-gradient(80% 90% at 50% 100%,rgba(255,181,71,.2),transparent 70%)}
+.tb button.on::before{content:"";position:absolute;top:-6px;left:50%;width:22px;height:3px;margin-left:-11px;border-radius:0 0 3px 3px;background:var(--sun);box-shadow:0 0 14px var(--sun)}
+.tb .dot{position:absolute;top:9px;right:calc(50% - 18px);width:8px;height:8px;border-radius:50%;background:var(--red);box-shadow:0 0 0 2px #0c0b16;display:none}
 .tb .dot.on{display:block}
 
-/* ---------- stats ---------- */
-.big{font:clamp(54px,14vw,76px)/1 "Dela Gothic One",sans-serif;color:var(--pink)}
-.big small{font:900 17px "Zen Maru Gothic";color:var(--ink);margin-left:6px}
-.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:16px}
-.d{text-align:center;font-size:12px;color:var(--mute);font-weight:700}
-.d i{display:grid;place-items:center;aspect-ratio:1;border-radius:50%;margin:4px auto 0;max-width:42px;background:var(--line);font:normal 10px "Dela Gothic One";color:#3a1500}
-.d i.ok{background:radial-gradient(circle at 35% 35%,#fff3c4,var(--sun) 55%,#ff7f3f)}
-.d i.ng{background:linear-gradient(180deg,#b7acdf,#8a7cc4);color:#fff}
-.kt{margin-top:18px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,color-mix(in srgb,var(--sun) 22%,transparent),color-mix(in srgb,var(--pink) 18%,transparent))}
-.kh{font-weight:900;font-size:17px}
-.kh b{font:clamp(40px,11vw,60px)/1.05 "Dela Gothic One",sans-serif;color:var(--pink);font-variant-numeric:tabular-nums}
-.exam{margin-top:14px;padding-top:14px;border-top:1px dashed var(--line);font-size:15px}
-.exam b{font:22px "Dela Gothic One",sans-serif}
-.small{font-size:12.5px;color:var(--mute)}
+/* ---------- streak ---------- */
+.stk{display:grid;grid-template-columns:auto 1fr;gap:6px 20px;align-items:end}
+.big{font:900 clamp(76px,22vw,112px)/.85 var(--f-num);letter-spacing:-.05em;background:var(--amb);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 10px 30px rgba(255,120,50,.25))}
+.stk .u{font:700 10.5px var(--f-mono);letter-spacing:.22em;color:var(--mute);padding-bottom:6px}
+.stk .u b{display:block;font:900 15px var(--f-jp);letter-spacing:0;color:var(--ink);margin-bottom:4px}
+.week{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;margin-top:22px}
+.d{text-align:center;font:700 10px var(--f-mono);letter-spacing:.08em;color:var(--mute)}
+.d .tk{position:relative;height:86px;margin:0 auto 7px;width:100%;max-width:34px;border-radius:12px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.d .tk::before{content:"";position:absolute;left:0;right:0;top:0;height:40%;background:linear-gradient(180deg,rgba(255,181,71,.16),rgba(255,181,71,.04))}
+.d .tk i{position:absolute;left:50%;width:14px;height:14px;margin:-7px 0 0 -7px;border-radius:50%}
+.d .tk i.ok{background:var(--sun);box-shadow:0 0 0 3px rgba(255,181,71,.2),0 0 16px var(--sun)}
+.d .tk i.ng{background:var(--violet);box-shadow:0 0 0 3px rgba(143,125,255,.2)}
+.d em{display:block;font-style:normal;font:500 10px var(--f-mono);color:var(--ink);min-height:1.3em;letter-spacing:0}
+.d.today{color:var(--sun)}
+.d.today .tk{box-shadow:inset 0 0 0 1px rgba(255,181,71,.5)}
+
+/* countdown */
+.cdn{display:grid;grid-template-columns:1.25fr 1fr;gap:10px}
+.tile{position:relative;border-radius:20px;padding:16px 16px 14px;background:var(--soft);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.tile .k{font:700 10px var(--f-mono);letter-spacing:.2em;color:var(--mute)}
+.tile .v{font:300 clamp(40px,11vw,58px)/1 var(--f-num);letter-spacing:-.04em;margin:10px 0 4px;font-variant-numeric:tabular-nums}
+.tile .v small{font:700 11px var(--f-mono);letter-spacing:.18em;color:var(--mute);margin-left:6px}
+.tile.hot{background:linear-gradient(160deg,rgba(255,106,61,.16),rgba(255,181,71,.05) 60%);box-shadow:inset 0 0 0 1px rgba(255,140,70,.28)}
+.tile.hot .v{color:#ffd8a8}
+.tile .bar{height:4px;border-radius:4px;background:rgba(255,255,255,.08);margin-top:10px;overflow:hidden}
+.tile .bar i{display:block;height:100%;background:var(--amb);border-radius:4px}
 
 /* ---------- account ---------- */
-.acc{display:flex;flex-wrap:wrap;gap:10px}
-.acc input{font:16px "Zen Maru Gothic",sans-serif;min-height:48px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);flex:1 1 160px}
-.acc input:focus-visible{outline:none;border-color:var(--pink)}
+.acc{display:grid;gap:10px}
+.inp{font:500 16px var(--f-jp);min-height:52px;padding:0 16px;border-radius:14px;border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line2);color:var(--ink);width:100%}
+.inp::placeholder{color:var(--dim)}
+.inp:focus-visible{outline:none;box-shadow:inset 0 0 0 1.5px var(--sun),0 0 0 4px rgba(255,181,71,.12)}
 .msg{font-size:13.5px;color:var(--mute);margin:10px 0 0;min-height:1.4em}
 .msg.err{color:var(--red);font-weight:700}
-.av{--h:20;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:19px "Dela Gothic One",sans-serif;color:#fff;background:radial-gradient(circle at 32% 28%,hsl(var(--h) 95% 80%),hsl(var(--h) 75% 55%) 55%,hsl(calc(var(--h) + 30) 70% 40%));flex:none;text-shadow:0 1px 4px rgba(0,0,0,.25);position:relative}
-.av.s{width:28px;height:28px;font-size:13px}
-.gate{text-align:center;padding:28px 20px}
-.gate svg{width:64px;height:64px;margin-bottom:6px}
+.av{--h:20;width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font:900 18px var(--f-jp);color:#fff;background:radial-gradient(circle at 30% 25%,hsl(var(--h) 90% 78%),hsl(var(--h) 70% 52%) 55%,hsl(calc(var(--h) + 35) 65% 32%));flex:none;text-shadow:0 1px 4px rgba(0,0,0,.35);box-shadow:inset 0 0 0 1px rgba(255,255,255,.18)}
+.av.s{width:28px;height:28px;font-size:12px}
+.gate{text-align:center;padding:26px 10px}
+.gate svg{width:72px;height:72px;margin-bottom:8px}
 
 /* ---------- board ---------- */
-.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:6px 0 4px}
-.pod{text-align:center;display:flex;flex-direction:column;align-items:center;gap:6px}
-.pod .av{width:52px;height:52px;font-size:22px}
+.podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;margin:4px 0 10px}
+.pod{position:relative;text-align:center;display:flex;flex-direction:column;align-items:center;gap:7px}
+.pod .av{width:54px;height:54px;font-size:22px}
 .pod .nm{font-weight:900;font-size:13px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.pod .tm{font:20px "Dela Gothic One";font-variant-numeric:tabular-nums}
-.pod .bar{width:100%;border-radius:16px 16px 6px 6px;display:grid;place-items:start center;padding-top:8px;font:22px "Dela Gothic One";color:#3a1500}
-.pod.p1 .bar{height:96px;background:linear-gradient(180deg,#ffe07a,#ffab2e)}
-.pod.p2 .bar{height:70px;background:linear-gradient(180deg,#f1ecff,#c4b9ec)}
-.pod.p3 .bar{height:54px;background:linear-gradient(180deg,#ffd9c2,#f2a383)}
-.pod.p1 .av{box-shadow:0 0 0 3px #ffd36a,0 0 26px #ffb238}
-.pod.empty{opacity:.35}
-.mem{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--line)}
-.mem:first-of-type{border-top:0}
-.mem .nm{font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.mem .meta{display:flex;flex-wrap:wrap;gap:6px;margin-top:3px}
+.pod .tm{font:500 19px var(--f-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.pod .bar{position:relative;width:100%;border-radius:16px 16px 8px 8px;display:grid;place-items:start center;padding-top:10px;font:900 30px/1 var(--f-num);color:transparent;-webkit-text-stroke:1px rgba(255,255,255,.55);overflow:hidden;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
+.pod .bar::before{content:"";position:absolute;left:0;right:0;top:0;height:3px}
+.pod.p1 .bar{height:108px;background:linear-gradient(180deg,rgba(255,181,71,.3),rgba(255,181,71,.03));-webkit-text-stroke-color:#ffd27a}
+.pod.p1 .bar::before{background:var(--amb);box-shadow:0 0 18px var(--sun)}
+.pod.p2 .bar{height:80px;background:linear-gradient(180deg,rgba(210,208,230,.2),rgba(210,208,230,.02))}
+.pod.p2 .bar::before{background:#d6d4ea}
+.pod.p3 .bar{height:62px;background:linear-gradient(180deg,rgba(220,140,95,.22),rgba(220,140,95,.02));-webkit-text-stroke-color:#f0a77c}
+.pod.p3 .bar::before{background:#e08f63}
+.pod.p1 .av{box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--sun),0 0 30px rgba(255,181,71,.6)}
+.pod.p1::before{content:"";position:absolute;top:-12px;width:22px;height:12px;background:var(--sun);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%);filter:drop-shadow(0 0 6px var(--sun))}
+.pod.empty{opacity:.3}.pod.empty::before{display:none}
+.mem{display:grid;grid-template-columns:22px auto minmax(0,1fr) auto;gap:4px 12px;align-items:center;padding:14px 2px;border-top:1px solid var(--line)}
+.mem .rk{font:700 11px var(--f-mono);color:var(--dim);text-align:center}
+.mem.ok .rk{color:var(--sun)}
+.mem.ok .av{box-shadow:0 0 0 2px var(--bg),0 0 0 3.5px var(--sun)}
+.mem .nm{font-weight:900;font-size:15.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem .meta2{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
 .mem .wt{text-align:right}
-.mem .wt b{display:block;font:24px/1.1 "Dela Gothic One";font-variant-numeric:tabular-nums}
-.mem .wt span{font-size:11.5px;font-weight:900}
-.p-ok{background:color-mix(in srgb,var(--sun) 26%,transparent);color:light-dark(#8a4b00,#ffd36a)}
-.p-late{background:color-mix(in srgb,#8a7cc4 25%,transparent);color:light-dark(#4a3d8a,#c9bdf5)}
-.p-zz{background:var(--soft);color:var(--mute)}
-.p-fire{background:color-mix(in srgb,var(--pink) 18%,transparent);color:light-dark(#c2185b,#ff9ab8)}
-.p-ph{background:color-mix(in srgb,#4aa3ff 18%,transparent);color:light-dark(#1d5fae,#9bcbff)}
+.mem .wt b{display:block;font:500 22px/1.05 var(--f-num);letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+.mem .wt span{font:700 9.5px var(--f-mono);letter-spacing:.2em;color:var(--mute)}
+.mem.ok .wt b{color:#ffd8a8}
+.p-ok{background:rgba(255,181,71,.14);color:#ffc876;box-shadow:inset 0 0 0 1px rgba(255,181,71,.25)}
+.p-late{background:rgba(143,125,255,.14);color:#c2b8ff;box-shadow:inset 0 0 0 1px rgba(143,125,255,.25)}
+.p-zz{background:rgba(255,255,255,.05);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line)}
+.p-fire{background:rgba(255,106,61,.14);color:#ffa27e;box-shadow:inset 0 0 0 1px rgba(255,106,61,.25)}
+.p-ph{background:rgba(90,170,255,.12);color:#9ccaff;box-shadow:inset 0 0 0 1px rgba(90,170,255,.22)}
 .using{background:var(--red);color:#fff;animation:pulse 1.6s ease-in-out infinite}
-@keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 0%,transparent)}0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}}
-.cheer{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.cheer button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:34px;padding:0 10px;font-size:14px;cursor:pointer;display:inline-flex;gap:4px;align-items:center;transition:transform .15s}
-.cheer button b{font-size:12px;font-weight:900;color:var(--mute)}
-.cheer button.mine{border-color:var(--pink);background:color-mix(in srgb,var(--pink) 12%,var(--bg))}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(255,61,94,.6)}70%{box-shadow:0 0 0 7px rgba(255,61,94,0)}}
+.cheer{grid-column:3/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cheer button{border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);border-radius:10px;min-height:34px;padding:0 10px;font-size:14px;cursor:pointer;display:inline-flex;gap:5px;align-items:center;transition:transform .15s,background .2s}
+.cheer button b{font:700 11px var(--f-mono);color:var(--mute)}
+.cheer button.mine{background:rgba(255,181,71,.14);box-shadow:inset 0 0 0 1px rgba(255,181,71,.45)}
 .cheer button:active{transform:scale(.9)}
-.cheer .got{font-size:13px;color:var(--mute);display:inline-flex;align-items:center;gap:4px}
+.cheer .got{font-size:12.5px;color:var(--mute);display:inline-flex;align-items:center;gap:4px}
 svg.chart{width:100%;height:auto;display:block;overflow:visible}
-.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:10px;font-size:12.5px;font-weight:700}
+svg.chart text{font-family:var(--f-mono)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;margin-top:12px;font-size:12px;font-weight:700}
 .legend span{display:inline-flex;align-items:center;gap:6px}
-.legend i{width:10px;height:10px;border-radius:50%}
-.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px;align-items:center;margin:10px 0}
-.hb .tr{height:16px;border-radius:99px;background:var(--soft);overflow:hidden}
-.hb .tr i{display:block;height:100%;border-radius:99px;transition:width .8s cubic-bezier(.2,.8,.2,1)}
-.hb .v{font:14px "Dela Gothic One";font-variant-numeric:tabular-nums;min-width:4.6em;text-align:right}
+.legend i{width:9px;height:9px;border-radius:50%}
+.hb{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:12px;align-items:center;margin:12px 0}
+.hb .tr{height:12px;border-radius:99px;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line);overflow:hidden}
+.hb .tr i{display:block;height:100%;border-radius:99px;transition:width .9s cubic-bezier(.2,.8,.2,1)}
+.hb .v{font:500 13px var(--f-mono);font-variant-numeric:tabular-nums;min-width:4.4em;text-align:right}
+.upd{font:700 10px var(--f-mono);letter-spacing:.14em;color:var(--dim)}
 
 /* ---------- phone ---------- */
-.ringw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:18px;align-items:center}
-.ring2{position:relative;width:148px;aspect-ratio:1}
-.ring2 svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ringw{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.ring2{position:relative;width:152px;aspect-ratio:1}
+.ring2 svg{width:100%;height:100%;transform:rotate(-90deg);overflow:visible}
 .ring2 .c{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
-.ring2 .c b{font:30px/1 "Dela Gothic One";font-variant-numeric:tabular-nums}
-.ring2 .c span{font-size:12px;color:var(--mute);font-weight:700}
-.apps{display:grid;gap:8px}
-.approw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:8px;align-items:center;font-size:13.5px;font-weight:700}
-.approw i{width:12px;height:12px;border-radius:4px}
-.tl{position:relative;height:34px;border-radius:10px;background:var(--soft);margin-top:18px;overflow:hidden}
-.tl i{position:absolute;top:5px;bottom:5px;border-radius:4px;min-width:2px}
-.tlx{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);font-weight:700;margin-top:4px}
-.empty{padding:18px;border-radius:16px;background:var(--soft);text-align:center;font-size:14px;color:var(--mute)}
-.goal{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:700;margin-top:12px}
-.goal input{accent-color:var(--pink);flex:1}
+.ring2 .c b{font:300 30px/1 var(--f-num);letter-spacing:-.04em;font-variant-numeric:tabular-nums}
+.ring2 .c span{font:700 9.5px var(--f-mono);letter-spacing:.14em;color:var(--mute);margin-top:6px}
+.apps{display:grid;gap:9px}
+.approw{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:9px;align-items:center;font-size:13.5px;font-weight:700}
+.approw i{width:10px;height:10px;border-radius:3px}
+.approw b{font:500 12.5px var(--f-mono)}
+.tl{position:relative;height:30px;border-radius:9px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);margin-top:22px;overflow:hidden;background-image:repeating-linear-gradient(90deg,transparent 0 calc(100%/24 - 1px),rgba(255,255,255,.05) calc(100%/24 - 1px) calc(100%/24))}
+.tl i{position:absolute;top:6px;bottom:6px;border-radius:3px;min-width:2px}
+.tlx{display:flex;justify-content:space-between;font:700 9.5px var(--f-mono);color:var(--dim);margin-top:6px;letter-spacing:.06em}
+.empty{padding:18px;border-radius:16px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line);text-align:center;font-size:13.5px;color:var(--mute)}
+.goal{display:flex;align-items:center;gap:12px;font-size:12.5px;font-weight:700;margin-top:16px;color:var(--mute)}
+.goal b{font:500 13px var(--f-mono);color:var(--ink)}
+input[type=range]{-webkit-appearance:none;appearance:none;height:4px;border-radius:4px;background:rgba(255,255,255,.12);flex:1;outline:none}
+input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:22px;height:22px;border-radius:50%;background:var(--amb);box-shadow:0 0 0 4px rgba(255,181,71,.18),0 4px 10px rgba(0,0,0,.5);cursor:pointer}
+input[type=range]::-moz-range-thumb{width:22px;height:22px;border:0;border-radius:50%;background:#ffb547;cursor:pointer}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 6px rgba(255,181,71,.35)}
+input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(120 80% 55%),hsl(180 80% 55%),hsl(240 80% 65%),hsl(300 80% 60%),hsl(360 80% 60%));height:8px;width:100%}
 
 /* ---------- setup ---------- */
-.seg{display:inline-flex;padding:4px;border-radius:16px;background:var(--soft);gap:4px;width:100%}
-.seg button{flex:1;min-height:44px;border:0;border-radius:12px;background:transparent;font-weight:900;font-size:15px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--mute)}
-.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 8px rgba(36,26,61,.15)}
+.seg{display:flex;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);gap:4px;width:100%}
+.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;font-weight:900;font-size:14px;cursor:pointer;color:var(--mute);transition:.2s}
+.seg button.on{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2),0 4px 12px rgba(0,0,0,.35)}
+.h3{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font:900 14.5px var(--f-jp)}
+.h3 i{font:700 10px var(--f-mono);font-style:normal;color:#1a0d00;background:var(--sun);border-radius:6px;padding:3px 6px;letter-spacing:.06em}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
-.chip{border:2px solid var(--line);background:var(--bg);border-radius:999px;min-height:40px;padding:0 14px;font-weight:900;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
-.chip i{width:10px;height:10px;border-radius:3px}
-.chip.on{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.keybox{display:flex;align-items:center;gap:10px;padding:14px 16px;border-radius:18px;background:linear-gradient(135deg,#241a3d,#3b2a7a);color:#fff}
-.keybox code{font:20px "Dela Gothic One";letter-spacing:.06em;flex:1;overflow-wrap:anywhere}
-.urlb{margin-top:10px;border:2px dashed var(--line);border-radius:16px;padding:12px 14px}
-.urlb .lab{display:flex;align-items:center;gap:8px;font-weight:900;font-size:14px}
-.urlb code{display:block;font:12px/1.5 ui-monospace,Menlo,monospace;color:var(--mute);overflow-wrap:anywhere;margin:6px 0 8px;user-select:all}
-.copy{min-height:38px;padding:0 14px;border-radius:12px;border:0;background:var(--ink);color:var(--bg);font-weight:900;font-size:13px;cursor:pointer}
-.copy.done{background:var(--ok);color:#fff}
-.steps{counter-reset:st;display:grid;gap:14px;margin-top:6px}
-.step{display:grid;grid-template-columns:150px minmax(0,1fr);gap:14px;align-items:center;padding:14px;border-radius:20px;background:var(--soft)}
-.step h3{margin:0 0 4px;font-size:15.5px;font-weight:900;display:flex;gap:8px;align-items:flex-start}
-.step h3::before{counter-increment:st;content:counter(st);flex:none;width:26px;height:26px;border-radius:50%;background:var(--pink);color:#fff;display:grid;place-items:center;font:13px "Dela Gothic One";margin-top:-1px}
-.step p{margin:0;font-size:13.5px;color:var(--mute)}
+.chip{border:0;background:rgba(255,255,255,.05);box-shadow:inset 0 0 0 1px var(--line2);border-radius:12px;min-height:40px;padding:0 14px;font-weight:900;font-size:13.5px;cursor:pointer;display:inline-flex;align-items:center;gap:8px}
+.chip i{width:9px;height:9px;border-radius:3px}
+.chip.on{background:var(--ink);color:var(--bg);box-shadow:none}
+.keybox{display:flex;align-items:center;gap:12px;padding:16px 18px;border-radius:18px;background:linear-gradient(135deg,rgba(255,181,71,.16),rgba(255,106,61,.06) 60%,rgba(143,125,255,.1));box-shadow:inset 0 0 0 1px rgba(255,181,71,.3)}
+.keybox .k{font:700 9.5px var(--f-mono);letter-spacing:.2em;color:#ffc876}
+.keybox code{display:block;font:500 22px var(--f-num);letter-spacing:.04em;overflow-wrap:anywhere;margin-top:4px}
+.urlb{margin-top:10px;border-radius:16px;padding:12px 14px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.urlb .lb{display:flex;align-items:center;gap:8px;font-weight:900;font-size:13.5px}
+.urlb code{display:block;font:500 11px/1.55 var(--f-mono);color:var(--mute);overflow-wrap:anywhere;margin:8px 0 2px;user-select:all}
+.copy{min-height:34px;padding:0 14px;border-radius:10px;border:0;background:var(--ink);color:var(--bg);font-weight:900;font-size:12.5px;cursor:pointer;flex:none}
+.copy.done{background:var(--ok);color:#00321f}
+.steps{counter-reset:st;display:grid;gap:12px;margin-top:6px}
+.step{display:grid;grid-template-columns:140px minmax(0,1fr);gap:16px;align-items:center;padding:14px;border-radius:20px;background:rgba(255,255,255,.035);box-shadow:inset 0 0 0 1px var(--line)}
+.step h3{margin:0 0 6px;font-size:15px;font-weight:900;display:flex;gap:10px;align-items:flex-start}
+.step h3::before{counter-increment:st;content:counter(st,decimal-leading-zero);flex:none;font:700 11px var(--f-mono);color:var(--sun);margin-top:3px;letter-spacing:.04em}
+.step p{margin:0;font-size:13px;color:var(--mute)}
 .step p b{color:var(--ink)}
-@media (max-width:420px){.step{grid-template-columns:118px minmax(0,1fr);gap:12px;padding:12px}}
+@media (max-width:420px){.step{grid-template-columns:112px minmax(0,1fr);gap:12px;padding:12px}}
+.bgprev{position:relative;height:160px;border-radius:18px;overflow:hidden;background:#0b0b14 center/cover;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line2)}
+.bgprev svg{position:absolute;inset:0;width:100%;height:100%}
+.bgprev span{position:relative;font:700 10px var(--f-mono);letter-spacing:.2em;color:#fff;padding:5px 10px;border-radius:8px;background:rgba(0,0,0,.4)}
+.bgprev.has svg,.bgprev.has span{display:none}
 
-/* mini phone mockups */
-.ph{position:relative;width:100%;aspect-ratio:9/18.5;border-radius:22px;background:#0d0b1c;padding:5px;box-shadow:0 10px 24px -10px rgba(20,12,60,.55)}
-.ph .sc{position:relative;height:100%;border-radius:17px;overflow:hidden;background:#f2f2f7;color:#111;font:600 8px/1.3 -apple-system,"Hiragino Sans","Zen Maru Gothic",sans-serif;display:flex;flex-direction:column}
+/* mini phone mockups (light, like the real apps) */
+.ph{position:relative;width:100%;aspect-ratio:9/18.5;border-radius:22px;background:#1a1928;padding:5px;box-shadow:inset 0 0 0 1px rgba(255,255,255,.12),0 14px 30px -12px rgba(0,0,0,.8)}
+.ph .sc{position:relative;height:100%;border-radius:17px;overflow:hidden;background:#f2f2f7;color:#111;font:600 8px/1.3 -apple-system,"Hiragino Sans","Zen Kaku Gothic New",sans-serif;display:flex;flex-direction:column}
 .ph.and .sc{background:#fbfbfe}
 .ph .isl{position:absolute;top:9px;left:50%;transform:translateX(-50%);width:34%;height:9px;border-radius:9px;background:#0d0b1c;z-index:3}
 .ph.and .isl{width:7px;height:7px;top:10px}
@@ -214,86 +309,96 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .ph .card2{margin:5px 7px;padding:7px;border-radius:10px;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.08);position:relative}
 .ph .card2 .t{font-size:7px;color:#5b5bd6;font-weight:900;margin-bottom:3px}
 .ph .fab{position:absolute;right:9px;bottom:14px;width:22px;height:22px;border-radius:7px;background:#5b5bd6;color:#fff;display:grid;place-items:center;font-size:13px}
-.ph .navb{margin-top:auto;height:12px;display:grid;place-items:center}.ph .navb::after{content:"";width:34%;height:2.5px;border-radius:2px;background:#222}
 .tap{position:relative;z-index:1}
-.tap::after{content:"";position:absolute;inset:-3px;border-radius:7px;border:2px solid var(--pink);box-shadow:0 0 0 3px color-mix(in srgb,var(--pink) 30%,transparent);animation:tap 1.6s ease-out infinite;pointer-events:none}
+.tap::after{content:"";position:absolute;inset:-3px;border-radius:7px;border:2px solid var(--flare);box-shadow:0 0 0 3px rgba(255,106,61,.3);animation:tap 1.6s ease-out infinite;pointer-events:none}
 @keyframes tap{0%{opacity:1}70%{opacity:.25}100%{opacity:1}}
-.ph .it.tap::after,.ph .srch.tap::after{inset:1px;border-radius:6px}.ph .it.tap>.fg{right:3px;bottom:-4px}
-.tap>.fg{position:absolute;right:-6px;bottom:-12px;width:16px;height:16px;border-radius:50%;background:color-mix(in srgb,var(--pink) 55%,transparent);border:2px solid #fff;z-index:4;pointer-events:none}
+.ph .it.tap::after,.ph .srch.tap::after{inset:1px;border-radius:6px}
+.ph .it.tap>.fg{right:3px;bottom:-4px}
+.tap>.fg{position:absolute;right:-6px;bottom:-12px;width:16px;height:16px;border-radius:50%;background:rgba(255,106,61,.6);border:2px solid #fff;z-index:4;pointer-events:none}
 
 /* ---------- modals ---------- */
-.qbox{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(12,8,38,.72);backdrop-filter:blur(8px)}
-.qbox.on{display:grid;animation:fade .35s ease}
+.qbox{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(4,4,10,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.qbox.on{display:grid;animation:fade .4s ease}
 @keyframes fade{from{opacity:0}}
-.qcard{position:relative;width:min(560px,100%);border-radius:28px;padding:clamp(28px,6vw,48px) clamp(22px,5vw,40px) 24px;color:#2a1640;background:linear-gradient(170deg,#fff6e0 0%,#ffd9c2 55%,#ffb3c8 100%);box-shadow:0 30px 80px rgba(0,0,0,.45);overflow:hidden;text-align:center}
-.qcard::before{content:"";position:absolute;left:50%;top:-120px;width:240px;height:240px;margin-left:-120px;border-radius:50%;background:radial-gradient(circle,#fff3c4,#ffc94d 45%,rgba(255,138,61,0) 70%)}
-.qlab{position:relative;font-size:14px;font-weight:900;color:#a3405f;margin:0 0 14px}
-.qrec{position:relative;display:inline-block;margin:0 0 14px;padding:4px 14px;border-radius:999px;background:#2a1640;color:#ffe07a;font:16px "Dela Gothic One"}
-.qt{position:relative;font:700 clamp(22px,5.4vw,32px)/1.5 "Zen Old Mincho",serif;margin:0;text-wrap:balance}
-.qw{position:relative;margin:16px 0 26px;font-size:16px;color:#5d4170}
+.qcard{position:relative;width:min(560px,100%);border-radius:30px;padding:clamp(34px,7vw,54px) clamp(24px,6vw,46px) 26px;background:radial-gradient(120% 80% at 50% 0%,rgba(255,150,70,.22),transparent 60%),#0e0d19;box-shadow:inset 0 0 0 1px var(--line2),0 40px 100px rgba(0,0,0,.7);overflow:hidden;text-align:center;animation:pop .5s cubic-bezier(.2,.9,.2,1.1)}
+@keyframes pop{from{transform:translateY(20px) scale(.96);opacity:0}}
+.qcard::before{content:"";position:absolute;left:50%;top:-150px;width:300px;height:300px;margin-left:-150px;border-radius:50%;background:radial-gradient(circle,rgba(255,210,122,.55),rgba(255,140,60,.15) 45%,transparent 70%);pointer-events:none}
+.qlab{position:relative;font:700 10.5px var(--f-mono);letter-spacing:.3em;color:var(--sun);margin:0 0 14px}
+.qrec{position:relative;display:inline-block;margin:0 0 18px;padding:6px 14px;border-radius:10px;background:rgba(255,181,71,.12);box-shadow:inset 0 0 0 1px rgba(255,181,71,.35);color:#ffd27a;font:500 14px var(--f-num);letter-spacing:.02em}
+.qt{position:relative;font:700 clamp(22px,5.6vw,33px)/1.55 "Zen Old Mincho",serif;margin:0;text-wrap:balance;color:#fff5e6}
+.qw{position:relative;margin:18px 0 28px;font-size:14px;color:var(--mute);letter-spacing:.06em}
 .qrow{position:relative;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
-.qrow button{min-height:48px;padding:0 22px;border-radius:14px;font:700 16px "Zen Maru Gothic",sans-serif;cursor:pointer;border:2px solid #2a1640;background:transparent;color:#2a1640}
-.qrow button.p{background:#2a1640;color:#fff6e0}
-.wbox{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);padding:24px;text-align:center;color:#fff;background:#14060c}
+.qrow button{min-height:50px;padding:0 24px;border-radius:14px;font:900 15px var(--f-jp);cursor:pointer;border:0;background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2)}
+.qrow button.p{background:var(--amb);color:#2a1100;box-shadow:0 10px 26px -10px rgba(255,120,50,.8)}
+.qrow button:focus-visible{outline:2px solid var(--sun);outline-offset:3px}
+.wbox{position:fixed;inset:0;z-index:30;display:none;flex-direction:column;align-items:center;justify-content:center;gap:clamp(18px,4vh,34px);padding:24px;text-align:center;color:#fff;background:radial-gradient(80% 60% at 50% 45%,#3a0612,#0d0205 70%)}
 .wbox.on{display:flex}
-.wbox::before,.wbox::after{content:"";position:absolute;left:0;right:0;height:26px;background:repeating-linear-gradient(-45deg,#ffcc00 0 22px,#14060c 22px 44px)}
+.wbox::before,.wbox::after{content:"";position:absolute;left:0;right:0;height:22px;background:repeating-linear-gradient(-45deg,#ffcc00 0 20px,#0d0205 20px 40px);animation:hz 1s linear infinite}
+@keyframes hz{to{background-position:56.6px 0}}
 .wbox::before{top:0}.wbox::after{bottom:0}
-.wtag{font:clamp(18px,4vw,22px) "Dela Gothic One",sans-serif;color:#14060c;background:#ff2d3d;padding:6px 18px;border-radius:8px;animation:blink .8s steps(2) infinite}
+.wtag{font:700 12px var(--f-mono);letter-spacing:.4em;color:#0d0205;background:#ff2d3d;padding:7px 16px 7px 20px;border-radius:6px;animation:blink .8s steps(2) infinite}
 @keyframes blink{50%{opacity:.35}}
-.wtx{margin:0;max-width:16em;font:clamp(28px,7.4vw,54px)/1.3 "Dela Gothic One",sans-serif;text-wrap:balance;text-shadow:0 0 30px rgba(255,45,61,.55)}
-.ring{position:relative;width:clamp(130px,32vw,180px);aspect-ratio:1}
+.wtx{margin:0;max-width:16em;font:900 clamp(28px,7.4vw,52px)/1.3 var(--f-jp);text-wrap:balance;text-shadow:0 0 40px rgba(255,45,61,.6)}
+.ring{position:relative;width:clamp(140px,34vw,190px);aspect-ratio:1}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:10}
-.ring .bg{stroke:#3a1520}.ring .fg{stroke:#ff2d3d;stroke-linecap:round;transition:stroke-dashoffset 1s linear}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:clamp(56px,14vw,84px)/1 "Dela Gothic One",sans-serif;font-variant-numeric:tabular-nums}
-.wsub{font-size:15px;color:#f3c9d0;margin:0;min-height:1.6em}
-.wgo{display:none;min-height:56px;align-items:center;padding:0 28px;border-radius:999px;background:#ff2d3d;color:#fff;font:20px "Dela Gothic One",sans-serif;text-decoration:none}
+.ring circle{fill:none;stroke-width:7}
+.ring .bg{stroke:rgba(255,45,61,.18)}.ring .fg{stroke:#ff2d3d;stroke-linecap:round;transition:stroke-dashoffset 1s linear;filter:drop-shadow(0 0 8px #ff2d3d)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:200 clamp(60px,15vw,90px)/1 var(--f-num);font-variant-numeric:tabular-nums}
+.wsub{font-size:14px;color:#f3c9d0;margin:0;min-height:1.6em}
+.wgo{display:none;min-height:54px;align-items:center;padding:0 28px;border-radius:999px;background:#ff2d3d;color:#fff;font:900 17px var(--f-jp);text-decoration:none}
 .wgo.on{display:inline-flex}
-.bgprev{position:relative;height:150px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#2b2a6e,#c4588f 60%,#ffb07a);background-size:cover;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
-.bgprev span{font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);font-size:14px}
-.bgprev.has span{display:none}
-.toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;padding:10px 18px;border-radius:14px;background:#241a3d;color:#fff;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
+.toast{position:fixed;left:50%;bottom:calc(100px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;padding:11px 18px;border-radius:14px;background:rgba(243,239,230,.96);color:#0b0b14;font-weight:900;font-size:13.5px;opacity:0;transition:.3s cubic-bezier(.2,.8,.2,1);pointer-events:none;max-width:90vw;text-align:center;box-shadow:0 14px 40px rgba(0,0,0,.5)}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
 <svg class="scene" id="scene" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
   <defs>
-    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop id="s0" offset="0" stop-color="#0c0a26"/><stop id="s1" offset=".55" stop-color="#1d1850"/><stop id="s2" offset="1" stop-color="#2c2366"/></linearGradient>
-    <radialGradient id="sunG"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
-    <radialGradient id="glow"><stop offset="0" stop-color="#ffb84d" stop-opacity=".75"/><stop offset="1" stop-color="#ff5d8f" stop-opacity="0"/></radialGradient>
-    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d6e"/><stop offset="1" stop-color="#1a1440"/></linearGradient>
-    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241c52"/><stop offset="1" stop-color="#0e0a28"/></linearGradient>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop id="s0" offset="0" stop-color="#05050c"/><stop id="s1" offset=".6" stop-color="#0c0b22"/><stop id="s2" offset="1" stop-color="#1a1538"/></linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fff6dc"/><stop offset=".4" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a3d"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffb547" stop-opacity=".7"/><stop offset=".5" stop-color="#ff6a3d" stop-opacity=".18"/><stop offset="1" stop-color="#ff6a3d" stop-opacity="0"/></radialGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1b1838"/><stop offset="1" stop-color="#0a0918"/></linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#100e24"/><stop offset="1" stop-color="#06060b"/></linearGradient>
+    <linearGradient id="rim" x1="0" x2="1"><stop offset="0" stop-color="#ffb547" stop-opacity="0"/><stop offset=".5" stop-color="#ffd27a"/><stop offset="1" stop-color="#ffb547" stop-opacity="0"/></linearGradient>
   </defs>
   <rect width="1200" height="900" fill="url(#g)"/>
   <g id="stars"></g>
-  <circle id="glowC" cx="600" cy="560" r="460" fill="url(#glow)"/>
-  <g id="sun"><circle cx="600" cy="0" r="74" fill="url(#sunG)"/><circle cx="574" cy="-22" r="22" fill="#fff" opacity=".35"/></g>
-  <path d="M0 560 L120 490 L230 530 L360 440 L470 510 L560 470 L680 535 L800 450 L930 510 L1060 460 L1200 520 L1200 900 L0 900Z" fill="url(#m1)"/>
-  <path d="M0 560 L120 490 L230 530 L360 440 L470 510" fill="none" stroke="#ffd2e0" stroke-opacity=".25" stroke-width="3"/>
-  <path d="M0 640 L150 580 L300 620 L450 570 L620 630 L780 575 L950 620 L1100 580 L1200 605 L1200 900 L0 900Z" fill="url(#m2)"/>
+  <circle id="glowC" cx="600" cy="560" r="520" fill="url(#glow)"/>
+  <g id="sun"><circle cx="600" cy="0" r="70" fill="url(#sunG)"/></g>
+  <path d="M0 560 L140 470 L260 520 L380 430 L500 505 L590 455 L700 530 L820 440 L950 505 L1080 455 L1200 515 L1200 900 L0 900Z" fill="url(#m1)"/>
+  <path id="rimL" d="M0 560 L140 470 L260 520 L380 430 L500 505 L590 455 L700 530 L820 440 L950 505 L1080 455 L1200 515" fill="none" stroke="url(#rim)" stroke-width="2" opacity=".0"/>
+  <path d="M0 650 L160 590 L320 630 L470 580 L640 640 L800 585 L960 630 L1110 590 L1200 612 L1200 900 L0 900Z" fill="url(#m2)"/>
 </svg>
 <div class="bgimg" id="bgimg" aria-hidden="true"></div>
-<div class="pvbar" id="pvbar">プレビュー中・記録されません <button id="pvx">終了</button></div>
+<div class="veil" aria-hidden="true"></div>
+<div class="grain" aria-hidden="true"></div>
+<div class="pvbar" id="pvbar">PREVIEW・記録されません <button id="pvx">終了</button></div>
 
-<section class="sky" aria-label="時計">
-  <div class="brand"><i></i>6時の約束</div>
+<header class="top">
+  <div class="mark"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 0 1 16 0z" fill="#ffb547"/><rect x="2" y="17.5" width="20" height="1.6" rx=".8" fill="#ff6a3d"/></svg></div>
+  <div class="word"><b>6時の約束</b><span>WAKE PROTOCOL</span></div>
   <button class="mechip" id="mechip" hidden><span class="av s" id="meav">?</span><span id="mename"></span></button>
-  <div class="over">
-    <div class="clock" id="clock">--:--<small>:--</small></div>
-    <div class="date" id="date"></div>
-    <div class="say" id="say">…</div>
-    <div class="cd" id="cd"></div>
+</header>
+
+<section class="hero" aria-label="時計">
+  <div class="meta" id="date"></div>
+  <div class="clock" id="clock" aria-live="off">--<span class="c">:</span>--<span class="s">--</span></div>
+  <div class="say" id="say">…</div>
+  <div class="win" aria-hidden="true">
+    <div class="wtrack"><i class="z1"></i><i class="z2"></i><b class="me" id="wme"></b><b class="now" id="wnow"></b></div>
+    <div class="wlab"><span style="left:0" class="t1">4:00</span><span style="left:25%" class="t1">6:00</span><span style="left:100%">12:00</span></div>
   </div>
+  <div class="cd win" style="margin-top:4px"><span id="cdl">次の受付まで</span><b id="cd">--:--:--</b></div>
 </section>
 
 <div class="go">
-  <button type="button" id="btn" class="btn lock">
-    <svg id="ico" viewBox="0 0 24 24" fill="currentColor"></svg>
-    <span id="btnT">4:00から押せます</span>
-  </button>
-  <p class="note" id="note">4:00〜6:00に押すと達成。6:00を過ぎても12:00までは「遅刻」として起きた時刻をみんなに共有します。</p>
-  <button class="pvb" id="pv">プレビュー</button>
+  <div class="slide before" id="btn" data-s="before">
+    <div class="sfill" id="sfill"></div>
+    <div class="slabel"><span id="btnT">4:00 に解放</span></div>
+    <button type="button" class="knob" id="knob" aria-label="起きた"><svg id="ico" viewBox="0 0 24 24" fill="currentColor"></svg></button>
+  </div>
+  <p class="note" id="note">4:00〜6:00 にスライドで達成。6:00を過ぎても12:00までは「遅刻」として起きた時刻をみんなに共有します。</p>
+  <button class="ghost" id="pv">PREVIEW</button>
 </div>
 
 <main class="wrap">
@@ -301,43 +406,52 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 <!-- ======== 朝 ======== -->
 <section class="tab on" id="t-asa">
   <div class="card" id="acccard">
+    <div class="lab"><b>00</b>ACCOUNT</div>
     <h2>アカウント</h2>
     <p class="sub">名前と合言葉で、起床時刻とスマホ時間をみんなと共有します。</p>
     <div class="acc">
-      <input id="nm" autocomplete="username" placeholder="名前（12文字まで）" maxlength="12" aria-label="名前">
-      <input id="pw" type="password" autocomplete="current-password" placeholder="合言葉（4文字以上）" maxlength="64" aria-label="合言葉">
+      <input class="inp" id="nm" autocomplete="username" placeholder="名前（12文字まで）" maxlength="12" aria-label="名前">
+      <input class="inp" id="pw" type="password" autocomplete="current-password" placeholder="合言葉（4文字以上）" maxlength="64" aria-label="合言葉">
     </div>
-    <div class="row" style="margin-top:10px"><button class="pb" id="login">ログイン</button><button class="pb sub" id="make">新しく作る</button></div>
+    <div class="row" style="margin-top:12px"><button class="pb" id="login">ログイン</button><button class="pb sub" id="make">新しく作る</button></div>
     <p class="msg" id="amsg"></p>
     <p class="small" style="margin:6px 0 0">合言葉は他のサービスのパスワードと同じにしないでください。名前・起床時刻・スマホ時間は、このアプリを使う全員に表示されます。</p>
   </div>
   <div class="card">
-    <h2>4:00〜6:00 起床の連続記録</h2>
-    <div class="big"><span id="streak">0</span><small>日連続</small></div>
-    <div class="small" id="best">最高記録 0日</div>
+    <div class="lab"><b>01</b>STREAK</div>
+    <div class="stk"><div class="big" id="streak">0</div><div class="u"><b>日連続</b>4:00–6:00 WAKE<br><span id="best">BEST 0</span></div></div>
     <div class="week" id="week"></div>
-    <div class="kt"><div class="small">共通テスト（2027年1月16日 土）まで</div><div class="kh">あと <b id="kth">---</b> 時間</div><div class="small" id="ktd"></div></div>
-    <div class="exam">阪大 前期日程まで <b id="exam">--</b> 日<div class="small">2027年2月25日（例年の日程）で計算。正式な日付は募集要項で確認してください。</div></div>
+  </div>
+  <div class="card">
+    <div class="lab"><b>02</b>COUNTDOWN</div>
+    <div class="cdn">
+      <div class="tile hot"><div class="k">共通テスト 1/16</div><div class="v"><span id="kth">---</span><small>HRS</small></div><div class="small" id="ktd"></div><div class="bar"><i id="ktbar"></i></div></div>
+      <div class="tile"><div class="k">阪大 前期 2/25</div><div class="v"><span id="exam">--</span><small>DAYS</small></div><div class="small">例年の日程で計算</div><div class="bar"><i id="exbar"></i></div></div>
+    </div>
+    <p class="small" style="margin:12px 2px 0">共通テストは1月16日 0時、阪大は2月25日（例年の日程）までで計算。正式な日付は募集要項で確認してください。</p>
   </div>
 </section>
 
 <!-- ======== みんな ======== -->
 <section class="tab" id="t-all">
   <div class="card">
-    <div class="row"><h2>今朝のおはよう</h2><span class="sp"></span><span class="small" id="upd"></span></div>
+    <div class="lab"><b>03</b>LEADERBOARD<span class="upd" id="upd"></span></div>
+    <h2>今朝のおはよう</h2>
     <p class="sub" id="allsub">起きた順に並びます</p>
     <div class="podium" id="podium"></div>
     <div id="members"></div>
   </div>
   <div class="card">
+    <div class="lab"><b>04</b>7-DAY WAKE</div>
     <h2>7日間の起床時刻</h2>
     <p class="sub">金色の帯が 4:00〜6:00。点が上にあるほど早起き</p>
     <div id="wchart"></div>
     <div class="legend" id="wleg"></div>
   </div>
   <div class="card">
+    <div class="lab"><b>05</b>SCREEN TIME</div>
     <h2>スマホ時間</h2>
-    <div class="seg" id="pseg" style="margin:6px 0 6px"><button class="on" data-v="0">今日</button><button data-v="1">昨日</button><button data-v="7">7日平均</button></div>
+    <div class="seg" id="pseg" style="margin:10px 0 4px"><button class="on" data-v="0">今日</button><button data-v="1">昨日</button><button data-v="7">7日平均</button></div>
     <div id="pall"></div>
     <p class="small" style="margin:8px 0 0">連携したアプリの時間だけを数えます。使用中のアプリは赤く表示されます。</p>
   </div>
@@ -346,73 +460,77 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 <!-- ======== スマホ ======== -->
 <section class="tab" id="t-ph">
   <div class="card">
+    <div class="lab"><b>06</b>TODAY</div>
     <h2>今日のスマホ時間</h2>
     <p class="sub" id="phsub">連携したアプリを開いていた時間</p>
     <div class="ringw">
-      <div class="ring2"><svg viewBox="0 0 120 120" id="ringsvg"></svg><div class="c"><b id="phtot">0分</b><span id="phgoal">目標 2時間</span></div></div>
+      <div class="ring2"><svg viewBox="0 0 120 120" id="ringsvg"></svg><div class="c"><b id="phtot">0m</b><span id="phgoal">GOAL 2h</span></div></div>
       <div class="apps" id="phapps"></div>
     </div>
     <div class="tl" id="tl"></div>
-    <div class="tlx"><span>0時</span><span>6</span><span>12</span><span>18</span><span>24時</span></div>
+    <div class="tlx"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
     <label class="goal">1日の目標 <input type="range" id="goalr" min="15" max="360" step="15"> <b id="goalv"></b></label>
   </div>
   <div class="card">
+    <div class="lab"><b>07</b>7 DAYS</div>
     <h2>7日間</h2>
     <div id="ph7"></div>
   </div>
   <div class="card" id="setup">
+    <div class="lab"><b>08</b>LINK</div>
     <h2>スマホと連携する</h2>
-    <p class="sub">最初に1回設定すれば、あとは自動で記録されます。<b>アプリごとに「開いた時」「閉じた時」の2つ</b>を設定します。</p>
-    <div class="keybox"><div style="flex:1"><div class="small" style="color:#cfc4ff">あなたの連携コード（他の人に教えない）</div><code id="kcode">--------</code></div><button class="copy" id="rekey" style="background:#fff;color:#241a3d">作り直す</button></div>
-    <h3 style="margin:18px 0 8px;font-size:15px">① 使っているスマホ</h3>
+    <p class="sub">最初に1回設定すれば、あとは自動で記録されます。<b style="color:var(--ink)">アプリごとに「開いた時」「閉じた時」の2つ</b>を設定します。</p>
+    <div class="keybox"><div style="flex:1"><div class="k">YOUR LINK CODE・他の人に教えない</div><code id="kcode">--------</code></div><button class="copy" id="rekey">作り直す</button></div>
+    <div class="h3"><i>STEP A</i>使っているスマホ</div>
     <div class="seg" id="dev"><button class="on" data-v="ios">iPhone</button><button data-v="and">Android</button></div>
-    <h3 style="margin:18px 0 8px;font-size:15px">② 記録したいアプリ（1つずつ設定）</h3>
+    <div class="h3"><i>STEP B</i>記録したいアプリ（1つずつ設定）</div>
     <div class="chips" id="appchips"></div>
-    <div class="row" style="margin-top:8px"><input id="appadd" placeholder="ほかのアプリ名" maxlength="20" style="flex:1;min-height:40px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 12px;font:15px 'Zen Maru Gothic'"><button class="copy" id="appaddb">追加</button></div>
-    <h3 style="margin:18px 0 0;font-size:15px">③ この2つのURLを使います</h3>
-    <div class="urlb"><div class="lab"><span class="pill p-ok">開いた時</span><span id="u1n"></span><span class="sp"></span><button class="copy" data-c="u1">コピー</button></div><code id="u1"></code></div>
-    <div class="urlb"><div class="lab"><span class="pill p-late">閉じた時</span><span id="u2n"></span><span class="sp"></span><button class="copy" data-c="u2">コピー</button></div><code id="u2"></code></div>
-    <h3 style="margin:20px 0 4px;font-size:15px">④ 設定のしかた</h3>
+    <div class="row" style="margin-top:10px;flex-wrap:nowrap"><input class="inp" id="appadd" placeholder="ほかのアプリ名" maxlength="20" style="min-height:42px;font-size:15px"><button class="copy" id="appaddb" style="min-height:42px">追加</button></div>
+    <div class="h3"><i>STEP C</i>この2つのURLを使います</div>
+    <div class="urlb"><div class="lb"><span class="pill p-ok">開いた時</span><span id="u1n"></span><span class="sp"></span><button class="copy" data-c="u1">コピー</button></div><code id="u1"></code></div>
+    <div class="urlb"><div class="lb"><span class="pill p-late">閉じた時</span><span id="u2n"></span><span class="sp"></span><button class="copy" data-c="u2">コピー</button></div><code id="u2"></code></div>
+    <div class="h3"><i>STEP D</i>設定のしかた</div>
     <div class="steps" id="steps"></div>
-    <div class="row" style="margin-top:16px"><button class="pb dark" id="test">テスト送信</button><span class="small" id="testmsg">押すと「テスト」というアプリで記録を送ります</span></div>
+    <div class="row" style="margin-top:18px"><button class="pb dark" id="test">テスト送信</button><span class="small" id="testmsg">押すと「テスト」というアプリで記録を送ります</span></div>
   </div>
 </section>
 
 <!-- ======== 設定 ======== -->
 <section class="tab" id="t-me">
   <div class="card">
-    <h2>プロフィール</h2>
-    <div class="row" style="margin:12px 0"><div class="av" id="pav" style="width:64px;height:64px;font-size:28px">?</div><div><div style="font-weight:900;font-size:20px" id="pname"></div><div class="small">ログイン中</div></div></div>
-    <label class="small" style="display:block;font-weight:700">アイコンの色</label>
-    <input type="range" id="hue" min="0" max="359" style="width:100%;accent-color:var(--pink)">
-    <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
+    <div class="lab"><b>09</b>PROFILE</div>
+    <div class="row" style="margin:4px 0 18px;gap:16px"><div class="av" id="pav" style="width:68px;height:68px;font-size:28px">?</div><div><div style="font-weight:900;font-size:21px" id="pname"></div><div class="small" style="font-family:var(--f-mono);letter-spacing:.14em;font-size:10px">SIGNED IN</div></div></div>
+    <label class="small" style="display:block;font-weight:700;margin-bottom:10px" for="hue">アイコンの色</label>
+    <input type="range" class="hue" id="hue" min="0" max="359">
+    <div class="row" style="margin-top:20px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
   </div>
   <div class="card">
+    <div class="lab"><b>10</b>BACKGROUND</div>
     <h2>背景画像</h2>
-    <p class="sub">好きな画像を背景にできます。何も設定しないと、時間に合わせて色が変わる夜明けの空になります。</p>
-    <div class="bgprev" id="bgprev"><span id="bgnone">夜明けの空（標準）</span></div>
-    <label class="small" style="display:block;font-weight:700;margin-top:12px" for="bgpos">見せる位置（上〜下）</label>
-    <input type="range" id="bgpos" min="0" max="100" value="50" style="width:100%;accent-color:var(--pink)">
-    <div class="row" style="margin-top:10px"><button class="pb" id="bgpick">画像を選ぶ</button><button class="pb sub" id="bgclear">標準に戻す</button></div>
-    <p class="small" id="bgmsg" style="margin:8px 0 0">ログイン中はアカウントに保存され、別の端末でも同じ背景になります。背景はあなたの画面にだけ表示されます。</p>
+    <p class="sub">好きな画像を背景にできます。何も設定しないと、時刻に合わせて色が変わる夜明けの空になります。</p>
+    <div class="bgprev" id="bgprev"><svg viewBox="0 0 400 160" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="pg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#0c0b22"/><stop offset=".7" stop-color="#5a2a56"/><stop offset="1" stop-color="#ff7a45"/></linearGradient></defs><rect width="400" height="160" fill="url(#pg)"/><circle cx="200" cy="120" r="26" fill="#ffd27a"/><path d="M0 120 L60 95 L110 112 L170 84 L230 110 L290 88 L350 108 L400 96 L400 160 L0 160Z" fill="#100e24"/></svg><span id="bgnone">DAWN SKY・標準</span></div>
+    <label class="small" style="display:block;font-weight:700;margin:16px 0 10px" for="bgpos">見せる位置（上〜下）</label>
+    <input type="range" id="bgpos" min="0" max="100" value="50" style="width:100%">
+    <div class="row" style="margin-top:18px"><button class="pb" id="bgpick">画像を選ぶ</button><button class="pb sub" id="bgclear">標準に戻す</button></div>
+    <p class="small" id="bgmsg" style="margin:10px 0 0">ログイン中はアカウントに保存され、別の端末でも同じ背景になります。背景はあなたの画面にだけ表示されます。</p>
   </div>
   <div class="card">
-    <h2>このアプリについて</h2>
-    <p class="small" style="margin:0">起床ボタンは端末の時計ではなくサーバーの時刻で判定します。スマホ時間は、設定したアプリを開いてから閉じるまでの時間です（6時間を超える記録は無視します）。データは同じアプリを使う全員に表示されます。</p>
+    <div class="lab"><b>11</b>ABOUT</div>
+    <p class="small" style="margin:0">起床の記録は端末の時計ではなくサーバーの時刻で判定します。スマホ時間は、設定したアプリを開いてから閉じるまでの時間です（6時間を超える記録は無視します）。データは同じアプリを使う全員に表示されます。</p>
   </div>
 </section>
 </main>
 
 <nav class="tb" id="tb" aria-label="画面切り替え">
-  <button class="on" data-t="asa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4v3M4.9 9.3l2 1.4M19.1 9.3l-2 1.4"/></svg>朝</button>
-  <button data-t="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16.4 14.2A5 5 0 0 1 21.6 19"/></svg>みんな<i class="dot" id="alldot"></i></button>
-  <button data-t="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>スマホ</button>
-  <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>設定</button>
+  <button class="on" data-t="asa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4v3M4.9 9.3l2 1.4M19.1 9.3l-2 1.4"/></svg>朝</button>
+  <button data-t="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16.4 14.2A5 5 0 0 1 21.6 19"/></svg>みんな<i class="dot" id="alldot"></i></button>
+  <button data-t="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>スマホ</button>
+  <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>設定</button>
 </nav>
 
 <div class="qbox" id="qbox" role="dialog" aria-modal="true" aria-labelledby="qt">
   <div class="qcard">
-    <p class="qlab">今朝のことば</p>
+    <p class="qlab">— 今朝のことば —</p>
     <div class="qrec" id="qrec" hidden></div>
     <p class="qt" id="qt"></p>
     <p class="qw" id="qw"></p>
@@ -420,7 +538,7 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
   </div>
 </div>
 <div class="wbox" id="wbox" role="alertdialog" aria-modal="true" aria-labelledby="wtx">
-  <div class="wtag">警告</div>
+  <div class="wtag">WARNING</div>
   <p class="wtx" id="wtx">今すぐ布団を畳んで電気をつけろ弱者男性。</p>
   <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="wfg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b id="wn">10</b></div>
   <p class="wsub" id="wsub">10秒後に音楽のページへ移動します</p>
@@ -436,35 +554,38 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
 const key=d=>`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-const hm=t=>{const d=new Date(t);return d.getHours()+':'+String(d.getMinutes()).padStart(2,'0')};
-const dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?String(m%60).padStart(2,'0')+'分':'')};
-const durS=ms=>{const m=Math.round(ms/6e4);return m<60?m+'m':Math.floor(m/60)+'h'+String(m%60).padStart(2,'0')};
+const p2=n=>String(n).padStart(2,'0');
+const hm=t=>{const d=new Date(t);return d.getHours()+':'+p2(d.getMinutes())};
+const dur=ms=>{const m=Math.round(ms/6e4);return m<60?m+'分':Math.floor(m/60)+'時間'+(m%60?p2(m%60)+'分':'')};
+const durS=ms=>{const m=Math.round(ms/6e4);return m<60?m+'m':Math.floor(m/60)+'h'+p2(m%60)};
 const toast=t=>{const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(toast.t);toast.t=setTimeout(()=>e.classList.remove('on'),2600)};
 async function rpc(fn,args){
   const r=await fetch(`${SB}/rest/v1/rpc/${fn}`,{method:'POST',headers:{apikey:AK,'content-type':'application/json'},body:JSON.stringify(args)});
   if(!r.ok)throw new Error(await r.text());return r.json();
 }
 
-let tok=store.get('asa.tok',null),me=null,B=null,prev=null,state='',qi=-1,lastRec=null;
+let tok=store.get('asa.tok',null),me=null,B=null,prev=null,state='',qi=-1;
 const now=()=>new Date(Date.now()+(prev||0));
 
-/* ---------- 時計と朝の空 ---------- */
+/* ---------- 時計と夜明けの空 ---------- */
 const msgs={
-  before:["4:00から押せます。早めに寝よう","受付は4:00から。目覚ましをセットしておこう","明日の朝、4:00〜6:00に押そう"],
-  live:["受付中。6:00までに押そう","起きる時間です。ボタンを押して一日を始めよう","今起きれば、今日の勉強時間が増える"],
-  late:["6:00を過ぎました。起きたら押して時刻を共有しよう","遅刻でも、起きた時刻はみんなに届きます","明日こそ6:00までに"],
+  before:["4:00に解放。早めに寝よう","受付は4:00から。目覚ましをセットしておこう","明日の朝、4:00〜6:00にスライドしよう"],
+  live:["受付中。6:00までにスライドしよう","起きる時間です。スライドして一日を始めよう","今起きれば、今日の勉強時間が増える"],
+  late:["6:00を過ぎました。起きたらスライドして時刻を共有しよう","遅刻でも、起きた時刻はみんなに届きます","明日こそ6:00までに"],
   done:["今日も達成","時間内に起きられました。このまま勉強へ","達成。阪大合格へ一日ずつ積み上げよう"],
-  donelate:["記録しました。明日は6:00までに","起きた時刻を共有しました","明日は4:00〜6:00に押そう"]
+  donelate:["記録しました。明日は6:00までに","起きた時刻を共有しました","明日は4:00〜6:00に起きよう"]
 };
 const quotes=[["千里の行も足下に始まる","老子"],["為せば成る 為さねば成らぬ何事も 成らぬは人の為さぬなりけり","上杉鷹山"],["天才とは1%のひらめきと99%の努力である","トーマス・エジソン"],["明日死ぬかのように生きよ。永遠に生きるかのように学べ","マハトマ・ガンディー"],["今日できることを明日に延ばすな","ベンジャミン・フランクリン"],["少年老い易く学成り難し 一寸の光陰軽んずべからず","朱熹（伝）"],["継続は力なり","住岡夜晃"],["志を立てて以て万事の源と為す","吉田松陰"],["学びて思わざれば則ち罔し、思いて学ばざれば則ち殆うし","孔子『論語』"],["人間は努力する限り迷うものだ","ゲーテ『ファウスト』"],["早起きは三文の徳","ことわざ"],["笑われて、笑われて、つよくなる","太宰治"]];
 const pick=a=>a[new Date().getDate()%a.length];
-const ICO={lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.4"/>',play:'<circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M10 7.5l6 4.5-6 4.5z"/>',ok:'<circle cx="12" cy="12" r="11" fill="none" stroke="currentColor" stroke-width="2.2"/><path d="M7 12.5l3.3 3.2L17 9" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>'};
-const fmt=r=>`${Math.floor(r/3600)}時間${String(Math.floor(r%3600/60)).padStart(2,'0')}分${String(r%60).padStart(2,'0')}秒`;
+const ICO={lock:'<rect x="5" y="10.5" width="14" height="10" rx="2.5"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="2.2"/>',
+  go:'<path d="M5 12h12M12 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>',
+  ok:'<path d="M5.5 12.5l4 4L19 7" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>'};
+const fmt=r=>`${p2(Math.floor(r/3600))}:${p2(Math.floor(r%3600/60))}:${p2(r%60)}`;
 const myWake=()=>{if(!B||!me)return{};const u=B.users.find(x=>x.id===me.id);const o={};(u?u.wake:[]).forEach(w=>o[w[0]]={at:w[1],ok:w[2]});return o};
 
-{const st=[];for(let i=0;i<90;i++){const x=(i*157)%1200,y=(i*89)%470,r=(i%5?1:2)+((i*7)%3)/3;st.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.35+(i%4)/6}"/>`)}$('stars').innerHTML=st.join('')}
+{const st=[];for(let i=0;i<120;i++){const x=(i*157+i*i*3)%1200,y=(i*89+i*7)%470,r=(i%6?.8:1.8)+((i*7)%3)/4;st.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.25+(i%5)/7}"/>`)}$('stars').innerHTML=st.join('')}
 const mix=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i+1,2),16)*(1-t)+parseInt(b.substr(i+1,2),16)*t).toString(16).padStart(2,'0')).join('');
-const SKY={night:["#0c0a26","#1d1850","#2c2366"],dawn:["#2b2a6e","#c4588f","#ffb07a"],day:["#6fb7f0","#ffc6d6","#ffe2b8"]};
+const SKY={night:["#05050c","#0c0b22","#1a1538"],dawn:["#0f0e2e","#5a2a56","#ff7a45"],day:["#1d3566","#7b5b8c","#ffb98a"]};
 let lastPaint=-1;
 function paint(min){
   if(Math.abs(min-lastPaint)<.2)return;lastPaint=min;
@@ -472,27 +593,33 @@ function paint(min){
   if(min>=396&&min<1080)p=1.6;else if(min>=1080)p=Math.max(0,1.6-(min-1080)/60*1.6);
   const t1=Math.min(1,p),t2=Math.max(0,(p-1)/.6);
   ['s0','s1','s2'].forEach((s,i)=>$(s).setAttribute('stop-color',t2>0?mix(SKY.dawn[i],SKY.day[i],t2):mix(SKY.night[i],SKY.dawn[i],t1)));
-  $('sun').setAttribute('transform',`translate(0 ${650-p*240})`);
-  $('glowC').setAttribute('opacity',Math.min(1,p*1.2));
-  $('stars').setAttribute('opacity',Math.max(0,1-p*1.3));
+  $('sun').setAttribute('transform',`translate(0 ${660-p*250})`);
+  $('glowC').setAttribute('opacity',Math.min(1,.15+p*1.1));
+  $('rimL').setAttribute('opacity',Math.min(.9,p*.9));
+  $('stars').setAttribute('opacity',Math.max(0,1-p*1.2));
 }
+const WD='日月火水木金土';
 function tick(){
   const n=now(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds(),min=h*60+m;
-  $('clock').innerHTML=`${h}:${String(m).padStart(2,'0')}<small>:${String(s).padStart(2,'0')}</small>`;
+  $('clock').innerHTML=`${p2(h)}<span class="c">:</span>${p2(m)}<span class="s">${p2(s)}</span>`;
   paint(min+s/60);
-  $('date').textContent=n.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'long'});
-  {const r=new Date(2027,0,16)-new Date(),hh=Math.max(0,Math.ceil(r/36e5));$('kth').textContent=hh.toLocaleString('ja-JP');$('ktd').textContent=r>0?`（${Math.floor(hh/24)}日と${hh%24}時間）・1月16日 0時までで計算`:'本番です。がんばれ'}
+  $('date').innerHTML=`<span>${n.getFullYear()}.${p2(n.getMonth()+1)}.${p2(n.getDate())}</span><i>${WD[n.getDay()]}曜</i><span>TOKYO</span>`;
+  {const r=new Date(2027,0,16)-new Date(),hh=Math.max(0,Math.ceil(r/36e5));$('kth').textContent=hh.toLocaleString('ja-JP');$('ktd').textContent=r>0?`${Math.floor(hh/24)}日と${hh%24}時間`:'本番です。がんばれ';
+   const span=new Date(2027,0,16)-new Date(2026,3,1);$('ktbar').style.width=Math.min(100,Math.max(2,(1-r/span)*100))+'%'}
   const rec=prev?null:myWake()[key(n)];
   const open=min>=240&&min<361, lateW=min>=361&&min<720;
   let ns=rec?(rec.ok?'done':'donelate'):open?'live':lateW?'late':'before';
-  if(open){const t=new Date(n);t.setHours(6,1,0,0);$('cd').textContent=`受付終了（6:00）まで 残り ${fmt(Math.floor((t-n)/1000))}`}
-  else{const t=new Date(n);t.setHours(4,0,0,0);if(n>=t)t.setDate(t.getDate()+1);$('cd').textContent=`次の受付（4:00）まで あと ${fmt(Math.floor((t-n)/1000))}`}
+  // wake window track (4:00〜12:00)
+  const pos=(min+s/60-240)/480;$('wnow').classList.toggle('on',pos>=0&&pos<=1);$('wnow').style.left=(Math.min(1,Math.max(0,pos))*100)+'%';
+  if(rec){const d=new Date(rec.at),pm=(d.getHours()*60+d.getMinutes()-240)/480;$('wme').classList.add('on');$('wme').style.left=(Math.min(1,Math.max(0,pm))*100)+'%'}else $('wme').classList.remove('on');
+  if(open){const t=new Date(n);t.setHours(6,1,0,0);$('cdl').textContent='受付終了（6:00）まで';$('cd').textContent=fmt(Math.floor((t-n)/1000))}
+  else{const t=new Date(n);t.setHours(4,0,0,0);if(n>=t)t.setDate(t.getDate()+1);$('cdl').textContent='次の受付（4:00）まで';$('cd').textContent=fmt(Math.floor((t-n)/1000))}
   const sig=ns+(rec?rec.at:'');
   if(sig!==state){state=sig;
-    $('btn').className='btn '+({before:'lock',live:'live',late:'late',done:'done',donelate:'late'})[ns];
-    $('btn').dataset.s=ns;
-    $('ico').innerHTML=ns==='before'?ICO.lock:ns.startsWith('done')?ICO.ok:ICO.play;
-    $('btnT').textContent=({before:'4:00から押せます',live:'起きた！',late:'起きた（遅刻）',done:`達成 ${rec?hm(rec.at):''}`,donelate:`記録済み ${rec?hm(rec.at):''}`})[ns];
+    const el=$('btn');el.className='slide '+ns;el.dataset.s=ns;$('knob').style.transform='';$('sfill').style.width='';
+    $('ico').innerHTML=ns==='before'?ICO.lock:ns.startsWith('done')?ICO.ok:ICO.go;
+    $('btnT').textContent=({before:'4:00 に解放',live:'スライドして起床',late:'スライドして起床（遅刻）',done:`達成 ${rec?hm(rec.at):''}`,donelate:`遅刻 ${rec?hm(rec.at):''} に起床`})[ns];
+    $('knob').setAttribute('aria-label',({before:'まだ押せません',live:'起きた',late:'起きた（遅刻）',done:'今朝のことばを見る',donelate:'今朝のことばを見る'})[ns]);
     $('say').textContent=pick(msgs[ns]);
   }
 }
@@ -502,19 +629,30 @@ function quote(step,recTxt){
   if(recTxt!==undefined){$('qrec').hidden=!recTxt;$('qrec').textContent=recTxt||''}
   $('qbox').classList.add('on');$('qclose').focus();
 }
-$('btn').addEventListener('click',async()=>{
+let busy=false;
+async function act(){
   const s=$('btn').dataset.s;
-  if(s==='before'){$('say').textContent='このボタンは4:00から押せます';return}
-  if(prev){quote(1,'プレビュー');return}
+  if(s==='before'){$('say').textContent='4:00 になるとスライドできます';return}
+  if(prev){quote(1,'PREVIEW');return}
   if(s==='done'||s==='donelate'){quote(1,'');return}
-  if(!tok){go('asa');$('acccard').scrollIntoView({behavior:'smooth',block:'center'});msg('起きた時刻を記録するにはログインしてください',1);return}
-  $('btn').disabled=true;
+  if(!tok){state='';tick();go('asa');$('acccard').scrollIntoView({behavior:'smooth',block:'center'});msg('起きた時刻を記録するにはログインしてください',1);return}
+  if(busy)return;busy=true;
   try{const r=await rpc('asa_wake_press',{t:tok});
-    if(r.err){toast(r.err);if(r.err.includes('ログイン'))logout()}
+    if(r.err){toast(r.err);state='';tick();if(r.err.includes('ログイン'))logout()}
     else{await load();quote(1,(r.ok?'達成 ':'遅刻 ')+hm(r.at)+' に起床')}}
-  catch(e){toast('通信できませんでした。もう一度押してください')}
-  $('btn').disabled=false;
-});
+  catch(e){toast('通信できませんでした。もう一度スライドしてください');state='';tick()}
+  busy=false;
+}
+/* slide to wake */
+{const el=$('btn'),kn=$('knob');let d=null;
+  const max=()=>el.clientWidth-kn.offsetWidth-12;
+  kn.addEventListener('pointerdown',e=>{const s=el.dataset.s;if(s!=='live'&&s!=='late')return;d={x:e.clientX,v:0};kn.setPointerCapture(e.pointerId);el.classList.add('drag')});
+  kn.addEventListener('pointermove',e=>{if(!d)return;d.v=Math.min(max(),Math.max(0,e.clientX-d.x));kn.style.transform=`translateX(${d.v}px)`;$('sfill').style.width=`${d.v+kn.offsetWidth}px`;el.querySelector('.slabel').style.opacity=1-d.v/max()*1.2});
+  const end=()=>{if(!d)return;const done=d.v>max()*.8;el.classList.remove('drag');el.querySelector('.slabel').style.opacity='';
+    if(done){kn.style.transform=`translateX(${max()}px)`;if(navigator.vibrate)navigator.vibrate(30);d=null;act()}else{kn.style.transform='';$('sfill').style.width='';d={moved:d.v>4};setTimeout(()=>d=null,0)}};
+  kn.addEventListener('pointerup',end);kn.addEventListener('pointercancel',end);
+  kn.addEventListener('click',e=>{const s=el.dataset.s;if(s==='live'||s==='late'){if(e.detail===0)act();else if(!d||!d.moved)$('say').textContent='右へスライドしてください';return}act()});
+}
 let wt=null;
 function warn(){
   $('qbox').classList.remove('on');
@@ -532,9 +670,9 @@ $('qbox').addEventListener('click',e=>{if(e.target.id==='qbox')$('qbox').classLi
 document.addEventListener('keydown',e=>{if(e.key==='Escape')$('qbox').classList.remove('on')});
 $('wbox').addEventListener('click',e=>{if(e.target.id==='wbox'&&$('wgo').classList.contains('on'))$('wbox').classList.remove('on')});
 $('pv').addEventListener('click',()=>{
-  if(prev){prev=null;$('pvbar').classList.remove('on');$('pv').textContent='プレビュー'}
-  else{const t=new Date();t.setHours(5,58,30,0);prev=t-Date.now();$('pvbar').classList.add('on');$('pv').textContent='プレビュー終了'}
-  state='';tick();
+  if(prev){prev=null;$('pvbar').classList.remove('on');$('pv').textContent='PREVIEW'}
+  else{const t=new Date();t.setHours(5,58,30,0);prev=t-Date.now();$('pvbar').classList.add('on');$('pv').textContent='END PREVIEW'}
+  state='';lastPaint=-1;tick();
 });
 $('pvx').addEventListener('click',()=>$('pv').click());
 
@@ -548,12 +686,14 @@ function streakOf(w){
 }
 function mine(){
   const w=myWake(),{n,best}=streakOf(w);
-  $('streak').textContent=n;$('best').textContent=`最高記録 ${best}日`;
-  const out=[],names='日月火水木金土';
+  $('streak').textContent=n;$('best').textContent=`BEST ${best}`;
+  const out=[];
   for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const v=w[key(x)];
-    out.push(`<div class="d">${i?names[x.getDay()]:'今日'}<i class="${v?v.ok?'ok':'ng':''}" title="${v?hm(v.at):''}">${v?hm(v.at):''}</i></div>`)}
+    let dot='';if(v){const t=new Date(v.at),m=t.getHours()*60+t.getMinutes(),y=Math.min(92,Math.max(8,(m-210)/(540-210)*100));dot=`<i class="${v.ok?'ok':'ng'}" style="top:${y}%"></i>`}
+    out.push(`<div class="d${i?'':' today'}"><div class="tk">${dot}</div>${i?WD[x.getDay()]:'今日'}<em>${v?hm(v.at):''}</em></div>`)}
   $('week').innerHTML=out.join('');
-  const td=new Date();td.setHours(0,0,0,0);$('exam').textContent=Math.max(0,Math.round((new Date(2027,1,25)-td)/864e5));
+  const td=new Date();td.setHours(0,0,0,0);const ed=Math.max(0,Math.round((new Date(2027,1,25)-td)/864e5));$('exam').textContent=ed;
+  $('exbar').style.width=Math.min(100,Math.max(2,(1-ed/330)*100))+'%';
 }
 
 /* ---------- アカウント ---------- */
@@ -575,11 +715,10 @@ $('logout').addEventListener('click',logout);
 $('mechip').addEventListener('click',()=>go('me'));
 let hueT;$('hue').addEventListener('input',e=>{const h=+e.target.value;me.hue=h;setAv();clearTimeout(hueT);hueT=setTimeout(()=>rpc('asa_hue',{t:tok,h}).then(load),400)});
 $('wipe').addEventListener('click',async()=>{if(!confirm('スマホ時間の記録をすべて消します。よろしいですか？'))return;await rpc('asa_delete_use',{t:tok});await load();toast('消しました')});
-$('rekey').addEventListener('click',async()=>{if(!confirm('連携コードを作り直すと、今のショートカット/マクロのURLは使えなくなります。作り直しますか？'))return;const k=await rpc('asa_rekey',{t:tok});if(k){me.k=k;urls();toast('新しい連携コードにしました。URLを貼り直してください')}});
+$('rekey').addEventListener('click',async()=>{if(!confirm('連携コードを作り直すと、今のショートカット/マクロのURLは使えなくなります。作り直しますか？'))return;const k=await rpc('asa_rekey',{t:tok});if(k){me.k=k;$('kcode').textContent=k;urls();toast('新しい連携コードにしました。URLを貼り直してください')}});
 function setAv(){if(!me)return;[$('meav'),$('pav')].forEach(e=>{e.style.setProperty('--h',me.hue);e.textContent=[...me.name][0]});$('mename').textContent=me.name;$('pname').textContent=me.name;$('hue').value=me.hue}
 function view(){const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
 
-/* ---------- データ ---------- */
 /* ---------- 背景 ---------- */
 let BG=store.get('asa.bg',null); // {img,pos,at}
 function applyBg(){
@@ -590,7 +729,7 @@ function applyBg(){
   $('scene').style.display=has?'none':'';
 }
 function saveBgLocal(){try{localStorage.setItem('asa.bg',JSON.stringify(BG))}catch(e){toast('この端末に保存できませんでした（画像が大きすぎます）')}}
-async function syncBg(remoteAt,remotePos){ // ログイン時：アカウントの背景が新しければ取得
+async function syncBg(remoteAt){
   if(!tok)return;if(!remoteAt){if(BG&&BG.img&&!syncBg.done){syncBg.done=1;pushBg(BG.img)}return}if(BG&&BG.at>=remoteAt)return;
   try{const r=await rpc('asa_bg_get',{t:tok});BG={img:r.bg||null,pos:r.pos??50,at:r.at||Date.now()};saveBgLocal();applyBg()}catch(e){}
 }
@@ -606,20 +745,21 @@ $('bgclear').addEventListener('click',async()=>{BG={img:null,pos:50,at:Date.now(
 let bpT;$('bgpos').addEventListener('input',e=>{BG=BG||{img:null,at:0};BG.pos=+e.target.value;BG.at=Date.now();applyBg();clearTimeout(bpT);bpT=setTimeout(()=>{saveBgLocal();pushBg('keep')},500)});
 applyBg();
 
+/* ---------- データ ---------- */
 async function load(){
   if(!tok){view();render();return}
   try{
     const [m,b]=await Promise.all([rpc('asa_me',{t:tok}),rpc('asa_board',{t:tok})]);
     if(m.err){logout();msg('もう一度ログインしてください',1);return}
-    me=m;B=b;B.skew=b.now-Date.now();syncBg(m.bgat,m.bgpos);
-  }catch(e){$('upd').textContent='通信エラー'}
+    me=m;B=b;syncBg(m.bgat);
+  }catch(e){$('upd').textContent='OFFLINE'}
   view();render();
 }
-const PAL=['#ff5d8f','#ffb238','#4aa3ff','#1fbf8f','#9b6bff','#ff7a45','#2bc4d8','#e0569b','#7cc943'];
+const PAL=['#ff7a45','#ffb547','#5aaaff','#3ee6a8','#8f7dff','#ff5d8f','#2bd4e8','#e6e04a','#c56bff'];
 const appColor=a=>{let h=0;for(const c of a)h=(h*31+c.codePointAt(0))>>>0;return PAL[h%PAL.length]};
-const uColor=u=>`hsl(${u.hue} 78% 58%)`;
+const uColor=u=>`hsl(${u.hue} 85% 65%)`;
 const dayStart=(o=0)=>{const d=new Date();d.setHours(0,0,0,0);d.setDate(d.getDate()-o);return+d};
-function useIn(u,from,to){ // ms per app within [from,to)
+function useIn(u,from,to){
   const r={};let tot=0;const nowT=Date.now();
   const add=(a,s,e)=>{if(a==='テスト')return;const v=Math.max(0,Math.min(e,to)-Math.max(s,from));if(v>0){r[a]=(r[a]||0)+v;tot+=v}};
   u.use.forEach(([a,s,e])=>add(a,s,e));u.open.forEach(([a,s])=>add(a,s,nowT));
@@ -630,9 +770,9 @@ function render(){
   if(!B||!me){['podium','members','wchart','wleg','pall'].forEach(i=>$(i).innerHTML='');
     $('members').innerHTML=gate('みんなの起床時刻を見るにはログインしてください');$('phapps').innerHTML='';return}
   board();wchart();pall();phone();
-  $('upd').textContent='更新 '+hm(Date.now());
+  $('upd').textContent='SYNC '+hm(Date.now());
 }
-const gate=t=>`<div class="gate"><svg viewBox="0 0 64 64"><circle cx="32" cy="40" r="16" fill="#ffb238"/><rect x="4" y="40" width="56" height="20" fill="var(--card)"/><rect x="8" y="40" width="48" height="3" rx="1.5" fill="#ff5d8f"/></svg><p style="margin:0 0 12px;font-weight:700">${t}</p><button class="pb" onclick="document.querySelector('[data-t=asa]').click();document.getElementById('nm').focus()">ログイン / 新規作成</button></div>`;
+const gate=t=>`<div class="gate"><svg viewBox="0 0 64 64"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><path d="M14 42a18 18 0 0 1 36 0z" fill="url(#gg)"/><rect x="6" y="44" width="52" height="2.5" rx="1.25" fill="#ff6a3d"/><path d="M32 12v6M16 20l4 4M48 20l-4 4" stroke="#ffb547" stroke-width="2.5" stroke-linecap="round"/></svg><p style="margin:0 0 16px;font-weight:700">${t}</p><button class="pb" onclick="document.querySelector('[data-t=asa]').click();document.getElementById('nm').focus()">ログイン / 新規作成</button></div>`;
 
 function board(){
   const tk=key(new Date()),nowMin=new Date().getHours()*60+new Date().getMinutes();
@@ -640,21 +780,20 @@ function board(){
   rows.sort((a,b)=>(a.t?0:1)-(b.t?0:1)||(a.t&&b.t?(b.t.ok-a.t.ok)||(a.t.at-b.t.at):b.st.n-a.st.n));
   const up=rows.filter(r=>r.t).length;
   $('allsub').textContent=`${B.users.length}人中 ${up}人が起きました`;
-  const pod=[1,0,2].map(i=>{const r=rows[i];if(!r||!r.t)return`<div class="pod p${i+1} empty"><div class="av" style="--h:250">?</div><div class="nm">—</div><div class="tm">--:--</div><div class="bar">${i+1}</div></div>`;
+  $('podium').innerHTML=[1,0,2].map(i=>{const r=rows[i];if(!r||!r.t)return`<div class="pod p${i+1} empty"><div class="av" style="--h:250">?</div><div class="nm">—</div><div class="tm">--:--</div><div class="bar">${i+1}</div></div>`;
     return`<div class="pod p${i+1}"><div class="av" style="--h:${r.u.hue}">${esc([...r.u.name][0])}</div><div class="nm">${esc(r.u.name)}</div><div class="tm">${hm(r.t.at)}</div><div class="bar">${i+1}</div></div>`}).join('');
-  $('podium').innerHTML=pod;
-  $('members').innerHTML=rows.map(r=>{
+  $('members').innerHTML=rows.map((r,idx)=>{
     const u=r.u,isMe=u.id===me.id,cs={};u.cheer.forEach(([e,s])=>{(cs[e]=cs[e]||[]).push(s)});
     const st=r.t?(r.t.ok?`<span class="pill p-ok">達成</span>`:`<span class="pill p-late">遅刻</span>`):nowMin<720?`<span class="pill p-zz">まだ寝てる？</span>`:`<span class="pill p-zz">記録なし</span>`;
     const live=u.open.filter(o=>o[0]!=='テスト').map(o=>`<span class="pill using">● ${esc(o[0])} 使用中 ${durS(Date.now()-o[1])}</span>`).join('');
     const emos=['👏','🔥','☀️','📵'];
     const ch=isMe?(Object.keys(cs).length?`<span class="got">もらった応援 ${Object.entries(cs).map(([e,a])=>e+a.length).join(' ')}</span>`:''):
       emos.map(e=>`<button data-u="${u.id}" data-e="${e}" class="${(cs[e]||[]).includes(me.id)?'mine':''}" aria-label="${esc(u.name)}に${e}">${e}${cs[e]?`<b>${cs[e].length}</b>`:''}</button>`).join('');
-    return`<div class="mem"><div class="av" style="--h:${u.hue}">${esc([...u.name][0])}</div>
+    return`<div class="mem${r.t&&r.t.ok?' ok':''}"><span class="rk">${r.t?p2(idx+1):'--'}</span><div class="av" style="--h:${u.hue}">${esc([...u.name][0])}</div>
       <div><div class="nm">${esc(u.name)}${isMe?' <span class="small">（あなた）</span>':''}</div>
-      <div class="meta">${st}${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${live}</div></div>
-      <div class="wt"><b>${r.t?hm(r.t.at):'--:--'}</b><span style="color:var(--mute)">起床</span></div>
-      <div class="cheer">${ch}</div></div>`}).join('');
+      <div class="meta2">${st}${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${live}</div></div>
+      <div class="wt"><b>${r.t?hm(r.t.at):'--:--'}</b><span>WAKE</span></div>
+      ${ch?`<div class="cheer">${ch}</div>`:''}</div>`}).join('');
 }
 $('members').addEventListener('click',async e=>{const b=e.target.closest('button[data-e]');if(!b)return;b.style.transform='scale(1.25)';
   await rpc('asa_cheer_add',{t:tok,d:+b.dataset.u,e:b.dataset.e});await load()});
@@ -662,18 +801,18 @@ $('members').addEventListener('click',async e=>{const b=e.target.closest('button
 function wchart(){
   const W=340,H=210,L=34,R=8,T=10,Bm=24,y0=4*60-30,y1=9*60;
   const ys=m=>T+(Math.min(Math.max(m,y0),y1)-y0)/(y1-y0)*(H-T-Bm),xs=i=>L+(i+.5)*(W-L-R)/7;
-  let g=`<rect x="${L}" y="${ys(240)}" width="${W-L-R}" height="${ys(361)-ys(240)}" rx="6" fill="#ffb238" opacity=".2"/>`;
-  for(let h=4;h<=9;h++)g+=`<line x1="${L}" x2="${W-R}" y1="${ys(h*60)}" y2="${ys(h*60)}" stroke="var(--line)" ${h===6?'stroke-dasharray="4 3" stroke="#ffb238"':''}/><text x="${L-6}" y="${ys(h*60)+3.5}" text-anchor="end" font-size="10" fill="var(--mute)" font-weight="700">${h}:00</text>`;
+  let g=`<defs><linearGradient id="band" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb547" stop-opacity=".22"/><stop offset="1" stop-color="#ffb547" stop-opacity=".06"/></linearGradient></defs><rect x="${L}" y="${ys(240)}" width="${W-L-R}" height="${ys(361)-ys(240)}" rx="6" fill="url(#band)"/>`;
+  for(let h=4;h<=9;h++)g+=`<line x1="${L}" x2="${W-R}" y1="${ys(h*60)}" y2="${ys(h*60)}" stroke="${h===6?'#ffb547':'rgba(255,255,255,.07)'}" ${h===6?'stroke-dasharray="3 4" stroke-opacity=".7"':''}/><text x="${L-6}" y="${ys(h*60)+3.5}" text-anchor="end" font-size="9.5" fill="${h<=6?'#ffc876':'#5d5a74'}" font-weight="700">${h}:00</text>`;
   const days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return d});
-  days.forEach((d,i)=>g+=`<text x="${xs(i)}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mute)" font-weight="700">${i===6?'今日':(d.getMonth()+1)+'/'+d.getDate()}</text>`);
-  B.users.forEach(u=>{const w={};u.wake.forEach(x=>w[x[0]]=x);const c=uColor(u);let seg=[],segs=[];
+  days.forEach((d,i)=>g+=`<text x="${xs(i)}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="${i===6?'#ffb547':'#8d89a6'}" font-weight="700">${i===6?'TODAY':(d.getMonth()+1)+'/'+d.getDate()}</text>`);
+  B.users.forEach(u=>{const w={};u.wake.forEach(x=>w[x[0]]=x);const c=uColor(u),mine=u.id===me.id;let seg=[],segs=[];
     const pts=days.map((d,i)=>{const x=w[key(d)];if(!x){if(seg.length)segs.push(seg);seg=[];return null}const dt=new Date(x[1]);const m=dt.getHours()*60+dt.getMinutes();const p=[xs(i),ys(m),x[2],m];seg.push(p);return p});
     if(seg.length)segs.push(seg);
-    segs.forEach(s=>{if(s.length>1)g+=`<polyline points="${s.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="2.4" stroke-linejoin="round" opacity="${u.id===me.id?1:.55}"/>`});
-    pts.forEach(p=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${u.id===me.id?5.5:4.5}" fill="${p[2]?c:'var(--card)'}" stroke="${c}" stroke-width="2.4"><title>${esc(u.name)} ${Math.floor(p[3]/60)}:${String(p[3]%60).padStart(2,'0')}</title></circle>`});
+    segs.forEach(s=>{if(s.length>1)g+=`<polyline points="${s.map(p=>p[0]+','+p[1]).join(' ')}" fill="none" stroke="${c}" stroke-width="${mine?2.6:1.6}" stroke-linejoin="round" stroke-linecap="round" opacity="${mine?1:.5}" ${mine?`style="filter:drop-shadow(0 0 6px ${c})"`:''}/>`});
+    pts.forEach(p=>{if(p)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${mine?5:4}" fill="${p[2]?c:'#0e0d19'}" stroke="${c}" stroke-width="2"><title>${esc(u.name)} ${Math.floor(p[3]/60)}:${p2(p[3]%60)}</title></circle>`});
   });
   $('wchart').innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="7日間の起床時刻">${g}</svg>`;
-  $('wleg').innerHTML=B.users.map(u=>`<span><i style="background:${uColor(u)}"></i>${esc(u.name)}</span>`).join('')+'<span class="small">○ は遅刻</span>';
+  $('wleg').innerHTML=B.users.map(u=>`<span><i style="background:${uColor(u)};box-shadow:0 0 8px ${uColor(u)}"></i>${esc(u.name)}</span>`).join('')+'<span class="small">○ は遅刻</span>';
 }
 let pmode=0;
 $('pseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;pmode=+b.dataset.v;[...$('pseg').children].forEach(x=>x.classList.toggle('on',x===b));pall()});
@@ -683,30 +822,30 @@ function pall(){
   const mx=Math.max(36e5,...rows.map(r=>r.v));
   $('pall').innerHTML=rows.map(r=>{const live=pmode===0&&r.u.open.some(o=>o[0]!=='テスト');
     return`<div class="hb"><div class="row" style="gap:8px;min-width:6.5em;flex-wrap:nowrap"><div class="av s" style="--h:${r.u.hue}">${esc([...r.u.name][0])}</div><b style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em">${esc(r.u.name)}</b></div>
-    <div class="tr"><i style="width:${Math.max(r.v?3:0,r.v/mx*100)}%;background:${live?'var(--red)':`linear-gradient(90deg,hsl(${r.u.hue} 80% 70%),hsl(${r.u.hue} 75% 55%))`}"></i></div><div class="v">${durS(r.v)}</div></div>`}).join('')||'<div class="empty">まだ記録がありません</div>';
+    <div class="tr"><i style="width:${Math.max(r.v?3:0,r.v/mx*100)}%;background:${live?'var(--red)':`linear-gradient(90deg,hsl(${r.u.hue} 80% 45%),hsl(${r.u.hue} 90% 68%))`};box-shadow:0 0 12px ${live?'var(--red)':`hsl(${r.u.hue} 90% 60% / .5)`}"></i></div><div class="v">${durS(r.v)}</div></div>`}).join('')||'<div class="empty">まだ記録がありません</div>';
 }
 function phone(){
   const u=B.users.find(x=>x.id===me.id);if(!u)return;
-  const goal=store.get('asa.goal',120);$('goalr').value=goal;$('goalv').textContent=dur(goal*6e4);$('phgoal').textContent='目標 '+dur(goal*6e4);
-  const t=useIn(u,dayStart(),Date.now()+1),C=2*Math.PI*50;
-  let off=0,arcs=`<circle cx="60" cy="60" r="50" fill="none" stroke="var(--soft)" stroke-width="14"/>`;
+  const goal=store.get('asa.goal',120);$('goalr').value=goal;$('goalv').textContent=dur(goal*6e4);$('phgoal').textContent='GOAL '+durS(goal*6e4);
+  const t=useIn(u,dayStart(),Date.now()+1),C=2*Math.PI*50,over=t.tot>goal*6e4;
+  let off=0,arcs=`<circle cx="60" cy="60" r="50" fill="none" stroke="rgba(255,255,255,.06)" stroke-width="11"/>`;
+  for(let i=0;i<24;i++){const a=i/24*Math.PI*2;arcs+=`<line x1="${60+57*Math.cos(a)}" y1="${60+57*Math.sin(a)}" x2="${60+(i%6?59:61)*Math.cos(a)}" y2="${60+(i%6?59:61)*Math.sin(a)}" stroke="rgba(255,255,255,${i%6?.12:.3})" stroke-width="1"/>`}
   const ents=Object.entries(t.by).sort((a,b)=>b[1]-a[1]),cap=Math.max(goal*6e4,t.tot);
-  ents.forEach(([a,v])=>{const l=v/cap*C;arcs+=`<circle cx="60" cy="60" r="50" fill="none" stroke="${appColor(a)}" stroke-width="14" stroke-dasharray="${Math.max(0,l-1.5)} ${C}" stroke-dashoffset="${-off}"/>`;off+=l});
-  if(t.tot>goal*6e4)arcs+=`<circle cx="60" cy="60" r="50" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="${C}" opacity=".9"/>`;
+  ents.forEach(([a,v])=>{const l=v/cap*C;arcs+=`<circle cx="60" cy="60" r="50" fill="none" stroke="${appColor(a)}" stroke-width="11" stroke-linecap="butt" stroke-dasharray="${Math.max(0,l-1.5)} ${C}" stroke-dashoffset="${-off}" style="filter:drop-shadow(0 0 4px ${appColor(a)})"/>`;off+=l});
+  if(over)arcs+=`<circle cx="60" cy="60" r="43" fill="none" stroke="var(--red)" stroke-width="1.5" stroke-dasharray="2 3"/>`;
   $('ringsvg').innerHTML=arcs;
-  $('phtot').textContent=durS(t.tot);$('phtot').style.color=t.tot>goal*6e4?'var(--red)':'';
-  $('phapps').innerHTML=ents.length?ents.map(([a,v])=>`<div class="approw"><i style="background:${appColor(a)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a)}${u.open.some(o=>o[0]===a)?' <span class="pill using" style="font-size:10px;padding:1px 6px">使用中</span>':''}</span><b class="num" style="font-size:13px">${durS(v)}</b></div>`).join(''):'<div class="empty">今日の記録はまだありません。下の「スマホと連携する」から設定してください</div>';
+  $('phtot').textContent=durS(t.tot);$('phtot').style.color=over?'var(--red)':'';
+  $('phapps').innerHTML=ents.length?ents.map(([a,v])=>`<div class="approw"><i style="background:${appColor(a)};box-shadow:0 0 8px ${appColor(a)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a)}${u.open.some(o=>o[0]===a)?' <span class="pill using" style="font-size:10px;padding:1px 6px">使用中</span>':''}</span><b>${durS(v)}</b></div>`).join(''):'<div class="empty">今日の記録はまだありません。下の「スマホと連携する」から設定してください</div>';
   const d0=dayStart(),D=864e5;
-  $('tl').innerHTML=[...u.use,...u.open.map(o=>[o[0],o[1],Date.now()])].filter(x=>x[0]!=='テスト'&&x[2]>d0).map(([a,s,e])=>{const l=Math.max(0,(s-d0)/D*100),r=Math.min(100,(e-d0)/D*100);return`<i style="left:${l}%;width:${Math.max(.4,r-l)}%;background:${appColor(a)}" title="${esc(a)} ${hm(s)}〜${hm(e)}"></i>`}).join('')+`<i style="left:${(Date.now()-d0)/D*100}%;width:2px;background:var(--ink);top:0;bottom:0"></i>`;
-  // 7日
+  $('tl').innerHTML=[...u.use,...u.open.map(o=>[o[0],o[1],Date.now()])].filter(x=>x[0]!=='テスト'&&x[2]>d0).map(([a,s,e])=>{const l=Math.max(0,(s-d0)/D*100),r=Math.min(100,(e-d0)/D*100);return`<i style="left:${l}%;width:${Math.max(.4,r-l)}%;background:${appColor(a)};box-shadow:0 0 8px ${appColor(a)}" title="${esc(a)} ${hm(s)}〜${hm(e)}"></i>`}).join('')+`<i style="left:${(Date.now()-d0)/D*100}%;width:2px;background:#fff;top:0;bottom:0;box-shadow:0 0 8px #fff"></i>`;
   const days=[...Array(7)].map((_,i)=>6-i).map(o=>({o,v:useIn(u,dayStart(o),o?dayStart(o-1):Date.now()+1)}));
-  const mx=Math.max(goal*6e4,...days.map(d=>d.v.tot)),W=340,H=170,bw=30,gap=(W-7*bw)/7;
-  let g=`<line x1="0" x2="${W}" y1="${H-22-(goal*6e4/mx)*(H-40)}" y2="${H-22-(goal*6e4/mx)*(H-40)}" stroke="var(--pink)" stroke-dasharray="5 4"/><text x="${W}" y="${H-26-(goal*6e4/mx)*(H-40)}" text-anchor="end" font-size="10" fill="var(--pink)" font-weight="900">目標</text>`;
-  days.forEach((d,i)=>{const x=gap/2+i*(bw+gap);let y=H-22;
-    Object.entries(d.v.by).sort((a,b)=>b[1]-a[1]).forEach(([a,v])=>{const h=v/mx*(H-40);y-=h;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0,h-1)}" rx="5" fill="${appColor(a)}"><title>${esc(a)} ${durS(v)}</title></rect>`});
-    if(!d.v.tot)g+=`<rect x="${x}" y="${H-26}" width="${bw}" height="4" rx="2" fill="var(--line)"/>`;
-    g+=`<text x="${x+bw/2}" y="${y-5}" text-anchor="middle" font-size="10" font-weight="900" fill="var(--ink)">${d.v.tot?durS(d.v.tot):''}</text>`;
-    const dd=new Date(dayStart(d.o));g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="10" fill="var(--mute)" font-weight="700">${d.o?(dd.getMonth()+1)+'/'+dd.getDate():'今日'}</text>`});
+  const mx=Math.max(goal*6e4,...days.map(d=>d.v.tot)),W=340,H=176,bw=26,gap=(W-7*bw)/7,gy=H-24-(goal*6e4/mx)*(H-44);
+  let g=`<line x1="0" x2="${W}" y1="${gy}" y2="${gy}" stroke="#ff7a45" stroke-dasharray="3 4" stroke-opacity=".8"/><text x="${W}" y="${gy-5}" text-anchor="end" font-size="9" fill="#ff7a45" font-weight="700" letter-spacing="1.5">GOAL</text>`;
+  days.forEach((d,i)=>{const x=gap/2+i*(bw+gap);let y=H-24;
+    g+=`<rect x="${x}" y="20" width="${bw}" height="${H-44}" rx="8" fill="rgba(255,255,255,.03)"/>`;
+    Object.entries(d.v.by).sort((a,b)=>b[1]-a[1]).forEach(([a,v])=>{const h=v/mx*(H-44);y-=h;g+=`<rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0,h-1.5)}" rx="4" fill="${appColor(a)}"><title>${esc(a)} ${durS(v)}</title></rect>`});
+    g+=`<text x="${x+bw/2}" y="${Math.min(y,H-24)-6}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${d.v.tot>goal*6e4?'#ff3d5e':'#f3efe6'}">${d.v.tot?durS(d.v.tot):''}</text>`;
+    const dd=new Date(dayStart(d.o));g+=`<text x="${x+bw/2}" y="${H-6}" text-anchor="middle" font-size="9.5" fill="${d.o?'#8d89a6':'#ffb547'}" font-weight="700">${d.o?(dd.getMonth()+1)+'/'+dd.getDate():'TODAY'}</text>`});
   $('ph7').innerHTML=`<svg class="chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="7日間のスマホ時間">${g}</svg>`;
 }
 $('goalr').addEventListener('input',e=>{store.set('asa.goal',+e.target.value);if(B&&me)phone()});
@@ -763,11 +902,12 @@ const andSteps=()=>{const A=esc(cur),c=appColor(cur);return[
 function steps(){const s=dev==='ios'?iosSteps():andSteps();$('steps').innerHTML=s.map(([ph,h,p])=>`<div class="step">${ph}<div><h3>${h}</h3><p>${p}</p></div></div>`).join('')+
   `<p class="small" style="margin:4px 0 0">${dev==='ios'?'iOSのバージョンによって表示が少し違うことがあります。オートメーションは iOS 17 以降で「閉じている」が使えます。':'MacroDroidのバージョンによって項目名が少し違うことがあります。'}</p>`}
 
+
 /* ---------- タブ ---------- */
 function go(t){[...$('tb').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
-  if(t!=='asa')window.scrollTo({top:Math.max(0,document.querySelector('.wrap').offsetTop-80),behavior:'smooth'});
-  if((t==='ph'||t==='me'||t==='all')&&!me){go2gate(t)}}
-function go2gate(t){if(t==='ph'){$('t-ph').querySelectorAll('.card').forEach((c,i)=>c.hidden=true);$('t-ph').insertAdjacentHTML('afterbegin',`<div class="card" data-g>${gate('スマホ時間の記録にはログインが必要です')}</div>`)}
+  if(t!=='asa')window.scrollTo({top:Math.max(0,document.querySelector('.wrap').offsetTop-70),behavior:'smooth'});
+  if((t==='ph'||t==='me')&&!me){go2gate(t)}}
+function go2gate(t){if(t==='ph'){$('t-ph').querySelectorAll('.card').forEach(c=>c.hidden=true);$('t-ph').insertAdjacentHTML('afterbegin',`<div class="card" data-g>${gate('スマホ時間の記録にはログインが必要です')}</div>`)}
   if(t==='me'){go('asa')}}
 function ungate(){document.querySelectorAll('[data-g]').forEach(e=>e.remove());$('t-ph').querySelectorAll('.card').forEach(c=>c.hidden=false)}
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ungate();go(b.dataset.t)});
