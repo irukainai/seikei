@@ -252,7 +252,7 @@ input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(12
 
 /* ---------- setup ---------- */
 .seg{display:flex;padding:4px;border-radius:14px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);gap:4px;width:100%}
-.seg button{flex:1;min-height:42px;border:0;border-radius:10px;background:transparent;font-weight:900;font-size:14px;cursor:pointer;color:var(--mute);transition:.2s}
+.seg button{flex:1;min-height:42px;white-space:nowrap;padding:0 4px;border:0;border-radius:10px;background:transparent;font-weight:900;font-size:14px;cursor:pointer;color:var(--mute);transition:.2s}
 .seg button.on{background:rgba(255,255,255,.1);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line2),0 4px 12px rgba(0,0,0,.35)}
 .h3{display:flex;align-items:center;gap:10px;margin:22px 0 10px;font:900 14.5px var(--f-jp)}
 .h3 i{font:700 10px var(--f-mono);font-style:normal;color:#1a0d00;background:var(--sun);border-radius:6px;padding:3px 6px;letter-spacing:.06em}
@@ -317,6 +317,84 @@ input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(12
 .ph .it.tap>.fg{right:3px;bottom:-4px}
 .tap>.fg{position:absolute;right:-6px;bottom:-12px;width:16px;height:16px;border-radius:50%;background:rgba(255,106,61,.6);border:2px solid #fff;z-index:4;pointer-events:none}
 
+
+/* ---------- garden ---------- */
+.gwrap{display:grid;grid-template-columns:minmax(0,190px) minmax(0,1fr);gap:16px;align-items:center}
+.gstage svg{width:100%;height:auto;display:block;overflow:visible}
+.gday{font:700 10.5px var(--f-mono);letter-spacing:.22em;color:var(--sun)}
+.gday span{font:300 34px/1 var(--f-num);letter-spacing:-.03em;color:var(--ink);margin-right:2px}
+.ginfo h2{margin:8px 0 6px;font-size:18px}
+.ginfo .sub{margin:0 0 10px}
+.gdots{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:16px}
+.gdots div{text-align:center;font:700 10px var(--f-jp);color:var(--dim)}
+.gdots i{display:block;height:6px;border-radius:6px;background:rgba(255,255,255,.07);margin-bottom:6px;box-shadow:inset 0 0 0 1px var(--line)}
+.gdots .on{color:var(--ink)}
+.gdots .on i{background:linear-gradient(90deg,#3ee6a8,#9dffcf);box-shadow:0 0 10px rgba(62,230,168,.45)}
+.gdots div:last-child.on i{background:var(--amb);box-shadow:0 0 12px rgba(255,181,71,.6)}
+.gdots .now{color:#9dffcf}
+.gdots .dead i{background:#5a4636;box-shadow:none}
+.gbtns{display:flex;gap:8px;margin-top:16px;flex-wrap:wrap}
+.gbtns .pb{min-height:44px;font-size:14px}
+.twk path,.twk circle{animation:twk 2.2s ease-in-out infinite;transform-box:fill-box;transform-origin:center}
+@keyframes twk{50%{opacity:.15;transform:scale(.6)}}
+.spin{animation:spin 30s linear infinite;transform-box:fill-box;transform-origin:center}
+@keyframes spin{to{rotate:360deg}}
+.holo{animation:holo 6s linear infinite}
+@keyframes holo{50%{filter:hue-rotate(22deg) saturate(1.35) brightness(1.12)}}
+svg.sil{filter:brightness(0) opacity(.35)}
+svg.empty{opacity:.75}
+.rb{display:inline-block;font:900 11px/1 var(--f-num);letter-spacing:.06em;padding:5px 9px 4px;border-radius:7px;vertical-align:middle}
+.rb.unk{background:rgba(255,255,255,.07);color:var(--mute);box-shadow:inset 0 0 0 1px var(--line2)}
+.rb.R{background:#2b3346;color:#d5def0;box-shadow:inset 0 0 0 1px #4a5672}
+.rb.SR{background:linear-gradient(135deg,#1659d6,#4fb4ff);color:#fff;box-shadow:0 0 12px rgba(79,180,255,.45)}
+.rb.SSR{background:linear-gradient(110deg,#a8741a,#ffe9a6 40%,#d9a12a 60%,#fff3c4 80%,#b8860b);background-size:250% 100%;color:#3a2400;animation:shine2 2.6s linear infinite;box-shadow:0 0 16px rgba(255,200,80,.55)}
+.rb.UR{background:linear-gradient(90deg,#ff5df0,#7d7bff,#5dfcff,#9dff9a,#ff5df0);background-size:300% 100%;color:#fff;text-shadow:0 1px 3px rgba(0,0,0,.4);animation:shine2 3s linear infinite;box-shadow:0 0 18px rgba(200,110,255,.6)}
+.rb.LR{background:linear-gradient(90deg,#fff3b0,#ffb547,#ff6a9e,#8f7dff,#5dfcff,#fff3b0);background-size:400% 100%;color:#1a0d00;animation:shine2 4s linear infinite;box-shadow:0 0 0 1px #fff6d0,0 0 24px rgba(255,220,140,.8)}
+@keyframes shine2{to{background-position:-250% 0}}
+/* zukan */
+.zbig{display:flex;align-items:baseline;gap:8px}
+.zbig b{font:300 52px/1 var(--f-num);letter-spacing:-.04em}
+.zbig span{font:700 12px var(--f-mono);color:var(--mute);letter-spacing:.12em}
+.zbar{height:6px;border-radius:6px;background:rgba(255,255,255,.07);margin:12px 0;overflow:hidden}
+.zbar i{display:block;height:100%;background:linear-gradient(90deg,#3ee6a8,#ffb547,#ff6a9e);border-radius:6px}
+.zr{display:flex;flex-wrap:wrap;gap:8px 14px}
+.zr span{display:inline-flex;align-items:center;gap:6px}
+.zr em{font:500 12px var(--f-mono);font-style:normal;color:var(--mute)}
+.zgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:14px}
+.zc{position:relative;border:0;border-radius:18px;padding:10px 8px 12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;color:var(--ink);font:900 12.5px var(--f-jp);overflow:hidden;transition:transform .15s}
+.zc:active{transform:scale(.96)}
+.zc:focus-visible{outline:2px solid var(--sun);outline-offset:2px}
+.zc .zi{width:100%;aspect-ratio:1;display:grid;place-items:center;border-radius:12px;background:radial-gradient(circle at 50% 45%,rgba(255,255,255,.08),transparent 65%)}
+.zc .zi svg{width:92%;height:auto}
+.zc.lock .zi svg{filter:brightness(0) opacity(.4)}
+.zc.lock b{color:var(--dim)}
+.zc .zn{position:absolute;top:7px;right:8px;font:700 10px var(--f-mono);color:var(--mute)}
+.zc.SR:not(.lock){box-shadow:inset 0 0 0 1px rgba(79,180,255,.45)}
+.zc.SSR:not(.lock){box-shadow:inset 0 0 0 1px rgba(255,200,80,.6),0 0 22px -6px rgba(255,200,80,.5);background:linear-gradient(180deg,rgba(255,200,80,.1),rgba(255,255,255,.03))}
+.zc.UR:not(.lock){box-shadow:inset 0 0 0 1px rgba(220,130,255,.6),0 0 22px -6px rgba(200,110,255,.6);background:linear-gradient(180deg,rgba(200,110,255,.12),rgba(90,230,255,.05))}
+.zc.LR:not(.lock){box-shadow:inset 0 0 0 1.5px #ffe9a6,0 0 28px -4px rgba(255,220,140,.7);background:radial-gradient(circle at 50% 30%,rgba(255,220,140,.2),rgba(255,255,255,.03) 70%)}
+.zc.LR:not(.lock)::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 30%,rgba(255,255,255,.18) 45%,transparent 60%);background-size:250% 100%;animation:shine2 3s linear infinite;pointer-events:none}
+.rates{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;text-align:center}
+.rates div{padding:10px 4px;border-radius:12px;background:rgba(255,255,255,.04);box-shadow:inset 0 0 0 1px var(--line)}
+.rates b{display:block;font:500 15px var(--f-mono);margin-top:8px}
+/* flower detail & reveal */
+.fbox,.rbox{position:fixed;inset:0;z-index:25;display:none;place-items:center;padding:20px;background:rgba(4,4,10,.82);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.fbox.on,.rbox.on{display:grid;animation:fade .35s ease}
+.fcard{position:relative;width:min(420px,100%);border-radius:30px;padding:24px 24px 26px;background:#0e0d19;box-shadow:inset 0 0 0 1px var(--line2),0 40px 100px rgba(0,0,0,.7);text-align:center;overflow:hidden;animation:pop .45s cubic-bezier(.2,.9,.2,1.1)}
+.fcard::before{content:"";position:absolute;inset:-30% -30% auto;height:70%;background:radial-gradient(closest-side,var(--rc,#ffb547),transparent);opacity:.28;pointer-events:none}
+.r-R{--rc:#8fa3c4}.r-SR{--rc:#2f8cff}.r-SSR{--rc:#ffb21e}.r-UR{--rc:#c06bff}.r-LR{--rc:#ffe08a}
+.fcard .fig{position:relative;width:min(240px,70%);margin:0 auto}
+.fcard .fig svg{width:100%;height:auto;overflow:visible}
+.fcard h3{position:relative;margin:10px 0 8px;font:900 24px var(--f-jp)}
+.fcard p{position:relative;margin:12px 0 0;color:var(--mute);font-size:14px}
+.fcard .fx{position:absolute;top:14px;right:14px;width:36px;height:36px;border-radius:50%;border:0;background:rgba(255,255,255,.08);color:var(--ink);font-size:18px;cursor:pointer;z-index:2}
+.rtag{position:relative;display:inline-block;font:700 11px var(--f-mono);letter-spacing:.34em;color:#1a0d00;background:var(--amb);padding:6px 14px 6px 18px;border-radius:8px;margin-bottom:4px}
+.rbox.on .fig{animation:bloomIn 1.2s cubic-bezier(.2,.9,.2,1) both}
+@keyframes bloomIn{0%{transform:scale(.4);filter:brightness(4) blur(6px);opacity:0}45%{filter:brightness(2.2) blur(1px);opacity:1}100%{transform:none;filter:none}}
+.rbox.on .fcard::after{content:"";position:absolute;inset:0;background:radial-gradient(circle at 50% 40%,#fff,transparent 60%);animation:flash 1s ease-out forwards;pointer-events:none}
+@keyframes flash{from{opacity:.9}to{opacity:0}}
+.rbox.r-LR .fcard,.rbox.r-UR .fcard{box-shadow:inset 0 0 0 1.5px var(--rc),0 0 60px -10px var(--rc),0 40px 100px rgba(0,0,0,.7)}
+.p-gd{background:rgba(62,230,168,.12);color:#8ff5cb;box-shadow:inset 0 0 0 1px rgba(62,230,168,.25)}
 /* ---------- modals ---------- */
 .qbox{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:20px;background:rgba(4,4,10,.78);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .qbox.on{display:grid;animation:fade .4s ease}
@@ -423,6 +501,15 @@ input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(12
     <div class="stk"><div class="big" id="streak">0</div><div class="u"><b>日連続</b>4:00–6:00 WAKE<br><span id="best">BEST 0</span></div></div>
     <div class="week" id="week"></div>
   </div>
+  <div class="card" id="gcard">
+    <div class="lab"><b>✿</b>GARDEN</div>
+    <div class="gwrap">
+      <div class="gstage" id="gstage"></div>
+      <div class="ginfo"><div class="gday" id="gday">DAY 0</div><h2 id="gtitle"></h2><p class="sub" id="gtext"></p><div id="gbadge"></div></div>
+    </div>
+    <div class="gdots" id="gdots"></div>
+    <div class="gbtns"><button class="pb sub" id="gzukan">花図鑑 <span id="gcount" style="font-family:var(--f-mono);font-size:12px;margin-left:4px">0/24</span></button><button class="pb sub" id="gpv">成長をプレビュー</button></div>
+  </div>
   <div class="card">
     <div class="lab"><b>02</b>COUNTDOWN</div>
     <div class="cdn">
@@ -496,6 +583,23 @@ input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(12
   </div>
 </section>
 
+<!-- ======== 花図鑑 ======== -->
+<section class="tab" id="t-zk">
+  <div class="card">
+    <div class="lab"><b>✿</b>FLORA INDEX</div>
+    <h2>花図鑑</h2>
+    <p class="sub">4:00〜6:00に7日続けて起きると花が咲き、8日目に図鑑に登録されます。1日でも休むと枯れます。</p>
+    <div id="zsum"></div>
+    <div class="seg" id="zseg" style="margin-top:16px"><button class="on" data-v="ALL">すべて</button><button data-v="R">R</button><button data-v="SR">SR</button><button data-v="SSR">SSR</button><button data-v="UR">UR</button><button data-v="LR">LR</button></div>
+    <div class="zgrid" id="zgrid"></div>
+  </div>
+  <div class="card">
+    <div class="lab"><b>%</b>DROP RATES</div>
+    <div class="rates"><div><span class="rb R">R</span><b>50%</b></div><div><span class="rb SR">SR</span><b>30%</b></div><div><span class="rb SSR">SSR</span><b>14%</b></div><div><span class="rb UR">UR</span><b>5%</b></div><div><span class="rb LR">LR</span><b>1%</b></div></div>
+    <p class="small" style="margin:12px 0 0">どの花が咲くかは、種を蒔いた日に決まります。咲くまでは何が出るかわかりません。</p>
+  </div>
+</section>
+
 <!-- ======== 設定 ======== -->
 <section class="tab" id="t-me">
   <div class="card">
@@ -526,6 +630,7 @@ input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(12
   <button class="on" data-t="asa"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><path d="M3 18h18M6.5 18a5.5 5.5 0 0 1 11 0M12 4v3M4.9 9.3l2 1.4M19.1 9.3l-2 1.4"/></svg>朝</button>
   <button data-t="all"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="9" cy="8" r="3.4"/><path d="M2.8 20a6.2 6.2 0 0 1 12.4 0"/><circle cx="17" cy="9" r="2.6"/><path d="M16.4 14.2A5 5 0 0 1 21.6 19"/></svg>みんな<i class="dot" id="alldot"></i></button>
   <button data-t="ph"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><rect x="6" y="2.5" width="12" height="19" rx="3"/><path d="M10.5 18.5h3"/></svg>スマホ</button>
+  <button data-t="zk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="9" r="2.2"/><path d="M12 6.8C11 4 13 2.5 14 3.2c1.6 1.1.3 3.4-2 3.6M14.2 9c2.8-1 4.3 1 3.6 2-1.1 1.6-3.4.3-3.6-2M12 11.2c1 2.8-1 4.3-2 3.6-1.6-1.1-.3-3.4 2-3.6M9.8 9C7 10 5.5 8 6.2 7c1.1-1.6 3.4-.3 3.6 2M12 11.2V21M12 17c-2-2-4-2-5-1.5M12 18.5c1.6-1.6 3.4-1.8 4.5-1.2"/></svg>図鑑</button>
   <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>設定</button>
 </nav>
 
@@ -545,6 +650,8 @@ input.hue{background:linear-gradient(90deg,hsl(0 80% 60%),hsl(60 80% 60%),hsl(12
   <p class="wsub" id="wsub">10秒後に音楽のページへ移動します</p>
   <a class="wgo" id="wgo" href="https://m.youtube.com/watch?v=sstKlhr6Y-c&amp;list=RDsstKlhr6Y-c&amp;start_radio=1&amp;pp=ygUFcGhvbmugBwE%3D" rel="noopener">音楽を開く</a>
 </div>
+<div class="fbox" id="fbox" role="dialog" aria-modal="true" aria-labelledby="fname"><div class="fcard"><button class="fx" id="fx" aria-label="閉じる">×</button><div class="fig" id="fbig"></div><h3 id="fname"></h3><div id="frb"></div><p id="ftext"></p><p class="small" id="fmeta" style="font-family:var(--f-mono);font-size:11px;letter-spacing:.06em"></p></div></div>
+<div class="rbox" id="rbox" role="dialog" aria-modal="true" aria-labelledby="rname"><div class="fcard"><div class="rtag" id="rtag">開花</div><div class="fig" id="rstage"></div><h3 id="rname"></h3><div id="rrb"></div><p id="rtext"></p><div class="qrow" style="margin-top:22px"><button class="p" id="rok">次へ</button></div></div></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script>
@@ -640,7 +747,8 @@ async function act(){
   if(busy)return;busy=true;
   try{const r=await rpc('asa_wake_press',{t:tok});
     if(r.err){toast(r.err);state='';tick();if(r.err.includes('ログイン'))logout()}
-    else{await load();quote(1,(r.ok?'達成 ':'遅刻 ')+hm(r.at)+' に起床')}}
+    else{await load();const q=()=>quote(1,(r.ok?'達成 ':'遅刻 ')+hm(r.at)+' に起床'),pr=pendingReveal();
+      if(pr){markSeen(pr.id);if(pr.kind==='reg'){reveal('reg',pr.f,q)}else reveal('bloom',pr.f,q)}else q()}}
   catch(e){toast('通信できませんでした。もう一度スライドしてください');state='';tick()}
   busy=false;
 }
@@ -678,8 +786,9 @@ $('pv').addEventListener('click',()=>{
 $('pvx').addEventListener('click',()=>$('pv').click());
 
 /* ---------- 連続記録 ---------- */
+streakOf.best=w=>{let best=0,run=0,pk=null;Object.keys(w).sort().forEach(k=>{if(w[k].ok&&pk&&w[pk].ok&&(new Date(k)-new Date(pk))/864e5<1.5)run++;else run=w[k].ok?1:0;best=Math.max(best,run);pk=k});return best};
 function streakOf(w){
-  let n=0;const d=new Date();if(!w[key(d)])d.setDate(d.getDate()-1);
+  let n=0;const d=new Date();if(!w[key(d)]){if(d.getHours()*60+d.getMinutes()>=361)return{n:0,best:streakOf.best(w)};d.setDate(d.getDate()-1)}
   while(w[key(d)]&&w[key(d)].ok){n++;d.setDate(d.getDate()-1)}
   let best=0,run=0;Object.keys(w).sort().forEach((k,i,a)=>{const pv=i?new Date(a[i-1]):null,cur=new Date(k);
     if(w[k].ok&&pv&&w[a[i-1]].ok&&(cur-pv)/864e5<1.5)run++;else run=w[k].ok?1:0;best=Math.max(best,run)});
@@ -767,17 +876,18 @@ function useIn(u,from,to){
   return{by:r,tot};
 }
 function render(){
-  tick();mine();
+  tick();mine();gardenUI();
   if(!B||!me){['podium','members','wchart','wleg','pall'].forEach(i=>$(i).innerHTML='');
     $('members').innerHTML=gate('みんなの起床時刻を見るにはログインしてください');$('phapps').innerHTML='';return}
   board();wchart();pall();phone();
   $('upd').textContent='SYNC '+hm(Date.now());
+  const pr=pendingReveal();if(pr&&!busy&&!document.querySelector('.qbox.on,.wbox.on,.rbox.on')){markSeen(pr.id);reveal(pr.kind,pr.f)}
 }
 const gate=t=>`<div class="gate"><svg viewBox="0 0 64 64"><defs><linearGradient id="gg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffd27a"/><stop offset="1" stop-color="#ff6a3d"/></linearGradient></defs><path d="M14 42a18 18 0 0 1 36 0z" fill="url(#gg)"/><rect x="6" y="44" width="52" height="2.5" rx="1.25" fill="#ff6a3d"/><path d="M32 12v6M16 20l4 4M48 20l-4 4" stroke="#ffb547" stroke-width="2.5" stroke-linecap="round"/></svg><p style="margin:0 0 16px;font-weight:700">${t}</p><button class="pb" onclick="document.querySelector('[data-t=asa]').click();document.getElementById('nm').focus()">ログイン / 新規作成</button></div>`;
 
 function board(){
   const tk=key(new Date()),nowMin=new Date().getHours()*60+new Date().getMinutes();
-  const rows=B.users.map(u=>{const w={};u.wake.forEach(x=>w[x[0]]={at:x[1],ok:x[2]});return{u,w,t:w[tk],st:streakOf(w),ph:useIn(u,dayStart(),Date.now()+1)}});
+  const rows=B.users.map(u=>{const w={};u.wake.forEach(x=>w[x[0]]={at:x[1],ok:x[2]});return{u,w,t:w[tk],st:streakOf(w),ph:useIn(u,dayStart(),Date.now()+1),g:garden(u)}});
   rows.sort((a,b)=>(a.t?0:1)-(b.t?0:1)||(a.t&&b.t?(b.t.ok-a.t.ok)||(a.t.at-b.t.at):b.st.n-a.st.n));
   const up=rows.filter(r=>r.t).length;
   $('allsub').textContent=`${B.users.length}人中 ${up}人が起きました`;
@@ -792,7 +902,7 @@ function board(){
       emos.map(e=>`<button data-u="${u.id}" data-e="${e}" class="${(cs[e]||[]).includes(me.id)?'mine':''}" aria-label="${esc(u.name)}に${e}">${e}${cs[e]?`<b>${cs[e].length}</b>`:''}</button>`).join('');
     return`<div class="mem${r.t&&r.t.ok?' ok':''}"><span class="rk">${r.t?p2(idx+1):'--'}</span><div class="av" style="--h:${u.hue}">${esc([...u.name][0])}</div>
       <div><div class="nm">${esc(u.name)}${isMe?' <span class="small">（あなた）</span>':''}</div>
-      <div class="meta2">${st}${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${live}</div></div>
+      <div class="meta2">${st}${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${r.g.cur?`<span class="pill p-gd">✿ ${r.g.cur.dead?'枯れた':r.g.cur.day+'/7'}・図鑑${new Set(r.g.col.map(x=>x.f.id)).size}</span>`:''}${live}</div></div>
       <div class="wt"><b>${r.t?hm(r.t.at):'--:--'}</b><span>WAKE</span></div>
       ${ch?`<div class="cheer">${ch}</div>`:''}</div>`}).join('');
 }
@@ -904,6 +1014,228 @@ function steps(){const s=dev==='ios'?iosSteps():andSteps();$('steps').innerHTML=
   `<p class="small" style="margin:4px 0 0">${dev==='ios'?'iOSのバージョンによって表示が少し違うことがあります。オートメーションは iOS 17 以降で「閉じている」が使えます。':'MacroDroidのバージョンによって項目名が少し違うことがあります。'}</p>`}
 
 
+/* ---------- 花（育成と図鑑） ---------- */
+const RAR={R:{p:50,c:'#b9c6dc',g:'#8fa3c4'},SR:{p:30,c:'#5bbcff',g:'#2f8cff'},SSR:{p:14,c:'#ffd36b',g:'#ffb21e'},UR:{p:5,c:'#e48bff',g:'#a85bff'},LR:{p:1,c:'#fff1b8',g:'#ffcf5a'}};
+const RK=['R','SR','SSR','UR','LR'];
+const lay=(n,s,L,W,c1,c2,rot=0,st)=>({n,s,L,W,c1,c2,rot,st});
+const FL=[
+ {id:1,n:'たんぽぽ',r:'R',t:'radial',col:'#ffd23a',L:[lay(24,'ray',40,4.2,'#ffb000','#ffe066'),lay(20,'ray',31,4,'#ffbf1a','#fff08a',8),lay(14,'ray',20,3.6,'#ffc933','#fff4a8',4)],ctr:{r:6,c1:'#ffd84d',c2:'#e6a100'},x:'道ばたで、だれより早く朝日を浴びる。'},
+ {id:2,n:'すみれ',r:'R',t:'radial',col:'#8a5cff',L:[lay(5,'round',30,17,'#5a2fd6','#b59cff',36)],ctr:{r:5,c1:'#fff3a0',c2:'#ffc400',veins:'#3b1a9e'},x:'小さくても、まっすぐ前を向く。'},
+ {id:3,n:'なのはな',r:'R',t:'cluster',col:'#ffe14a',k:{n:16,R:30,sz:8,c1:'#fff27a',c2:'#ffc61a',dot:'#e09a00'},x:'春の朝、一面を黄色に染める。'},
+ {id:4,n:'しろつめくさ',r:'R',t:'pom',col:'#f4f0ff',k:{n:70,R:26,len:11,c1:'#ffffff',c2:'#f3c9e6'},x:'四つ葉を探した日の、白いぼんぼり。'},
+ {id:5,n:'あさがお',r:'R',t:'trumpet',col:'#4d7bff',k:{R:38,c1:'#2b4dff',c2:'#9fb6ff',star:'#ffffff'},x:'朝にだけ開く、早起きの花。'},
+ {id:6,n:'コスモス',r:'R',t:'radial',col:'#ff7ab6',L:[lay(8,'notch',38,13,'#ff4f9a','#ffc2de',0,'#ffffff')],ctr:{r:8,c1:'#ffe14a',c2:'#ff9f1a',dots:'#c26a00'},x:'風に揺れても、折れない。'},
+ {id:7,n:'ひまわり',r:'R',t:'radial',col:'#ffc21a',L:[lay(22,'point',44,8,'#ff9d00','#ffd84d'),lay(18,'point',36,8,'#ffb300','#ffe680',10)],ctr:{r:19,c1:'#6b3a12',c2:'#2b1405',dots:'#a8651e'},x:'いつも太陽のほうを見ている。'},
+ {id:8,n:'チューリップ',r:'R',t:'tulip',col:'#ff4a4a',k:{c1:'#c4122b',c2:'#ff6b5e',c3:'#ff9a8a'},x:'まっすぐな茎に、まっすぐな赤。'},
+ {id:9,n:'さくら',r:'SR',t:'radial',col:'#ffb3cf',L:[lay(5,'heart',36,22,'#ff8fb8','#fff0f5',0,'#ffffff')],ctr:{r:6,c1:'#ff5d8f',c2:'#d61f5f',stamen:'#ffd36b'},x:'咲く日を、みんなが待っている。'},
+ {id:10,n:'あじさい',r:'SR',t:'cluster',col:'#7f8cff',k:{n:22,R:36,sz:10,c1:'#5f7bff',c2:'#c79bff',dot:'#ffffff'},x:'雨の日ほど、色が深くなる。'},
+ {id:11,n:'ばら',r:'SR',t:'radial',col:'#ff2d55',L:[lay(6,'ruffle',40,24,'#9e0b2f','#ff4d6d',0),lay(6,'ruffle',31,20,'#b8102f','#ff5c7a',30),lay(5,'ruffle',22,15,'#d11a3f','#ff7a90',10),lay(4,'round',13,10,'#8a0a26','#e0324f',45)],ctr:{r:3,c1:'#7a0620',c2:'#4a0314'},x:'とげがあるのは、守りたいものがあるから。'},
+ {id:12,n:'ゆり',r:'SR',t:'radial',col:'#fff6ea',L:[lay(3,'point',44,15,'#f2e6d6','#ffffff',0),lay(3,'point',40,14,'#ffe9cf','#ffffff',60)],ctr:{r:4,c1:'#d9f2a0',c2:'#7fbf4a',stamen:'#c2571a',spots:'#e0782e'},x:'凛として、香りで朝を告げる。'},
+ {id:13,n:'ききょう',r:'SR',t:'radial',col:'#6b6bff',L:[lay(5,'point',38,21,'#3d3dd6','#a9a9ff',0,'#ffffff')],ctr:{r:6,c1:'#ffffff',c2:'#c9c9ff',veins:'#2a2a9e'},x:'変わらない気持ちを、星の形にした花。'},
+ {id:14,n:'ラベンダー',r:'SR',t:'spike',col:'#a57bff',k:{n:11,c1:'#7d4dff',c2:'#d2b8ff'},x:'眠る前に、深呼吸をひとつ。'},
+ {id:15,n:'牡丹',r:'SSR',t:'radial',col:'#ff4fa3',L:[lay(8,'ruffle',46,24,'#c2186b','#ff8cc6',0),lay(8,'ruffle',38,22,'#d81b75','#ffa3d1',22),lay(7,'ruffle',29,18,'#e62b85','#ffbfe0',8),lay(6,'ruffle',19,13,'#f04595','#ffd6ec',30)],ctr:{r:7,c1:'#ffe07a',c2:'#ffb21e',stamen:'#fff3b0'},x:'百花の王。一番遅く起きても、一番目立つ。'},
+ {id:16,n:'睡蓮',r:'SSR',t:'radial',col:'#ff9ccf',L:[lay(10,'point',44,11,'#ffd6ea','#ffffff',0),lay(10,'point',35,10,'#ff9ccf','#fff0f8',18),lay(8,'point',24,8,'#ff6fb3','#ffd1e8',5)],ctr:{r:8,c1:'#fff27a',c2:'#ffb800',stamen:'#ffe680'},x:'泥の中から、いちばんきれいに咲く。'},
+ {id:17,n:'胡蝶蘭',r:'SSR',t:'orchid',col:'#ffffff',k:{p1:'#f6eaff',p2:'#ffffff',lip:'#d6267a',c:'#ffd84d'},x:'蝶が舞うように、幸運を運ぶ。'},
+ {id:18,n:'金木犀',r:'SSR',t:'cluster',col:'#ff9a1f',k:{n:34,R:36,sz:6.5,c1:'#ffb347',c2:'#ff7a00',dot:'#ffe0a3'},x:'姿より先に、香りで気づかれる。'},
+ {id:19,n:'月下美人',r:'SSR',t:'radial',col:'#ffffff',glow:'#cfe8ff',L:[lay(14,'point',48,7,'#d9c9a8','#fff8e8',0),lay(14,'point',40,8,'#ffffff','#ffffff',13),lay(12,'point',28,8,'#f4fbff','#ffffff',5)],ctr:{r:6,c1:'#fffbe0',c2:'#f0e0a0',stamen:'#fff6c4'},x:'一夜だけ咲く。見られた人は幸運。'},
+ {id:20,n:'青いバラ',r:'UR',t:'radial',col:'#4f8cff',holo:1,L:[lay(6,'ruffle',40,24,'#0f2a9e','#4f8cff',0),lay(6,'ruffle',31,20,'#173bc2','#6ea6ff',30),lay(5,'ruffle',22,15,'#1f4ae0','#9cc4ff',10),lay(4,'round',13,10,'#0b1f7a','#3d6bff',45)],ctr:{r:3,c1:'#07145a',c2:'#020a36'},x:'「不可能」という花言葉は、もう古い。'},
+ {id:21,n:'虹のチューリップ',r:'UR',t:'tulip',col:'#ff6ad5',holo:1,k:{rainbow:1},x:'七つの朝を越えた人にだけ、七色で咲く。'},
+ {id:22,n:'氷華',r:'UR',t:'radial',col:'#9ff3ff',holo:1,glow:'#9ff3ff',L:[lay(6,'facet',46,16,'#5ad8ff','#e8fdff',0,'#ffffff'),lay(6,'facet',30,11,'#b8f4ff','#ffffff',30,'#ffffff')],ctr:{r:5,c1:'#ffffff',c2:'#9ff3ff'},x:'冬の朝の空気が、そのまま花になった。'},
+ {id:23,n:'曙光花',r:'LR',t:'radial',col:'#ffb547',legend:1,L:[lay(12,'point',50,12,'#ff3d6e','#ffb547',0),lay(12,'point',41,11,'#ff6a3d','#ffe08a',15),lay(10,'point',30,10,'#ffb547','#fff6c4',4)],ctr:{r:11,c1:'#ffffff',c2:'#ffd27a',sun:1},x:'夜明けそのもの。四時の空にだけ咲く伝説の花。'},
+ {id:24,n:'合格桜',r:'LR',t:'radial',col:'#ffc2d9',legend:1,L:[lay(5,'heart',46,28,'#ff6fa3','#fff4f8',0,'#ffd36b'),lay(5,'heart',30,18,'#ffb3cf','#ffffff',36,'#ffd36b')],ctr:{r:7,c1:'#ffe07a',c2:'#ff9f1a',stamen:'#fff3b0'},x:'阪大の春に咲くという、まぼろしの桜。'}
+];
+const hash=s=>{let h=2166136261>>>0;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
+const rng=seed=>()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
+function pickF(uid,s,c){const r=rng(hash(`${uid}|${s}|${c}|asa`));const roll=r()*100;let acc=0,rk='R';for(const k of RK){acc+=RAR[k].p;if(roll<acc){rk=k;break}}const pool=FL.filter(f=>f.r===rk);return pool[Math.floor(r()*pool.length)]}
+
+/* 花びらの形 */
+function petal(s,L,W){
+  if(s==='round')return`M0 0C${W} ${-L*.25} ${W} ${-L} 0 ${-L}C${-W} ${-L} ${-W} ${-L*.25} 0 0Z`;
+  if(s==='point')return`M0 0C${W*.9} ${-L*.3} ${W*.45} ${-L*.8} 0 ${-L}C${-W*.45} ${-L*.8} ${-W*.9} ${-L*.3} 0 0Z`;
+  if(s==='heart')return`M0 0C${W} ${-L*.3} ${W*1.05} ${-L*.9} ${W*.32} ${-L}Q${W*.08} ${-L} 0 ${-L*.84}Q${-W*.08} ${-L} ${-W*.32} ${-L}C${-W*1.05} ${-L*.9} ${-W} ${-L*.3} 0 0Z`;
+  if(s==='ray')return`M0 0C${W*.7} ${-L*.2} ${W*.6} ${-L*.92} 0 ${-L}C${-W*.6} ${-L*.92} ${-W*.7} ${-L*.2} 0 0Z`;
+  if(s==='notch')return`M0 0C${W} ${-L*.3} ${W} ${-L*.85} ${W*.7} ${-L}L${W*.35} ${-L*.9}L0 ${-L}L${-W*.35} ${-L*.9}L${-W*.7} ${-L}C${-W} ${-L*.85} ${-W} ${-L*.3} 0 0Z`;
+  if(s==='ruffle')return`M0 0C${W*1.1} ${-L*.2} ${W*1.15} ${-L*.8} ${W*.6} ${-L*.95}Q${W*.3} ${-L*1.06} 0 ${-L*.93}Q${-W*.3} ${-L*1.06} ${-W*.6} ${-L*.95}C${-W*1.15} ${-L*.8} ${-W*1.1} ${-L*.2} 0 0Z`;
+  if(s==='facet')return`M0 0L${W} ${-L*.42}L0 ${-L}L${-W} ${-L*.42}Z`;
+  return'';
+}
+let GID=0;
+const RB=['#ff4d4d','#ff9a3d','#ffe14a','#5be37a','#4fb4ff','#7d6bff','#d66bff'];
+function head(f,u){ // 花の頭（中心0,0）
+  let d='',s='';const k=f.k||{};
+  if(f.t==='radial'){
+    f.L.forEach((l,i)=>{const g=u+'l'+i;d+=`<linearGradient id="${g}" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="${-l.L}"><stop offset="0" stop-color="${l.c1}"/><stop offset="1" stop-color="${l.c2}"/></linearGradient>`;
+      for(let j=0;j<l.n;j++){const a=l.rot+j*360/l.n;s+=`<path d="${petal(l.s,l.L,l.W)}" fill="url(#${g})" transform="rotate(${a.toFixed(1)})"${l.st?` stroke="${l.st}" stroke-width=".7" stroke-opacity=".55"`:''}/>`;
+        if(l.s==='facet')s+=`<path d="M0 0L0 ${-l.L}" stroke="#fff" stroke-opacity=".7" stroke-width=".8" transform="rotate(${a.toFixed(1)})"/>`}});
+    const c=f.ctr;
+    if(c.veins)for(let j=0;j<5;j++){const a=j*72+(f.L[0].rot||0);s+=`<path d="M0 -4L0 ${-f.L[0].L*.55}M0 -4L-3 ${-f.L[0].L*.4}M0 -4L3 ${-f.L[0].L*.4}" stroke="${c.veins}" stroke-width=".8" stroke-opacity=".45" fill="none" transform="rotate(${a})"/>`}
+    if(c.spots)for(let j=0;j<6;j++){const a=j*60;for(let q=1;q<4;q++)s+=`<circle cx="${(q%2?1.5:-1.5)}" cy="${-8-q*6}" r="1" fill="${c.spots}" transform="rotate(${a})"/>`}
+    if(c.sun){s+=`<g class="spin">${[...Array(16)].map((_,j)=>`<path d="M0 -14L2 -26L0 -34L-2 -26Z" fill="#fff6c4" opacity=".8" transform="rotate(${j*22.5})"/>`).join('')}</g>`}
+    d+=`<radialGradient id="${u}c"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></radialGradient>`;
+    s+=`<circle r="${c.r}" fill="url(#${u}c)"/>`;
+    if(c.dots){for(let j=0;j<60;j++){const a=j*137.508*Math.PI/180,r=c.r*.92*Math.sqrt(j/60);s+=`<circle cx="${(r*Math.cos(a)).toFixed(2)}" cy="${(r*Math.sin(a)).toFixed(2)}" r="${(c.r/16+.3).toFixed(2)}" fill="${c.dots}" opacity=".85"/>`}}
+    if(c.stamen){const n=f.L[0].s==='point'&&f.L[0].n<=3?6:12;for(let j=0;j<n;j++){const a=j*360/n+7,len=c.r+(n===6?16:9);s+=`<g transform="rotate(${a})"><path d="M0 0L0 ${-len}" stroke="${c.stamen}" stroke-width=".9" opacity=".9"/><ellipse cy="${-len}" rx="${n===6?2.4:1.4}" ry="${n===6?1.4:1.4}" fill="${c.stamen}"/></g>`}}
+    if(c.sun)s+=`<circle r="${c.r*.55}" fill="#fff" opacity=".9"/>`;
+  }else if(f.t==='cluster'){
+    for(let j=0;j<k.n;j++){const a=j*137.508*Math.PI/180,r=k.R*Math.sqrt((j+.5)/k.n),x=r*Math.cos(a),y=r*Math.sin(a)*.92,t=j/k.n,col=mix(k.c1,k.c2,t);
+      s+=`<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)}) rotate(${(j*37)%90})">${[0,90,180,270].map(q=>`<path d="${petal('round',k.sz,k.sz*.62)}" fill="${col}" stroke="#000" stroke-opacity=".12" stroke-width=".5" transform="rotate(${q})"/>`).join('')}<circle r="${k.sz*.18}" fill="${k.dot}"/></g>`}
+  }else if(f.t==='pom'){
+    for(let j=0;j<k.n;j++){const a=j*137.508,r=k.R*.85*Math.sqrt((j+.5)/k.n),rad=a*Math.PI/180;
+      s+=`<path d="${petal('point',k.len,2.6)}" fill="${mix(k.c1,k.c2,1-j/k.n)}" stroke="#d9b7d0" stroke-width=".3" transform="translate(${(r*Math.cos(rad)).toFixed(1)} ${(r*Math.sin(rad)).toFixed(1)}) rotate(${(a+90).toFixed(0)})"/>`}
+  }else if(f.t==='trumpet'){
+    d+=`<radialGradient id="${u}t"><stop offset="0" stop-color="#ffffff"/><stop offset=".25" stop-color="${k.c2}"/><stop offset="1" stop-color="${k.c1}"/></radialGradient>`;
+    s+=`<path d="${[...Array(10)].map((_,j)=>{const a=j*36*Math.PI/180,r=k.R*(j%2?.94:1);return(j?'L':'M')+(r*Math.sin(a)).toFixed(1)+' '+(-r*Math.cos(a)).toFixed(1)}).join('')}Z" fill="url(#${u}t)" stroke-linejoin="round" stroke="${k.c1}" stroke-width="3"/>`;
+    for(let j=0;j<5;j++)s+=`<path d="M0 0L0 ${-k.R*.9}" stroke="${k.star}" stroke-width="2.2" stroke-opacity=".75" stroke-linecap="round" transform="rotate(${j*72+18})"/>`;
+    s+=`<circle r="${k.R*.16}" fill="#fff"/><circle r="${k.R*.07}" fill="#fff6c4"/>`;
+  }else if(f.t==='spike'){
+    for(let j=0;j<k.n;j++){const y=-j*7.5,sc=1-j/k.n*.55,col=mix(k.c1,k.c2,j/k.n);
+      s+=`<ellipse cx="${-5*sc}" cy="${y}" rx="${4.2*sc}" ry="${5.2*sc}" fill="${col}" transform="rotate(-25 ${-5*sc} ${y})"/><ellipse cx="${5*sc}" cy="${y}" rx="${4.2*sc}" ry="${5.2*sc}" fill="${col}" transform="rotate(25 ${5*sc} ${y})"/><ellipse cx="0" cy="${y-3}" rx="${3.6*sc}" ry="${4.6*sc}" fill="${mix(col,'#ffffff',.25)}"/>`}
+    s=`<g transform="translate(0 38)">${s}</g>`;
+  }else if(f.t==='tulip'){
+    const c=k.rainbow?null:k;
+    if(k.rainbow){d+=`<linearGradient id="${u}r" x1="0" y1="1" x2="0" y2="0">${RB.map((c,j)=>`<stop offset="${j/6}" stop-color="${c}"/>`).join('')}</linearGradient><linearGradient id="${u}r2" x1="0" y1="1" x2="1" y2="0">${RB.map((c,j)=>`<stop offset="${j/6}" stop-color="${c}"/>`).join('')}</linearGradient>`}
+    else d+=`<linearGradient id="${u}r" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c2}"/></linearGradient><linearGradient id="${u}r2" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="${c.c1}"/><stop offset="1" stop-color="${c.c3}"/></linearGradient>`;
+    s+=`<g transform="translate(0 14)"><path d="M0 14C-26 12 -32 -16 -22 -44Q-10 -32 0 -36Z" fill="url(#${u}r)" opacity=".85" transform="rotate(-8)"/><path d="M0 14C26 12 32 -16 22 -44Q10 -32 0 -36Z" fill="url(#${u}r)" opacity=".85" transform="rotate(8)"/><path d="M0 16C-22 16 -26 -14 -14 -46Q0 -34 14 -46C26 -14 22 16 0 16Z" fill="url(#${u}r2)"/><path d="M-8 -30Q-4 -10 -6 10" stroke="#fff" stroke-opacity=".35" stroke-width="2" fill="none" stroke-linecap="round"/></g>`;
+  }else if(f.t==='orchid'){
+    d+=`<linearGradient id="${u}o" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="-40"><stop offset="0" stop-color="${k.p1}"/><stop offset="1" stop-color="${k.p2}"/></linearGradient>`;
+    [[0,34,10],[130,32,10],[230,32,10]].forEach(([a,L,W])=>s+=`<path d="${petal('point',L,W)}" fill="url(#${u}o)" stroke="#e8d6f5" stroke-width=".6" transform="rotate(${a})"/>`);
+    [[-68],[68]].forEach(([a])=>s+=`<path d="${petal('round',36,24)}" fill="url(#${u}o)" stroke="#e8d6f5" stroke-width=".6" transform="rotate(${a})"/>`);
+    s+=`<path d="${petal('heart',22,14)}" fill="${k.lip}" transform="rotate(180)"/><path d="M-5 -2Q0 -10 5 -2" stroke="${k.lip}" stroke-width="3" fill="none"/><circle r="4.5" fill="${k.c}"/><circle cy="-1" r="2" fill="#fff"/>`;
+    for(let j=0;j<9;j++)s+=`<circle cx="${-6+j%3*6}" cy="${8+Math.floor(j/3)*4}" r=".9" fill="#a0104f" opacity=".6"/>`;
+  }
+  return{d,s};
+}
+/* 育ち具合: 0種 1芽 2,3成長 4蕾 5蕾ふくらむ 6開花 / dead 枯れ */
+const STAGE=['種','芽','成長','成長','蕾','蕾がふくらむ','開花'];
+const TOP=[196,172,146,120,98,92,84];
+function plantSVG(f,stage,o={}){
+  const u='p'+(++GID),dead=o.dead,rar=RAR[f.r],bloom=stage>=6&&!dead,top=TOP[Math.min(6,stage)];
+  let d=`<linearGradient id="${u}st" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${dead?'#8a6a4a':'#6fe39a'}"/><stop offset="1" stop-color="${dead?'#4a3524':'#1f8a4c'}"/></linearGradient>
+  <linearGradient id="${u}lf" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${dead?'#9a7a52':'#7cf0a6'}"/><stop offset="1" stop-color="${dead?'#5a3f28':'#1e8f50'}"/></linearGradient>
+  <radialGradient id="${u}so" cx=".5" cy=".3"><stop offset="0" stop-color="#3a2a3e"/><stop offset="1" stop-color="#120c18"/></radialGradient>
+  <radialGradient id="${u}au"><stop offset="0" stop-color="${bloom?rar.c:'#ffd27a'}" stop-opacity="${bloom?.55:.18}"/><stop offset="1" stop-color="${bloom?rar.g:'#ffb547'}" stop-opacity="0"/></radialGradient>
+  <linearGradient id="${u}gl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#fff" stop-opacity=".09"/><stop offset=".5" stop-color="#fff" stop-opacity=".02"/><stop offset="1" stop-color="#fff" stop-opacity=".07"/></linearGradient>`;
+  let s='';
+  if(!o.bare){
+    s+=`<circle cx="100" cy="${bloom?84:150}" r="${bloom?92:70}" fill="url(#${u}au)"/>`;
+    if(o.dome!==false)s+=`<path d="M38 206V96A62 62 0 0 1 162 96V206" fill="url(#${u}gl)" stroke="#fff" stroke-opacity=".16" stroke-width="1.2"/><path d="M50 110A52 52 0 0 1 76 50" stroke="#fff" stroke-opacity=".28" stroke-width="3" fill="none" stroke-linecap="round"/>`;
+    s+=`<ellipse cx="100" cy="206" rx="70" ry="11" fill="url(#${u}so)"/><path d="M34 204Q100 196 166 204" stroke="#ffb547" stroke-opacity=".35" stroke-width="1" fill="none"/>`;
+    s+=`<ellipse cx="72" cy="206" rx="3" ry="1.6" fill="#4a3a52"/><ellipse cx="128" cy="207" rx="2.4" ry="1.3" fill="#4a3a52"/>`;
+  }
+  const leaf=(x,y,dir,sz,rot=0)=>`<path d="M0 0C${8*dir*sz} ${-10*sz} ${24*dir*sz} ${-8*sz} ${30*dir*sz} ${-2*sz}C${20*dir*sz} ${6*sz} ${8*dir*sz} ${5*sz} 0 0Z" fill="url(#${u}lf)" transform="translate(${x} ${y}) rotate(${rot})"/><path d="M0 0Q${14*dir*sz} ${-4*sz} ${28*dir*sz} ${-2*sz}" stroke="#d8ffe6" stroke-opacity="${dead?0:.35}" stroke-width=".8" fill="none" transform="translate(${x} ${y}) rotate(${rot})"/>`;
+  if(dead){
+    if(stage===0){s+=`<ellipse cx="100" cy="201" rx="7" ry="4.5" fill="#5a4636"/><path d="M96 200l8 0" stroke="#3a2a20" stroke-width="1"/>`}
+    else{const h=Math.min(stage,5);const tx=100+18+h*3,ty=TOP[h]+20;
+      s+=`<path d="M100 204Q98 ${TOP[h]+40} ${tx-8} ${TOP[h]+12}Q${tx+6} ${TOP[h]+4} ${tx+4} ${ty+14}" stroke="url(#${u}st)" stroke-width="3.2" fill="none" stroke-linecap="round"/>`;
+      if(h>=2)s+=leaf(100,188,-1,.8,40)+leaf(100,176,1,.7,30);if(h>=1)s+=leaf(100,196,1,.5,50);
+      if(h>=4)s+=`<ellipse cx="${tx+4}" cy="${ty+20}" rx="5" ry="8" fill="#6b4a3a"/>`;
+      s+=`<g fill="#7a5a40" opacity=".7"><ellipse cx="80" cy="203" rx="5" ry="1.4" transform="rotate(-12 80 203)"/><ellipse cx="121" cy="204" rx="4" ry="1.2" transform="rotate(15 121 204)"/></g>`}
+    return svgWrap(d,s,o);
+  }
+  if(stage===0){
+    s+=`<ellipse cx="100" cy="200" rx="9" ry="6" fill="#c8945a"/><ellipse cx="97" cy="198" rx="3" ry="2" fill="#f0c890" opacity=".8"/><path d="M93 203Q100 199 107 203" stroke="#2a1d2e" stroke-width="3"/>`;
+    s+=`<g class="twk"><path d="M118 178l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#ffe8b0"/><path d="M80 186l1.2 3 3 1.2-3 1.2-1.2 3-1.2-3-3-1.2 3-1.2z" fill="#ffe8b0" opacity=".7"/></g>`;
+    return svgWrap(d,s,o);
+  }
+  s+=`<path d="M100 206C${100-(stage>2?6:2)} ${(206+top)/2+10} ${100+(stage>2?6:2)} ${(206+top)/2-10} 100 ${top}" stroke="url(#${u}st)" stroke-width="${stage>3?4:3}" fill="none" stroke-linecap="round"/>`;
+  if(stage===1){s+=`<path d="M100 174C90 164 80 166 76 172C84 178 94 178 100 174Z" fill="url(#${u}lf)"/><path d="M100 174C110 164 120 166 124 172C116 178 106 178 100 174Z" fill="url(#${u}lf)"/>`}
+  else{const L=[[192,1,.9,-6],[178,-1,.95,6],[158,1,1,-14],[140,-1,1,10],[122,1,.9,-18]].slice(0,stage>=3?5:3);L.forEach(([y,dr,sz,r])=>{if(y>top+10)s+=leaf(100,y,dr,sz,r)})}
+  if(stage===4||stage===5){const sc=stage===5?1.35:1,c=f.col;
+    d+=`<linearGradient id="${u}bd" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#2fae63"/><stop offset="${stage===5?.45:.75}" stop-color="#6fe39a"/><stop offset="1" stop-color="${c}"/></linearGradient>`;
+    s+=`<g transform="translate(100 ${top+2}) scale(${sc})"><path d="M0 0C-10 -6 -11 -24 0 -36C11 -24 10 -6 0 0Z" fill="url(#${u}bd)"/>${stage===5?`<path d="M-2 -8C-6 -18 -4 -28 0 -34C4 -28 6 -18 2 -8Z" fill="${c}" opacity=".85"/>`:''}<path d="M0 0C-8 -2 -12 -10 -11 -16C-6 -10 -3 -6 0 -4Z" fill="#1f8a4c"/><path d="M0 0C8 -2 12 -10 11 -16C6 -10 3 -6 0 -4Z" fill="#1f8a4c"/></g>`;
+    if(stage===5)s+=`<g class="twk"><circle cx="${100-18}" cy="${top-30}" r="1.6" fill="#fff"/><circle cx="${100+20}" cy="${top-18}" r="1.2" fill="#fff"/></g>`;
+  }
+  if(stage>=6){
+    const h=head(f,u),z=f.z||1;d+=h.d;
+    s+=leaf(100,top+6,-1,.55,-30)+leaf(100,top+6,1,.55,30);
+    if(f.legend)s+=`<g transform="translate(100 ${top})" opacity=".5"><g class="spin">${[...Array(12)].map((_,j)=>`<path d="M-4 0L0 -${j%2?70:96}L4 0Z" fill="${RAR.LR.c}" transform="rotate(${j*30})"/>`).join('')}<circle r="96" fill="none"/></g></g>`;
+    if(f.glow)s+=`<circle cx="100" cy="${top}" r="52" fill="${f.glow}" opacity=".18" filter="blur(8px)"/>`;
+    s+=`<g transform="translate(100 ${top}) scale(${z})"${f.holo?' class="holo"':''}>${h.s}</g>`;
+    if(['SSR','UR','LR'].includes(f.r))s+=`<g class="twk">${[[54,40],[150,58],[60,128],[146,120],[100,20]].map(([x,y],j)=>`<path d="M${x} ${y-5}l1.4 3.6 3.6 1.4-3.6 1.4-1.4 3.6-1.4-3.6-3.6-1.4 3.6-1.4z" fill="${j%2?'#fff':RAR[f.r].c}" style="animation-delay:${j*.35}s"/>`).join('')}</g>`;
+  }
+  return svgWrap(d,s,o);
+}
+function svgWrap(d,s,o){return`<svg viewBox="${o.vb||'0 0 200 230'}" class="${o.cls||''}" role="img" aria-hidden="true"><defs>${d}</defs>${s}</svg>`}
+function flowerOnly(f,o={}){return plantSVG(f,6,{...o,bare:1,vb:'40 22 120 124'})}
+
+/* 起床記録 → 畑の状態と図鑑 */
+const addD=(k,n)=>{const d=new Date(k+'T00:00:00');d.setDate(d.getDate()+n);return key(d)};
+function garden(u){
+  const days=u.wake.filter(w=>w[2]).map(w=>w[0]).sort(),runs=[];
+  days.forEach(k=>{const r=runs[runs.length-1];if(r&&addD(r.e,1)===k){r.e=k;r.L++}else runs.push({s:k,e:k,L:1})});
+  const col=[];runs.forEach(r=>{for(let c=1;c<=Math.floor((r.L-1)/7);c++)col.push({f:pickF(u.id,r.s,c-1),at:addD(r.s,7*c),k:r.s+'|'+(c-1)})});
+  const n=new Date(),tk=key(n),yk=addD(tk,-1),min=n.getHours()*60+n.getMinutes(),last=runs[runs.length-1];
+  let cur=null;
+  if(last){const live=last.e===tk||(last.e===yk&&min<361),day=((last.L-1)%7)+1,cyc=Math.floor((last.L-1)/7);
+    cur={f:pickF(u.id,last.s,cyc),day,stage:day-1,live,dead:!live,today:last.e===tk,justReg:live&&day===1&&last.L>1,reg:col[col.length-1],key:last.s+'|'+cyc}}
+  return{col,cur};
+}
+const rb=r=>`<span class="rb ${r}">${r}</span>`;
+let myG=null;
+function gardenUI(){
+  const u=B&&me?B.users.find(x=>x.id===me.id):null;
+  myG=u?garden(u):{col:[],cur:null};const c=myG.cur;
+  let stage=0,dead=false,f=FL[0],title,text,dayTxt='DAY 0',badge='';
+  if(!c){title='まだ何も植わっていません';text='4:00〜6:00に起きると、種が蒔かれます。7日続けると花が咲きます。';dayTxt='DAY 0';stage=0;f=FL[0];
+    $('gstage').innerHTML=plantSVG(f,0,{dead:true,cls:'empty'}).replace(/<ellipse cx="100" cy="201"[^>]*\/>/,'');}
+  else{f=c.f;stage=c.stage;dead=c.dead;dayTxt='DAY '+c.day;
+    if(dead){title='枯れてしまいました';text='1日休むと枯れます。明日の4:00〜6:00に起きれば、新しい種から始まります。';dayTxt='WILTED'}
+    else if(c.day===7){title=`${f.n}が咲いた`;text=`明日も起きると、図鑑に登録されて種が手に入ります。`;badge=rb(f.r)}
+    else{title=STAGE[stage]+(c.today?'':'（今日はまだ）');text=c.today?`あと${7-c.day}日で花が咲きます。明日も4:00〜6:00に。`:`今日6:00までに起きれば${c.day+1}日目へ。過ぎると枯れます。`;badge='<span class="rb unk">???</span>'}
+    if(c.justReg&&c.reg)text=`昨日咲いた${c.reg.f.n}を図鑑に登録しました。新しい種を蒔きました。`;
+    $('gstage').innerHTML=plantSVG(f,stage,{dead});}
+  $('gday').textContent=dayTxt;$('gtitle').textContent=title;$('gtext').textContent=text;$('gbadge').innerHTML=badge;
+  $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${c&&!dead&&i<c.day?'on':''}${c&&!dead&&i===c.day-1?' now':''}${dead&&c&&i<c.day?' dead':''}"><i></i>${t}</div>`).join('');
+  $('gcount').textContent=`${new Set(myG.col.map(x=>x.f.id)).size}/${FL.length}`;
+  zukan();
+}
+/* 図鑑 */
+let zf='ALL';
+function zukan(){
+  const col=myG?myG.col:[],got={};col.forEach(x=>{(got[x.f.id]=got[x.f.id]||[]).push(x.at)});
+  const kinds=Object.keys(got).length;
+  $('zsum').innerHTML=`<div class="zbig"><b>${kinds}</b><span>/ ${FL.length} 種</span></div><div class="zbar"><i style="width:${kinds/FL.length*100}%"></i></div><div class="zr">${RK.map(r=>{const all=FL.filter(f=>f.r===r).length,h=FL.filter(f=>f.r===r&&got[f.id]).length;return`<span>${rb(r)}<em>${h}/${all}</em></span>`}).join('')}</div><p class="small" style="margin:10px 0 0">これまでに咲かせた花 ${col.length}本</p>`;
+  $('zgrid').innerHTML=FL.filter(f=>zf==='ALL'||f.r===zf).map(f=>{const g=got[f.id];
+    return`<button class="zc ${f.r}${g?'':' lock'}" data-f="${f.id}" aria-label="${g?f.n:'未発見'}">${g?`<span class="zn">×${g.length}</span>`:''}<div class="zi">${flowerOnly(f)}</div><b>${g?f.n:'？？？'}</b>${rb(f.r)}</button>`}).join('');
+}
+function showFlower(f,opt={}){
+  const col=myG?myG.col.filter(x=>x.f.id===f.id):[];const known=col.length||opt.force;
+  $('fbig').innerHTML=known?plantSVG(f,6,{}):plantSVG(f,6,{cls:'sil'});
+  $('fname').textContent=known?f.n:'？？？';$('frb').innerHTML=rb(f.r);
+  $('ftext').textContent=known?f.x:'まだ見つけていない花。7日続けて起きると出会えるかも。';
+  $('fmeta').textContent=col.length?`${col.length}本 咲かせた・はじめて ${col[0].at.replace(/-/g,'.')}`:'';
+  $('fbox').className='fbox on r-'+f.r;
+}
+$('zgrid').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)showFlower(FL.find(f=>f.id===+b.dataset.f))});
+$('zseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zf=b.dataset.v;[...$('zseg').children].forEach(x=>x.classList.toggle('on',x===b));zukan()});
+$('fbox').addEventListener('click',e=>{if(e.target.id==='fbox'||e.target.closest('#fx'))$('fbox').className='fbox'});
+$('gzukan').addEventListener('click',()=>go('zk'));
+/* 開花・登録の演出 */
+let revCb=null;
+function reveal(kind,f,cb){
+  revCb=cb||null;const r=$('rbox');
+  $('rtag').textContent=kind==='reg'?'図鑑に登録':'開花';
+  $('rstage').innerHTML=plantSVG(f,6,{});$('rname').textContent=f.n;$('rrb').innerHTML=rb(f.r);
+  $('rtext').textContent=kind==='reg'?'種を手に入れて、新しく蒔きました。次の7日間が始まります。':f.x;
+  r.className='rbox on r-'+f.r;$('rok').focus();
+}
+$('rok').addEventListener('click',()=>{$('rbox').className='rbox';const c=revCb;revCb=null;if(c)c()});
+function pendingReveal(){ // 今日の開花/登録を、まだ見ていなければ出す
+  if(!myG||!myG.cur||!myG.cur.today||myG.cur.dead)return null;const c=myG.cur,seen=store.get('asa.rev',[]);
+  if(c.day===7&&!seen.includes('b|'+c.key))return{kind:'bloom',f:c.f,id:'b|'+c.key};
+  if(c.justReg&&c.reg&&!seen.includes('r|'+c.reg.k))return{kind:'reg',f:c.reg.f,id:'r|'+c.reg.k};
+  return null;
+}
+function markSeen(id){const s=store.get('asa.rev',[]);s.push(id);store.set('asa.rev',s.slice(-60))}
+/* 成長プレビュー */
+$('gpv').addEventListener('click',()=>{
+  const f=pickF(Math.random()*1e9|0,'pv',0);let st=0;$('gpv').disabled=true;
+  const step=()=>{$('gstage').innerHTML=plantSVG(f,st,{});$('gday').textContent='DAY '+(st+1);$('gtitle').textContent=STAGE[st];
+    $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${i<=st?'on':''}${i===st?' now':''}"><i></i>${t}</div>`).join('');
+    if(st<6){st++;setTimeout(step,650)}else setTimeout(()=>reveal('bloom',f,()=>{$('gpv').disabled=false;gardenUI()}),700)};
+  step();
+});
+
 /* ---------- タブ ---------- */
 function go(t){[...$('tb').children].forEach(b=>b.classList.toggle('on',b.dataset.t===t));document.querySelectorAll('.tab').forEach(s=>s.classList.toggle('on',s.id==='t-'+t));
   if(t!=='asa')window.scrollTo({top:Math.max(0,document.querySelector('.wrap').offsetTop-70),behavior:'smooth'});
@@ -913,6 +1245,7 @@ function go2gate(t){if(t==='ph'){$('t-ph').querySelectorAll('.card').forEach(c=>
 function ungate(){document.querySelectorAll('[data-g]').forEach(e=>e.remove());$('t-ph').querySelectorAll('.card').forEach(c=>c.hidden=false)}
 $('tb').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;ungate();go(b.dataset.t)});
 
+if(location.hash==='#flora'){document.body.insertAdjacentHTML('afterbegin',`<div style="position:relative;z-index:99;background:#06060b;padding:12px;display:grid;grid-template-columns:repeat(4,1fr);gap:8px">${FL.map(f=>`<div style="text-align:center;font-size:11px">${plantSVG(f,6,{})}<br>${f.n} ${rb(f.r)}</div>`).join('')}${[0,1,2,3,4,5].map(i=>`<div style="text-align:center;font-size:11px">${plantSVG(FL[8],i,{})}<br>stage ${i}</div>`).join('')}${[1,3,5].map(i=>`<div style="text-align:center;font-size:11px">${plantSVG(FL[8],i,{dead:1})}<br>dead ${i}</div>`).join('')}</div>`)}
 tick();setInterval(tick,1000);mine();urls();load();
 setInterval(()=>{if(tok&&!document.hidden)load()},30000);
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&tok)load()});
