@@ -1446,11 +1446,11 @@ $("lyrReset").onclick=()=>{if(confirm("この曲の歌詞を、元の歌詞に�
 
 async function renderPlayers(){const box=$("plList");box.textContent="";box.appendChild(el("p","empty","読み込み中…"));
   let rows;try{rows=await krpc("players",{n:acct.name,k:acct.ak})}catch(e){box.textContent="";box.appendChild(el("p","empty","読み込めませんでした。通信を確かめてください。"));return}
-  box.textContent="";rows=rows||[];$("plHint").textContent="全 "+rows.length+" 人。この画面は管理者にだけ見えています。押すとプロフィールが開きます。";
+  box.textContent="";rows=(rows||[]).slice().sort((a,b)=>(b.last_seen?Date.parse(b.last_seen):0)-(a.last_seen?Date.parse(a.last_seen):0));$("plHint").textContent="全 "+rows.length+" 人。最後にログインした順に並んでいます。この画面は管理者にだけ見えています。押すとプロフィールが開きます。";
   const R=LS("karaoke-rank",[]);
   rows.forEach((x,i)=>{const n=x.name,li=el("button","bitem rrow");li.type="button";li.appendChild(el("span","rk num",String(i+1)));
     const m=el("div","rm ruser"),av=el("span","ava sm");const pf=userProf(n);paintAva(av,pf.ava96||pf.ava,n);m.appendChild(av);
-    const tx=el("div","rtx");tx.appendChild(el("b","",n));tx.appendChild(el("small","","登録 "+fmtDate(x.created_at)));
+    const tx=el("div","rtx");tx.appendChild(el("b","",n));tx.appendChild(el("small","","最終ログイン "+(x.last_seen?fmtWhen(x.last_seen):"—")+"　登録 "+fmtDate(x.created_at)));
     const pl=userPlays(n),cnt=Object.values(pl).reduce((a,b)=>a+b,0),fv=favSong(n);tx.appendChild(el("small","rfav",cnt+" 回歌唱"+(fv?"　よく歌う曲："+fv.t:"")));m.appendChild(tx);li.appendChild(m);
     const my=R.filter(r=>r.n===n);li.appendChild(el("span","rs num",my.length?Math.max(...my.map(r=>r.s)).toFixed(3):"—"));li.onclick=()=>openUser(n);box.appendChild(li)});
   if(!rows.length)box.appendChild(el("p","empty","まだ誰も登録していません。"))}

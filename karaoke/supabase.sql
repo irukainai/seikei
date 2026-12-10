@@ -252,3 +252,17 @@ begin
 end $$;
 grant execute on function karaoke_sess_start(text, text), karaoke_sess_beat(text, text, bigint, int, int),
   karaoke_user_usage(text, text, text) to anon, authenticated;
+
+-- 登録プレイヤー一覧（最終ログインつき）
+drop function if exists karaoke_players(text, text);
+create or replace function karaoke_players(n text, k text) returns table(name text, created_at timestamptz, last_seen timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return; end if;
+  return query select a.name, a.created_at, nullif(greatest(
+      coalesce((select max(s.started) from karaoke_sessions s where s.name = a.name), 'epoch'::timestamptz),
+      coalesce((select to_timestamp(max(p.last) / 1000.0) from karaoke_plays p where p.name = a.name and p.last > 0), 'epoch'::timestamptz),
+      coalesce((select to_timestamp(max(c.d) / 1000.0) from karaoke_scores c where c.name = a.name), 'epoch'::timestamptz)), 'epoch'::timestamptz)
+    from karaoke_accounts a;
+end $$;
+grant execute on function karaoke_players(text, text) to anon, authenticated;
