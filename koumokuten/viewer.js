@@ -63,7 +63,8 @@ scene.add(figGroup);
 // ---------- モデル読み込み ----------
 const loadBar = document.getElementById('loadBar'), loadTxt = document.getElementById('loadTxt'), loadEl = document.getElementById('load');
 async function loadModel() {
-  const res = await fetch('model.bin.gz');
+  let res = await fetch('model.bin.gz').catch(() => null), b64 = false;
+  if (!res || !res.ok) { res = await fetch('model.b64.txt'); b64 = true; }
   if (!res.ok) throw new Error('model ' + res.status);
   const total = +res.headers.get('content-length') || 0;
   const reader = res.body.getReader(); const chunks = []; let got = 0;
@@ -74,6 +75,7 @@ async function loadModel() {
     loadTxt.textContent = ' ' + (got / 1e6).toFixed(1) + ' MB';
   }
   let blob = new Blob(chunks);
+  if (b64) { const s = atob((await blob.text()).trim()); const u = new Uint8Array(s.length); for (let i = 0; i < s.length; i++) u[i] = s.charCodeAt(i); blob = new Blob([u]); }
   const head = new Uint8Array(await blob.slice(0, 2).arrayBuffer());
   if (head[0] === 0x1f && head[1] === 0x8b) blob = await new Response(blob.stream().pipeThrough(new DecompressionStream('gzip'))).blob();
   return blob.arrayBuffer();
