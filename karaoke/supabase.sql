@@ -215,3 +215,40 @@ begin
 end $$;
 drop trigger if exists karaoke_gone_trg on karaoke_scores;
 create trigger karaoke_gone_trg before insert on karaoke_scores for each row execute function karaoke_gone_chk();
+
+-- 利用状況（管理者だけが見られる）
+create table if not exists karaoke_sessions(
+  id bigserial primary key, name text not null, started timestamptz not null default now(),
+  last timestamptz not null default now(), active int not null default 0, sing int not null default 0);
+create index if not exists karaoke_sessions_name on karaoke_sessions(name, started desc);
+alter table karaoke_sessions enable row level security;
+create or replace function karaoke_sess_start(n text, k text) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare i bigint;
+begin
+  if not karaoke_ok(n, k) then return null; end if;
+  insert into karaoke_sessions(name) values (n) returning id into i;
+  return i;
+end $$;
+create or replace function karaoke_sess_beat(n text, k text, i bigint, a int, s int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not karaoke_ok(n, k) then return; end if;
+  update karaoke_sessions set last = now(),
+    active = active + greatest(0, least(coalesce(a,0), 180)),
+    sing = sing + greatest(0, least(coalesce(s,0), 180))
+  where id = i and name = n;
+end $$;
+create or replace function karaoke_user_usage(n text, k text, t text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return null; end if;
+  return jsonb_build_object(
+    'count', (select count(*) from karaoke_sessions where name = t),
+    'active', (select coalesce(sum(active),0) from karaoke_sessions where name = t),
+    'sing', (select coalesce(sum(sing),0) from karaoke_sessions where name = t),
+    'recent', (select coalesce(jsonb_agg(x order by x.started desc), '[]'::jsonb) from
+      (select started, last, active, sing from karaoke_sessions where name = t order by started desc limit 15) x));
+end $$;
+grant execute on function karaoke_sess_start(text, text), karaoke_sess_beat(text, text, bigint, int, int),
+  karaoke_user_usage(text, text, text) to anon, authenticated;

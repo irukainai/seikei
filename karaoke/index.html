@@ -558,6 +558,7 @@ label.pbtn{cursor:pointer}
 .ustats b{font:900 26px Outfit,sans-serif}
 .ufav b{font-size:20px;font-weight:900;color:#FFD84D}
 .ufav span{font-weight:800;color:var(--dim)}
+#uuList .lrow{grid-template-columns:minmax(0,1fr) auto}#uuList .lrow span{font-size:13px}#upUse .ustats{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:10px}#upUse .ustats b{font-size:18px}
 #upList .lrow{grid-template-columns:minmax(0,1fr) auto}#upList .lrow span:nth-child(2){color:var(--ink);font-weight:900}
 
 /* ===== 曲の記録・歌詞 ===== */
@@ -868,6 +869,7 @@ body.reduce .sh-art img{animation:none}
   <div class="ustats"><div><small>ベスト</small><b class="num" id="upBest">—</b></div><div><small>歌った回数</small><b class="num" id="upCount">—</b></div></div>
   <div class="ufav"><small>一番歌っている曲</small><b id="upFav">—</b><span class="num" id="upFavN"></span></div>
   <h2 class="h2">ベスト記録</h2><div class="plog" id="upList"></div>
+  <div id="upUse" hidden><h2 class="h2">ログインとプレイ時間</h2><div class="ustats"><div><small>ログイン</small><b class="num" id="uuCnt">—</b></div><div><small>プレイ</small><b class="num" id="uuAct">—</b></div><div><small>歌唱</small><b class="num" id="uuSing">—</b></div></div><div class="plog" id="uuList"></div></div>
   <div class="prow"><button type="button" class="pbtn sub" id="upClose">閉じる</button></div>
 </div></div>
 <div id="res" role="dialog" aria-modal="true" aria-labelledby="rttl"><div class="card">
@@ -1101,11 +1103,24 @@ async function cloudSync(){if(CL.busy)return CL.busy;
   CL.busy=(async()=>{try{
     await cloudImport();
     if(acct&&!CL.ok){const ok=await cloudLogin(acct.name,acct.ak,true);if(ok){CL.ok=true;await cloudMigrate()}else console.warn("cloud auth")}
+    usageStart();
     await cloudPull();cloudRepaint()}catch(e){console.warn("cloud",e)}finally{CL.busy=null}})();return CL.busy}
 function cloudRepaint(){if(view==="rank")renderRank();if(view==="popular")renderPop();if(view==="search")renderSearch();
   if(view==="sing")renderSongInfo();if(view==="home"||view==="profile")paintProfile()}
 const cloudCall=(fn,a)=>{if(!acct)return;krpc(fn,{n:acct.name,k:acct.ak,...a}).catch(e=>console.warn("cloud",fn,e))};
 function cloudProf(p){cloudCall("set_profile",{a96:p.ava96||null,a:p.ava||null,b:p.bg||null})}
+const US={id:null,name:null,t:Date.now(),a:0,s:0,busy:false};
+async function usageStart(){if(!acct||!CL.ok||US.busy||(US.id&&US.name===acct.name))return;US.busy=true;
+  try{const i=await krpc("sess_start",{n:acct.name,k:acct.ak});if(i){US.id=i;US.name=acct.name;US.a=US.s=0;US.t=Date.now()}}catch(e){}finally{US.busy=false}}
+function usageTick(){const now=Date.now(),dt=Math.min(60,Math.max(0,(now-US.t)/1000));US.t=now;
+  if(!document.hidden){US.a+=dt;if(mode!=="idle")US.s+=dt}}
+function usageSend(keep){usageTick();if(!US.id||!acct||US.name!==acct.name)return;const a=Math.round(US.a),sg=Math.round(US.s);if(!a&&!sg)return;US.a-=a;US.s-=sg;
+  const body=JSON.stringify({n:acct.name,k:acct.ak,i:US.id,a,s:sg});
+  if(keep){try{fetch(SB_URL+"/rest/v1/rpc/karaoke_sess_beat",{method:"POST",keepalive:true,headers:{apikey:SB_KEY,"Content-Type":"application/json"},body})}catch(e){}}
+  else krpc("sess_beat",{n:acct.name,k:acct.ak,i:US.id,a,s:sg}).catch(()=>{})}
+setInterval(usageTick,15000);setInterval(()=>usageSend(false),60000);
+document.addEventListener("visibilitychange",()=>{if(document.hidden)usageSend(true);else{US.t=Date.now();usageStart()}});
+addEventListener("pagehide",()=>usageSend(true));
 // ===== 勉強に戻る：選んだ時間だけログアウトしてロックする
 const lockedUntil=()=>{try{return +localStorage.getItem("karaoke-lock")||0}catch(e){return 0}};
 let lockTimer=0,studyMin=30;
@@ -1350,6 +1365,16 @@ function tally(t,v){const nm=myName;
   if(v>0){countPlay(t);cloudCall("add_play",{t,dd:Date.now()});const Lz=LS("karaoke-ulast",{}),z=Lz[nm]||(Lz[nm]={});z[t]=Date.now();SS("karaoke-ulast",Lz)}
   else cloudCall("unplay",{t})}
 function addRank(x){if(acct&&x.n===acct.name){cloudCall("add_score",{t:x.t,s:x.s,dd:x.d});if(isAdmin()&&!x._c){x._c=1;tally(x.t,1)}}const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
+const fmtDur=x=>{x=Math.round(+x||0);const h=Math.floor(x/3600),m=Math.floor(x%3600/60);return h?h+"時間"+m+"分":m?m+"分":x+"秒"};
+const fmtWhen=d=>{const t=new Date(d),p=v=>String(v).padStart(2,"0");return`${t.getMonth()+1}/${t.getDate()} ${p(t.getHours())}:${p(t.getMinutes())}`};
+async function paintUsage(n){const box=$("upUse");box.hidden=!isAdmin();if(!isAdmin())return;
+  $("uuCnt").textContent=$("uuAct").textContent=$("uuSing").textContent="…";const L=$("uuList");L.textContent="";
+  let u=null;try{u=await krpc("user_usage",{n:acct.name,k:acct.ak,t:n})}catch(e){}
+  if($("upName").textContent!==n)return;
+  if(!u){$("uuCnt").textContent=$("uuAct").textContent=$("uuSing").textContent="—";L.appendChild(el("p","empty","読み込めませんでした。"));return}
+  $("uuCnt").textContent=u.count+" 回";$("uuAct").textContent=fmtDur(u.active);$("uuSing").textContent=fmtDur(u.sing);
+  (u.recent||[]).forEach(x=>{const r=el("div","lrow");r.append(el("span","",fmtWhen(x.started)+" ログイン"),el("span","num",fmtDur(x.active)+(x.sing?"（歌 "+fmtDur(x.sing)+"）":"")));L.appendChild(r)});
+  if(!(u.recent||[]).length)L.appendChild(el("p","empty","まだ記録がありません。"))}
 const fmtDate=d=>{const t=new Date(d);return`${t.getFullYear()}/${t.getMonth()+1}/${t.getDate()}`};
 // ===== ランキングの人のプロフィール
 const userProf=n=>{if(acct&&n===acct.name)return getProf();let p={};try{p=JSON.parse(localStorage.getItem("karaoke-prof:"+n))||{}}catch(e){}return{...p,...(CL.prof[n]||{}),...(CL.full[n]||{})}};
@@ -1364,6 +1389,7 @@ function openUser(n){if(!CL.full[n]&&CL.prof[n]&&!(acct&&n===acct.name))sbFetch(
   $("upFav").textContent=fv?fv.t:"—";$("upFavN").textContent=fv?fv.c+" 回":"";
   const L=$("upList");L.textContent="";R.slice(0,5).forEach(x=>{const r=el("div","lrow");r.append(el("span","",x.t),el("span","num",x.s.toFixed(3)+" 点"));L.appendChild(r)});
   if(!R.length)L.appendChild(el("p","empty","まだ記録がありません。"));
+  paintUsage(n);
   $("uprof").classList.add("show");$("upClose").focus({preventScroll:true})}
 // ===== 履歴順・曲の記録
 function lastSungMap(){const m={};const H=LS("karaoke-hist",{});for(const t in H){const a=H[t];if(a&&a.length)m[t]=a[a.length-1].d||0}
