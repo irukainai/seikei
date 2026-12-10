@@ -452,6 +452,25 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
 .mem2 .wt b.no{color:var(--line)}
 .mem2 .wt span{font-size:11px;font-weight:900;color:var(--mute)}
 .mem2 .cheer{grid-column:3/-1}
+.favc{grid-column:3/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:2px;padding:3px 12px 3px 3px;border:0;border-radius:999px;cursor:pointer;font:900 12.5px "Zen Maru Gothic",sans-serif;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 30%,var(--card)),var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 4px 14px -6px var(--rc);max-width:100%}
+.favc .ft{width:30px;height:30px;flex:none}
+.favc .rb{font-size:9.5px;padding:1px 6px}
+.favc em{font-style:normal;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.favc:active{transform:scale(.96)}
+.ft{display:grid;place-items:center;overflow:hidden;border-radius:50%;background:radial-gradient(circle at 50% 38%,#3a2f7a,#1b1546 62%,#100c30);box-shadow:0 0 0 2px var(--rc),0 0 12px -2px var(--rc)}
+.ft img{width:150%;height:150%;object-fit:cover;object-position:50% 30%}
+.ft svg{width:120%;height:auto}
+.favnow{display:flex;align-items:center;gap:14px;padding:12px;border-radius:22px;background:var(--soft);margin:8px 0 10px}
+.favnow .ft{width:72px;height:72px;border-radius:20px}
+.favnow b{display:block;font:18px "Dela Gothic One",sans-serif;margin:4px 0 2px}
+.favnow .em{color:var(--mute);font-size:13px;font-weight:700}
+.favlist{display:flex;gap:10px;overflow-x:auto;padding:6px 2px 10px;scroll-snap-type:x mandatory}
+.favlist button{flex:none;width:68px;border:0;background:none;padding:0;cursor:pointer;scroll-snap-align:start;color:var(--ink);font:900 10.5px "Zen Maru Gothic",sans-serif;display:flex;flex-direction:column;align-items:center;gap:5px}
+.favlist .ft{width:60px;height:60px;border-radius:18px;box-shadow:0 0 0 1.5px color-mix(in srgb,var(--rc) 55%,transparent);transition:transform .15s,box-shadow .2s}
+.favlist button.on .ft{box-shadow:0 0 0 3px var(--rc),0 0 18px var(--rc);transform:scale(1.06)}
+.favlist button span{max-width:68px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ffav{margin-top:16px;border:0;border-radius:999px;padding:11px 20px;font:900 14px "Zen Maru Gothic",sans-serif;cursor:pointer;background:var(--pink);color:#fff}
+.ffav.on{background:var(--soft);color:var(--ink)}
 .mem2::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--bar,transparent)}
 .r7leg{display:flex;gap:12px;font-size:12px;color:var(--mute);font-weight:700;margin:-6px 0 4px}
 .r7leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
@@ -628,7 +647,10 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
     <div class="row" style="margin:0 0 14px"><button class="pb" id="avpick">写真を選ぶ</button><button class="pb sub" id="avclear">写真を外す</button></div>
     <label class="small" style="display:block;font-weight:700">アイコンの色（写真がないとき）</label>
     <input type="range" id="hue" min="0" max="359" style="width:100%;accent-color:var(--pink)">
-    <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
+    <label class="small" style="display:block;font-weight:700;margin-top:16px">お気に入りの花（みんなのタブに表示されます）</label>
+    <div class="favnow" id="favnow"></div>
+    <div class="favlist" id="favlist"></div>
+    <div class="row" style="margin-top:6px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
   </div>
   <div class="card">
     <h2>目標の起床時刻</h2>
@@ -661,7 +683,7 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   <button data-t="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="3"/><path d="M12 2.8v2.4M12 18.8v2.4M2.8 12h2.4M18.8 12h2.4M5.5 5.5l1.7 1.7M16.8 16.8l1.7 1.7M5.5 18.5l1.7-1.7M16.8 7.2l1.7-1.7"/></svg>設定</button>
 </nav>
 
-<div class="fbox" id="fbox" role="dialog" aria-modal="true" aria-labelledby="fname"><div class="fcard"><button class="fx" id="fx" aria-label="閉じる">×</button><div class="fig" id="fbig"></div><h3 id="fname"></h3><div id="frb"></div><p id="ftext"></p><p class="small" id="fmeta"></p></div></div>
+<div class="fbox" id="fbox" role="dialog" aria-modal="true" aria-labelledby="fname"><div class="fcard"><button class="fx" id="fx" aria-label="閉じる">×</button><div class="fig" id="fbig"></div><h3 id="fname"></h3><div id="frb"></div><p id="ftext"></p><p class="small" id="fmeta"></p><div id="ffw"></div></div></div>
 <div class="rbox" id="rbox" role="dialog" aria-modal="true" aria-labelledby="rname"><div class="fcard"><div class="rtag" id="rtag">開花</div><div class="fig" id="rstage"></div><h3 id="rname"></h3><div id="rrb"></div><p id="rtext"></p><div class="qrow" style="margin-top:22px"><button class="p" id="rok">次へ</button></div></div></div>
 <div class="qbox" id="qbox" role="dialog" aria-modal="true" aria-labelledby="qt">
   <div class="qcard">
@@ -956,9 +978,11 @@ function board(){
       <div><div class="nm">${esc(u.name)}${isMe?' <span class="small">（あなた）</span>':''}</div>
       <div class="meta">${st}<span class="pill p-zz">⏰ ${hmM(dlOf(u))}</span>${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${r.g.cur?`<span class="pill p-gd">✿ ${r.g.cur.dead?'枯れた':r.g.cur.day+'/7'}・図鑑${new Set(r.g.col.map(x=>x.f.id)).size}</span>`:''}${live}</div></div>
       <div class="wt"><b class="${r.t?'ok':'no'}">${r.t?hm(r.t.at):'--:--'}</b><span>起床</span></div>
+      ${(fv=>fv?`<button class="favc" style="${rcs(fv)}" data-fv="${fv.id}" data-who="${esc(u.name)}" aria-label="${esc(u.name)}のお気に入りの花 ${fv.n}">${fthumb(fv)}<em>${fv.n}</em>${rb(fv.r)}</button>`:'')(favOf(u,r.g))}
       ${r.t&&r.t.cm?`<div class="cmb">💬 ${esc(r.t.cm)}</div>`:''}<div class="cheer">${ch}</div></div>`}).join('');
+  snapIn($('members'));
 }
-$('members').addEventListener('click',async e=>{const b=e.target.closest('button[data-e]');if(!b)return;b.style.transform='scale(1.25)';
+$('members').addEventListener('click',async e=>{const fc=e.target.closest('[data-fv]');if(fc){showFlower(FL.find(f=>f.id===+fc.dataset.fv),{force:1,owner:fc.dataset.who});return}const b=e.target.closest('button[data-e]');if(!b)return;b.style.transform='scale(1.25)';
   await rpc('asa_cheer_add',{t:tok,d:+b.dataset.u,e:b.dataset.e});await load()});
 
 function wchart(){
@@ -1352,6 +1376,23 @@ function garden(u){
   return{col,cur};
 }
 const rb=r=>`<span class="rb ${r}">${r}</span>`;
+/* お気に入りの花 */
+const rcs=f=>`--rc:${RAR[f.r].c}`;
+const fthumb=f=>`<div class="ft" style="${rcs(f)}" data-z="${f.id}">${has3()&&F3.cached(f)?`<img src="${F3.cached(f)}" alt="">`:flowerOnly(f)}</div>`;
+function snapIn(root){if(has3())root.querySelectorAll('[data-z]').forEach(el=>{if(!el.querySelector('img'))flowerSnap(el,FL.find(x=>x.id===+el.dataset.z))})}
+const favOf=(u,g)=>u.fav&&g.col.some(x=>x.f.id===u.fav)?FL.find(f=>f.id===u.fav):null;
+function favUI(){
+  const ids=[...new Set((myG?myG.col:[]).map(x=>x.f.id))],fs=FL.filter(f=>ids.includes(f.id)).sort((a,b)=>RK.indexOf(b.r)-RK.indexOf(a.r)||a.id-b.id);
+  const cur=me&&me.fav&&ids.includes(me.fav)?FL.find(f=>f.id===me.fav):null;
+  $('favnow').innerHTML=!me?'<span class="em">ログインすると選べます</span>':cur?`${fthumb(cur)}<div style="flex:1;min-width:0">${rb(cur.r)}<b>${cur.n}</b><span class="em">みんなに表示中</span></div><button class="pb sub" id="favoff" style="flex:none">外す</button>`
+    :`<div class="ft" style="--rc:var(--line);box-shadow:none;background:var(--card)"><span style="font-size:28px;opacity:.4">✿</span></div><div><b style="font-size:15px">まだ選んでいません</b><span class="em">${fs.length?'下の花から選んでください':'図鑑に花が登録されると選べます'}</span></div>`;
+  $('favlist').innerHTML=me?fs.map(f=>`<button data-fav="${f.id}" class="${cur&&cur.id===f.id?'on':''}" aria-label="${f.n}をお気に入りにする">${fthumb(f)}<span>${f.n}</span></button>`).join(''):'';
+  $('favlist').hidden=!fs.length;snapIn($('favnow'));snapIn($('favlist'));
+}
+async function setFav(id){if(!tok)return;const old=me.fav;me.fav=id;const u=B&&B.users.find(x=>x.id===me.id);if(u)u.fav=id;favUI();if(B)board();
+  try{if(!await rpc('asa_fav_set',{t:tok,f:id}))throw 0;toast(id?FL.find(f=>f.id===id).n+'をお気に入りにしました':'お気に入りを外しました')}catch(e){me.fav=old;if(u)u.fav=old;favUI();if(B)board();toast('通信できませんでした')}}
+$('favlist').addEventListener('click',e=>{const b=e.target.closest('[data-fav]');if(b&&+b.dataset.fav!==me.fav)setFav(+b.dataset.fav)});
+$('favnow').addEventListener('click',e=>{if(e.target.id==='favoff')setFav(null)});
 let myG=null;
 const has3=()=>window.F3&&F3.ok;
 function flowerView(el,f,stage,o={}){if(has3()){try{if(F3.mount(el,f,stage,o))return}catch(e){console.warn(e)}}el.innerHTML=plantSVG(f,stage,o)}
@@ -1372,7 +1413,7 @@ function gardenUI(){
   $('gday').textContent=dayTxt;$('gtitle').textContent=title;$('gtext').textContent=text;$('gbadge').innerHTML=badge;
   $('gdots').innerHTML=['種','芽','成長','成長','蕾','蕾','花'].map((t,i)=>`<div class="${c&&!dead&&i<c.day?'on':''}${c&&!dead&&i===c.day-1?' now':''}${dead&&c&&i<c.day?' dead':''}"><i></i>${t}</div>`).join('');
   $('gcount').textContent=`${new Set(myG.col.map(x=>x.f.id)).size}/${FL.length}`;
-  zukan();
+  zukan();favUI();
 }
 /* 図鑑 */
 let zf='ALL';
@@ -1389,12 +1430,13 @@ function showFlower(f,opt={}){
   if(known)flowerView($('fbig'),f,6,{interactive:1});else $('fbig').innerHTML=plantSVG(f,6,{cls:'sil'});
   $('fname').textContent=known?f.n:'？？？';$('frb').innerHTML=rb(f.r);
   $('ftext').textContent=known?f.x:'まだ見つけていない花。7日続けて起きると出会えるかも。';
-  $('fmeta').textContent=col.length?`${col.length}本 咲かせた・はじめて ${col[0].at.replace(/-/g,'.')}`:'';
+  $('fmeta').textContent=opt.owner?`${opt.owner}さんのお気に入りの花`:col.length?`${col.length}本 咲かせた・はじめて ${col[0].at.replace(/-/g,'.')}`:'';
+  $('ffw').innerHTML=!opt.owner&&col.length&&me?(me.fav===f.id?'<button class="ffav on" data-fav0="1">♥ お気に入り中</button>':`<button class="ffav" data-fav1="${f.id}">♡ お気に入りにする</button>`):'';
   $('fbox').className='fbox on r-'+f.r;
 }
 $('zgrid').addEventListener('click',e=>{const b=e.target.closest('[data-f]');if(b)showFlower(FL.find(f=>f.id===+b.dataset.f))});
 $('zseg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;zf=b.dataset.v;[...$('zseg').children].forEach(x=>x.classList.toggle('on',x===b));zukan()});
-$('fbox').addEventListener('click',e=>{if(e.target.id==='fbox'||e.target.closest('#fx'))$('fbox').className='fbox'});
+$('fbox').addEventListener('click',e=>{const fb=e.target.closest('[data-fav1]');if(fb){setFav(+fb.dataset.fav1);$('ffw').innerHTML='<button class="ffav on">♥ お気に入り中</button>';return}if(e.target.id==='fbox'||e.target.closest('#fx'))$('fbox').className='fbox'});
 $('gzukan').addEventListener('click',()=>$('zcard').scrollIntoView({behavior:'smooth',block:'start'}));
 /* 開花・登録の演出 */
 let revCb=null;
