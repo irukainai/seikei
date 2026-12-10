@@ -2882,7 +2882,9 @@ function subj(){try{return subOk(PF.sub)}catch(e){return 'seikei'}}
 const isCom=u=>(u>=23&&u<=25)||(u>=39&&u<=41),comN=s=>(s||subj())==='chiri'?'地理総合':isHis(s)?'歴史総合':'公共';
 const isHis=s=>['nihon','sekai','chiri'].includes(s||subj()),hisN=s=>(s||subj())==='chiri'?'地理':(s||subj())==='sekai'?'世界史':'日本史';
 const inSubU=(u,s)=>{s=s||subj();if(s==='nihon')return u>=39&&u<=51;if(s==='sekai')return (u>=39&&u<=41)||(u>=52&&u<=GEO0);if(s==='chiri')return u>GEO0&&u<=GEO0+10;return u<=38&&((u>=23&&u<=25)||(s==='rinri'?u>=26:u<=22))};
-const QS=s=>Q.filter(q=>inSubU(q.u,s));
+// 憲法の条文番号を問う問題は出題しない（政経・公共）
+Q.forEach(q=>{if(q.u>=3&&q.u<=7&&/憲法第何条か/.test(q.q))q.hide=1});
+const QS=s=>Q.filter(q=>inSubU(q.u,s)&&!q.hide);
 function subUnits(s){const a=[];for(let u=1;u<=UN.length;u++)if(inSubU(u,s))a.push(u);return a}
 
 
