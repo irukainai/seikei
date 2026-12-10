@@ -521,13 +521,11 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
     <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
   </div>
   <div class="card">
-    <h2>背景画像</h2>
-    <p class="sub">好きな画像を背景にできます。何も設定しないと、時間に合わせて色が変わる夜明けの空になります。</p>
-    <div class="bgprev" id="bgprev"><span id="bgnone">夜明けの空（標準）</span></div>
-    <label class="small" style="display:block;font-weight:700;margin-top:12px" for="bgpos">見せる位置（上〜下）</label>
-    <input type="range" id="bgpos" min="0" max="100" value="50" style="width:100%;accent-color:var(--pink)">
-    <div class="row" style="margin-top:10px"><button class="pb" id="bgpick">画像を選ぶ</button><button class="pb sub" id="bgclear">標準に戻す</button></div>
-    <p class="small" id="bgmsg" style="margin:8px 0 0">ログイン中はアカウントに保存され、別の端末でも同じ背景になります。背景はあなたの画面にだけ表示されます。</p>
+    <h2>目覚めの曲</h2>
+    <p class="sub">起きたあと、警告のカウントダウンが終わると開くページです。YouTube・Spotify・Apple Musicなどの曲のリンクを貼ってください。最初は何も登録されていません。</p>
+    <div class="acc"><input id="mus" type="url" inputmode="url" autocomplete="off" placeholder="https://" aria-label="曲のリンク"></div>
+    <div class="row" style="margin-top:10px"><button class="pb" id="mussave">保存</button><button class="pb sub" id="mustest">開いて確かめる</button><button class="pb sub" id="musclear">消す</button></div>
+    <p class="msg" id="musmsg"></p>
   </div>
   <div class="card">
     <h2>このアプリについて</h2>
@@ -559,8 +557,8 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   <div class="wtag">警告</div>
   <p class="wtx" id="wtx">今すぐ布団を畳んで電気をつけろ弱者男性。</p>
   <div class="ring"><svg viewBox="0 0 120 120"><circle class="bg" cx="60" cy="60" r="52"/><circle class="fg" id="wfg" cx="60" cy="60" r="52" stroke-dasharray="326.7" stroke-dashoffset="0"/></svg><b id="wn">10</b></div>
-  <p class="wsub" id="wsub">10秒後に音楽のページへ移動します</p>
-  <a class="wgo" id="wgo" href="https://m.youtube.com/watch?v=sstKlhr6Y-c&amp;list=RDsstKlhr6Y-c&amp;start_radio=1&amp;pp=ygUFcGhvbmugBwE%3D" rel="noopener">音楽を開く</a>
+  <p class="wsub" id="wsub"></p>
+  <a class="wgo" id="wgo" href="#" rel="noopener">目覚めの曲を開く</a>
 </div>
 <div class="toast" id="toast" role="status"></div>
 
@@ -658,10 +656,10 @@ function warn(){
   if(!prev&&!$('btn').dataset.s.startsWith('done'))return;
   $('wbox').classList.add('on');$('wgo').classList.remove('on');
   let n=10;const C=326.7;$('wn').textContent=n;$('wfg').style.transition='none';$('wfg').style.strokeDashoffset=0;
-  $('wsub').textContent='10秒後に音楽のページへ移動します';requestAnimationFrame(()=>{$('wfg').style.transition=''});
+  const mu=music();$('wgo').href=mu||'#';$('wsub').textContent=mu?'10秒後に目覚めの曲を開きます':'10秒後に閉じます（目覚めの曲は設定で登録できます）';requestAnimationFrame(()=>{$('wfg').style.transition=''});
   clearInterval(wt);
   wt=setInterval(()=>{n--;$('wn').textContent=Math.max(n,0);$('wfg').style.strokeDashoffset=C*(10-n)/10;
-    if(n<=0){clearInterval(wt);$('wsub').textContent='音楽のページを開いています。開かない場合は下のボタンを押してください';$('wgo').classList.add('on');$('wgo').click()}},1000);
+    if(n<=0){clearInterval(wt);if(!mu){$('wbox').classList.remove('on');return}$('wsub').textContent='目覚めの曲を開いています。開かない場合は下のボタンを押してください';$('wgo').classList.add('on');$('wgo').click()}},1000);
 }
 $('qclose').addEventListener('click',warn);
 $('qnext').addEventListener('click',()=>quote(1));
@@ -718,38 +716,23 @@ function setAv(){if(!me)return;[$('meav'),$('pav')].forEach(e=>{e.style.setPrope
 function view(){const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
 
 /* ---------- データ ---------- */
-/* ---------- 背景 ---------- */
-let BG=store.get('asa.bg',null); // {img,pos,at}
-function applyBg(){
-  const e=$('bgimg'),pv=$('bgprev'),has=!!(BG&&BG.img);
-  e.classList.toggle('has',has);pv.classList.toggle('has',has);
-  e.style.backgroundImage=pv.style.backgroundImage=has?`url("${BG.img}")`:'';
-  const pos=BG?BG.pos:50;e.style.backgroundPosition=pv.style.backgroundPosition=`center ${pos}%`;$('bgpos').value=pos;
-  $('scene').style.display=has?'none':'';
-}
-function saveBgLocal(){try{localStorage.setItem('asa.bg',JSON.stringify(BG))}catch(e){toast('この端末に保存できませんでした（画像が大きすぎます）')}}
-async function syncBg(remoteAt,remotePos){ // ログイン時：アカウントの背景が新しければ取得
-  if(!tok)return;if(!remoteAt){if(BG&&BG.img&&!syncBg.done){syncBg.done=1;pushBg(BG.img)}return}if(BG&&BG.at>=remoteAt)return;
-  try{const r=await rpc('asa_bg_get',{t:tok});BG={img:r.bg||null,pos:r.pos??50,at:r.at||Date.now()};saveBgLocal();applyBg()}catch(e){}
-}
-const bgIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',hidden:true});document.body.append(bgIn);
-function shrinkBg(file){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
-  let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>1100000&&q>.35){q-=.1;u=c.toDataURL('image/jpeg',q)}ok(u)};im.onerror=ng;im.src=URL.createObjectURL(file)})}
-async function pushBg(img){if(!tok)return;try{const ok=await rpc('asa_bg_set',{t:tok,im:img,pos:BG?BG.pos:50});if(!ok)toast('アカウントに保存できませんでした')}catch(e){toast('通信できませんでした。この端末には保存済みです')}}
-$('bgpick').addEventListener('click',()=>bgIn.click());
-bgIn.addEventListener('change',async()=>{const f=bgIn.files[0];bgIn.value='';if(!f)return;$('bgmsg').textContent='読み込み中…';
-  try{const u=await shrinkBg(f);BG={img:u,pos:BG?BG.pos:50,at:Date.now()};saveBgLocal();applyBg();await pushBg(u);toast('背景を変えました')}catch(e){toast('画像を読み込めませんでした')}
-  $('bgmsg').textContent='ログイン中はアカウントに保存され、別の端末でも同じ背景になります。背景はあなたの画面にだけ表示されます。'});
-$('bgclear').addEventListener('click',async()=>{BG={img:null,pos:50,at:Date.now()};saveBgLocal();applyBg();await pushBg('');toast('夜明けの空に戻しました')});
-let bpT;$('bgpos').addEventListener('input',e=>{BG=BG||{img:null,at:0};BG.pos=+e.target.value;BG.at=Date.now();applyBg();clearTimeout(bpT);bpT=setTimeout(()=>{saveBgLocal();pushBg('keep')},500)});
-applyBg();
+/* ---------- 目覚めの曲 ---------- */
+try{localStorage.removeItem('asa.bg')}catch(e){}
+const music=()=>store.get('asa.music','');
+const okUrl=u=>/^https?:\/\/[^\s]+\.[^\s]+/i.test(u);
+function musUI(m){$('mus').value=music();$('musmsg').className='msg';$('musmsg').textContent=m||(music()?'登録済み。この端末に保存されています。':'まだ登録されていません。')}
+$('mussave').addEventListener('click',()=>{const u=$('mus').value.trim();if(!u){store.del('asa.music');musUI('消しました');return}
+  if(!okUrl(u)){$('musmsg').className='msg err';$('musmsg').textContent='https:// から始まるリンクを貼ってください';return}store.set('asa.music',u);musUI('保存しました。この端末に保存されています。')});
+$('mustest').addEventListener('click',()=>{const u=$('mus').value.trim()||music();if(!okUrl(u)){$('musmsg').className='msg err';$('musmsg').textContent='先にリンクを貼ってください';return}window.open(u,'_blank','noopener')});
+$('musclear').addEventListener('click',()=>{store.del('asa.music');musUI('消しました')});
+musUI();
 
 async function load(){
   if(!tok){view();render();return}
   try{
     const [m,b]=await Promise.all([rpc('asa_me',{t:tok}),rpc('asa_board',{t:tok})]);
     if(m.err){logout();msg('もう一度ログインしてください',1);return}
-    me=m;B=b;B.skew=b.now-Date.now();syncBg(m.bgat,m.bgpos);
+    me=m;B=b;B.skew=b.now-Date.now();
   }catch(e){$('upd').textContent='通信エラー'}
   view();render();
 }
