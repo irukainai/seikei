@@ -452,6 +452,7 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
 .mem2 .wt b.no{color:var(--line)}
 .mem2 .wt span{font-size:11px;font-weight:900;color:var(--mute)}
 .mem2 .cheer{grid-column:3/-1}
+#t-all .av[data-u]{cursor:pointer}
 .favc{grid-column:3/-1;justify-self:start;display:inline-flex;align-items:center;gap:8px;margin-top:2px;padding:3px 12px 3px 3px;border:0;border-radius:999px;cursor:pointer;font:900 12.5px "Zen Maru Gothic",sans-serif;color:var(--ink);background:linear-gradient(90deg,color-mix(in srgb,var(--rc) 30%,var(--card)),var(--card));box-shadow:inset 0 0 0 1.5px color-mix(in srgb,var(--rc) 70%,transparent),0 4px 14px -6px var(--rc);max-width:100%}
 .favc .ft{width:30px;height:30px;flex:none}
 .favc .rb{font-size:9.5px;padding:1px 6px}
@@ -869,7 +870,7 @@ musUI();
 /* ---------- アイコン写真 ---------- */
 const AVC=store.get('asa.avc',{});
 const avImg=(id,at)=>{const c=AVC[id];return at&&c&&c[0]===at?c[1]:null};
-function av(u,cls=''){const img=avImg(u.id,u.avat);return`<div class="av${cls?' '+cls:''}${img?' pic':''}" style="--h:${u.hue}${img?`;background-image:url('${img}')`:''}">${esc([...u.name][0])}</div>`}
+function av(u,cls=''){const img=avImg(u.id,u.avat);return`<div class="av${cls?' '+cls:''}${img?' pic':''}" data-u="${u.id}" style="--h:${u.hue}${img?`;background-image:url('${img}')`:''}">${esc([...u.name][0])}</div>`}
 let avBusy=false;
 async function fetchAv(){if(!B||!tok||avBusy)return;const ids=new Set(B.users.map(u=>u.id));let ch=false;
   Object.keys(AVC).forEach(k=>{const u=B.users.find(x=>x.id===+k);if(!u||!u.avat){delete AVC[k];ch=true}});
@@ -982,6 +983,8 @@ function board(){
       ${r.t&&r.t.cm?`<div class="cmb">💬 ${esc(r.t.cm)}</div>`:''}<div class="cheer">${ch}</div></div>`}).join('');
   snapIn($('members'));
 }
+$('t-all').addEventListener('click',e=>{const a=e.target.closest('.av[data-u]');if(!a||!B)return;const u=B.users.find(x=>x.id===+a.dataset.u);if(!u)return;const fv=favOf(u,garden(u));
+  if(fv)showFlower(fv,{force:1,owner:u.name});else toast(`${u.name}さんはまだお気に入りの花を選んでいません`)});
 $('members').addEventListener('click',async e=>{const fc=e.target.closest('[data-fv]');if(fc){showFlower(FL.find(f=>f.id===+fc.dataset.fv),{force:1,owner:fc.dataset.who});return}const b=e.target.closest('button[data-e]');if(!b)return;b.style.transform='scale(1.25)';
   await rpc('asa_cheer_add',{t:tok,d:+b.dataset.u,e:b.dataset.e});await load()});
 
@@ -1373,7 +1376,9 @@ function garden(u){
   let cur=null;
   if(last){const live=last.e===tk||(last.e===yk&&min<dlOf(u)+1),day=((last.L-1)%7)+1,cyc=Math.floor((last.L-1)/7);
     cur={f:last.fl[cyc].f,mn:last.fl[cyc].mn,day,stage:day-1,live,dead:!live,today:last.e===tk,justReg:live&&day===1&&last.L>1,reg:col[col.length-1],key:last.s+'|'+cyc}}
-  return{col,cur};
+  const gifts=(u.gift||[]).map(([id,at])=>({f:FL.find(f=>f.id===id),at:key(new Date(at)),k:'g'+at,gift:1})).filter(x=>x.f);
+  if(gifts.length){col.push(...gifts);col.sort((a,b)=>a.at<b.at?-1:a.at>b.at?1:0)}
+  return{col,cur,gifts};
 }
 const rb=r=>`<span class="rb ${r}">${r}</span>`;
 /* お気に入りの花 */
@@ -1442,13 +1447,14 @@ $('gzukan').addEventListener('click',()=>$('zcard').scrollIntoView({behavior:'sm
 let revCb=null;
 function reveal(kind,f,cb){
   revCb=cb||null;const r=$('rbox');
-  $('rtag').textContent=kind==='reg'?'図鑑に登録':'開花';
+  $('rtag').textContent=kind==='reg'?'図鑑に登録':kind==='gift'?'授かりもの':'開花';
   flowerView($('rstage'),f,6,{interactive:1});$('rname').textContent=f.n;$('rrb').innerHTML=rb(f.r);
-  $('rtext').textContent=kind==='reg'?`花は枯れて「${nextSeed(f)}」を残しました。新しく蒔いて、次の7日間が始まります。`:f.x;
+  $('rtext').textContent=kind==='gift'?`特別に${f.n}が授けられました。図鑑に登録されています。${f.x}`:kind==='reg'?`花は枯れて「${nextSeed(f)}」を残しました。新しく蒔いて、次の7日間が始まります。`:f.x;
   r.className='rbox on r-'+f.r;$('rok').focus();
 }
 $('rok').addEventListener('click',()=>{$('rbox').className='rbox';const c=revCb;revCb=null;if(c)c()});
 function pendingReveal(){ // 今日の開花/登録を、まだ見ていなければ出す
+  const gs=store.get('asa.rev',[]),gf=myG&&myG.gifts&&myG.gifts.find(g=>!gs.includes(g.k));if(gf)return{kind:'gift',f:gf.f,id:gf.k};
   if(!myG||!myG.cur||!myG.cur.today||myG.cur.dead)return null;const c=myG.cur,seen=store.get('asa.rev',[]);
   if(c.day===7&&!seen.includes('b|'+c.key))return{kind:'bloom',f:c.f,id:'b|'+c.key};
   if(c.justReg&&c.reg&&!seen.includes('r|'+c.reg.k))return{kind:'reg',f:c.reg.f,id:'r|'+c.reg.k};
