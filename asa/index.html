@@ -20,7 +20,9 @@ h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 
 /* ---------- sky ---------- */
-.bgimg{position:fixed;inset:0;z-index:-1;background:#cfe3ef url(bg.jpg) center 18%/cover no-repeat}
+.scene{position:fixed;inset:0;z-index:-2;width:100%;height:100%;display:block}
+.bgimg{position:fixed;inset:0;z-index:-1;background:transparent center 50%/cover no-repeat;transition:opacity .5s}
+.bgimg:not(.has){background-image:none}
 .bgimg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(12,10,38,0) 40%,color-mix(in srgb,var(--bg) 55%,transparent) 75%,var(--bg))}
 .sky{position:relative;height:min(64vh,540px);min-height:400px;color:#fff;background:linear-gradient(180deg,rgba(12,10,38,.66),rgba(12,10,38,.3) 34%,rgba(12,10,38,0) 55%)}
 .over{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;text-align:center;padding:calc(52px + env(safe-area-inset-top)) 16px 16px;gap:4px;text-shadow:0 2px 18px rgba(10,6,40,.6)}
@@ -49,7 +51,7 @@ h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 .note{font-size:13px;color:var(--ink);background:color-mix(in srgb,var(--card) 84%,transparent);padding:8px 16px;border-radius:14px;text-align:center;max-width:32em;margin:0;backdrop-filter:blur(8px)}
 .pvb{min-height:40px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink);font:700 14px "Zen Maru Gothic",sans-serif;cursor:pointer}
 .pvb:focus-visible{outline:3px solid var(--pink);outline-offset:2px}
-.pvbar{position:fixed;top:calc(56px + env(safe-area-inset-top));left:50%;transform:translateX(-50%);z-index:15;display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(255,93,143,.4)}
+.pvbar{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:15;display:none;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:999px;background:var(--pink);color:#fff;font-weight:700;font-size:14px;white-space:nowrap;box-shadow:0 8px 24px rgba(255,93,143,.4)}
 .pvbar.on{display:flex}
 .pvbar button{min-height:32px;padding:0 12px;border-radius:999px;border:0;background:#fff;color:#c2185b;font:700 13px "Zen Maru Gothic",sans-serif;cursor:pointer}
 
@@ -125,7 +127,7 @@ h2{font:900 20px/1.25 "Zen Maru Gothic",sans-serif;margin:0 0 4px}
 .p-zz{background:var(--soft);color:var(--mute)}
 .p-fire{background:color-mix(in srgb,var(--pink) 18%,transparent);color:light-dark(#c2185b,#ff9ab8)}
 .p-ph{background:color-mix(in srgb,#4aa3ff 18%,transparent);color:light-dark(#1d5fae,#9bcbff)}
-.live{background:var(--red);color:#fff;animation:pulse 1.6s ease-in-out infinite}
+.using{background:var(--red);color:#fff;animation:pulse 1.6s ease-in-out infinite}
 @keyframes pulse{50%{box-shadow:0 0 0 6px color-mix(in srgb,var(--red) 0%,transparent)}0%{box-shadow:0 0 0 0 color-mix(in srgb,var(--red) 55%,transparent)}}
 .cheer{grid-column:2/-1;display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
 .cheer button{border:1.5px solid var(--line);background:var(--bg);border-radius:999px;min-height:34px;padding:0 10px;font-size:14px;cursor:pointer;display:inline-flex;gap:4px;align-items:center;transition:transform .15s}
@@ -247,12 +249,31 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
 .wsub{font-size:15px;color:#f3c9d0;margin:0;min-height:1.6em}
 .wgo{display:none;min-height:56px;align-items:center;padding:0 28px;border-radius:999px;background:#ff2d3d;color:#fff;font:20px "Dela Gothic One",sans-serif;text-decoration:none}
 .wgo.on{display:inline-flex}
+.bgprev{position:relative;height:150px;border-radius:18px;overflow:hidden;background:linear-gradient(180deg,#2b2a6e,#c4588f 60%,#ffb07a);background-size:cover;display:grid;place-items:center;box-shadow:inset 0 0 0 1px var(--line)}
+.bgprev span{font-weight:900;color:#fff;text-shadow:0 2px 8px rgba(0,0,0,.4);font-size:14px}
+.bgprev.has span{display:none}
 .toast{position:fixed;left:50%;bottom:calc(96px + env(safe-area-inset-bottom));transform:translate(-50%,20px);z-index:40;padding:10px 18px;border-radius:14px;background:#241a3d;color:#fff;font-weight:700;font-size:14px;opacity:0;transition:.25s;pointer-events:none;max-width:90vw;text-align:center}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 </style>
 </head>
 <body>
-<div class="bgimg" aria-hidden="true"></div>
+<svg class="scene" id="scene" viewBox="0 0 1200 900" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <linearGradient id="g" x1="0" y1="0" x2="0" y2="1"><stop id="s0" offset="0" stop-color="#0c0a26"/><stop id="s1" offset=".55" stop-color="#1d1850"/><stop id="s2" offset="1" stop-color="#2c2366"/></linearGradient>
+    <radialGradient id="sunG"><stop offset="0" stop-color="#fff6d8"/><stop offset=".45" stop-color="#ffc94d"/><stop offset="1" stop-color="#ff8a3d"/></radialGradient>
+    <radialGradient id="glow"><stop offset="0" stop-color="#ffb84d" stop-opacity=".75"/><stop offset="1" stop-color="#ff5d8f" stop-opacity="0"/></radialGradient>
+    <linearGradient id="m1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a2d6e"/><stop offset="1" stop-color="#1a1440"/></linearGradient>
+    <linearGradient id="m2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#241c52"/><stop offset="1" stop-color="#0e0a28"/></linearGradient>
+  </defs>
+  <rect width="1200" height="900" fill="url(#g)"/>
+  <g id="stars"></g>
+  <circle id="glowC" cx="600" cy="560" r="460" fill="url(#glow)"/>
+  <g id="sun"><circle cx="600" cy="0" r="74" fill="url(#sunG)"/><circle cx="574" cy="-22" r="22" fill="#fff" opacity=".35"/></g>
+  <path d="M0 560 L120 490 L230 530 L360 440 L470 510 L560 470 L680 535 L800 450 L930 510 L1060 460 L1200 520 L1200 900 L0 900Z" fill="url(#m1)"/>
+  <path d="M0 560 L120 490 L230 530 L360 440 L470 510" fill="none" stroke="#ffd2e0" stroke-opacity=".25" stroke-width="3"/>
+  <path d="M0 640 L150 580 L300 620 L450 570 L620 630 L780 575 L950 620 L1100 580 L1200 605 L1200 900 L0 900Z" fill="url(#m2)"/>
+</svg>
+<div class="bgimg" id="bgimg" aria-hidden="true"></div>
 <div class="pvbar" id="pvbar">プレビュー中・記録されません <button id="pvx">終了</button></div>
 
 <section class="sky" aria-label="時計">
@@ -367,6 +388,15 @@ svg.chart{width:100%;height:auto;display:block;overflow:visible}
     <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
   </div>
   <div class="card">
+    <h2>背景画像</h2>
+    <p class="sub">好きな画像を背景にできます。何も設定しないと、時間に合わせて色が変わる夜明けの空になります。</p>
+    <div class="bgprev" id="bgprev"><span id="bgnone">夜明けの空（標準）</span></div>
+    <label class="small" style="display:block;font-weight:700;margin-top:12px" for="bgpos">見せる位置（上〜下）</label>
+    <input type="range" id="bgpos" min="0" max="100" value="50" style="width:100%;accent-color:var(--pink)">
+    <div class="row" style="margin-top:10px"><button class="pb" id="bgpick">画像を選ぶ</button><button class="pb sub" id="bgclear">標準に戻す</button></div>
+    <p class="small" id="bgmsg" style="margin:8px 0 0">ログイン中はアカウントに保存され、別の端末でも同じ背景になります。背景はあなたの画面にだけ表示されます。</p>
+  </div>
+  <div class="card">
     <h2>このアプリについて</h2>
     <p class="small" style="margin:0">起床ボタンは端末の時計ではなくサーバーの時刻で判定します。スマホ時間は、設定したアプリを開いてから閉じるまでの時間です（6時間を超える記録は無視します）。データは同じアプリを使う全員に表示されます。</p>
   </div>
@@ -432,9 +462,24 @@ const ICO={lock:'<rect x="5" y="10" width="14" height="11" rx="2"/><path d="M8 1
 const fmt=r=>`${Math.floor(r/3600)}時間${String(Math.floor(r%3600/60)).padStart(2,'0')}分${String(r%60).padStart(2,'0')}秒`;
 const myWake=()=>{if(!B||!me)return{};const u=B.users.find(x=>x.id===me.id);const o={};(u?u.wake:[]).forEach(w=>o[w[0]]={at:w[1],ok:w[2]});return o};
 
+{const st=[];for(let i=0;i<90;i++){const x=(i*157)%1200,y=(i*89)%470,r=(i%5?1:2)+((i*7)%3)/3;st.push(`<circle cx="${x}" cy="${y}" r="${r}" fill="#fff" opacity="${.35+(i%4)/6}"/>`)}$('stars').innerHTML=st.join('')}
+const mix=(a,b,t)=>'#'+[0,2,4].map(i=>Math.round(parseInt(a.substr(i+1,2),16)*(1-t)+parseInt(b.substr(i+1,2),16)*t).toString(16).padStart(2,'0')).join('');
+const SKY={night:["#0c0a26","#1d1850","#2c2366"],dawn:["#2b2a6e","#c4588f","#ffb07a"],day:["#6fb7f0","#ffc6d6","#ffe2b8"]};
+let lastPaint=-1;
+function paint(min){
+  if(Math.abs(min-lastPaint)<.2)return;lastPaint=min;
+  let p=Math.max(0,Math.min(1.6,(min-300)/60));
+  if(min>=396&&min<1080)p=1.6;else if(min>=1080)p=Math.max(0,1.6-(min-1080)/60*1.6);
+  const t1=Math.min(1,p),t2=Math.max(0,(p-1)/.6);
+  ['s0','s1','s2'].forEach((s,i)=>$(s).setAttribute('stop-color',t2>0?mix(SKY.dawn[i],SKY.day[i],t2):mix(SKY.night[i],SKY.dawn[i],t1)));
+  $('sun').setAttribute('transform',`translate(0 ${650-p*240})`);
+  $('glowC').setAttribute('opacity',Math.min(1,p*1.2));
+  $('stars').setAttribute('opacity',Math.max(0,1-p*1.3));
+}
 function tick(){
   const n=now(),h=n.getHours(),m=n.getMinutes(),s=n.getSeconds(),min=h*60+m;
   $('clock').innerHTML=`${h}:${String(m).padStart(2,'0')}<small>:${String(s).padStart(2,'0')}</small>`;
+  paint(min+s/60);
   $('date').textContent=n.toLocaleDateString('ja-JP',{month:'long',day:'numeric',weekday:'long'});
   {const r=new Date(2027,0,16)-new Date(),hh=Math.max(0,Math.ceil(r/36e5));$('kth').textContent=hh.toLocaleString('ja-JP');$('ktd').textContent=r>0?`（${Math.floor(hh/24)}日と${hh%24}時間）・1月16日 0時までで計算`:'本番です。がんばれ'}
   const rec=prev?null:myWake()[key(n)];
@@ -535,12 +580,38 @@ function setAv(){if(!me)return;[$('meav'),$('pav')].forEach(e=>{e.style.setPrope
 function view(){const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
 
 /* ---------- データ ---------- */
+/* ---------- 背景 ---------- */
+let BG=store.get('asa.bg',null); // {img,pos,at}
+function applyBg(){
+  const e=$('bgimg'),pv=$('bgprev'),has=!!(BG&&BG.img);
+  e.classList.toggle('has',has);pv.classList.toggle('has',has);
+  e.style.backgroundImage=pv.style.backgroundImage=has?`url("${BG.img}")`:'';
+  const pos=BG?BG.pos:50;e.style.backgroundPosition=pv.style.backgroundPosition=`center ${pos}%`;$('bgpos').value=pos;
+  $('scene').style.display=has?'none':'';
+}
+function saveBgLocal(){try{localStorage.setItem('asa.bg',JSON.stringify(BG))}catch(e){toast('この端末に保存できませんでした（画像が大きすぎます）')}}
+async function syncBg(remoteAt,remotePos){ // ログイン時：アカウントの背景が新しければ取得
+  if(!tok)return;if(!remoteAt){if(BG&&BG.img&&!syncBg.done){syncBg.done=1;pushBg(BG.img)}return}if(BG&&BG.at>=remoteAt)return;
+  try{const r=await rpc('asa_bg_get',{t:tok});BG={img:r.bg||null,pos:r.pos??50,at:r.at||Date.now()};saveBgLocal();applyBg()}catch(e){}
+}
+const bgIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',hidden:true});document.body.append(bgIn);
+function shrinkBg(file){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const sc=Math.min(1,1600/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*sc);c.height=Math.round(im.height*sc);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(im.src);
+  let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>1100000&&q>.35){q-=.1;u=c.toDataURL('image/jpeg',q)}ok(u)};im.onerror=ng;im.src=URL.createObjectURL(file)})}
+async function pushBg(img){if(!tok)return;try{const ok=await rpc('asa_bg_set',{t:tok,im:img,pos:BG?BG.pos:50});if(!ok)toast('アカウントに保存できませんでした')}catch(e){toast('通信できませんでした。この端末には保存済みです')}}
+$('bgpick').addEventListener('click',()=>bgIn.click());
+bgIn.addEventListener('change',async()=>{const f=bgIn.files[0];bgIn.value='';if(!f)return;$('bgmsg').textContent='読み込み中…';
+  try{const u=await shrinkBg(f);BG={img:u,pos:BG?BG.pos:50,at:Date.now()};saveBgLocal();applyBg();await pushBg(u);toast('背景を変えました')}catch(e){toast('画像を読み込めませんでした')}
+  $('bgmsg').textContent='ログイン中はアカウントに保存され、別の端末でも同じ背景になります。背景はあなたの画面にだけ表示されます。'});
+$('bgclear').addEventListener('click',async()=>{BG={img:null,pos:50,at:Date.now()};saveBgLocal();applyBg();await pushBg('');toast('夜明けの空に戻しました')});
+let bpT;$('bgpos').addEventListener('input',e=>{BG=BG||{img:null,at:0};BG.pos=+e.target.value;BG.at=Date.now();applyBg();clearTimeout(bpT);bpT=setTimeout(()=>{saveBgLocal();pushBg('keep')},500)});
+applyBg();
+
 async function load(){
   if(!tok){view();render();return}
   try{
     const [m,b]=await Promise.all([rpc('asa_me',{t:tok}),rpc('asa_board',{t:tok})]);
     if(m.err){logout();msg('もう一度ログインしてください',1);return}
-    me=m;B=b;B.skew=b.now-Date.now();
+    me=m;B=b;B.skew=b.now-Date.now();syncBg(m.bgat,m.bgpos);
   }catch(e){$('upd').textContent='通信エラー'}
   view();render();
 }
@@ -575,7 +646,7 @@ function board(){
   $('members').innerHTML=rows.map(r=>{
     const u=r.u,isMe=u.id===me.id,cs={};u.cheer.forEach(([e,s])=>{(cs[e]=cs[e]||[]).push(s)});
     const st=r.t?(r.t.ok?`<span class="pill p-ok">達成</span>`:`<span class="pill p-late">遅刻</span>`):nowMin<720?`<span class="pill p-zz">まだ寝てる？</span>`:`<span class="pill p-zz">記録なし</span>`;
-    const live=u.open.filter(o=>o[0]!=='テスト').map(o=>`<span class="pill live">● ${esc(o[0])} 使用中 ${durS(Date.now()-o[1])}</span>`).join('');
+    const live=u.open.filter(o=>o[0]!=='テスト').map(o=>`<span class="pill using">● ${esc(o[0])} 使用中 ${durS(Date.now()-o[1])}</span>`).join('');
     const emos=['👏','🔥','☀️','📵'];
     const ch=isMe?(Object.keys(cs).length?`<span class="got">もらった応援 ${Object.entries(cs).map(([e,a])=>e+a.length).join(' ')}</span>`:''):
       emos.map(e=>`<button data-u="${u.id}" data-e="${e}" class="${(cs[e]||[]).includes(me.id)?'mine':''}" aria-label="${esc(u.name)}に${e}">${e}${cs[e]?`<b>${cs[e].length}</b>`:''}</button>`).join('');
@@ -624,7 +695,7 @@ function phone(){
   if(t.tot>goal*6e4)arcs+=`<circle cx="60" cy="60" r="50" fill="none" stroke="var(--red)" stroke-width="3" stroke-dasharray="${C}" opacity=".9"/>`;
   $('ringsvg').innerHTML=arcs;
   $('phtot').textContent=durS(t.tot);$('phtot').style.color=t.tot>goal*6e4?'var(--red)':'';
-  $('phapps').innerHTML=ents.length?ents.map(([a,v])=>`<div class="approw"><i style="background:${appColor(a)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a)}${u.open.some(o=>o[0]===a)?' <span class="pill live" style="font-size:10px;padding:1px 6px">使用中</span>':''}</span><b class="num" style="font-size:13px">${durS(v)}</b></div>`).join(''):'<div class="empty">今日の記録はまだありません。下の「スマホと連携する」から設定してください</div>';
+  $('phapps').innerHTML=ents.length?ents.map(([a,v])=>`<div class="approw"><i style="background:${appColor(a)}"></i><span style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(a)}${u.open.some(o=>o[0]===a)?' <span class="pill using" style="font-size:10px;padding:1px 6px">使用中</span>':''}</span><b class="num" style="font-size:13px">${durS(v)}</b></div>`).join(''):'<div class="empty">今日の記録はまだありません。下の「スマホと連携する」から設定してください</div>';
   const d0=dayStart(),D=864e5;
   $('tl').innerHTML=[...u.use,...u.open.map(o=>[o[0],o[1],Date.now()])].filter(x=>x[0]!=='テスト'&&x[2]>d0).map(([a,s,e])=>{const l=Math.max(0,(s-d0)/D*100),r=Math.min(100,(e-d0)/D*100);return`<i style="left:${l}%;width:${Math.max(.4,r-l)}%;background:${appColor(a)}" title="${esc(a)} ${hm(s)}〜${hm(e)}"></i>`}).join('')+`<i style="left:${(Date.now()-d0)/D*100}%;width:2px;background:var(--ink);top:0;bottom:0"></i>`;
   // 7日
