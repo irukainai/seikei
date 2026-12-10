@@ -52,6 +52,10 @@ button,select,input,textarea{font:inherit;color:var(--ink)}
 /* 調整パネル */
 .panel{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px);display:none}
 .panel.open{display:block}
+.msens{display:flex;align-items:center;gap:8px}.msens input{flex:1}
+.msens button{flex:none;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid #ffffff30;background:#ffffff12;color:var(--ink);font:inherit;font-size:18px;line-height:1;cursor:pointer;touch-action:manipulation}
+.msens button:active{background:#ffffff30}
+.mhint{font-size:11px;color:var(--dim)}
 .panel .in{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px 26px;padding:18px 22px;margin-bottom:14px;border:1px solid var(--line);border-radius:18px;background:#ffffff08;backdrop-filter:blur(10px)}
 .ctl{display:grid;gap:6px;font-size:13px;color:var(--dim)}
 .ctl b{font-weight:500;color:var(--ink);display:flex;justify-content:space-between;gap:8px}
@@ -814,6 +818,7 @@ body.reduce .sh-art img{animation:none}
 </header>
 
 <div class="panel" id="panel"><div class="in">
+  <div class="ctl"><b>マイク感度 <span id="micv" class="num">×1.0</span></b><div class="msens"><button type="button" id="micDn" aria-label="マイク感度を下げる">−</button><input id="mic" type="range" min="0" max="100" value="50" aria-label="マイク感度"><button type="button" id="micUp" aria-label="マイク感度を上げる">＋</button></div><div class="bar"><i id="lv2"></i></div><small class="mhint">声を出したときにバーが半分ほど動くくらいが目安です</small></div>
   <label class="ctl" id="volw"><b>ガイドメロディ</b><input id="vol" type="range" min="0" max="100" value="50"></label>
   <label class="ctl" id="vvolw"><b>ガイドボーカル</b><input id="vvol" type="range" min="0" max="100" value="0"></label>
   <label class="ctl" id="fvolw" hidden><b>友達の声</b><input id="fvol" type="range" min="0" max="100" value="80"></label>
@@ -1632,6 +1637,11 @@ function feedGuide(){
 /* いま耳に届いている音の時刻(出力遅延込み) */
 let ofs=0;try{ofs=+(localStorage.getItem("karaoke-ofs")||0)||0}catch(e){}
 $("ofs").value=ofs;$("ofsv").textContent=ofs+"ms";
+let micSens=1;
+function setMic(v){v=Math.max(0,Math.min(100,Math.round(+v)));if(isNaN(v))v=50;$("mic").value=v;micSens=2**((v-50)/25);$("micv").textContent="×"+(micSens<1?micSens.toFixed(2):micSens.toFixed(1));try{localStorage.setItem("karaoke-mic",v)}catch(e){}}
+try{setMic(localStorage.getItem("karaoke-mic")??50)}catch(e){setMic(50)}
+$("mic").oninput=()=>setMic($("mic").value);
+$("micDn").onclick=()=>setMic(+$("mic").value-5);$("micUp").onclick=()=>setMic(+$("mic").value+5);
 $("ofs").oninput=()=>{ofs=+$("ofs").value;$("ofsv").textContent=ofs+"ms";try{localStorage.setItem("karaoke-ofs",ofs)}catch(e){}};
 function heard(){
   const ts=ac.getOutputTimestamp?ac.getOutputTimestamp():null;
@@ -1755,9 +1765,9 @@ function cents(user,target){let e=(user-target)*100;if($("fold").checked)e=((e%1
 function frame(){
   requestAnimationFrame(frame);
   let user=null,rms=0;
-  if(an){an.getFloatTimeDomainData(micBuf);const r=detect(micBuf,ac.sampleRate);rms=r.rms;
+  if(an){an.getFloatTimeDomainData(micBuf);if(micSens!==1)for(let i=0;i<micBuf.length;i++)micBuf[i]*=micSens;const r=detect(micBuf,ac.sampleRate);rms=r.rms;
     if(r.f){hist.push(69+12*Math.log2(r.f/440));if(hist.length>3)hist.shift();user=med(hist)}else hist=[]}
-  $("lv").style.width=Math.min(100,rms*600)+"%";if(an)$("lvtxt").textContent=user!=null?"声を検出中":rms>0.012?"音あり":"静か";
+  $("lv").style.width=$("lv2").style.width=Math.min(100,rms*600)+"%";if(an)$("lvtxt").textContent=user!=null?"声を検出中":rms>0.012?"音あり":"静か";
   if(mode==="idle"||!song){draw(null,null);return}
   const t=clock(),dt=Math.min(0.1,Math.max(0,t-lastT));lastT=t;
   if(mode==="rec"){
