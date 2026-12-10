@@ -372,6 +372,70 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
 .ripple{animation:fripple 4.8s ease-out infinite;transform-box:fill-box;transform-origin:center;opacity:0}
 @keyframes fripple{0%{transform:scale(.5);opacity:.8}100%{transform:scale(2);opacity:0}}
 @media (max-width:400px){.gwrap{grid-template-columns:minmax(0,140px) minmax(0,1fr);gap:12px}}
+/* ---------- みんな（新） ---------- */
+.av.pic{background-size:cover;background-position:center;color:transparent;text-shadow:none}
+.hero{position:relative;overflow:hidden;border-radius:28px;padding:22px 18px 18px;color:#fff;background:radial-gradient(130% 75% at 50% 112%,#ffb238 0%,#ff6a8a 26%,#5b3aa0 55%,#231a5c 78%,#140f3a 100%);box-shadow:0 20px 50px -20px rgba(40,20,110,.75),inset 0 0 0 1px rgba(255,255,255,.08)}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(1.4px 1.4px at 12% 18%,#fff,transparent),radial-gradient(1px 1px at 32% 8%,#fff,transparent),radial-gradient(1.2px 1.2px at 58% 22%,#fff,transparent),radial-gradient(1px 1px at 78% 12%,#fff,transparent),radial-gradient(1.6px 1.6px at 90% 30%,#fff,transparent),radial-gradient(1px 1px at 44% 34%,#fff,transparent),radial-gradient(1px 1px at 6% 40%,#fff,transparent);opacity:.75;pointer-events:none}
+.hero>*{position:relative}
+.hhead{display:flex;align-items:flex-start;gap:10px}
+.hk{font:11px "Dela Gothic One";letter-spacing:.22em;color:#ffd36a}
+.hero h2{color:#fff;font-size:22px;margin:2px 0 0}
+.hupd{margin-left:auto;font-size:11.5px;font-weight:700;color:rgba(255,255,255,.7);background:rgba(255,255,255,.1);padding:4px 10px;border-radius:999px;white-space:nowrap}
+.hstat{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:12px;align-items:center;margin-top:14px}
+.hbig{display:flex;align-items:baseline;gap:6px}
+.hbig b{font:58px/1 "Dela Gothic One";background:linear-gradient(180deg,#fff6d0,#ffc94d);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 4px 18px rgba(255,180,60,.45))}
+.hbig span{font-weight:900;font-size:15px;color:rgba(255,255,255,.88)}
+.hfirst{display:inline-flex;align-items:center;gap:8px;margin-top:8px;padding:5px 12px 5px 5px;border-radius:999px;background:rgba(255,255,255,.12);font-size:13px;font-weight:700;backdrop-filter:blur(6px)}
+.hfirst .av{width:26px;height:26px;font-size:12px}
+.hfirst b{font-family:"Dela Gothic One";font-weight:400;color:#ffd36a}
+.hring{width:84px;height:84px;position:relative}
+.hring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.hring span{position:absolute;inset:0;display:grid;place-items:center;font:18px "Dela Gothic One";color:#fff}
+.hero .podium{margin:20px 0 0;gap:10px}
+.hero .pod{gap:5px;position:relative}
+.hero .pod .av{width:54px;height:54px;font-size:23px;box-shadow:0 0 0 3px rgba(255,255,255,.9),0 6px 18px rgba(0,0,0,.35)}
+.hero .pod.p1 .av{width:70px;height:70px;font-size:30px;box-shadow:0 0 0 3px #ffd36a,0 0 0 7px rgba(255,211,106,.25),0 0 34px #ffb238}
+.hero .pod .crown{width:30px;height:22px;margin-bottom:-6px;filter:drop-shadow(0 2px 6px rgba(255,180,40,.7));animation:crown 2.6s ease-in-out infinite}
+@keyframes crown{50%{transform:translateY(-3px) rotate(-4deg)}}
+.hero .pod .nm{color:#fff}
+.hero .pod .tm{color:#fff;font-size:19px}
+.hero .pod .bar{position:relative;color:#fff;font-size:26px;border-radius:18px 18px 8px 8px;background:linear-gradient(180deg,rgba(255,255,255,.32),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.55),inset 0 0 0 1px rgba(255,255,255,.2);backdrop-filter:blur(8px)}
+.hero .pod.p1 .bar{height:104px;color:#3a1500;background:linear-gradient(180deg,#fff0b0,#ffc94d 45%,#ff9a3c);box-shadow:inset 0 1px 0 #fff,0 10px 30px -6px rgba(255,170,60,.8)}
+.hero .pod.p2 .bar{height:76px;background:linear-gradient(180deg,rgba(235,240,255,.55),rgba(190,200,235,.18))}
+.hero .pod.p3 .bar{height:58px;background:linear-gradient(180deg,rgba(255,200,170,.5),rgba(230,150,120,.15))}
+.hero .pod.empty{opacity:.4}
+.tl2{position:relative;margin:22px 2px 0;height:118px}
+.tl2 .ax{position:absolute;left:0;right:0;bottom:24px;height:6px;border-radius:6px;background:rgba(255,255,255,.18)}
+.tl2 .zn{position:absolute;bottom:24px;height:6px;border-radius:6px;background:linear-gradient(90deg,#ffe07a,#ffab2e);box-shadow:0 0 14px rgba(255,190,70,.8)}
+.tl2 .tk{position:absolute;bottom:0;transform:translateX(-50%);font:11px "Dela Gothic One";color:rgba(255,255,255,.75)}
+.tl2 .tk::before{content:"";position:absolute;left:50%;bottom:20px;width:1px;height:14px;background:rgba(255,255,255,.35)}
+.tl2 .nw{position:absolute;bottom:18px;width:2px;height:18px;margin-left:-1px;background:#fff;border-radius:2px;box-shadow:0 0 10px #fff}
+.tl2 .nw::after{content:"いま";position:absolute;bottom:20px;left:50%;transform:translateX(-50%);font-size:10px;font-weight:900;white-space:nowrap}
+.tl2 .pin{position:absolute;bottom:34px;transform:translateX(-50%);display:flex;flex-direction:column;align-items:center;margin-bottom:calc(var(--l)*30px)}
+.tl2 .pin .av{width:30px;height:30px;font-size:13px;box-shadow:0 0 0 2px #ffd36a,0 4px 12px rgba(0,0,0,.4)}
+.tl2 .pin.late .av{box-shadow:0 0 0 2px #c9bdf5,0 4px 12px rgba(0,0,0,.4)}
+.tl2 .pin::after{content:"";width:2px;height:calc(6px + var(--l)*30px);background:linear-gradient(#ffd36a,rgba(255,211,106,0));margin-bottom:calc(var(--l)*-30px)}
+.tl2 .pin.late::after{background:linear-gradient(#c9bdf5,rgba(201,189,245,0))}
+.tl2 .pin i{position:absolute;top:-17px;font:10px "Dela Gothic One";font-style:normal;background:rgba(20,15,58,.7);padding:1px 5px;border-radius:6px;white-space:nowrap}
+.zzz{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:14px;padding:8px 12px;border-radius:16px;background:rgba(10,8,40,.35);font-size:12.5px;font-weight:700;color:rgba(255,255,255,.8)}
+.zzz .av{width:26px;height:26px;font-size:12px;filter:grayscale(.7) brightness(.8)}
+.mem2{display:grid;grid-template-columns:auto auto minmax(0,1fr) auto;gap:6px 12px;align-items:center;padding:12px 14px 12px 10px;border-radius:22px;background:var(--soft);margin-top:10px;position:relative;overflow:hidden}
+.mem2.me{box-shadow:inset 0 0 0 2px color-mix(in srgb,var(--pink) 55%,transparent)}
+.mem2 .rk{width:24px;text-align:center;font:17px "Dela Gothic One";color:var(--mute)}
+.mem2 .rk.r1{color:#e8a10f}.mem2 .rk.r2{color:#8c93b5}.mem2 .rk.r3{color:#d0805a}
+.r7{width:54px;height:54px;border-radius:50%;padding:3px;display:grid;place-items:center}
+.r7 .av{width:100%;height:100%;font-size:21px;box-shadow:0 0 0 2.5px var(--soft)}
+.mem2 .nm{font-weight:900;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mem2 .meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.mem2 .wt{text-align:right}
+.mem2 .wt b{display:block;font:26px/1 "Dela Gothic One";font-variant-numeric:tabular-nums}
+.mem2 .wt b.ok{background:linear-gradient(180deg,#ffb238,#ff5d8f);-webkit-background-clip:text;background-clip:text;color:transparent}
+.mem2 .wt b.no{color:var(--line)}
+.mem2 .wt span{font-size:11px;font-weight:900;color:var(--mute)}
+.mem2 .cheer{grid-column:3/-1}
+.mem2::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:var(--bar,transparent)}
+.r7leg{display:flex;gap:12px;font-size:12px;color:var(--mute);font-weight:700;margin:-6px 0 4px}
+.r7leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:4px;vertical-align:-1px}
 </style>
 </head>
 <body>
@@ -441,10 +505,17 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
 
 <!-- ======== みんな ======== -->
 <section class="tab" id="t-all">
-  <div class="card">
-    <div class="row"><h2>今朝のおはよう</h2><span class="sp"></span><span class="small" id="upd"></span></div>
-    <p class="sub" id="allsub">起きた順に並びます</p>
+  <div class="hero" id="hero">
+    <div class="hhead"><div><div class="hk">SUNRISE BOARD</div><h2>今朝のおはよう</h2></div><span class="hupd" id="upd"></span></div>
+    <div class="hstat" id="hstat"></div>
     <div class="podium" id="podium"></div>
+    <div class="tl2" id="tl2"></div>
+    <div id="zzz"></div>
+  </div>
+  <div class="card">
+    <h2>メンバー</h2>
+    <p class="sub" id="allsub">起きた順に並びます</p>
+    <div class="r7leg"><span><i style="background:#ffb238"></i>達成</span><span><i style="background:#9d8fe0"></i>遅刻</span><span>アイコンの輪＝7日間</span></div>
     <div id="members"></div>
   </div>
   <div class="card">
@@ -528,7 +599,8 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
   <div class="card">
     <h2>プロフィール</h2>
     <div class="row" style="margin:12px 0"><div class="av" id="pav" style="width:64px;height:64px;font-size:28px">?</div><div><div style="font-weight:900;font-size:20px" id="pname"></div><div class="small">ログイン中</div></div></div>
-    <label class="small" style="display:block;font-weight:700">アイコンの色</label>
+    <div class="row" style="margin:0 0 14px"><button class="pb" id="avpick">写真を選ぶ</button><button class="pb sub" id="avclear">写真を外す</button></div>
+    <label class="small" style="display:block;font-weight:700">アイコンの色（写真がないとき）</label>
     <input type="range" id="hue" min="0" max="359" style="width:100%;accent-color:var(--pink)">
     <div class="row" style="margin-top:14px"><button class="pb sub" id="logout">ログアウト</button><button class="pb sub" id="wipe">スマホ記録を全部消す</button></div>
   </div>
@@ -724,7 +796,7 @@ $('mechip').addEventListener('click',()=>go('me'));
 let hueT;$('hue').addEventListener('input',e=>{const h=+e.target.value;me.hue=h;setAv();clearTimeout(hueT);hueT=setTimeout(()=>rpc('asa_hue',{t:tok,h}).then(load),400)});
 $('wipe').addEventListener('click',async()=>{if(!confirm('スマホ時間の記録をすべて消します。よろしいですか？'))return;await rpc('asa_delete_use',{t:tok});await load();toast('消しました')});
 $('rekey').addEventListener('click',async()=>{if(!confirm('連携コードを作り直すと、今のショートカット/マクロのURLは使えなくなります。作り直しますか？'))return;const k=await rpc('asa_rekey',{t:tok});if(k){me.k=k;urls();toast('新しい連携コードにしました。URLを貼り直してください')}});
-function setAv(){if(!me)return;[$('meav'),$('pav')].forEach(e=>{e.style.setProperty('--h',me.hue);e.textContent=[...me.name][0]});$('mename').textContent=me.name;$('pname').textContent=me.name;$('hue').value=me.hue}
+function setAv(){if(!me)return;const img=avImg(me.id,me.avat);[$('meav'),$('pav')].forEach(e=>{e.style.setProperty('--h',me.hue);e.classList.toggle('pic',!!img);e.style.backgroundImage=img?`url('${img}')`:'';e.textContent=[...me.name][0]});$('mename').textContent=me.name;$('pname').textContent=me.name;$('hue').value=me.hue}
 function view(){const on=!!me;if(on)ungate();$('acccard').hidden=on;$('mechip').hidden=!on;if(on){setAv();$('kcode').textContent=me.k;urls()}}
 
 /* ---------- データ ---------- */
@@ -739,6 +811,24 @@ $('mustest').addEventListener('click',()=>{const u=$('mus').value.trim()||music(
 $('musclear').addEventListener('click',()=>{store.del('asa.music');musUI('消しました')});
 musUI();
 
+/* ---------- アイコン写真 ---------- */
+const AVC=store.get('asa.avc',{});
+const avImg=(id,at)=>{const c=AVC[id];return at&&c&&c[0]===at?c[1]:null};
+function av(u,cls=''){const img=avImg(u.id,u.avat);return`<div class="av${cls?' '+cls:''}${img?' pic':''}" style="--h:${u.hue}${img?`;background-image:url('${img}')`:''}">${esc([...u.name][0])}</div>`}
+let avBusy=false;
+async function fetchAv(){if(!B||!tok||avBusy)return;const ids=new Set(B.users.map(u=>u.id));let ch=false;
+  Object.keys(AVC).forEach(k=>{const u=B.users.find(x=>x.id===+k);if(!u||!u.avat){delete AVC[k];ch=true}});
+  const need=B.users.filter(u=>u.avat&&!avImg(u.id,u.avat)).map(u=>u.id);
+  if(need.length){avBusy=true;try{const r=await rpc('asa_av_get',{t:tok,ids:need});r.forEach(([id,img,at])=>{AVC[id]=[at,img]});ch=true}catch(e){}avBusy=false}
+  if(ch){try{localStorage.setItem('asa.avc',JSON.stringify(AVC))}catch(e){}if(need.length){setAv();render()}}}
+const avIn=Object.assign(document.createElement('input'),{type:'file',accept:'image/*',hidden:true});document.body.append(avIn);
+function squareJpg(file,size=192){return new Promise((ok,ng)=>{const im=new Image();im.onload=()=>{const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=size;
+  c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,size,size);URL.revokeObjectURL(im.src);let q=.85,u=c.toDataURL('image/jpeg',q);while(u.length>85000&&q>.3){q-=.1;u=c.toDataURL('image/jpeg',q)}ok(u)};im.onerror=ng;im.src=URL.createObjectURL(file)})}
+$('avpick').addEventListener('click',()=>avIn.click());
+avIn.addEventListener('change',async()=>{const f=avIn.files[0];avIn.value='';if(!f||!tok)return;
+  try{const u=await squareJpg(f);const ok=await rpc('asa_av_set',{t:tok,im:u});if(!ok){toast('写真を保存できませんでした');return}await load();toast('アイコンを変えました')}catch(e){toast('写真を読み込めませんでした')}});
+$('avclear').addEventListener('click',async()=>{if(!tok)return;try{await rpc('asa_av_set',{t:tok,im:''});await load();toast('写真を外しました')}catch(e){toast('通信できませんでした')}});
+
 async function load(){
   if(!tok){view();render();return}
   try{
@@ -746,7 +836,7 @@ async function load(){
     if(m.err){logout();msg('もう一度ログインしてください',1);return}
     me=m;B=b;B.skew=b.now-Date.now();
   }catch(e){$('upd').textContent='通信エラー'}
-  view();render();
+  view();render();fetchAv();
 }
 const PAL=['#ff5d8f','#ffb238','#4aa3ff','#1fbf8f','#9b6bff','#ff7a45','#2bc4d8','#e0569b','#7cc943'];
 const appColor=a=>{let h=0;for(const c of a)h=(h*31+c.codePointAt(0))>>>0;return PAL[h%PAL.length]};
@@ -761,7 +851,7 @@ function useIn(u,from,to){ // ms per app within [from,to)
 function render(){
   tick();mine();gardenUI();
   const pr=pendingReveal();if(pr&&!document.querySelector('.qbox.on,.wbox.on,.rbox.on')){markSeen(pr.id);reveal(pr.kind,pr.f)}
-  if(!B||!me){['podium','members','wchart','wleg','pall'].forEach(i=>$(i).innerHTML='');
+  if(!B||!me){['podium','members','wchart','wleg','pall','hstat','tl2','zzz'].forEach(i=>$(i).innerHTML='');
     $('members').innerHTML=gate('みんなの起床時刻を見るにはログインしてください');$('phapps').innerHTML='';return}
   board();wchart();pall();phone();
   $('upd').textContent='更新 '+hm(Date.now());
@@ -769,25 +859,40 @@ function render(){
 const gate=t=>`<div class="gate"><svg viewBox="0 0 64 64"><circle cx="32" cy="40" r="16" fill="#ffb238"/><rect x="4" y="40" width="56" height="20" fill="var(--card)"/><rect x="8" y="40" width="48" height="3" rx="1.5" fill="#ff5d8f"/></svg><p style="margin:0 0 12px;font-weight:700">${t}</p><button class="pb" onclick="document.querySelector('[data-t=asa]').click();document.getElementById('nm').focus()">ログイン / 新規作成</button></div>`;
 
 function board(){
-  const tk=key(new Date()),nowMin=new Date().getHours()*60+new Date().getMinutes();
+  const tk=key(new Date()),now=new Date(),nowMin=now.getHours()*60+now.getMinutes(),days=[...Array(7)].map((_,i)=>{const d=new Date();d.setDate(d.getDate()-6+i);return key(d)});
   const rows=B.users.map(u=>{const w={};u.wake.forEach(x=>w[x[0]]={at:x[1],ok:x[2]});return{u,w,t:w[tk],st:streakOf(w),ph:useIn(u,dayStart(),Date.now()+1),g:garden(u)}});
   rows.sort((a,b)=>(a.t?0:1)-(b.t?0:1)||(a.t&&b.t?(b.t.ok-a.t.ok)||(a.t.at-b.t.at):b.st.n-a.st.n));
-  const up=rows.filter(r=>r.t).length;
-  $('allsub').textContent=`${B.users.length}人中 ${up}人が起きました`;
-  const pod=[1,0,2].map(i=>{const r=rows[i];if(!r||!r.t)return`<div class="pod p${i+1} empty"><div class="av" style="--h:250">?</div><div class="nm">—</div><div class="tm">--:--</div><div class="bar">${i+1}</div></div>`;
-    return`<div class="pod p${i+1}"><div class="av" style="--h:${r.u.hue}">${esc([...r.u.name][0])}</div><div class="nm">${esc(r.u.name)}</div><div class="tm">${hm(r.t.at)}</div><div class="bar">${i+1}</div></div>`}).join('');
-  $('podium').innerHTML=pod;
-  $('members').innerHTML=rows.map(r=>{
+  const awake=rows.filter(r=>r.t),N=B.users.length,up=awake.length,okN=awake.filter(r=>r.t.ok).length;
+  $('allsub').textContent=`${N}人中 ${up}人が起きました（達成 ${okN}人）`;
+  const C2=2*Math.PI*34,first=awake[0];
+  $('hstat').innerHTML=`<div><div class="hbig"><b>${up}</b><span>/ ${N}人 起床</span></div>${first?`<div class="hfirst">${av(first.u)}一番乗り ${esc(first.u.name)} <b>${hm(first.t.at)}</b></div>`:`<div class="hfirst" style="padding-left:12px">まだ誰も起きていません</div>`}</div>
+    <div class="hring"><svg viewBox="0 0 80 80"><circle cx="40" cy="40" r="34" fill="none" stroke="rgba(255,255,255,.15)" stroke-width="8"/><circle cx="40" cy="40" r="34" fill="none" stroke="url(#hg)" stroke-width="8" stroke-linecap="round" stroke-dasharray="${C2}" stroke-dashoffset="${C2*(1-(N?okN/N:0))}"/><defs><linearGradient id="hg"><stop offset="0" stop-color="#ffe07a"/><stop offset="1" stop-color="#ff5d8f"/></linearGradient></defs></svg><span>${N?Math.round(okN/N*100):0}%</span></div>`;
+  const crown=`<svg class="crown" viewBox="0 0 30 22"><path d="M2 20L4 6l7 6 4-10 4 10 7-6 2 14z" fill="#ffd36a" stroke="#fff6c4" stroke-width="1.2" stroke-linejoin="round"/><circle cx="15" cy="3" r="2" fill="#fff"/></svg>`;
+  $('podium').innerHTML=[1,0,2].map(i=>{const r=rows[i];if(!r||!r.t)return`<div class="pod p${i+1} empty"><div class="av" style="--h:250">?</div><div class="nm">—</div><div class="tm">--:--</div><div class="bar">${i+1}</div></div>`;
+    return`<div class="pod p${i+1}">${i===0?crown:''}${av(r.u)}<div class="nm">${esc(r.u.name)}</div><div class="tm">${hm(r.t.at)}</div><div class="bar">${i+1}</div></div>`}).join('');
+  const m0=240,m1=450,X=m=>Math.min(100,Math.max(0,(m-m0)/(m1-m0)*100)),mm=t=>{const d=new Date(t);return d.getHours()*60+d.getMinutes()};
+  let tl=`<div class="ax"></div><div class="zn" style="left:0;width:${X(361)}%"></div>`+[4,5,6,7].map(h=>`<div class="tk" style="left:${X(h*60)}%">${h}:00</div>`).join('');
+  if(nowMin>=m0&&nowMin<=m1)tl+=`<div class="nw" style="left:${X(nowMin)}%"></div>`;
+  const lanes=[];[...awake].sort((a,b)=>a.t.at-b.t.at).forEach(r=>{const x=X(mm(r.t.at));let l=0;while(lanes[l]!==undefined&&x-lanes[l]<11&&l<2)l++;lanes[l]=x;
+    tl+=`<div class="pin${r.t.ok?'':' late'}" style="left:${x}%;--l:${l}"><i>${hm(r.t.at)}</i>${av(r.u)}</div>`});
+  $('tl2').innerHTML=tl;
+  const zz=rows.filter(r=>!r.t);
+  $('zzz').innerHTML=zz.length?`<div class="zzz">💤 ${nowMin<720?'まだ寝てる':'記録なし'}　${zz.map(r=>av(r.u)).join('')}</div>`:'';
+  $('members').innerHTML=rows.map((r,idx)=>{
     const u=r.u,isMe=u.id===me.id,cs={};u.cheer.forEach(([e,s])=>{(cs[e]=cs[e]||[]).push(s)});
     const st=r.t?(r.t.ok?`<span class="pill p-ok">達成</span>`:`<span class="pill p-late">遅刻</span>`):nowMin<720?`<span class="pill p-zz">まだ寝てる？</span>`:`<span class="pill p-zz">記録なし</span>`;
     const live=u.open.filter(o=>o[0]!=='テスト').map(o=>`<span class="pill using">● ${esc(o[0])} 使用中 ${durS(Date.now()-o[1])}</span>`).join('');
     const emos=['👏','🔥','☀️','📵'];
     const ch=isMe?(Object.keys(cs).length?`<span class="got">もらった応援 ${Object.entries(cs).map(([e,a])=>e+a.length).join(' ')}</span>`:''):
       emos.map(e=>`<button data-u="${u.id}" data-e="${e}" class="${(cs[e]||[]).includes(me.id)?'mine':''}" aria-label="${esc(u.name)}に${e}">${e}${cs[e]?`<b>${cs[e].length}</b>`:''}</button>`).join('');
-    return`<div class="mem"><div class="av" style="--h:${u.hue}">${esc([...u.name][0])}</div>
+    const seg=360/7,cg=days.map((d,i)=>{const w=r.w[d],c=w?(w.ok?'#ffb238':'#9d8fe0'):'var(--line)';return`${c} ${i*seg+3}deg ${(i+1)*seg-3}deg,transparent ${(i+1)*seg-3}deg ${(i+1)*seg+3}deg`}).join(',');
+    const rk=r.t?idx+1:'';
+    return`<div class="mem2${isMe?' me':''}" style="--bar:${r.t?(r.t.ok?'linear-gradient(#ffd36a,#ff9a3c)':'#9d8fe0'):'transparent'}">
+      <div class="rk${rk&&rk<4?' r'+rk:''}">${rk||'–'}</div>
+      <div class="r7" style="background:conic-gradient(transparent 0deg 3deg,${cg})">${av(u)}</div>
       <div><div class="nm">${esc(u.name)}${isMe?' <span class="small">（あなた）</span>':''}</div>
       <div class="meta">${st}${r.st.n?`<span class="pill p-fire">🔥 ${r.st.n}日連続</span>`:''}<span class="pill p-ph">📱 ${durS(r.ph.tot)}</span>${r.g.cur?`<span class="pill p-gd">✿ ${r.g.cur.dead?'枯れた':r.g.cur.day+'/7'}・図鑑${new Set(r.g.col.map(x=>x.f.id)).size}</span>`:''}${live}</div></div>
-      <div class="wt"><b>${r.t?hm(r.t.at):'--:--'}</b><span style="color:var(--mute)">起床</span></div>
+      <div class="wt"><b class="${r.t?'ok':'no'}">${r.t?hm(r.t.at):'--:--'}</b><span>起床</span></div>
       <div class="cheer">${ch}</div></div>`}).join('');
 }
 $('members').addEventListener('click',async e=>{const b=e.target.closest('button[data-e]');if(!b)return;b.style.transform='scale(1.25)';
@@ -816,7 +921,7 @@ function pall(){
   const rows=B.users.map(u=>({u,v:useIn(u,rng[0],rng[1]).tot/rng[2]})).sort((a,b)=>a.v-b.v);
   const mx=Math.max(36e5,...rows.map(r=>r.v));
   $('pall').innerHTML=rows.map(r=>{const live=pmode===0&&r.u.open.some(o=>o[0]!=='テスト');
-    return`<div class="hb"><div class="row" style="gap:8px;min-width:6.5em;flex-wrap:nowrap"><div class="av s" style="--h:${r.u.hue}">${esc([...r.u.name][0])}</div><b style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em">${esc(r.u.name)}</b></div>
+    return`<div class="hb"><div class="row" style="gap:8px;min-width:6.5em;flex-wrap:nowrap">${av(r.u,'s')}<b style="font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:6em">${esc(r.u.name)}</b></div>
     <div class="tr"><i style="width:${Math.max(r.v?3:0,r.v/mx*100)}%;background:${live?'var(--red)':`linear-gradient(90deg,hsl(${r.u.hue} 80% 70%),hsl(${r.u.hue} 75% 55%))`}"></i></div><div class="v">${durS(r.v)}</div></div>`}).join('')||'<div class="empty">まだ記録がありません</div>';
 }
 function phone(){
