@@ -663,7 +663,6 @@ canvas.f3{width:100%;height:auto;aspect-ratio:200/234;display:block;border-radiu
     <div class="small" id="best">最高記録 0日</div>
     <div class="week" id="week"></div>
     <div class="kt"><div class="small">共通テスト（2027年1月16日 土）まで</div><div class="kh">あと <b id="kth">---</b> 時間</div><div class="small" id="ktd"></div></div>
-    <div class="exam">阪大 前期日程まで <b id="exam">--</b> 日<div class="small">2027年2月25日（例年の日程）で計算。正式な日付は募集要項で確認してください。</div></div>
   </div>
 </section>
 
@@ -853,7 +852,7 @@ const msgs={
   before:["4:00から押せます。早めに寝よう","受付は4:00から。目覚ましをセットしておこう","明日の朝、時間内に押そう"],
   live:["受付中。目標の6:00までに押そう","起きる時間です。ボタンを押して一日を始めよう","今起きれば、今日の勉強時間が増える"],
   late:["目標の時刻を過ぎました。起きたら押して時刻を共有しよう","遅刻でも、起きた時刻はみんなに届きます","明日こそ時間内に"],
-  done:["今日も達成","時間内に起きられました。このまま勉強へ","達成。阪大合格へ一日ずつ積み上げよう"],
+  done:["今日も達成","時間内に起きられました。このまま勉強へ","達成。一日ずつ積み上げよう"],
   donelate:["記録しました。明日は時間内に","起きた時刻を共有しました","明日は時間内に押そう"]
 };
 const quotes=[["千里の行も足下に始まる","老子"],["為せば成る 為さねば成らぬ何事も 成らぬは人の為さぬなりけり","上杉鷹山"],["天才とは1%のひらめきと99%の努力である","トーマス・エジソン"],["明日死ぬかのように生きよ。永遠に生きるかのように学べ","マハトマ・ガンディー"],["今日できることを明日に延ばすな","ベンジャミン・フランクリン"],["少年老い易く学成り難し 一寸の光陰軽んずべからず","朱熹（伝）"],["継続は力なり","住岡夜晃"],["志を立てて以て万事の源と為す","吉田松陰"],["学びて思わざれば則ち罔し、思いて学ばざれば則ち殆うし","孔子『論語』"],["人間は努力する限り迷うものだ","ゲーテ『ファウスト』"],["早起きは三文の徳","ことわざ"],["笑われて、笑われて、つよくなる","太宰治"]];
@@ -953,7 +952,7 @@ function mine(){
   for(let i=6;i>=0;i--){const x=new Date();x.setDate(x.getDate()-i);const v=w[key(x)];
     out.push(`<div class="d">${i?names[x.getDay()]:'今日'}<i class="${v?v.ok?'ok':'ng':''}" title="${v?hm(v.at):''}">${v?hm(v.at):''}</i></div>`)}
   $('week').innerHTML=out.join('');
-  const td=new Date();td.setHours(0,0,0,0);$('exam').textContent=Math.max(0,Math.round((new Date(2027,1,25)-td)/864e5));
+
 }
 
 /* ---------- アカウント ---------- */
@@ -1289,7 +1288,7 @@ const FL=[
  {id:21,n:'虹のチューリップ',r:'UR',t:'tulip',col:'#ff6ad5',holo:1,k:{rainbow:1},x:'七つの朝を越えた人にだけ、七色で咲く。'},
  {id:22,n:'氷華',r:'UR',sp:'crystal',t:'radial',col:'#9ff3ff',holo:1,glow:'#9ff3ff',L:[lay(6,'facet',46,16,'#5ad8ff','#e8fdff',0,'#ffffff'),lay(6,'facet',30,11,'#b8f4ff','#ffffff',30,'#ffffff')],ctr:{r:5,c1:'#ffffff',c2:'#9ff3ff'},x:'冬の朝の空気が、そのまま花になった。'},
  {id:23,n:'曙光花',r:'LR',sp:'dawn',t:'radial',col:'#ffb547',legend:1,L:[lay(12,'point',50,12,'#ff3d6e','#ffb547',0),lay(12,'point',41,11,'#ff6a3d','#ffe08a',15),lay(10,'point',30,10,'#ffb547','#fff6c4',4)],ctr:{r:11,c1:'#ffffff',c2:'#ffd27a',sun:1},x:'夜明けそのもの。四時の空にだけ咲く伝説の花。'},
- {id:24,n:'合格桜',r:'LR',sp:'tree',t:'radial',col:'#ffc2d9',legend:1,L:[lay(5,'heart',46,28,'#ff6fa3','#fff4f8',0,'#ffd36b'),lay(5,'heart',30,18,'#ffb3cf','#ffffff',36,'#ffd36b')],ctr:{r:7,c1:'#ffe07a',c2:'#ff9f1a',stamen:'#fff3b0'},x:'阪大の春に咲くという、まぼろしの桜。'}
+ {id:24,n:'合格桜',r:'LR',sp:'tree',t:'radial',col:'#ffc2d9',legend:1,L:[lay(5,'heart',46,28,'#ff6fa3','#fff4f8',0,'#ffd36b'),lay(5,'heart',30,18,'#ffb3cf','#ffffff',36,'#ffd36b')],ctr:{r:7,c1:'#ffe07a',c2:'#ff9f1a',stamen:'#fff3b0'},x:'夢がかなう春にだけ咲くという、まぼろしの桜。'}
 ];
 const hash=s=>{let h=2166136261>>>0;for(const c of s){h^=c.codePointAt(0);h=Math.imul(h,16777619)>>>0}return h};
 const rng=seed=>()=>{seed=(seed+0x6D2B79F5)>>>0;let t=seed;t=Math.imul(t^t>>>15,t|1);t^=t+Math.imul(t^t>>>7,t|61);return((t^t>>>14)>>>0)/4294967296};
