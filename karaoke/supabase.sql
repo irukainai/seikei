@@ -266,3 +266,46 @@ begin
     from karaoke_accounts a;
 end $$;
 grant execute on function karaoke_players(text, text) to anon, authenticated;
+
+-- 採点の確認用：ランキングに載せた回の歌声（管理者だけが聞ける）
+create table if not exists karaoke_recs(
+  id bigserial primary key, name text not null, title text not null, d bigint not null,
+  mime text, data bytea, created_at timestamptz default now(), unique(name, title, d));
+alter table karaoke_recs enable row level security;
+
+create or replace function karaoke_put_rec(n text, k text, t text, dd bigint, m text, b text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not karaoke_ok(n, k) or length(b) > 6000000 or m !~ '^audio/[a-z0-9.+;=, -]{1,60}$' then return false; end if;
+  insert into karaoke_recs(name, title, d, mime, data) values (n, t, dd, m, decode(b, 'base64'))
+  on conflict (name, title, d) do update set mime = excluded.mime, data = excluded.data, created_at = now();
+  return true;
+end $$;
+
+create or replace function karaoke_rec_list(n text, k text, u text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return null; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('t', r.title, 'd', r.d, 's', s.score, 'z', length(r.data)) order by r.d desc), '[]'::jsonb)
+    from karaoke_recs r left join karaoke_scores s on s.name = r.name and s.title = r.title and s.d = r.d where r.name = u);
+end $$;
+
+create or replace function karaoke_get_rec(n text, k text, u text, t text, dd bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return null; end if;
+  return (select jsonb_build_object('m', mime, 'b', encode(data, 'base64')) from karaoke_recs where name = u and title = t and d = dd);
+end $$;
+
+-- 記録を消したら録音も消す
+create or replace function karaoke_recs_gc() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from karaoke_recs where name = old.name and title = old.title and d = old.d;
+  return old;
+end $$;
+drop trigger if exists karaoke_recs_gc_trg on karaoke_scores;
+create trigger karaoke_recs_gc_trg after delete on karaoke_scores for each row execute function karaoke_recs_gc();
+
+grant execute on function karaoke_put_rec(text, text, text, bigint, text, text),
+  karaoke_rec_list(text, text, text), karaoke_get_rec(text, text, text, text, bigint) to anon, authenticated;
