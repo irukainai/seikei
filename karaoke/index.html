@@ -52,9 +52,6 @@ button,select,input,textarea{font:inherit;color:var(--ink)}
 /* 調整パネル */
 .panel{max-width:1360px;margin:0 auto;padding:0 max(4vw,16px);display:none}
 .panel.open{display:block}
-.recrow{display:flex;align-items:center;gap:10px}.recrow>span:first-child{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.recrow button{flex:none;padding:4px 12px;border-radius:9px;border:1px solid #ffffff30;background:#ffffff12;color:var(--ink);font:inherit;font-size:12px;cursor:pointer}
-.recrow audio{width:100%;height:36px;margin:4px 0 8px}
 .msens{display:flex;align-items:center;gap:8px}.msens input{flex:1}
 .msens button{flex:none;width:34px;height:34px;padding:0;border-radius:10px;border:1px solid #ffffff30;background:#ffffff12;color:var(--ink);font:inherit;font-size:18px;line-height:1;cursor:pointer;touch-action:manipulation}
 .msens button:active{background:#ffffff30}
@@ -869,7 +866,7 @@ body.reduce .sh-art img{animation:none}
     <div class="lyrbtn"><button type="button" class="ghost" id="lyrReset">元の歌詞に戻す</button><button type="button" class="ghost" id="lyrCancel">やめる</button><button type="button" class="play" id="lyrSave">保存して反映</button></div>
   </div>
 </section>
-<p class="tip">ヘッドホンで歌ってください。スピーカーだと曲の音をマイクが拾い、採点が甘くなります。ランキングに載せた回は、採点の確認のため歌声を録音します。</p>
+<p class="tip">ヘッドホンで歌ってください。スピーカーだと曲の音をマイクが拾い、採点が甘くなります。</p>
 
 </div>
 
@@ -878,7 +875,6 @@ body.reduce .sh-art img{animation:none}
   <div class="ustats"><div><small>ベスト</small><b class="num" id="upBest">—</b></div><div><small>歌った回数</small><b class="num" id="upCount">—</b></div></div>
   <div class="ufav"><small>一番歌っている曲</small><b id="upFav">—</b><span class="num" id="upFavN"></span></div>
   <h2 class="h2">ベスト記録</h2><div class="plog" id="upList"></div>
-  <div id="upRec" hidden><h2 class="h2">録音</h2><div class="plog" id="upRecList"></div></div>
   <div id="upUse" hidden><h2 class="h2">ログインとプレイ時間</h2><div class="ustats"><div><small>ログイン</small><b class="num" id="uuCnt">—</b></div><div><small>プレイ</small><b class="num" id="uuAct">—</b></div><div><small>歌唱</small><b class="num" id="uuSing">—</b></div></div><div class="plog" id="uuList"></div></div>
   <div class="prow"><button type="button" class="pbtn sub" id="upClose">閉じる</button></div>
 </div></div>
@@ -1376,20 +1372,9 @@ function tally(t,v){const nm=myName;
   {const U=LS("karaoke-uplays",{}),m=U[nm]||(U[nm]={});m[t]=Math.max(0,(m[t]||0)+v);if(!m[t])delete m[t];SS("karaoke-uplays",U)}
   if(v>0){countPlay(t);cloudCall("add_play",{t,dd:Date.now()});const Lz=LS("karaoke-ulast",{}),z=Lz[nm]||(Lz[nm]={});z[t]=Date.now();SS("karaoke-ulast",Lz)}
   else cloudCall("unplay",{t})}
-function addRank(x){if(acct&&x.n===acct.name){cloudCall("add_score",{t:x.t,s:x.s,dd:x.d});recUpload(x);if(isAdmin()&&!x._c){x._c=1;tally(x.t,1)}}const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
+function addRank(x){if(acct&&x.n===acct.name){cloudCall("add_score",{t:x.t,s:x.s,dd:x.d});if(isAdmin()&&!x._c){x._c=1;tally(x.t,1)}}const R=LS("karaoke-rank",[]);R.push(x);R.sort((a,b)=>b.s-a.s);SS("karaoke-rank",R.slice(0,300))}
 const fmtDur=x=>{x=Math.round(+x||0);const h=Math.floor(x/3600),m=Math.floor(x%3600/60);return h?h+"時間"+m+"分":m?m+"分":x+"秒"};
 const fmtWhen=d=>{const t=new Date(d),p=v=>String(v).padStart(2,"0");return`${t.getMonth()+1}/${t.getDate()} ${p(t.getHours())}:${p(t.getMinutes())}`};
-async function paintRecs(n){const box=$("upRec"),L=$("upRecList");box.hidden=!isAdmin();if(!isAdmin())return;L.textContent="";L.appendChild(el("p","empty","読み込み中…"));
-  let r;try{r=await krpc("rec_list",{n:acct.name,k:acct.ak,u:n})}catch(e){r=null}
-  if($("upName").textContent!==n)return;L.textContent="";
-  if(!Array.isArray(r)){L.appendChild(el("p","empty","読み込めませんでした。"));return}
-  if(!r.length){L.appendChild(el("p","empty","録音はまだありません。"));return}
-  r.forEach(x=>{const w=el("div",""),row=el("div","lrow recrow"),b=el("button","","聞く");b.type="button";
-    row.append(el("span","",x.t),el("span","num",(x.s!=null?(+x.s).toFixed(3)+" 点　":"")+fmtWhen(new Date(+x.d).toISOString())),b);w.appendChild(row);L.appendChild(w);
-    b.onclick=async()=>{b.disabled=true;b.textContent="読み込み中";try{const g=await krpc("get_rec",{n:acct.name,k:acct.ak,u:n,t:x.t,dd:x.d});
-      if(!g||!g.b)throw 0;const bin=atob(g.b),u8=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);
-      const a=document.createElement("audio");a.controls=true;a.src=URL.createObjectURL(new Blob([u8],{type:g.m||"audio/webm"}));w.appendChild(a);b.remove();a.play().catch(()=>{})}
-      catch(e){b.disabled=false;b.textContent="聞く"}}})}
 async function paintUsage(n){const box=$("upUse");box.hidden=!isAdmin();if(!isAdmin())return;
   $("uuCnt").textContent=$("uuAct").textContent=$("uuSing").textContent="…";const L=$("uuList");L.textContent="";
   let u=null;try{u=await krpc("user_usage",{n:acct.name,k:acct.ak,t:n})}catch(e){}
@@ -1412,7 +1397,7 @@ function openUser(n){if(!CL.full[n]&&CL.prof[n]&&!(acct&&n===acct.name))sbFetch(
   $("upFav").textContent=fv?fv.t:"—";$("upFavN").textContent=fv?fv.c+" 回":"";
   const L=$("upList");L.textContent="";R.slice(0,5).forEach(x=>{const r=el("div","lrow");r.append(el("span","",x.t),el("span","num",x.s.toFixed(3)+" 点"));L.appendChild(r)});
   if(!R.length)L.appendChild(el("p","empty","まだ記録がありません。"));
-  paintUsage(n);paintRecs(n);
+  paintUsage(n);
   $("uprof").classList.add("show");$("upClose").focus({preventScroll:true})}
 // ===== 履歴順・曲の記録
 function lastSungMap(){const m={};const H=LS("karaoke-hist",{});for(const t in H){const a=H[t];if(a&&a.length)m[t]=a[a.length-1].d||0}
@@ -1696,26 +1681,11 @@ $("start").onclick=async()=>{
     else{$("now").className="now plain";$("now").textContent="部屋ではホストが曲を始めます。始まるまで待ってください"}return}
   startSong(null);
 };
-const RC={mr:null,parts:[],blob:null,mime:"",t:"",t0:0,up:new Set()};
-function recBegin(title){RC.blob=null;RC.parts=[];RC.mr=null;RC.t=title;RC.t0=Date.now();RC.up=new Set();
-  if(!micStream||typeof MediaRecorder==="undefined")return;
-  const mt=["audio/webm;codecs=opus","audio/mp4","audio/webm","audio/ogg;codecs=opus"].find(x=>{try{return MediaRecorder.isTypeSupported(x)}catch(e){return false}});
-  try{const mr=new MediaRecorder(micStream,mt?{mimeType:mt,audioBitsPerSecond:32000}:{audioBitsPerSecond:32000});RC.mime=(mr.mimeType||mt||"audio/webm");
-    mr.ondataavailable=e=>{if(e.data&&e.data.size)RC.parts.push(e.data)};
-    mr.onstop=()=>{if(RC.mr!==mr)return;RC.blob=RC.parts.length?new Blob(RC.parts,{type:RC.mime}):null;RC.mr=null;RC.pend.forEach(f=>f());RC.pend=[]};
-    RC.pend=[];RC.mr=mr;mr.start(5000)}catch(e){RC.mr=null}}
-function recEnd(){if(RC.mr&&RC.mr.state!=="inactive")try{RC.mr.stop()}catch(e){RC.mr=null}}
-function recDrop(){if(RC.mr){const m=RC.mr;RC.mr=null;try{m.stop()}catch(e){}}RC.blob=null;RC.parts=[]}
-function recUpload(x){if(!acct||x.n!==acct.name||x.t!==RC.t||x.d<RC.t0)return;const key=x.t+"|"+x.d;if(RC.up.has(key))return;RC.up.add(key);
-  const go=()=>{const b=RC.blob;if(!b||b.size>4e6)return;const fr=new FileReader();fr.onload=()=>{const s=String(fr.result),i=s.indexOf(",");
-    krpc("put_rec",{n:acct.name,k:acct.ak,t:x.t,dd:x.d,m:RC.mime.slice(0,60),b:s.slice(i+1)}).catch(()=>{RC.up.delete(key)})};fr.readAsDataURL(b)};
-  if(RC.mr)RC.pend.push(go);else go()}
 async function startSong(atPerf){
   if(mode!=="idle")finish(false);
   if(!await ensureMic())return;await ac.resume();
   const s=sel();
   try{song=build(s)}catch(e){$("now").className="now plain";$("now").textContent=e.message;return}
-  recBegin(song.title);
   if(!isAdmin())tally(song.title,1);
   song.key=+$("key").value|0;trail=[];hist=[];stats={tot:0,voiced:0,pitch:0,dev:[],db:[],lastV:-9};lastLine=-2;
   song.notes.forEach((n,i,a)=>{n.fresh=!i||n.t0-a[i-1].t1>=0.15;n.od=null;n.early=false;n.cs=n.t1-n.t0>=0.8?[]:null});
@@ -1777,7 +1747,7 @@ $("recagain").onclick=()=>{
 };
 
 function finish(showRes){
-  const was=mode;mode="idle";if(was==="play"&&(showRes||!song.yt))recEnd();else recDrop();
+  const was=mode;mode="idle";
   oscs.forEach(o=>{try{o.stop()}catch(e){}});oscs=[];
   if(player&&song&&song.yt)try{player.pauseVideo()}catch(e){}
   if(song&&song.media)$("mv").pause();
@@ -1971,7 +1941,7 @@ function showResult(){setTimeout(()=>sfx("fan"),50);
   const avg=past.length?past.reduce((a,x)=>a+x.s,0)/past.length:null;
   const avgR=past.length?AX.map((a,k)=>past.reduce((s,x)=>s+(x.r?x.r[k]:0),0)/past.length):null;
   const who=curName();$("rwho").textContent=who+" さん";
-  lastRank=null;if(r.n>=20){lastRank={n:who,s:+r.score.toFixed(3),t:title,d:Date.now()};addRank(lastRank)}
+  lastRank=null;if(r.n>=20&&r.score<99.9995){lastRank={n:who,s:+r.score.toFixed(3),t:title,d:Date.now()};addRank(lastRank)}
   $("rrank").innerHTML=lastRank?myRankText(title):"";$("rnorank").hidden=!lastRank;$("rnorank").textContent="ランキングに載せない";$("rnorank").classList.remove("on");
   if(R.code)roomResult(title,r.n>=20?+r.score.toFixed(3):null);
   $("again").hidden=!!R.code;$("rfind").textContent=R.code?"部屋に戻る":"曲を探す";
@@ -1998,7 +1968,7 @@ function showResult(){setTimeout(()=>sfx("fan"),50);
 }
 let lastRank=null;
 $("rnorank").onclick=()=>{if(!lastRank)return;const b=$("rnorank"),off=!b.classList.contains("on");
-  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);if(acct&&lastRank.n===acct.name){cloudCall("del_score",{t:lastRank.t,dd:lastRank.d});RC.up.delete(lastRank.t+"|"+lastRank.d);if(lastRank._c){lastRank._c=0;tally(lastRank.t,-1)}}b.textContent="ランキングから外しました（戻す）"}
+  if(off){const R2=LS("karaoke-rank",[]);const i=R2.findIndex(x=>x.d===lastRank.d&&x.t===lastRank.t&&x.n===lastRank.n);if(i>=0)R2.splice(i,1);SS("karaoke-rank",R2);if(acct&&lastRank.n===acct.name){cloudCall("del_score",{t:lastRank.t,dd:lastRank.d});if(lastRank._c){lastRank._c=0;tally(lastRank.t,-1)}}b.textContent="ランキングから外しました（戻す）"}
   else{addRank(lastRank);b.textContent="ランキングに載せない"}
   b.classList.toggle("on",off);$("rrank").innerHTML=off?"ランキングには載せていません":myRankText(lastRank.t);renderSongInfo()};
 $("upClose").onclick=()=>$("uprof").classList.remove("show");$("uprof").addEventListener("click",e=>{if(e.target.id==="uprof")$("uprof").classList.remove("show")});

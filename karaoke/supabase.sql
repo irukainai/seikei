@@ -309,3 +309,21 @@ create trigger karaoke_recs_gc_trg after delete on karaoke_scores for each row e
 
 grant execute on function karaoke_put_rec(text, text, text, bigint, text, text),
   karaoke_rec_list(text, text, text), karaoke_get_rec(text, text, text, text, bigint) to anon, authenticated;
+
+-- 録音はやめる
+drop function if exists karaoke_put_rec(text, text, text, bigint, text, text);
+drop function if exists karaoke_rec_list(text, text, text);
+drop function if exists karaoke_get_rec(text, text, text, text, bigint);
+drop trigger if exists karaoke_recs_gc_trg on karaoke_scores;
+drop function if exists karaoke_recs_gc();
+drop table if exists karaoke_recs;
+
+-- 100点はランキングに入れない
+create or replace function karaoke_no100() returns trigger
+language plpgsql as $$
+begin
+  if new.score >= 99.9995 then return null; end if;
+  return new;
+end $$;
+drop trigger if exists karaoke_no100_trg on karaoke_scores;
+create trigger karaoke_no100_trg before insert or update on karaoke_scores for each row execute function karaoke_no100();
