@@ -52,23 +52,25 @@ vec3 galaxy(vec2 p,out float band){
   return c;
 }
 
+// 旧版と同じ3本のオーロラの帯（ミント・紫・ピンク）を、光の筋つきで描く
+float aprof(float g){return g<.55?g/.55*.22:(g<.92?.22+(g-.55)/.37*.53:.75*(1.-(g-.92)/.08));}
+vec3 ribbon(vec2 p,float Y,float hh,float A,float f1,float f2,float sp,float ph,vec3 c0,vec3 c1){
+  float x=(p.x+1.)*800.,t=uT;
+  float yb=.5-Y-(sin(x*f1+t*sp+ph)*.045+sin(x*f2-t*sp*1.7)*.018);
+  float h=hh*(.55+.45*sin(x*.0063+t*.35+ph))*(.7+.3*sin(x*.023-t*.9));
+  float al=A*(.45+.55*max(0.,sin(x*.0052-t*.25+ph*1.3)));
+  float u=(p.y-yb)/h;               // 0=下端 1=上端
+  float g=1.-u;                     // 旧グラデーション座標（0=上,1=下）
+  if(g<0.||g>1.08)return vec3(0);
+  float a=aprof(clamp(g/1.08*1.08,0.,1.))*al;
+  float ray=.72+.28*vn(vec2(x*.09+ph*10.,t*.35))+.12*vn(vec2(x*.4,t*.8));
+  return mix(c0,c1,smoothstep(.55,.95,g))*a*ray;
+}
 vec3 aurora(vec2 p){
-  vec3 acc=vec3(0);
-  for(int i=0;i<4;i++){float fi=float(i);
-    float x=p.x*(1.+fi*.18)+fi*1.7;
-    float w=fbm3(vec2(x*1.4+uT*.025,fi*3.1+uT*.035));
-    float yb=.02+fi*.06+.06*sin(x*2.2+uT*.12+fi*1.3)+.1*(w-.5);
-    float d=p.y-yb;
-    float st=vn(vec2(x*52.+w*8.,uT*.3+fi*4.));st=.15+.85*st*st;
-    st*=.55+.45*vn(vec2(x*14.-uT*.15,fi));
-    float up=d>0.?exp(-d*(7.5+fi*2.5)):exp(d*80.);
-    float edge=exp(-abs(d)*60.);
-    float along=smoothstep(.28,.72,fbm3(vec2(x*.85-uT*.03,fi*7.)));
-    vec3 col=mix(vec3(.12,1.,.62),vec3(.42,.32,1.),smoothstep(.0,.12,d));
-    col=mix(col,vec3(1.,.32,.72),smoothstep(.11,.3,d));
-    acc+=col*(up*st*.6+edge*st*.7)*along*(1.-fi*.16);
-  }
-  return acc*1.05;
+  vec3 a=ribbon(p,.2,.2,.85,.0042,.011,.22,0.,vec3(.31,1.,.78),vec3(.59,1.,.86))
+        +ribbon(p,.27,.17,.7,.0033,.0085,-.17,2.1,vec3(.75,.47,1.),vec3(.9,.63,1.))
+        +ribbon(p,.33,.12,.55,.0051,.013,.13,4.2,vec3(1.,.55,.75),vec3(1.,.75,.82));
+  return a*2.4;
 }
 
 vec3 moon(vec2 p,float px,out float cover){
