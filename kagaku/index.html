@@ -1,0 +1,453 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>阪大化学 暗記マップ</title>
+<meta name="claude:search" content="大学入試化学で暗記が必要な知識を、有機・高分子・無機・理論の4分野に分けて全体像として見渡せる暗記アプリ。分野ごとの色面パネルで達成度を確認し、カードをタップして答えを見て「覚えた・あやしい・まだ」を記録する。試験管の沈殿色、炎色反応、ベンゼン環、ハース式、錯イオンの形、結晶格子を図で表示する。フラッシュカード、単語帳、ドリルの一種。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1216);--ink:light-dark(#14171a,#eef1f4);--mut:light-dark(#5b636c,#9ca6b0);--line:light-dark(#e3e6ea,#262d34);--card:light-dark(#f3f5f7,#161b21);--o:#e4572e;--p:#c0307f;--i:#2463eb;--t:#0e8f80;--ng:#d64545;--mb:#d99a00;--ok:#1f9d55}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:16px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip}
+h1,h2,.pn,.big{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400}
+button{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.wrap{max-width:1240px;margin:0 auto}
+.band{padding:clamp(24px,4vw,56px) max(4vw,16px)}
+header .wrap{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:28px;align-items:end}
+@media(max-width:780px){header .wrap{grid-template-columns:minmax(0,1fr)}}
+h1{font-size:clamp(34px,6vw,54px);line-height:1.05;margin:0 0 14px;letter-spacing:.01em}
+.lead{margin:0;color:var(--mut);max-width:40em}
+.tot{background:var(--card);border-radius:22px;padding:18px 20px}
+.tot .row{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big{font-size:clamp(40px,6vw,56px);line-height:1}
+.tot small{color:var(--mut);font-size:14px}
+.stack{display:flex;height:16px;border-radius:8px;overflow:hidden;margin:14px 0 8px;background:var(--line);gap:2px}
+.stack span{position:relative;background:color-mix(in srgb,var(--c) 22%,transparent)}
+.stack span i{position:absolute;inset:0 auto 0 0;background:var(--c)}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}
+.leg b{color:var(--ink)}
+.map{padding-top:0}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}
+@media(max-width:640px){.grid{grid-template-columns:minmax(0,1fr)}}
+.pan{position:relative;overflow:hidden;background:var(--c);color:#fff;border-radius:24px;padding:22px 20px 18px;isolation:isolate}
+.deco{position:absolute;right:-24px;top:-28px;width:210px;opacity:.2;pointer-events:none;z-index:-1}
+.ph{all:unset;cursor:pointer;display:block;border-radius:8px}
+.pn{font-size:clamp(30px,4vw,42px);line-height:1.05;display:block}
+.ps{display:block;font-size:14.5px;margin-top:6px;max-width:28em;opacity:.92}
+.pst{display:flex;gap:14px;align-items:center;margin:16px 0 12px}
+.pst div{font-size:14px;line-height:1.45}
+.pst b{font-size:22px}
+.tl{list-style:none;margin:0;padding:0;display:grid;gap:5px}
+.tl button{all:unset;box-sizing:border-box;cursor:pointer;display:grid;grid-template-columns:minmax(0,1fr) minmax(40px,90px) 46px;gap:10px;align-items:center;width:100%;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.13);min-height:44px;font-weight:700;font-size:15px}
+.tl button:hover{background:rgba(255,255,255,.24)}
+.tl button:focus-visible,.ph:focus-visible{outline:3px solid #fff}
+.tl i{height:8px;border-radius:4px;background:rgba(255,255,255,.26);overflow:hidden}
+.tl s{display:block;height:100%;background:#fff;border-radius:4px}
+.tl em{font-style:normal;font-size:13px;text-align:right;font-weight:500}
+.work{--cc:light-dark(var(--c),color-mix(in srgb,var(--c) 55%,#fff));border-top:1px solid var(--line)}
+.bar{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+.tabs{display:flex;flex-wrap:wrap;gap:8px}
+.tab{min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--line);background:none;font-weight:700;cursor:pointer}
+.tab[aria-pressed=true]{background:var(--c);border-color:var(--c);color:#fff}
+.seg{display:inline-flex;background:var(--card);border-radius:999px;padding:4px;flex-wrap:wrap}
+.seg button{min-height:40px;padding:0 14px;border:0;border-radius:999px;background:none;color:var(--mut);font-weight:700;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--bg);color:var(--ink);box-shadow:0 1px 4px rgba(0,0,0,.18)}
+.ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.topic h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-size:22px;margin:30px 0 12px;padding-bottom:6px;border-bottom:3px solid var(--c)}
+.topic h3 small{font-size:14px;color:var(--mut);font-weight:500}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.card{position:relative;display:flex;background:var(--card);border-radius:18px;padding:14px 16px}
+.av svg{display:block;width:100%;height:auto}
+.open .a.hv,.dcard .a.hv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
+.av{width:150px;color:var(--ink)}.av.ring{width:118px}.av.tube,.av.flame{width:64px}.av.geo{width:110px}.av.cube{width:130px}
+@media(max-width:420px){.av{width:120px}.av.tube,.av.flame{width:54px}.open .a.hv,.dcard .a.hv{grid-template-columns:minmax(0,1fr)}}
+.dcard .av{width:200px}.dcard .av.ring{width:160px}.dcard .av.tube,.dcard .av.flame{width:84px}.dcard .av.geo{width:150px}
+.cb{flex:1}
+.meta{display:flex;gap:6px;align-items:center;margin-bottom:4px;padding-right:72px}
+.pr{font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;background:var(--line);color:var(--mut)}
+.pr.k3{background:var(--c);color:#fff}
+.pr.k2{background:color-mix(in srgb,var(--c) 18%,transparent);color:var(--cc)}
+.st{position:absolute;top:12px;right:12px;font-size:13px;font-weight:700;padding:1px 9px;border-radius:999px;color:#fff}
+.st.s0{background:var(--ng)}.st.s1{background:var(--mb)}.st.s2{background:var(--ok)}
+.q{all:unset;cursor:pointer;display:block;font-weight:700;font-size:16.5px;line-height:1.55;border-radius:6px}
+.q::after{content:'  答えを見る';font-size:13px;color:var(--cc);font-weight:700;white-space:nowrap}
+.open .q::after{content:''}
+.a{display:none;margin-top:10px;padding-top:10px;border-top:1px dashed color-mix(in srgb,var(--mut) 50%,transparent);font-size:15.5px;line-height:1.75}
+.a b{color:var(--cc)}
+.open .a{display:block}
+.gr{display:none;gap:6px;margin-top:12px;flex-wrap:wrap}
+.open .gr{display:flex}
+.g{min-height:44px;padding:0 14px;border-radius:12px;border:2px solid var(--gc);background:none;color:var(--gc);font-weight:700;cursor:pointer;flex:1 1 auto}
+.g[aria-pressed=true],.g:hover{background:var(--gc);color:#fff}
+.g0{--gc:var(--ng)}.g1{--gc:var(--mb)}.g2{--gc:var(--ok)}
+kbd{font:600 12px/1 system-ui;padding:2px 5px;border-radius:4px;border:1px solid currentColor;opacity:.7;margin-left:6px}
+.empty{padding:40px 20px;text-align:center;color:var(--mut);background:var(--card);border-radius:18px;margin-top:20px}
+.drill{max-width:860px;margin:22px auto 0}
+.dtop{display:flex;gap:12px;align-items:center;font-weight:700;color:var(--mut);font-size:14px}
+.dbar{flex:1;height:8px;border-radius:4px;background:var(--line);overflow:hidden}
+.dbar s{display:block;height:100%;background:var(--c)}
+.dcard{margin-top:14px;background:var(--card);border-radius:26px;padding:clamp(18px,3vw,32px);min-height:260px;border-top:8px solid var(--c)}
+.dq{font-size:clamp(19px,2.6vw,24px);font-weight:900;line-height:1.5;margin:8px 0 0}
+.dcard .a{display:block;font-size:16.5px;margin-top:16px}
+.dctl{display:flex;gap:8px;margin-top:14px;flex-wrap:wrap}
+.dctl .g{min-height:54px;font-size:16px}
+.rv{flex:1;min-height:54px;border:0;border-radius:14px;background:var(--c);color:#fff;font-weight:900;font-size:17px;cursor:pointer}
+.ghost{min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:none;font-weight:700;cursor:pointer;color:var(--mut)}
+.done{text-align:center;padding:40px 20px}
+.done .big{font-size:44px;color:var(--cc)}
+footer{border-top:1px solid var(--line);color:var(--mut);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;align-items:center}
+@media(prefers-reduced-motion:no-preference){.stack i,.tl s,.dbar s{transition:width .4s ease}}
+</style>
+</head>
+<body>
+<header class="band">
+ <div class="wrap">
+  <div>
+   <h1>阪大化学 暗記マップ</h1>
+   <p class="lead">理屈で導けない知識だけを、4分野に分けて全部並べた地図。色のパネルで全体を見て、苦手な単元からカードで潰していく。</p>
+  </div>
+  <div class="tot" id="tot"></div>
+ </div>
+</header>
+<section class="band map"><div class="wrap grid" id="map"></div></section>
+<section class="band work" id="work"><div class="wrap" id="wk"></div></section>
+<footer class="band"><div class="wrap"><span>記録はこのブラウザだけに保存される。出題傾向の最終確認は最新の過去問と募集要項で。</span><button class="ghost" id="reset">記録をリセット</button></div></footer>
+<script>
+{
+const FIELDS=[
+ {k:'o',name:'有機',hash:'organic',col:'#e4572e',sub:'構造決定の材料。検出反応と、反応の行き先を即答できるように'},
+ {k:'p',name:'高分子',hash:'polymer',col:'#c0307f',sub:'糖・アミノ酸・合成高分子。構造式と単量体が書けるか'},
+ {k:'i',name:'無機',hash:'inorganic',col:'#2463eb',sub:'沈殿の色・錯イオン・気体の製法・工業的製法'},
+ {k:'t',name:'理論',hash:'theory',col:'#0e8f80',sub:'暗記より演習量。ただし公式と定石は即座に出す'}];
+const PR={3:'必須暗記',2:'重要',1:'演習で'};
+const CL='#dce8ef';
+const RAW={
+o:[
+['検出反応','ヨードホルム反応が陽性になる部分構造は？','<b>CH₃CO−R</b> または <b>CH₃CH(OH)−R</b>（RはHか炭素）。I₂とNaOHで<b>黄色沈殿 CHI₃</b>。<br>例：エタノール、アセトン、アセトアルデヒド、2-プロパノール。酢酸・酢酸エチルは陰性。','tube|'+CL+'|#f2c230',3],
+['検出反応','銀鏡反応で検出できる構造は？','<b>ホルミル基（アルデヒド基）−CHO</b>。[Ag(NH₃)₂]⁺ を還元して Ag が析出する。<br><b>ギ酸・ギ酸エステル</b>、グルコースなどの還元糖も陽性。','tube|'+CL+'|#b9c1c8',3],
+['検出反応','フェーリング液を還元すると何ができる？','<b>Cu₂O の赤色沈殿</b>。−CHO を検出する。深青色の液が、赤い沈殿に変わる。','tube|#3a72d8|#c8361f',3],
+['検出反応','FeCl₃水溶液で呈色する構造と色は？','<b>フェノール性ヒドロキシ基</b>（ベンゼン環に直接ついた −OH）。<b>青紫〜赤紫</b>。<br>サリチル酸は赤紫。ベンジルアルコールは呈色しない。','tube|#7b3fa8|',3],
+['検出反応','NaHCO₃水溶液を加えて CO₂ が出るのは？','<b>カルボン酸・スルホン酸</b>。フェノールは炭酸より弱い酸なので出ない。<br>→ フェノールとカルボン酸の区別に使う。','',3],
+['検出反応','金属Naを加えて H₂ が出るのは？','<b>−OH をもつもの</b>（アルコール・フェノール・カルボン酸）。エーテル・エステルは出ない。<br>→ <b>アルコールとエーテルの区別</b>に使う。','',3],
+['検出反応','臭素水の赤褐色が消えるのは？','<b>C=C、C≡C への付加</b>。<br>フェノールは置換反応で <b>2,4,6-トリブロモフェノールの白色沈殿</b>。','tube|#c2531d|',3],
+['検出反応','さらし粉水溶液で赤紫色になるのは？','<b>アニリン</b>。硫酸酸性の二クロム酸カリウムでは黒色物質（アニリンブラック）。','tube|#a8327a|',2],
+['主要な反応','アルケンを硫酸酸性KMnO₄で加熱すると？','C=C が切れて酸化される。<br><b>R₂C=</b> → ケトン<br><b>RCH=</b> → カルボン酸（アルデヒドで止まらない）<br><b>CH₂=</b> → CO₂ ＋ H₂O<br>断片から元の二重結合の位置を逆算する。','',3],
+['主要な反応','オゾン分解の生成物は？','C=C が切れて<b>アルデヒドまたはケトン</b>。KMnO₄と違い<b>アルデヒドで止まる</b>。<br>R₂C=CHR′ → R₂C=O ＋ R′CHO','',3],
+['主要な反応','ベンゼン環の側鎖をKMnO₄で酸化すると？','側鎖の炭素数によらず<b>−COOH</b>になる。<br>トルエン → 安息香酸、o-キシレン → フタル酸、p-キシレン → テレフタル酸。','ring|0=COOH',3],
+['主要な反応','第一級・第二級・第三級アルコールを酸化すると？','<b>第一級</b> → アルデヒド → カルボン酸<br><b>第二級</b> → ケトン<br><b>第三級</b> → 酸化されにくい','',3],
+['主要な反応','アルコールの脱水で主生成物になるアルケンは？（ザイツェフ則）','−OH の隣の炭素のうち、<b>Hの少ない方からHが抜ける</b>。より多くのアルキル基がついたアルケンが主。<br>2-ブタノール → 2-ブテン（主）＋ 1-ブテン','',3],
+['主要な反応','エタノール＋濃硫酸、温度で生成物はどう変わる？','<b>130〜140℃：ジエチルエーテル</b>（分子間脱水）<br><b>160〜170℃：エチレン</b>（分子内脱水）','',3],
+['主要な反応','アルケンへのHX付加の向きは？（マルコフニコフ則）','<b>Hは、もともとHが多い方の炭素</b>につく。<br>プロペン＋HCl → 2-クロロプロパン（主）','',2],
+['主要な反応','アセチレンに水を付加（HgSO₄触媒）すると？','ビニルアルコール（不安定）→ 異性化して<b>アセトアルデヒド</b>。エノール形 → ケト形。','',2],
+['芳香族','o,p配向性とm配向性の置換基は？','<b>o,p配向</b>：−OH、−NH₂、−CH₃、−OCH₃、ハロゲン<br><b>m配向</b>：−NO₂、−COOH、−SO₃H、−CHO、−CN','',2],
+['芳香族','クメン法の流れと生成物は？','ベンゼン＋プロペン → <b>クメン</b> → O₂で酸化 → クメンヒドロペルオキシド → 希硫酸で分解 → <b>フェノール＋アセトン</b>','ring|0=OH',3],
+['芳香族','ニトロベンゼンからアニリンを得るには？','<b>スズ（または鉄）＋濃塩酸</b>で還元 → アニリン塩酸塩 → <b>NaOH</b> で弱塩基を遊離させてアニリン。','ring|0=NH₂',3],
+['芳香族','ジアゾ化の条件と、温めるとどうなる？','アニリン＋NaNO₂＋HCl を<b>5℃以下</b>で → 塩化ベンゼンジアゾニウム。<br>温めると分解して<b>フェノール＋N₂</b>。','ring|0=N₂⁺Cl⁻',3],
+['芳香族','ジアゾカップリングで何ができる？','塩化ベンゼンジアゾニウム＋ナトリウムフェノキシド → <b>p-ヒドロキシアゾベンゼン（橙赤色）</b>。アゾ染料。','tube|#e2591f|',3],
+['芳香族','サリチル酸からできる2つの医薬品は？','＋無水酢酸（アセチル化）→ <b>アセチルサリチル酸</b>：解熱鎮痛剤。FeCl₃で<b>呈色しない</b><br>＋メタノール・濃硫酸（エステル化）→ <b>サリチル酸メチル</b>：消炎鎮痛剤。FeCl₃で<b>呈色する</b>','ring|0=COOH,1=OH',3],
+['芳香族','エーテル抽出で使う、酸の強さの順は？','<b>スルホン酸 ＞ カルボン酸 ＞ 炭酸 ＞ フェノール</b><br>NaHCO₃aq：カルボン酸だけ塩になり水層へ<br>NaOHaq：フェノールも水層へ<br>HClaq：アニリンが塩になり水層へ','',3],
+['異性体','C₄H₁₀O の構造異性体はいくつ？','<b>7種</b>。アルコール4（1-ブタノール、<b>2-ブタノール（不斉炭素あり）</b>、2-メチル-1-プロパノール、2-メチル-2-プロパノール）＋エーテル3。','',2],
+['異性体','C₄H₈ の異性体は（立体異性体を含めて）いくつ？','<b>6種</b>。アルケン4（1-ブテン、<b>シス-2-ブテン、トランス-2-ブテン</b>、2-メチルプロペン）＋シクロアルカン2（シクロブタン、メチルシクロプロパン）。','',2],
+['異性体','不斉炭素原子とは？','<b>4つの異なる原子・原子団</b>と結合した炭素。1つあれば鏡像異性体が1対。乳酸 CH₃CH(OH)COOH が代表。','',2],
+['油脂','けん化価とは？式は？','油脂1gをけん化するのに必要な<b>KOHのmg数</b>。油脂1molにKOH 3mol。<br>けん化価 ＝ <b>3 × 56 × 10³ ／ M</b>（M：油脂の分子量）','',2],
+['油脂','ヨウ素価とは？','油脂100gに付加する<b>I₂のg数</b>。C=C 1個に I₂（254）1分子が付加するので、<b>C=C の数</b>がわかる。','',2],
+['油脂','セッケンと合成洗剤の違いは？','セッケン（脂肪酸ナトリウム）：弱酸と強塩基の塩で<b>水溶液は弱塩基性</b>。硬水（Ca²⁺, Mg²⁺）で沈殿する。<br>合成洗剤（アルキルベンゼンスルホン酸ナトリウムなど）：<b>中性</b>で硬水でも使える。','',2]
+],
+p:[
+['糖','α-グルコースのハース式、1位の −OH はどちら向き？','1位の −OH が<b>環の下側</b>（6位の CH₂OH と反対側）。2位 下、3位 上、4位 下。<br>水溶液中では α型・鎖状・β型 の平衡。鎖状が −CHO をもつので<b>還元性あり</b>。','haw|a',3],
+['糖','β-グルコースはα型とどこが違う？','<b>1位の −OH が上</b>（CH₂OH と同じ側）。<br>セルロースは β-グルコースが <b>β-1,4 結合</b>でつながった、まっすぐな鎖。','haw|b',3],
+['糖','二糖類4つの構成と還元性は？','<b>マルトース</b>：α-Glc ＋ Glc（α-1,4）還元性あり<br><b>セロビオース</b>：β-Glc ＋ Glc（β-1,4）あり<br><b>ラクトース</b>：β-ガラクトース ＋ Glc あり<br><b>スクロース</b>：α-Glc ＋ β-フルクトース（1,2）<b>還元性なし</b>','',3],
+['糖','スクロースを加水分解すると？','酵素<b>インベルターゼ</b>（または希酸）で<b>グルコース＋フルクトース</b>＝<b>転化糖</b>。転化糖は還元性あり。','',3],
+['糖','フルクトースに還元性があるのはなぜ？','鎖状構造に <b>−CO−CH₂OH</b>（α-ヒドロキシケトン）構造があり、これが還元性を示す。','',2],
+['糖','アミロースとアミロペクチンの違いは？','<b>アミロース</b>：α-1,4 のみ、らせん状。ヨウ素で<b>濃青</b><br><b>アミロペクチン</b>：α-1,4 ＋ <b>α-1,6 の枝分かれ</b>。ヨウ素で<b>赤紫</b><br>セルロースはヨウ素デンプン反応を示さない。','tube|#1d2b8c|',3],
+['糖','糖の計算で使う式量は？','グルコース C₆H₁₂O₆ ＝ <b>180</b><br>二糖 C₁₂H₂₂O₁₁ ＝ <b>342</b><br>多糖の繰り返し単位 C₆H₁₀O₅ ＝ <b>162</b>','',3],
+['糖','糖の分解酵素の組み合わせは？','デンプン →（アミラーゼ）→ マルトース →（マルターゼ）→ グルコース<br>セルロース →（セルラーゼ）→ セロビオース →（セロビアーゼ）→ グルコース<br>ラクトース →（ラクターゼ）→ ガラクトース＋グルコース','',2],
+['アミノ酸・タンパク質','α-アミノ酸の一般式と、不斉炭素をもたないものは？','<b>R−CH(NH₂)−COOH</b>。<b>グリシン（R＝H）以外</b>はすべて不斉炭素をもつ。<br>結晶中・水中では<b>双性イオン</b> R−CH(NH₃⁺)−COO⁻。','',3],
+['アミノ酸・タンパク質','覚えておくべきアミノ酸の側鎖 R は？','グリシン −H ／ アラニン −CH₃ ／ セリン −CH₂OH<br><b>システイン −CH₂SH</b><br><b>フェニルアラニン −CH₂C₆H₅</b> ／ <b>チロシン −CH₂C₆H₄OH</b><br><b>グルタミン酸 −(CH₂)₂COOH（酸性）</b><br><b>リシン −(CH₂)₄NH₂（塩基性）</b>','',3],
+['アミノ酸・タンパク質','等電点の目安と意味は？','正負の電荷がつり合い、<b>電気泳動で動かない pH</b>。<br>中性アミノ酸 約6、<b>酸性（Glu）約3</b>、<b>塩基性（Lys）約10</b>。<br>等電点より低い pH では陽イオンになり陰極へ移動。','',3],
+['アミノ酸・タンパク質','タンパク質の呈色反応4つは？','<b>ニンヒドリン</b>：赤紫（アミノ基）<br><b>ビウレット</b>：NaOH＋CuSO₄で赤紫（<b>ペプチド結合2つ以上</b>＝トリペプチド以上）<br><b>キサントプロテイン</b>：濃HNO₃で黄 → NH₃で橙（ベンゼン環）<br><b>硫黄の検出</b>：NaOHで加熱 → 酢酸鉛で <b>PbS の黒色沈殿</b>','tube|#9a3aa0|',3],
+['アミノ酸・タンパク質','アミノ酸 A, B からできるジペプチドの数は？','A−A、B−B、A−B、B−A の<b>4種</b>（N末端とC末端を区別）。<br>A, B, C 各1個からなる鎖状トリペプチドは <b>3! ＝ 6種</b>。','',2],
+['アミノ酸・タンパク質','タンパク質の二次構造と、それを保つ力は？','<b>α-ヘリックス</b>（らせん）と <b>β-シート</b>（ジグザグが並ぶ）。どちらもペプチド結合の C=O と N−H の<b>水素結合</b>。<br>三次構造には <b>−S−S−（ジスルフィド結合）</b>も関わる。','',2],
+['アミノ酸・タンパク質','タンパク質の変性とは？','熱・酸・塩基・重金属イオン・有機溶媒などで<b>立体構造が壊れ</b>、性質が変わる。一次構造は保たれる。酵素は失活する。','',2],
+['合成高分子','ナイロン66 の原料と繰り返し単位は？','<b>ヘキサメチレンジアミン H₂N(CH₂)₆NH₂</b> と <b>アジピン酸 HOOC(CH₂)₄COOH</b> の<b>縮合重合</b>。<br>−[NH(CH₂)₆NH−CO(CH₂)₄CO]−、式量 <b>226</b>。アミド結合。','',3],
+['合成高分子','ナイロン6 はどう作る？','<b>ε-カプロラクタム</b>の<b>開環重合</b>。−[NH(CH₂)₅CO]−、式量 <b>113</b>。','',3],
+['合成高分子','PET の原料と結合は？','<b>テレフタル酸</b>＋<b>エチレングリコール</b>の縮合重合（エステル結合）。繰り返し単位の式量 <b>192</b>。','ring|0=COOH,3=COOH',3],
+['合成高分子','ビニロンができるまでの流れは？','酢酸ビニル →（付加重合）→ ポリ酢酸ビニル →（NaOHでけん化）→ <b>ポリビニルアルコール</b>（水溶性）→（<b>ホルムアルデヒドでアセタール化</b>、−OH の一部）→ <b>ビニロン</b>。<br>残った −OH で適度な吸湿性。','',3],
+['合成高分子','陽イオン交換樹脂の構造と働きは？','スチレンと p-ジビニルベンゼンの共重合体を<b>スルホン化（−SO₃H）</b>。<br>R−SO₃H ＋ Na⁺ → R−SO₃Na ＋ H⁺<br>陰イオン交換樹脂は <b>−CH₂N⁺(CH₃)₃OH⁻</b>。両方通すと脱イオン水。','',3],
+['合成高分子','フェノール樹脂の2つの中間体は？','フェノール＋ホルムアルデヒド。<br><b>酸触媒 → ノボラック</b>（硬化剤を加えて加熱）<br><b>塩基触媒 → レゾール</b>（加熱だけで硬化）<br>立体網目状の<b>熱硬化性樹脂</b>。','',2],
+['合成高分子','主な付加重合高分子の単量体は？','ポリエチレン CH₂=CH₂ ／ ポリ塩化ビニル CH₂=CHCl<br>ポリスチレン CH₂=CH−C₆H₅<br><b>ポリアクリロニトリル CH₂=CHCN</b>（アクリル繊維）<br>ポリ酢酸ビニル CH₂=CHOCOCH₃ ／ <b>メタクリル酸メチル</b>（有機ガラス）','',2],
+['合成高分子','天然ゴムの構造と加硫は？','<b>シス形ポリイソプレン</b>。単量体はイソプレン CH₂=C(CH₃)−CH=CH₂。<br>硫黄を加える<b>加硫</b>で架橋し、弾性と強度が増す。トランス形はグッタペルカ（硬い）。','',2],
+['合成高分子','熱可塑性樹脂と熱硬化性樹脂の違いは？','<b>熱可塑性</b>：鎖状、加熱で軟らかくなる（PE、PVC、PET、ナイロン）<br><b>熱硬化性</b>：立体網目状、加熱で硬くなる（フェノール樹脂、尿素樹脂、メラミン樹脂）','',2],
+['核酸','DNA と RNA の違いは？','DNA：<b>デオキシリボース</b>、塩基 A・<b>T</b>・G・C、二重らせん<br>RNA：<b>リボース</b>、塩基 A・<b>U</b>・G・C、一本鎖<br>ヌクレオチド ＝ リン酸＋糖＋塩基','',2],
+['核酸','DNA の塩基対の水素結合の数は？','<b>A−T：2本</b>、<b>G−C：3本</b>。二重らせんでは A と T、G と C の量が等しい。','',2]
+],
+i:[
+['沈殿の色','ハロゲン化銀の色と、NH₃水への溶け方は？','<b>AgCl 白</b>（NH₃水に溶ける）／ <b>AgBr 淡黄</b> ／ <b>AgI 黄</b>（NH₃水に溶けない）。AgF は水に溶ける。<br>光で分解して黒くなる（感光性）。','tube|'+CL+'|#f6f6f1',3],
+['沈殿の色','黄色の沈殿をまとめると？','<b>AgI、PbI₂、PbCrO₄、BaCrO₄、CdS</b>。有機ではヨードホルム CHI₃。','tube|'+CL+'|#f0c419',3],
+['沈殿の色','Ag₂CrO₄ の色は？','<b>赤褐色</b>（モール法の終点の目印）。PbCrO₄・BaCrO₄ は黄色。','tube|#f2d24a|#8e2b1e',2],
+['沈殿の色','黒くない硫化物はどれ？','<b>ZnS 白</b>、<b>CdS 黄</b>、<b>MnS 淡赤（淡桃）</b>、SnS 褐色。<br>それ以外（CuS、PbS、Ag₂S、FeS、NiS、HgS など）はほぼ<b>黒</b>。','tube|'+CL+'|#f4f4f0',3],
+['沈殿の色','水酸化物・酸化物の沈殿の色は？','<b>Cu(OH)₂ 青白</b> ／ <b>Fe(OH)₂ 緑白</b> ／ <b>水酸化鉄(III) 赤褐</b><br>Al(OH)₃・Zn(OH)₂ 白 ／ <b>Ag₂O 褐色</b>（Ag⁺ に OH⁻ で酸化物になる）','tube|'+CL+'|#9c4a1e',3],
+['沈殿の色','Pb²⁺ の沈殿の特徴は？','<b>PbCl₂ 白（熱湯に溶ける）</b>、PbSO₄ 白、PbI₂ 黄、PbCrO₄ 黄、PbS 黒。<br>AgCl と PbCl₂ の分離に熱湯を使う。','',2],
+['沈殿の色','硫化物が酸性でも沈殿する金属イオンは？','イオン化傾向が小さい <b>Sn²⁺、Pb²⁺、Cu²⁺、Hg²⁺、Ag⁺、Cd²⁺</b>。<br><b>Zn²⁺、Fe²⁺、Mn²⁺、Ni²⁺</b> は中性・塩基性でのみ沈殿。','',3],
+['分離と検出','陽イオンの系統分離の順番は？','① <b>HCl</b>：AgCl、PbCl₂<br>② <b>H₂S（酸性）</b>：CuS、CdS、HgS など<br>③ 煮沸してH₂Sを追い出し、HNO₃でFe²⁺→Fe³⁺、<b>NH₃</b>：水酸化鉄(III)、Al(OH)₃<br>④ <b>H₂S（塩基性）</b>：ZnS、MnS、NiS<br>⑤ <b>(NH₄)₂CO₃</b>：CaCO₃、BaCO₃<br>⑥ 残る Na⁺、K⁺ は炎色反応','',3],
+['分離と検出','炎色反応の色は？','<b>Li 赤</b> ／ <b>Na 黄</b> ／ <b>K 赤紫</b> ／ <b>Ca 橙赤</b> ／ <b>Sr 深赤（紅）</b> ／ <b>Ba 黄緑</b> ／ <b>Cu 青緑</b>','flame|#f6c22c',3],
+['分離と検出','両性金属と、NH₃水を過剰に加えると溶ける沈殿は？','両性金属：<b>Al、Zn、Sn、Pb</b>（NaOH過剰で溶ける）<br>NH₃水過剰で錯イオンになり溶ける：<b>Cu(OH)₂、Zn(OH)₂、Ag₂O</b>（Al(OH)₃ は溶けない）→ Al と Zn の区別に使う','',3],
+['錯イオン','[Ag(NH₃)₂]⁺ の形と色は？','<b>直線形・無色</b>。ジアンミン銀(I)イオン。','geo|linear|#e3e9ee',3],
+['錯イオン','[Cu(NH₃)₄]²⁺ の形と色は？','<b>正方形・深青色</b>。テトラアンミン銅(II)イオン。Cu(OH)₂ に NH₃水を過剰に加えるとできる。','geo|square|#1f4fd1',3],
+['錯イオン','[Zn(NH₃)₄]²⁺ と [Zn(OH)₄]²⁻ の形と色は？','どちらも<b>正四面体・無色</b>。','geo|tetra|#e3e9ee',3],
+['錯イオン','[Fe(CN)₆]³⁻ の形と、鉄イオンの検出法は？','<b>正八面体</b>。<br>Fe²⁺ ＋ K₃[Fe(CN)₆]、Fe³⁺ ＋ K₄[Fe(CN)₆] → <b>濃青色沈殿</b><br>Fe³⁺ ＋ KSCN → <b>血赤色溶液</b>','geo|octa|#c99a2a',3],
+['錯イオン','二クロム酸イオンとクロム酸イオンの色と変化は？','<b>Cr₂O₇²⁻ 橙赤色</b>（酸性）⇄ <b>CrO₄²⁻ 黄色</b>（塩基性）<br>2CrO₄²⁻ ＋ 2H⁺ ⇄ Cr₂O₇²⁻ ＋ H₂O','tube|#e8661c|',2],
+['錯イオン','遷移金属イオンの水溶液の色は？','<b>Cu²⁺ 青</b> ／ <b>Fe²⁺ 淡緑</b> ／ <b>Fe³⁺ 黄褐</b> ／ <b>Ni²⁺ 緑</b><br><b>Mn²⁺ 淡桃（ほぼ無色）</b> ／ <b>MnO₄⁻ 赤紫</b> ／ Cr³⁺ 緑 ／ Co²⁺ 淡赤','tube|#8a1f8c|',3],
+['気体','NH₃ の製法・捕集法・乾燥剤は？','<b>NH₄Cl ＋ Ca(OH)₂ を加熱</b>（弱塩基の遊離）。<b>上方置換</b>。<br>乾燥は<b>ソーダ石灰</b>。濃硫酸・P₄O₁₀（酸性）と <b>CaCl₂（CaCl₂·8NH₃ をつくる）は使えない</b>。','',3],
+['気体','Cl₂ の製法と、精製の順番は？','<b>MnO₂ ＋ 濃HCl を加熱</b>。発生気体を<b>水</b>（HCl除去）→ <b>濃硫酸</b>（水除去）の順に通す。<b>下方置換</b>。<br>さらし粉＋HCl でも発生（加熱不要）。','',3],
+['気体','「揮発性の酸の遊離」「弱酸の遊離」の例は？','揮発性の酸：NaCl ＋ 濃H₂SO₄（加熱）→ <b>HCl</b><br>弱酸：FeS ＋ 希H₂SO₄ → <b>H₂S</b>、CaCO₃ ＋ HCl → <b>CO₂</b>、NaHSO₃ ＋ H₂SO₄ → <b>SO₂</b>','',3],
+['気体','銅と硝酸・硫酸で出る気体は？','希HNO₃ → <b>NO</b>（無色、水上置換）<br>濃HNO₃ → <b>NO₂</b>（赤褐色、下方置換）<br>濃H₂SO₄（加熱）→ <b>SO₂</b>','',3],
+['気体','乾燥剤と気体の相性のルールは？','酸性の乾燥剤（濃H₂SO₄、P₄O₁₀）は<b>塩基性の NH₃ に使えない</b><br>塩基性の乾燥剤（ソーダ石灰、CaO）は<b>酸性の気体に使えない</b><br><b>CaCl₂ は NH₃ に使えない</b><br><b>濃H₂SO₄ は H₂S（還元性）に使えない</b>','',3],
+['気体','O₂、CO、H₂ の実験室での製法は？','O₂：<b>H₂O₂ ＋ MnO₂</b>（触媒）、または KClO₃ ＋ MnO₂ を加熱<br>CO：<b>ギ酸 ＋ 濃H₂SO₄ を加熱</b>（脱水）<br>H₂：Zn ＋ 希H₂SO₄','',2],
+['気体','濃硝酸で不動態になる金属は？','<b>Fe、Ni、Al</b>。表面に緻密な酸化被膜ができて溶けなくなる。','',2],
+['工業的製法','ハーバー・ボッシュ法の条件は？','N₂ ＋ 3H₂ ⇄ 2NH₃（発熱反応）。<br><b>Fe₃O₄ を主成分とする触媒</b>、<b>高圧</b>、<b>約500℃</b>。低温ほど平衡は有利だが反応が遅いので、その折り合いの温度。','',3],
+['工業的製法','オストワルト法の3段階は？','① 4NH₃ ＋ 5O₂ → 4NO ＋ 6H₂O（<b>Pt 触媒</b>）<br>② 2NO ＋ O₂ → 2NO₂<br>③ 3NO₂ ＋ H₂O → 2HNO₃ ＋ NO<br>まとめて <b>NH₃ ＋ 2O₂ → HNO₃ ＋ H₂O</b>（NH₃ 1mol から HNO₃ 1mol）','',3],
+['工業的製法','接触法（硫酸）の流れは？','S → SO₂ →（<b>V₂O₅ 触媒</b>）→ SO₃ → <b>濃硫酸に吸収</b>させて発煙硫酸 → 希硫酸で薄めて濃硫酸。<br>SO₃ を直接水に吸収させない。','',3],
+['工業的製法','アンモニアソーダ法（ソルベー法）の要点は？','NaCl ＋ H₂O ＋ NH₃ ＋ CO₂ → <b>NaHCO₃↓</b> ＋ NH₄Cl<br>2NaHCO₃ → Na₂CO₃ ＋ H₂O ＋ CO₂<br>全体：<b>2NaCl ＋ CaCO₃ → Na₂CO₃ ＋ CaCl₂</b>','',3],
+['工業的製法','銅の電解精錬は？','<b>陽極：粗銅</b>、<b>陰極：純銅</b>、硫酸酸性の CuSO₄ 水溶液。<br>Cu よりイオン化傾向が<b>小さい Ag、Au は陽極泥</b>に、大きい Fe、Ni、Zn はイオンのまま溶液に残る。','',3],
+['工業的製法','アルミニウムの製錬は？','ボーキサイト → アルミナ Al₂O₃ → <b>氷晶石 Na₃AlF₆</b> に溶かして<b>溶融塩電解</b>。<br>陰極に Al、陽極の炭素は O と反応して CO・CO₂ に。水溶液の電気分解では Al は得られない。','',3],
+['工業的製法','NaOH の工業的製法は？','<b>イオン交換膜法</b>：NaCl 水溶液の電気分解。陽極 Cl₂、陰極 H₂ と OH⁻。<br><b>陽イオン交換膜</b>を Na⁺ だけが通り、陰極側に NaOH ができる。','',2],
+['工業的製法','鉄の製錬は？','溶鉱炉で鉄鉱石を <b>CO で還元</b> → <b>銑鉄</b>（C 約4%、もろい）→ 転炉で O₂ を吹き込み炭素を減らす → <b>鋼</b>。','',2]
+],
+t:[
+['結晶格子','体心立方格子の数値は？','単位格子中 <b>2個</b>、配位数 <b>8</b>、充填率 <b>68%</b>、<b>√3 a ＝ 4r</b>。例：Na、K、Fe。','cube|bcc',2],
+['結晶格子','面心立方格子の数値は？','単位格子中 <b>4個</b>、配位数 <b>12</b>、充填率 <b>74%</b>、<b>√2 a ＝ 4r</b>。例：Cu、Al、Ag。<br>六方最密構造も配位数12・充填率74%。','cube|fcc',2],
+['結晶格子','代表的なイオン結晶の型は？','<b>NaCl型</b>：各4個、配位数6<br><b>CsCl型</b>：各1個、配位数8<br><b>ZnS型</b>：各4個、配位数4<br>ダイヤモンド：単位格子中8個、<b>√3 a ＝ 8r</b>','',2],
+['結晶格子','結晶の密度の式は？','<b>d ＝ (単位格子中の粒子数 × M ／ N_A) ／ a³</b>。cm と nm の換算ミスに注意。','',1],
+['電離平衡・滴定','弱酸の [H⁺] の近似式は？','電離度 α が1より十分小さいとき <b>[H⁺] ＝ √(c·Ka)</b>、α ＝ √(Ka／c)。','',2],
+['電離平衡・滴定','緩衝液の pH は？','<b>[H⁺] ＝ Ka × (酸の物質量)／(塩の物質量)</b>。酸と塩が同量なら pH ＝ pKa。<br>少量の酸・塩基を加えても pH がほぼ変わらない理由を、反応式で説明できるように。','',2],
+['電離平衡・滴定','溶解度積で沈殿を判定するには？','[Ag⁺][Cl⁻] ＞ Ksp なら沈殿する。<b>共通イオン効果</b>で溶解度は下がる。','',2],
+['電離平衡・滴定','中和滴定の指示薬の選び方は？','弱酸＋強塩基（中和点は塩基性）→ <b>フェノールフタレイン</b><br>強酸＋弱塩基（中和点は酸性）→ <b>メチルオレンジ</b><br>Na₂CO₃ ＋ HCl の二段階中和：第1中和点はフェノールフタレイン、第2中和点はメチルオレンジ','',3],
+['平衡・速度','Kp と Kc の関係は？','<b>Kp ＝ Kc(RT)^Δn</b>（Δn：気体分子数の増加量）。平衡定数は温度だけで決まる。','',2],
+['平衡・速度','ルシャトリエの原理と、触媒の働きは？','変化を<b>打ち消す向き</b>に平衡が移動する。<br><b>触媒は活性化エネルギーを下げて速度を上げるが、平衡は動かさない</b>。<br>体積一定で貴ガスを加えても平衡は動かない。','',2],
+['平衡・速度','アレニウスの式は？','<b>k ＝ A·e^(−Ea／RT)</b>。両辺の対数をとると、ln k と 1／T のグラフの傾きが −Ea／R。','',2],
+['熱化学','新課程の熱化学の書き方は？','熱化学方程式でなく<b>エンタルピー変化 ΔH</b> を反応式に添えて書く。<b>発熱反応は ΔH ＜ 0</b>。<br>例：H₂(気) ＋ ½O₂(気) → H₂O(液)　ΔH ＝ −286 kJ','',3],
+['熱化学','結合エネルギーから ΔH を求める式は？','<b>ΔH ＝ (反応物の結合エネルギーの和) − (生成物の結合エネルギーの和)</b>（すべて気体のとき）。へスの法則で組み合わせる。','',2],
+['気体・溶液','蒸気圧が絡む気体の問題の解き方は？','まず<b>全部気体と仮定</b>して分圧を出す → 飽和蒸気圧を超えたら一部が液体で、<b>分圧＝飽和蒸気圧</b>。','',2],
+['気体・溶液','沸点上昇・凝固点降下・浸透圧の式は？','Δt ＝ K·m（m：質量モル濃度。電解質は電離後の粒子数で）<br>浸透圧 <b>Π ＝ cRT</b>（ファントホッフの法則）','',2],
+['電気化学','電気分解の量的関係は？','<b>Q ＝ It</b>、ファラデー定数 <b>F ＝ 9.65 × 10⁴ C/mol</b>（電子 1mol の電気量）。','',2],
+['電気化学','水溶液の電気分解で、各極に何が出る？','<b>陰極</b>：Cu²⁺・Ag⁺ は金属が析出。K⁺・Na⁺・Al³⁺ などは <b>H₂</b><br><b>陽極</b>：Cl⁻ → Cl₂、I⁻ → I₂。SO₄²⁻・NO₃⁻ は反応せず <b>O₂</b>。Cu・Ag 電極なら電極自体が溶ける','',3],
+['電気化学','鉛蓄電池の反応と質量変化は？','負極 Pb、正極 PbO₂、電解液 希H₂SO₄。放電で<b>両極とも PbSO₄</b> に。<br>電子 2mol あたり 負極 <b>＋96 g</b>、正極 <b>＋64 g</b>、H₂SO₄ は 2mol 減る。','',3],
+['電気化学','覚えるべき酸化剤・還元剤の半反応式は？','MnO₄⁻ ＋ 8H⁺ ＋ 5e⁻ → Mn²⁺ ＋ 4H₂O<br>Cr₂O₇²⁻ ＋ 14H⁺ ＋ 6e⁻ → 2Cr³⁺ ＋ 7H₂O<br>H₂O₂ ＋ 2H⁺ ＋ 2e⁻ → 2H₂O<br>(COOH)₂ → 2CO₂ ＋ 2H⁺ ＋ 2e⁻<br>KMnO₄ 滴定は<b>硫酸</b>酸性で（塩酸・硝酸は使えない）','',3]
+]};
+
+const hsh=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)};
+const C=[];
+for(const f of FIELDS)for(const [t,q,a,v,k] of RAW[f.k])C.push({f:f.k,t,q,a,v,k,id:f.k+hsh(q)});
+const FM=Object.fromEntries(FIELDS.map(f=>[f.k,f]));
+const topics=fk=>[...new Set(C.filter(c=>c.f===fk).map(c=>c.t))];
+
+const KEY='handai-chem-map-v1',UK='handai-chem-ui-v1';
+let S={},ui={f:'o',mode:'list',filt:'all'};
+try{S=JSON.parse(localStorage.getItem(KEY)||'{}')||{}}catch(e){}
+try{Object.assign(ui,JSON.parse(localStorage.getItem(UK)||'{}'))}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));localStorage.setItem(UK,JSON.stringify(ui))}catch(e){}};
+const opened=new Set();
+let dq=[],di=0,rev=false;
+
+/* ---------- drawings ---------- */
+let uid=0;
+function tube(l,p){
+ const g='tg'+(uid++);
+ const dots=p?[[30,134],[38,138],[47,133],[52,137],[35,143],[44,145]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="1.6" fill="#000" opacity=".14"/>`).join(''):'';
+ return `<svg viewBox="0 0 80 172" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" x2="1"><stop offset="0" stop-color="${l}" stop-opacity=".7"/><stop offset="1" stop-color="${l}"/></linearGradient></defs>
+ <ellipse cx="40" cy="164" rx="24" ry="4.5" fill="currentColor" opacity=".12"/>
+ <path d="M24 66V140a16 16 0 0 0 32 0V66Z" fill="url(#${g})"/>
+ <ellipse cx="40" cy="66" rx="16" ry="3" fill="#fff" opacity=".35"/>
+ ${p?`<path d="M24 127Q32 121 40 125T56 126V140A16 16 0 0 1 24 140Z" fill="${p}"/>${dots}`:''}
+ <path d="M22 14V140a18 18 0 0 0 36 0V14" fill="none" stroke="currentColor" stroke-opacity=".5" stroke-width="2.5"/>
+ <path d="M18 14h44" stroke="currentColor" stroke-opacity=".5" stroke-width="3" stroke-linecap="round"/>
+ <rect x="27" y="22" width="4" height="112" rx="2" fill="#fff" opacity=".55"/></svg>`}
+function flame(c){
+ const g='fg'+(uid++);
+ return `<svg viewBox="0 0 80 172" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="1" x2="0" y2="0"><stop offset="0" stop-color="#3b6fe0"/><stop offset=".25" stop-color="${c}"/><stop offset="1" stop-color="${c}" stop-opacity=".75"/></linearGradient></defs>
+ <path d="M40 12C56 40 66 70 62 96C59 116 21 116 18 96C14 70 26 44 40 12Z" fill="url(#${g})"/>
+ <path d="M40 54C49 72 52 88 49 100C46 110 34 110 31 100C28 88 31 72 40 54Z" fill="#fff" opacity=".5"/>
+ <rect x="31" y="114" width="18" height="38" rx="2" fill="currentColor" opacity=".5"/>
+ <rect x="35" y="118" width="3" height="30" fill="#fff" opacity=".35"/>
+ <rect x="16" y="150" width="48" height="9" rx="3" fill="currentColor" opacity=".7"/>
+ <path d="M60 30l8-10M64 46l9-4" stroke="currentColor" stroke-opacity=".35" stroke-width="2" stroke-linecap="round"/></svg>`}
+function ring(spec){
+ const cx=110,cy=82,r=32,V=[];
+ for(let i=0;i<6;i++){const a=(-90+60*i)*Math.PI/180;V.push([cx+r*Math.cos(a),cy+r*Math.sin(a),Math.cos(a),Math.sin(a)])}
+ let s='';
+ for(let i=0;i<6;i++){const a=V[i],b=V[(i+1)%6];s+=`<line x1="${a[0]}" y1="${a[1]}" x2="${b[0]}" y2="${b[1]}"/>`;
+  if(i%2===0){const k=.24,p=[a[0]+(cx-a[0])*k,a[1]+(cy-a[1])*k],q=[b[0]+(cx-b[0])*k,b[1]+(cy-b[1])*k];
+   const m=.18,p2=[p[0]+(q[0]-p[0])*m,p[1]+(q[1]-p[1])*m],q2=[q[0]+(p[0]-q[0])*m,q[1]+(p[1]-q[1])*m];
+   s+=`<line x1="${p2[0]}" y1="${p2[1]}" x2="${q2[0]}" y2="${q2[1]}"/>`}}
+ let t='';const bb=V.map(v=>[v[0]-8,v[1]-8]).concat(V.map(v=>[v[0]+8,v[1]+8]));
+ for(const it of spec.split(',')){const [n,lab]=it.split('=');const v=V[+n];
+  s+=`<line x1="${v[0]}" y1="${v[1]}" x2="${v[0]+v[2]*16}" y2="${v[1]+v[3]*16}"/>`;
+  const x=v[0]+v[2]*22,y=v[1]+v[3]*24+6,an=Math.abs(v[2])<.1?'middle':v[2]>0?'start':'end';
+  t+=`<text x="${x}" y="${y}" text-anchor="${an}">${lab}</text>`;
+  const w=[...lab].length*10.5,x0=an==='start'?x:an==='end'?x-w:x-w/2;bb.push([x0,y-15],[x0+w,y+4])}
+ const xs=bb.map(p=>p[0]),ys=bb.map(p=>p[1]),X=Math.min(...xs)-6,Y=Math.min(...ys)-6,W=Math.max(...xs)-X+6,H=Math.max(...ys)-Y+6;
+ return `<svg viewBox="${X} ${Y} ${W} ${H}" aria-hidden="true"><circle cx="${cx}" cy="${cy}" r="${r+6}" fill="var(--c)" opacity=".1"/><g stroke="currentColor" stroke-width="3.2" stroke-linecap="round">${s}</g><g fill="currentColor" font-size="17" font-weight="700" font-family="system-ui,sans-serif">${t}</g></svg>`}
+function haw(type){
+ const P={O:[166,58],1:[198,88],2:[162,118],3:[88,118],4:[54,88],5:[86,58]};
+ const up=type==='b'?{1:'OH',2:'H',3:'OH',4:'H'}:{1:'H',2:'H',3:'OH',4:'H'};
+ const dn=type==='b'?{1:'H',2:'OH',3:'H',4:'OH'}:{1:'OH',2:'OH',3:'H',4:'OH'};
+ let s='',t='';
+ for(const n of [1,2,3,4]){const [x,y]=P[n];
+  s+=`<line x1="${x}" y1="${y}" x2="${x}" y2="${y-26}"/><line x1="${x}" y1="${y}" x2="${x}" y2="${y+26}"/>`;
+  const hu=up[n]==='H',hd=dn[n]==='H',hl=n===1;
+  t+=`<text x="${x}" y="${y-32}" ${hu?'class="h"':''} ${hl&&!hu?'class="k"':''}>${up[n]}</text><text x="${x}" y="${y+46}" ${hd?'class="h"':''} ${hl&&!hd?'class="k"':''}>${dn[n]}</text>`}
+ s+=`<line x1="86" y1="58" x2="86" y2="30"/>`;
+ t+=`<text x="86" y="22">CH₂OH</text>`;
+ return `<svg viewBox="20 0 210 170" aria-hidden="true">
+ <path d="M86 58L166 58L198 88L162 118L88 118L54 88Z" fill="var(--c)" opacity=".12"/>
+ <g stroke="currentColor" stroke-linecap="round" stroke-width="2.6">${s}
+ <line x1="86" y1="58" x2="152" y2="58"/><line x1="176" y1="66" x2="198" y2="88"/><line x1="54" y1="88" x2="86" y2="58"/></g>
+ <path d="M198 88L162 118L88 118L54 88L60 86L90 112L160 112L192 86Z" fill="currentColor"/>
+ <text x="166" y="64" font-size="17" font-weight="700" text-anchor="middle" fill="currentColor" font-family="system-ui,sans-serif">O</text>
+ <g fill="currentColor" font-size="14" font-weight="700" text-anchor="middle" font-family="system-ui,sans-serif">${t.replace(/class="h"/g,'opacity=".5" font-weight="500"').replace(/class="k"/g,'fill="var(--cc)" font-size="16"')}</g>
+ <g fill="currentColor" opacity=".55" font-size="11" text-anchor="middle" font-family="system-ui,sans-serif"><text x="212" y="92">1</text><text x="44" y="92">4</text></g></svg>`}
+function geo(shape,col){
+ const L={linear:[[16,62,1],[104,62,1]],square:[[48,40,-1],[18,66,1],[102,58,1],[72,86,1]],tetra:[[84,46,-1],[60,16,1],[24,88,1],[94,94,1]],octa:[[40,44,-1],[60,12,1],[60,112,1],[16,62,1],[104,62,1],[80,82,1]]}[shape];
+ const g1='la'+(uid++),g2='ce'+(uid++),cx=60,cy=62;
+ const lig=([x,y,z])=>`<line x1="${cx}" y1="${cy}" x2="${x}" y2="${y}" stroke="currentColor" stroke-opacity="${z<0?.3:.5}" stroke-width="4" ${z<0?'stroke-dasharray="4 4"':''}/>`;
+ const sph=([x,y,z])=>`<circle cx="${x}" cy="${y}" r="10" fill="url(#${g1})" ${z<0?'opacity=".55"':''}/>`;
+ const back=L.filter(p=>p[2]<0),front=L.filter(p=>p[2]>0);
+ return `<svg viewBox="0 0 120 124" aria-hidden="true"><defs>
+ <radialGradient id="${g1}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#8a96a3"/></radialGradient>
+ <radialGradient id="${g2}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".45" stop-color="${col}"/><stop offset="1" stop-color="${col}" stop-opacity=".85"/></radialGradient></defs>
+ ${back.map(lig).join('')}${back.map(sph).join('')}
+ <circle cx="${cx}" cy="${cy}" r="18" fill="url(#${g2})" stroke="currentColor" stroke-opacity=".25"/>
+ ${front.map(lig).join('')}${front.map(sph).join('')}</svg>`}
+function cube(type){
+ const P=(x,y,z)=>[30+78*x+34*z,134-78*y-28*z],g='cg'+(uid++);
+ const cs=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])cs.push([x,y,z]);
+ let ed='';for(const a of cs)for(const b of cs){const d=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
+  if(d===1&&a<b){const p=P(...a),q=P(...b);ed+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${[a,b].some(c=>c+''==='0,0,1')?'stroke-dasharray="3 4"':''}/>`}}
+ const at=cs.map(c=>[...c,9]);
+ if(type==='bcc')at.push([.5,.5,.5,12]);
+ if(type==='fcc')at.push([.5,.5,0,10],[.5,.5,1,10],[.5,0,.5,10],[.5,1,.5,10],[0,.5,.5,10],[1,.5,.5,10]);
+ at.sort((a,b)=>b[2]-a[2]);
+ return `<svg viewBox="6 6 162 150" aria-hidden="true"><defs><radialGradient id="${g}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="var(--c)"/><stop offset="1" stop-color="var(--c)"/></radialGradient></defs>
+ <g stroke="currentColor" stroke-opacity=".45" stroke-width="2">${ed}</g>
+ ${at.map(([x,y,z,r])=>{const p=P(x,y,z);return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="url(#${g})" ${z===1?'opacity=".5"':''}/>`}).join('')}</svg>`}
+function ans(c){return c.v?`<div class="a hv"><div class="av ${c.v.split('|')[0]}">${vis(c.v)}</div><div>${c.a}</div></div>`:`<div class="a">${c.a}</div>`}
+function vis(v){if(!v)return '';const [k,a,b]=v.split('|');
+ return k==='tube'?tube(a,b):k==='flame'?flame(a):k==='ring'?ring(a):k==='haw'?haw(a):k==='geo'?geo(a,b):k==='cube'?cube(a):''}
+const DECO={
+ o:`<svg viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"><path d="M100 30L160 65V135L100 170L40 135V65Z"/><path d="M100 52L141 76M141 124L100 148M59 124V76" /><path d="M100 30V2M160 135L190 152"/></g><circle cx="100" cy="2" r="10" fill="#fff"/><circle cx="190" cy="152" r="10" fill="#fff"/></svg>`,
+ p:`<svg viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"><path d="M20 120L50 100H90L110 120L90 140H50Z"/><path d="M110 120L140 80"/><path d="M140 80L170 60H210L230 80L210 100H170Z"/><path d="M50 100V70M170 100V130"/></g><circle cx="50" cy="66" r="9" fill="#fff"/><circle cx="170" cy="134" r="9" fill="#fff"/></svg>`,
+ i:`<svg viewBox="0 0 200 200"><g stroke="#fff" stroke-width="7"><line x1="100" y1="100" x2="100" y2="20"/><line x1="100" y1="100" x2="100" y2="180"/><line x1="100" y1="100" x2="20" y2="100"/><line x1="100" y1="100" x2="180" y2="100"/><line x1="100" y1="100" x2="60" y2="70"/><line x1="100" y1="100" x2="140" y2="130"/></g><circle cx="100" cy="100" r="26" fill="#fff"/>${[[100,20],[100,180],[20,100],[180,100],[60,70],[140,130]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#fff"/>`).join('')}</svg>`,
+ t:`<svg viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="6"><path d="M40 70H130V160H40Z"/><path d="M80 30H170V120H80Z"/><path d="M40 70L80 30M130 70L170 30M130 160L170 120M40 160L80 120"/></g>${[[40,70],[130,70],[40,160],[130,160],[80,30],[170,30],[170,120],[80,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>`).join('')}<circle cx="105" cy="95" r="18" fill="#fff"/></svg>`};
+
+/* ---------- stats ---------- */
+const cnt=list=>({n:list.length,ok:list.filter(c=>S[c.id]===2).length,mb:list.filter(c=>S[c.id]===1).length,ng:list.filter(c=>S[c.id]===0).length});
+function donut(fr){const r=24,L=2*Math.PI*r;
+ return `<svg width="62" height="62" viewBox="0 0 62 62" aria-hidden="true"><circle cx="31" cy="31" r="${r}" fill="none" stroke="rgba(255,255,255,.28)" stroke-width="8"/><circle cx="31" cy="31" r="${r}" fill="none" stroke="#fff" stroke-width="8" stroke-linecap="round" stroke-dasharray="${(L*fr).toFixed(1)} ${L.toFixed(1)}" transform="rotate(-90 31 31)"/><text x="31" y="36" text-anchor="middle" fill="#fff" font-size="15" font-weight="700" font-family="system-ui,sans-serif">${Math.round(fr*100)}%</text></svg>`}
+
+function renderTop(){
+ const all=cnt(C),must=cnt(C.filter(c=>c.k===3));
+ document.getElementById('tot').innerHTML=`<div class="row"><span class="big">${all.ok}</span><span>／ ${all.n} 枚 覚えた</span></div>
+ <small>必須暗記 ${must.ok} ／ ${must.n}　・　あやしい ${all.mb}　・　まだ ${all.ng}</small>
+ <div class="stack">${FIELDS.map(f=>{const s=cnt(C.filter(c=>c.f===f.k));return `<span style="--c:${f.col};flex:${s.n}"><i style="width:${s.n?s.ok/s.n*100:0}%"></i></span>`}).join('')}</div>
+ <div class="leg">${FIELDS.map(f=>{const s=cnt(C.filter(c=>c.f===f.k));return `<span><b style="color:${f.col}">■</b> ${f.name} ${s.ok}/${s.n}</span>`}).join('')}</div>`}
+
+function renderMap(){
+ document.getElementById('map').innerHTML=FIELDS.map(f=>{
+  const fc=C.filter(c=>c.f===f.k),s=cnt(fc),m=cnt(fc.filter(c=>c.k===3));
+  return `<section class="pan" style="--c:${f.col}"><div class="deco">${DECO[f.k]}</div>
+  <button class="ph" data-field="${f.k}"><span class="pn">${f.name}</span><span class="ps">${f.sub}</span></button>
+  <div class="pst">${donut(s.n?s.ok/s.n:0)}<div><b>${s.ok}</b> ／ ${s.n} 枚 覚えた<br>必須暗記 ${m.ok} ／ ${m.n}</div></div>
+  <ul class="tl">${topics(f.k).map(t=>{const tc=cnt(fc.filter(c=>c.t===t));return `<li><button data-go="${f.k}|${t}"><span>${t}</span><i><s style="width:${tc.ok/tc.n*100}%"></s></i><em>${tc.ok}/${tc.n}</em></button></li>`}).join('')}</ul></section>`}).join('')}
+
+/* ---------- work area ---------- */
+const pass=c=>ui.filt==='all'||(ui.filt==='weak'&&S[c.id]!==2)||(ui.filt==='must'&&c.k===3);
+const stl=['まだ','あやしい','覚えた'];
+function grades(c,keys){return [0,1,2].map(g=>`<button class="g g${g}" data-g="${g}" data-id="${c.id}" aria-pressed="${S[c.id]===g}">${stl[g]}${keys?`<kbd>${g+1}</kbd>`:''}</button>`).join('')}
+function cardHTML(c){const st=S[c.id];
+ return `<article class="card${opened.has(c.id)?' open':''}" data-card="${c.id}">
+ <div class="cb"><div class="meta"><span class="pr k${c.k}">${PR[c.k]}</span></div>
+ ${st!==undefined?`<span class="st s${st}">${stl[st]}</span>`:''}
+ <button class="q" data-flip="${c.id}" aria-expanded="${opened.has(c.id)}">${c.q}</button>
+ ${ans(c)}<div class="gr">${grades(c)}</div></div></article>`}
+
+function buildQ(){
+ const ord=c=>S[c.id]===undefined?0:S[c.id]===0?1:S[c.id]===1?2:3;
+ dq=C.filter(c=>c.f===ui.f&&pass(c)).map(c=>({c,r:ord(c)+Math.random()})).sort((a,b)=>a.r-b.r).map(x=>x.c);
+ di=0;rev=false}
+
+function renderWork(){
+ const f=FM[ui.f],el=document.getElementById('work');
+ el.style.setProperty('--c',f.col);
+ let h=`<div class="bar"><div class="tabs">${FIELDS.map(x=>`<button class="tab" data-tab="${x.k}" style="--c:${x.col}" aria-pressed="${x.k===ui.f}">${x.name}</button>`).join('')}</div>
+ <div class="seg"><button data-mode="list" aria-pressed="${ui.mode==='list'}">一覧</button><button data-mode="drill" aria-pressed="${ui.mode==='drill'}">ドリル</button></div></div>
+ <div class="ctl"><div class="seg"><button data-filt="all" aria-pressed="${ui.filt==='all'}">すべて</button><button data-filt="weak" aria-pressed="${ui.filt==='weak'}">覚えた以外</button><button data-filt="must" aria-pressed="${ui.filt==='must'}">必須暗記だけ</button></div>
+ ${ui.mode==='list'?`<button class="ghost" data-openall>すべて答えを開く</button><button class="ghost" data-closeall>閉じる</button>`:''}</div>`;
+ if(ui.mode==='list'){
+  const ts=topics(ui.f);let any=false;
+  h+=ts.map((t,i)=>{const cs=C.filter(c=>c.f===ui.f&&c.t===t&&pass(c));if(!cs.length)return '';any=true;const s=cnt(C.filter(c=>c.f===ui.f&&c.t===t));
+   return `<div class="topic" id="t-${ui.f}-${i}"><h3>${t}<small>${s.ok}／${s.n} 覚えた</small></h3><div class="cards">${cs.map(cardHTML).join('')}</div></div>`}).join('');
+  if(!any)h+=`<div class="empty">この条件のカードはもうない。全部覚えた。</div>`;
+ }else{
+  if(!dq.length||dq[0]&&dq[0].f!==ui.f)buildQ();
+  if(di>=dq.length){const s=cnt(dq);
+   h+=`<div class="drill"><div class="done"><div class="big">${dq.length?'このセット完了':'出すカードがない'}</div><p>${dq.length?`覚えた ${s.ok}　あやしい ${s.mb}　まだ ${s.ng}`:'条件を「すべて」にすると全カードから出題する。'}</p><button class="rv" data-again style="max-width:320px">もう一周する</button></div></div>`;
+  }else{const c=dq[di];
+   h+=`<div class="drill"><div class="dtop"><span>${di+1} ／ ${dq.length}</span><div class="dbar"><s style="width:${di/dq.length*100}%"></s></div><span>${c.t}</span></div>
+   <article class="dcard"><span class="pr k${c.k}">${PR[c.k]}</span><p class="dq">${c.q}</p>${rev?ans(c):''}</article>
+   <div class="dctl">${rev?grades(c,1):`<button class="rv" data-reveal>答えを見る<kbd>Space</kbd></button>`}</div>
+   <div class="dctl"><button class="ghost" data-prev ${di?'':'disabled'}>← 前へ</button><button class="ghost" data-skip>とばす →</button></div></div>`}
+ }
+ document.getElementById('wk').innerHTML=h}
+
+function render(){renderTop();renderMap();renderWork();save()}
+function setField(k,push){ui.f=k;buildQ();if(push!==false&&location.hash!=='#'+FM[k].hash)history.replaceState(null,'','#'+FM[k].hash)}
+function grade(id,g){S[id]=g;
+ if(ui.mode==='drill'){di++;rev=false}
+ render()}
+
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;const d=b.dataset;
+ if(d.field){setField(d.field);render();document.getElementById('work').scrollIntoView({behavior:'smooth'})}
+ else if(d.go){const [f,t]=d.go.split('|');setField(f);ui.mode='list';ui.filt='all';render();
+  const el=document.getElementById(`t-${f}-${topics(f).indexOf(t)}`);el&&el.scrollIntoView({behavior:'smooth'})}
+ else if(d.tab){setField(d.tab);render()}
+ else if(d.mode){ui.mode=d.mode;buildQ();render()}
+ else if(d.filt){ui.filt=d.filt;buildQ();render()}
+ else if(d.flip){opened.has(d.flip)?opened.delete(d.flip):opened.add(d.flip);
+  const card=b.closest('.card');card.classList.toggle('open');b.setAttribute('aria-expanded',card.classList.contains('open'))}
+ else if(d.g!==undefined){grade(d.id,+d.g)}
+ else if('reveal' in d){rev=true;renderWork()}
+ else if('skip' in d){di++;rev=false;renderWork()}
+ else if('prev' in d){di=Math.max(0,di-1);rev=false;renderWork()}
+ else if('again' in d){buildQ();renderWork()}
+ else if('openall' in d){C.filter(c=>c.f===ui.f).forEach(c=>opened.add(c.id));renderWork()}
+ else if('closeall' in d){opened.clear();renderWork()}
+});
+const rs=document.getElementById('reset');let armed=false;
+rs.addEventListener('click',()=>{if(!armed){armed=true;rs.textContent='もう一度押すと全記録を消す';setTimeout(()=>{armed=false;rs.textContent='記録をリセット'},4000);return}
+ S={};armed=false;rs.textContent='記録をリセット';buildQ();render()});
+document.addEventListener('keydown',e=>{
+ if(ui.mode!=='drill'||e.metaKey||e.ctrlKey||e.altKey||/INPUT|TEXTAREA/.test(e.target.tagName))return;
+ const c=dq[di];if(!c)return;
+ if((e.key===' '||e.key==='Enter')&&!rev&&!e.target.closest('.tab,.seg,.ph,.tl')){e.preventDefault();rev=true;renderWork()}
+ else if(rev&&['1','2','3'].includes(e.key)){grade(c.id,+e.key-1)}
+ else if(e.key==='ArrowRight'){di++;rev=false;renderWork()}
+ else if(e.key==='ArrowLeft'){di=Math.max(0,di-1);rev=false;renderWork()}
+});
+const fromHash=()=>{const f=FIELDS.find(x=>'#'+x.hash===location.hash);if(f&&f.k!==ui.f){setField(f.k,false);render()}};
+window.addEventListener('hashchange',fromHash);
+const f0=FIELDS.find(x=>'#'+x.hash===location.hash);if(f0)ui.f=f0.k;
+if(!FM[ui.f])ui.f='o';
+buildQ();render();
+}
+</script>
+</body>
+</html>
