@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>阪大化学 暗記マップ</title>
-<meta name="claude:search" content="大学入試化学で暗記が必要な知識を、有機・高分子・無機・理論の4分野に分けて全体像として見渡せる暗記アプリ。分野ごとの色面パネルで達成度を確認し、カードをタップして答えを見て「覚えた・あやしい・まだ」を記録する。試験管の沈殿色、炎色反応、ベンゼン環、ハース式、錯イオンの形、結晶格子を図で表示する。フラッシュカード、単語帳、ドリルの一種。各単元の「原理」と各カードの「なぜ」で、理屈から覚えられる。">
+<meta name="claude:search" content="大学入試化学で暗記が必要な知識を、有機・高分子・無機・理論の4分野に分けて全体像として見渡せる暗記アプリ。分野ごとの色面パネルで達成度を確認し、カードをタップして答えを見て「覚えた・あやしい・まだ」を記録する。試験管の沈殿色、炎色反応、ベンゼン環、ハース式、錯イオンの形、結晶格子を図で表示する。フラッシュカード、単語帳、ドリルの一種。構造式・反応式・実験装置・グラフの図が答えと一緒に出る。各単元の「原理」と各カードの「なぜ」で、理屈から覚えられる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -13,7 +13,7 @@
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html{scroll-padding-top:16px}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 'Zen Kaku Gothic New',system-ui,sans-serif;overflow-x:clip;font-feature-settings:'palt'}
 h1,h2,.pn,.big{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400}
 button{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--ink);outline-offset:2px}
@@ -61,7 +61,7 @@ h1{font-size:clamp(34px,6vw,54px);line-height:1.05;margin:0 0 14px;letter-spacin
 .ctl{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
 .topic h3{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 12px;font-size:22px;margin:30px 0 12px;padding-bottom:6px;border-bottom:3px solid var(--c)}
 .topic h3 small{font-size:14px;color:var(--mut);font-weight:500}
-.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,340px),1fr));gap:12px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,420px),1fr));gap:12px;grid-auto-flow:dense}
 .card{position:relative;display:flex;background:var(--card);border-radius:18px;padding:14px 16px}
 .av svg{display:block;width:100%;height:auto}
 .open .a.hv,.dcard .a.hv{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:start}
@@ -95,6 +95,45 @@ kbd{font:600 12px/1 system-ui;padding:2px 5px;border-radius:4px;border:1px solid
 .dcard{margin-top:14px;background:var(--card);border-radius:26px;padding:clamp(18px,3vw,32px);min-height:260px;border-top:8px solid var(--c)}
 .dq{font-size:clamp(19px,2.6vw,24px);font-weight:900;line-height:1.5;margin:8px 0 0}
 .dcard .a{display:block;font-size:16.5px;margin-top:16px}
+.vrow{display:flex;flex-direction:column;gap:14px;background:var(--bg);border-radius:14px;padding:14px;margin:2px 0 12px}
+.rx{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.ms{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:flex-end}
+.fx{margin:0;display:flex;flex-direction:column;align-items:center;gap:4px;max-width:100%}
+.fx figcaption{font-size:13px;color:var(--mut);text-align:center;max-width:14em;line-height:1.35}
+svg.mol{display:block;max-width:100%;height:auto;color:var(--ink)}
+code.smi{font-size:13px;color:var(--mut)}
+.tx{padding:6px 10px;border-radius:10px;background:var(--card);font-weight:700;font-size:14.5px;line-height:1.4}
+.pl{font-weight:700;color:var(--mut)}
+.ar{display:inline-flex;flex-direction:column;align-items:center;gap:3px;min-width:52px;max-width:9.5em;color:var(--cc)}
+.ar small{font-size:13px;font-weight:700;text-align:center;line-height:1.3}
+.ar i{display:block;align-self:stretch;min-width:48px;height:2px;background:currentColor;position:relative}
+.ar i::after{content:'';position:absolute;right:-1px;top:-5px;border:6px solid transparent;border-left:9px solid currentColor;border-right:0}
+.ar.l i::after{right:auto;left:-1px;border-left:0;border-right:9px solid currentColor}
+.ar.eq i:last-child{margin-top:3px}.ar.eq i:last-child::after{right:auto;left:-1px;border-left:0;border-right:9px solid currentColor}
+.po{position:relative;display:inline-flex;align-items:center;padding:0 16px 0 8px}
+.po::before,.po::after{content:'';position:absolute;top:4%;bottom:4%;width:7px;border:2px solid currentColor}
+.po::before{left:0;border-right:0}.po::after{right:8px;border-left:0}
+.po sub{position:absolute;right:0;bottom:0;font-weight:700;font-size:14px}
+.po .bd{width:10px;height:2px;background:currentColor;flex:none}
+.k-tube svg{width:50px}.k-geo svg{width:110px}.k-cube svg{width:130px}.k-haw svg{width:230px;max-width:100%}.k-app svg{width:140px}.k-fun svg{width:300px;max-width:100%}.k-mic svg{width:150px}
+.k-wide svg{width:330px;max-width:100%;height:auto}.k-mid svg{width:240px;max-width:100%;height:auto}.k-ring svg{width:130px}
+.dcard .k-tube svg{width:62px}.dcard .k-wide svg{width:420px}.dcard .k-mid svg{width:300px}.dcard .k-cube svg{width:160px}.dcard .k-geo svg{width:140px}
+.grp{display:flex;flex-wrap:wrap;gap:12px}.grp div{flex:1 1 220px}.grp b{display:block;font-size:14px;margin-bottom:6px}
+.grp p{display:flex;flex-wrap:wrap;gap:5px;margin:0}.grp span{padding:4px 10px;border-radius:8px;background:color-mix(in srgb,var(--c) 14%,transparent);font-weight:700;font-size:14px}
+.dis{display:grid;gap:8px}.dis>div{display:grid;grid-template-columns:7em auto 1fr;gap:10px;align-items:center}
+.du{display:inline-flex;align-items:center;gap:4px}.du i{font-style:normal;font-size:13px;font-weight:700;padding:0 6px;border-bottom:2px solid currentColor}
+.dis em{font-style:normal;font-size:13px;font-weight:700;justify-self:start;padding:2px 9px;border-radius:999px;color:#fff}.dis em.y{background:var(--ok)}.dis em.n{background:var(--ng)}
+.dis .lg{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--mut);margin:4px 0 0}.dis .lg svg{width:22px}
+.cell{display:flex;flex-direction:column;align-items:center;gap:4px}.cell svg{width:260px;max-width:100%;height:auto}
+.cell p{margin:0;font-size:14px;align-self:stretch}.cell p b{color:var(--cc);margin-right:8px}
+.sep{display:grid;gap:6px}.sep>div{display:grid;grid-template-columns:minmax(0,11em) 22px minmax(0,1fr);align-items:center;gap:8px}
+.sr{padding:6px 10px;border-radius:10px;background:var(--c);color:#fff;font-weight:700;font-size:14px}
+.sa{height:2px;background:var(--mut);position:relative}.sa::after{content:'';position:absolute;right:-1px;top:-4px;border:5px solid transparent;border-left:7px solid var(--mut);border-right:0}
+.sp{font-size:14px}.sp i{display:inline-block;width:14px;height:14px;border-radius:50%;border:1px solid var(--line);vertical-align:-2px;margin-right:4px}
+.mat{border-collapse:collapse;font-size:14px}.mat th,.mat td{padding:6px 10px;border-bottom:1px solid var(--line);text-align:center}.mat tr th:first-child{text-align:start}
+.mat td.ok{color:var(--ok);font-weight:900}.mat td.ng{color:var(--ng);font-weight:900}
+.at{line-height:1.75}
+.card.wide{grid-column:1/-1}
 .es{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,transparent);font-size:15px;line-height:1.75}
 .esl,.ppl{display:inline-block;font-size:13px;font-weight:900;color:#fff;background:var(--c);border-radius:999px;padding:0 9px;margin-right:8px;line-height:1.7}
 .pp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 32px;align-items:center;background:color-mix(in srgb,var(--c) 9%,var(--bg));border-radius:22px;padding:clamp(16px,2.5vw,26px);margin-bottom:14px}
@@ -145,6 +184,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 <section class="band map"><div class="wrap grid" id="map"></div></section>
 <section class="band work" id="work"><div class="wrap" id="wk"></div></section>
 <footer class="band"><div class="wrap"><span>記録はこのブラウザだけに保存される。出題傾向の最終確認は最新の過去問と募集要項で。</span><button class="ghost" id="reset">記録をリセット</button></div></footer>
+<script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.1.7/dist/smiles-drawer.min.js"></script>
 <script>
 {
 const FIELDS=[
@@ -409,9 +449,109 @@ t:{
 '気体・溶液':{h:'気体も溶液も、効くのは「粒子の数」',b:'PV＝nRT の n も、沸点上昇・凝固点降下・浸透圧の m や c も、粒子の個数。何の粒子かは関係ない（束一的性質）。電解質は電離して粒子が増える分、効果も大きくなる。'},
 '電気化学':{h:'電子 1mol が「通貨」。電子をもらいやすいもの、手放しやすいものから反応する',b:'電気量 Q＝It を F で割れば、流れた電子の mol がわかる。陰極（電子が来る）では還元されやすいもの、陽極（電子を奪う）では酸化されやすいものが先に反応する。どちらもイオン化傾向で判断できる。',v:{k:'series'}}}};
 
+const VIS={
+o:[
+'rx|CC(C)=O^アセトン~>I₂ ＋ NaOH~IC(I)I^ヨードホルム（黄）~+~CC(=O)[O-]&&tube|'+CL+'|#f2c230',
+'rx|CC=O^アセトアルデヒド~>[Ag(NH₃)₂]⁺~CC(=O)[O-]~+~"Ag↓（銀鏡）&&ms|OC=O^ギ酸：H−C=O を隠し持つ&&tube|'+CL+'|#b9c1c8',
+'rx|CC=O~>Cu²⁺（深青）~CC(=O)[O-]~+~"Cu₂O↓（赤）&&tubes|#3a72d8/:反応前;#3a72d8/#c8361f:加熱後',
+'ms|OC1=CC=CC=C1^フェノール：呈色する;OCC1=CC=CC=C1^ベンジルアルコール：しない&&tube|#7b3fa8|',
+'rx|OC(=O)C1=CC=CC=C1^安息香酸~>NaHCO₃~[O-]C(=O)C1=CC=CC=C1.[Na+]~+~O=C=O^CO₂↑&&ms|OC1=CC=CC=C1^フェノール：炭酸より弱いので反応しない',
+'rx|CCO~>Na~CC[O-].[Na+]~+~"½H₂↑&&ms|COC^エーテル：出せる H がない',
+'rx|C=C~>Br₂~BrCCBr^付加&&rx|OC1=CC=CC=C1~>Br₂~OC1=C(Br)C=C(Br)C=C1Br^2,4,6-トリブロモフェノール（白色沈殿）',
+'ms|NC1=CC=CC=C1^アニリン：−NH₂ が酸化されやすい&&tube|#a8327a|',
+'rx|CC(C)=CC~>KMnO₄~CC(C)=O^H なし → ケトン~+~CC(=O)O^H 1個 → カルボン酸&&rx|C=CC~>KMnO₄~"CO₂ ＋ H₂O（H 2個）~+~CC(=O)O',
+'rx|CC(C)=CC~>O₃~CC(C)=O~+~CC=O^アルデヒドで止まる',
+'rx|CC1=CC=CC=C1^トルエン~>KMnO₄~OC(=O)C1=CC=CC=C1^安息香酸&&rx|CC1=CC=CC=C1C^o-キシレン~>KMnO₄~OC(=O)C1=CC=CC=C1C(=O)O^フタル酸',
+'rx|CCO^第一級~>酸化~CC=O^アルデヒド~>酸化~CC(=O)O^カルボン酸&&rx|CC(O)C^第二級~>酸化~CC(C)=O^ケトン&&ms|CC(C)(C)O^第三級：OH の C に H がない',
+'rx|CC(O)CC^2-ブタノール~>−H₂O~C/C=C/C^2-ブテン（主）~+~C=CCC^1-ブテン',
+'rx|CCO~>130〜140℃~CCOCC^ジエチルエーテル&&rx|CCO~>160〜170℃~C=C^エチレン',
+'rx|C=CC^プロペン~>HCl~CC(Cl)C^2-クロロプロパン（主）~+~ClCCC^1-クロロプロパン',
+'rx|C#C~>H₂O（HgSO₄）~C=CO^ビニルアルコール~>~CC=O^アセトアルデヒド',
+'ms|OC1=CC=CC=C1^−OH：o,p;NC1=CC=CC=C1^−NH₂：o,p;CC1=CC=CC=C1^−CH₃：o,p;O=[N+]([O-])C1=CC=CC=C1^−NO₂：m;OC(=O)C1=CC=CC=C1^−COOH：m',
+'rx|C1=CC=CC=C1~+~C=CC~>~CC(C)C1=CC=CC=C1^クメン~>O₂~CC(C)(OO)C1=CC=CC=C1^クメンヒドロペルオキシド~>H⁺~OC1=CC=CC=C1^フェノール~+~CC(C)=O^アセトン',
+'rx|O=[N+]([O-])C1=CC=CC=C1^ニトロベンゼン~>Sn ＋ HCl~[NH3+]C1=CC=CC=C1.[Cl-]^アニリン塩酸塩~>NaOH~NC1=CC=CC=C1^アニリン',
+'rx|NC1=CC=CC=C1~>NaNO₂ ＋ HCl（5℃以下）~N#[N+]C1=CC=CC=C1.[Cl-]^塩化ベンゼンジアゾニウム~>加熱~OC1=CC=CC=C1~+~"N₂↑',
+'rx|N#[N+]C1=CC=CC=C1~+~[O-]C1=CC=CC=C1^フェノキシド~>~OC1=CC=C(C=C1)/N=N/C1=CC=CC=C1^p-ヒドロキシアゾベンゼン（橙赤）&&tube|#e2591f|',
+'rx|CC(=O)OC1=CC=CC=C1C(=O)O^アセチルサリチル酸~<無水酢酸~OC(=O)C1=CC=CC=C1O^サリチル酸~>CH₃OH~COC(=O)C1=CC=CC=C1O^サリチル酸メチル',
+'fun|エーテル層|フェノール・トルエン|水層|C₆H₅COO⁻ Na⁺|NaHCO₃aq を加えて振ったとき&&grp|酸の強さ（強 → 弱）:スルホン酸,カルボン酸,炭酸,フェノール',
+'ms|CCCCO^1-ブタノール;CCC(O)C^2-ブタノール（不斉）;CC(C)CO^2-メチル-1-プロパノール;CC(C)(C)O^2-メチル-2-プロパノール;CCOCC^ジエチルエーテル;COCCC^メチルプロピルエーテル;COC(C)C^メチルイソプロピルエーテル',
+'ms|C=CCC^1-ブテン;C/C=C\\C^シス-2-ブテン;C/C=C/C^トランス-2-ブテン;C=C(C)C^2-メチルプロペン;C1CCC1^シクロブタン;CC1CC1^メチルシクロプロパン',
+'ms|C[C@@H](O)C(=O)O^乳酸;C[C@H](O)C(=O)O^その鏡像（重ならない）',
+'rx|CCC(=O)OCC(COC(=O)CC)OC(=O)CC^油脂（R を短く略記）~>3 KOH~OCC(O)CO^グリセリン~+~"3 RCOOK（セッケン）',
+'rx|CC=CC^C=C の部分~>I₂~CC(I)C(I)C^1か所に I₂ 1分子',
+'mic'],
+p:[
+'haw|a','haw|b','dis',
+'rx|"スクロース~>インベルターゼ~"グルコース ＋ フルクトース~>~"転化糖（還元性あり）',
+'ms|OCC(=O)C(O)C(O)C(O)CO^鎖状フルクトース：左端の −CO−CH₂OH が還元性',
+'amy&&tube|#1d2b8c|',
+'rx|"C₆H₁₂O₆ × n（180n）~>−(n−1) H₂O~"(C₆H₁₀O₅)n（162n）',
+'rx|"デンプン~>アミラーゼ~"マルトース~>マルターゼ~"グルコース&&rx|"セルロース~>セルラーゼ~"セロビオース~>セロビアーゼ~"グルコース',
+'ms|NCC(=O)O^グリシン（不斉炭素なし）;C[C@H](N)C(=O)O^アラニン;CC([NH3+])C(=O)[O-]^双性イオン',
+'ms|NCC(=O)O^Gly;NC(C)C(=O)O^Ala;NC(CO)C(=O)O^Ser;NC(CS)C(=O)O^Cys（S）;NC(CC1=CC=CC=C1)C(=O)O^Phe（環）;NC(CC1=CC=C(O)C=C1)C(=O)O^Tyr（環＋OH）;NC(CCC(=O)O)C(=O)O^Glu（酸性）;NCCCCC(N)C(=O)O^Lys（塩基性）',
+'rx|CC([NH3+])C(=O)O^酸性：陽イオン~>OH⁻~CC([NH3+])C(=O)[O-]^等電点：双性イオン~>OH⁻~CC(N)C(=O)[O-]^塩基性：陰イオン',
+'tubes|#8a3aa0/:ニンヒドリン;#7d3c98/:ビウレット;#f0a020/:キサントプロテイン;'+CL+'/#1b1b1b:硫黄（PbS）',
+'rx|NCC(=O)O^Gly~+~NC(C)C(=O)O^Ala~>−H₂O~NCC(=O)NC(C)C(=O)O^Gly−Ala（−CO−NH−）',
+'sec','den',
+'rx|NCCCCCCN^ヘキサメチレンジアミン~+~OC(=O)CCCCC(=O)O^アジピン酸~>縮合重合&&rx|{[NH]CCCCCC[NH]C(=O)CCCCC(=O)^ナイロン66',
+'rx|O=C1CCCCCN1^ε-カプロラクタム~>開環重合~{[NH]CCCCCC(=O)^ナイロン6',
+'rx|OC(=O)C1=CC=C(C=C1)C(=O)O^テレフタル酸~+~OCCO^エチレングリコール~>縮合重合&&rx|{C(=O)C1=CC=C(C=C1)C(=O)OCCO^PET',
+'rx|C=COC(C)=O^酢酸ビニル~>付加重合~{CC(OC(C)=O)^ポリ酢酸ビニル~>NaOH~{CC(O)^ポリビニルアルコール&&rx|"PVA~>HCHO~{CC1CC(OCO1)C^ビニロン（アセタール化した部分）',
+'rx|{CC(C1=CC=C(C=C1)S(=O)(=O)O)^陽イオン交換樹脂~>Na⁺~"R−SO₃⁻Na⁺ ＋ H⁺',
+'ms|OC1=C(CC2=CC=CC=C2O)C=C(CC2=CC=CC=C2O)C=C1^o位・p位が −CH₂− で橋渡しされる',
+'ms|C=C^エチレン;C=CCl^塩化ビニル;C=CC1=CC=CC=C1^スチレン;C=CC#N^アクリロニトリル;C=COC(C)=O^酢酸ビニル;C=C(C)C(=O)OC^メタクリル酸メチル',
+'rx|C=CC(C)=C^イソプレン~>付加重合~{C/C(C)=C\\C^シス-ポリイソプレン',
+'net',
+'ms|OCC1OC(O)CC1O^デオキシリボース（2位に OH なし）;OCC1OC(O)C(O)C1O^リボース',
+'dna'],
+i:[
+'tubes|'+CL+'/:AgF;'+CL+'/#f7f7f2:AgCl;'+CL+'/#f3e6a6:AgBr;'+CL+'/#f0c419:AgI',
+'tubes|'+CL+'/#f0c419:AgI;'+CL+'/#f4d03f:PbI₂;'+CL+'/#f1c40f:PbCrO₄;'+CL+'/#f5d76e:BaCrO₄;'+CL+'/#efb810:CdS',
+'tubes|#f2d24a/#8e2b1e:Ag₂CrO₄;'+CL+'/#f7f7f2:AgCl（先に沈む）',
+'tubes|'+CL+'/#f7f7f2:ZnS;'+CL+'/#efb810:CdS;'+CL+'/#f2b8b0:MnS;'+CL+'/#1d1d1d:CuS;'+CL+'/#222:PbS;'+CL+'/#2a2a2a:Ag₂S',
+'tubes|'+CL+'/#8fb8e8:Cu(OH)₂;'+CL+'/#b7d3a8:Fe(OH)₂;'+CL+'/#9c4a1e:水酸化鉄(III);'+CL+'/#f7f7f2:Al(OH)₃;'+CL+'/#5a3a22:Ag₂O',
+'tubes|'+CL+'/#f7f7f2:PbCl₂;'+CL+'/#f7f7f2:PbSO₄;'+CL+'/#f4d03f:PbI₂;'+CL+'/#f1c40f:PbCrO₄;'+CL+'/#222:PbS',
+'rx|"H₂S~=~"2H⁺ ＋ S²⁻&&grp|酸性でも沈殿（溶解度積がとても小さい）:Sn²⁺,Pb²⁺,Cu²⁺,Hg²⁺,Ag⁺,Cd²⁺|中性・塩基性でだけ沈殿:Zn²⁺,Fe²⁺,Mn²⁺,Ni²⁺',
+'sep',
+'flames|#e8343a:Li;#f6c22c:Na;#b05fc9:K;#f07a2a:Ca;#d0122f:Sr;#a8d14a:Ba;#2fb8a0:Cu',
+'grp|NaOH 過剰で溶ける（両性）:Al,Zn,Sn,Pb|NH₃ 過剰で溶ける（錯イオン）:Cu,Zn,Ag&&rx|"Al(OH)₃~>OH⁻~"[Al(OH)₄]⁻&&rx|"Zn(OH)₂~>NH₃~"[Zn(NH₃)₄]²⁺',
+'geo|linear|#e3e9ee&&rx|"Ag₂O（褐色）~>NH₃ 過剰~"[Ag(NH₃)₂]⁺（無色）',
+'geo|square|#1f4fd1&&tubes|'+CL+'/#8fb8e8:Cu(OH)₂;#1f4fd1/:NH₃ 過剰',
+'geo|tetra|#e3e9ee',
+'geo|octa|#c99a2a&&tubes|#c3e3a8/#1c3d8f:Fe²⁺＋K₃[Fe(CN)₆];#d9a441/#1c3d8f:Fe³⁺＋K₄[Fe(CN)₆];#a3101a/:Fe³⁺＋KSCN',
+'tubes|#e8661c/:Cr₂O₇²⁻（酸性）;#f2cf1d/:CrO₄²⁻（塩基性）&&rx|"2CrO₄²⁻ ＋ 2H⁺~=~"Cr₂O₇²⁻ ＋ H₂O',
+'tubes|#4a90e2/:Cu²⁺;#c3e3a8/:Fe²⁺;#d9a441/:Fe³⁺;#5cb85c/:Ni²⁺;#f6dede/:Mn²⁺;#8a1f8c/:MnO₄⁻;#4f8f5a/:Cr³⁺;#e7a3b0/:Co²⁺',
+'app|up&&rx|"2NH₄Cl ＋ Ca(OH)₂~>加熱~"CaCl₂ ＋ 2H₂O ＋ 2NH₃',
+'rx|"MnO₂ ＋ 濃HCl（加熱）~>~"水（HCl を除く）~>~"濃硫酸（H₂O を除く）~>~"捕集&&app|down',
+'rx|"NaCl ＋ H₂SO₄~>加熱~"NaHSO₄ ＋ HCl↑&&rx|"FeS ＋ H₂SO₄~>~"FeSO₄ ＋ H₂S↑&&rx|"CaCO₃ ＋ 2HCl~>~"CaCl₂ ＋ H₂O ＋ CO₂↑',
+'rx|"Cu ＋ 希HNO₃~>~"NO（無色）&&rx|"Cu ＋ 濃HNO₃~>~"NO₂（赤褐色）&&rx|"Cu ＋ 熱濃H₂SO₄~>~"SO₂&&app|water',
+'mat',
+'rx|OO^H₂O₂~>MnO₂~O~+~O=O^O₂&&rx|OC=O^ギ酸~>濃H₂SO₄・加熱~[C-]#[O+]^CO~+~O',
+'pas',
+'rx|N#N~+~"3H₂~=Fe₃O₄ 触媒・高圧・約500℃~"2NH₃&&en',
+'rx|"NH₃（N：−3）~>O₂, Pt~"NO（＋2）~>O₂~"NO₂（＋4）~>H₂O~"HNO₃（＋5）',
+'rx|"S~>O₂~"SO₂~>O₂, V₂O₅~"SO₃~>濃硫酸に吸収~"発煙硫酸~>希硫酸で薄める~"濃硫酸',
+'rx|"NaCl ＋ NH₃ ＋ CO₂ ＋ H₂O~>~"NaHCO₃↓ ＋ NH₄Cl&&rx|"2NaHCO₃~>加熱~"Na₂CO₃ ＋ CO₂ ＋ H₂O',
+'cell|L=陽極（＋）|R=陰極（−）|a=粗銅|c=純銅|e=CuSO₄aq|ac=#c87533|cc=#d9894f|mud=1|an=Cu → Cu²⁺ ＋ 2e⁻（Fe, Ni, Zn も溶け出す。Ag, Au は陽極泥に）|cn=Cu²⁺ ＋ 2e⁻ → Cu（Cu だけが析出）',
+'cell|L=陽極（＋）|R=陰極（−）|a=炭素|c=炭素|e=Al₂O₃ ＋ 氷晶石（融解）|melt=1|ga=1|pool=1|an=C ＋ O²⁻ → CO、CO₂（電極が減っていく）|cn=Al³⁺ ＋ 3e⁻ → Al（底にたまる）',
+'cell|L=陽極（＋）|R=陰極（−）|a=炭素|c=鉄|e=NaCl aq ｜ 水|mem=1|ga=1|gc=1|an=2Cl⁻ → Cl₂ ＋ 2e⁻|cn=2H₂O ＋ 2e⁻ → H₂ ＋ 2OH⁻（膜を通ってきた Na⁺ と合わせて NaOH）',
+'rx|"鉄鉱石 Fe₂O₃~>CO で還元~"銑鉄（C 約4%）~>O₂ で C を燃やす~"鋼'],
+t:[
+'cube|bcc','cube|fcc','cube|nacl&&cube|cscl','cube|fcc',
+'rx|CC(=O)O^c(1−α) ≒ c~=~CC(=O)[O-]^cα~+~"H⁺　cα',
+'rx|CC(=O)O^HA：H⁺ を出す~=~CC(=O)[O-]^A⁻：H⁺ を受け取る~+~"H⁺&&grp|H⁺ を加えると:A⁻ ＋ H⁺ → HA|OH⁻ を加えると:HA ＋ OH⁻ → A⁻ ＋ H₂O',
+'tube|'+CL+'|#f7f7f2&&rx|"AgCl（固）~=~"Ag⁺ ＋ Cl⁻',
+'tit','',
+'en','boltz','enth','bond','vp',
+'grp|効くのは粒子の数:グルコース 1mol → 1mol,NaCl 1mol → 2mol,CaCl₂ 1mol → 3mol',
+'rx|"Q（C）＝ I × t~>÷ F~"電子（mol）~>半反応式の係数~"物質（mol）',
+'cell|L=陽極（＋）|R=陰極（−）|a=炭素|c=炭素|e=CuCl₂ aq|ga=1|plate=1|an=2Cl⁻ → Cl₂ ＋ 2e⁻|cn=Cu²⁺ ＋ 2e⁻ → Cu',
+'cell|L=負極|R=正極|a=Pb|c=PbO₂|e=希H₂SO₄|bat=1|ac=#6b7280|cc=#5b3a29|an=Pb ＋ SO₄²⁻ → PbSO₄ ＋ 2e⁻|cn=PbO₂ ＋ 4H⁺ ＋ SO₄²⁻ ＋ 2e⁻ → PbSO₄ ＋ 2H₂O',
+'tubes|#8a1f8c/:MnO₄⁻（赤紫）;#f6e8ea/:Mn²⁺（ほぼ無色）;#e8661c/:Cr₂O₇²⁻（橙赤）;#4f8f5a/:Cr³⁺（緑）']};
+
 const hsh=s=>{let h=5381;for(const c of s)h=(h*33+c.codePointAt(0))>>>0;return h.toString(36)};
 const C=[];
-for(const f of FIELDS)RAW[f.k].forEach(([t,q,a,v,k],j)=>C.push({f:f.k,t,q,a,v,k,e:ESS[f.k][j]||'',id:f.k+hsh(q)}));
+for(const f of FIELDS)RAW[f.k].forEach(([t,q,a,v,k],j)=>C.push({f:f.k,t,q,a,v:VIS[f.k][j]!==undefined?VIS[f.k][j]:v,k,e:ESS[f.k][j]||'',id:f.k+hsh(q)}));
 const FM=Object.fromEntries(FIELDS.map(f=>[f.k,f]));
 const topics=fk=>[...new Set(C.filter(c=>c.f===fk).map(c=>c.t))];
 
@@ -493,19 +633,24 @@ function geo(shape,col){
  <circle cx="${cx}" cy="${cy}" r="18" fill="url(#${g2})" stroke="currentColor" stroke-opacity=".25"/>
  ${front.map(lig).join('')}${front.map(sph).join('')}</svg>`}
 function cube(type){
- const P=(x,y,z)=>[30+78*x+34*z,134-78*y-28*z],g='cg'+(uid++);
+ const P=(x,y,z)=>[30+78*x+34*z,134-78*y-28*z],ga='cg'+(uid++),gb='ch'+(uid++);
  const cs=[];for(const x of[0,1])for(const y of[0,1])for(const z of[0,1])cs.push([x,y,z]);
  let ed='';for(const a of cs)for(const b of cs){const d=Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]);
   if(d===1&&a<b){const p=P(...a),q=P(...b);ed+=`<line x1="${p[0]}" y1="${p[1]}" x2="${q[0]}" y2="${q[1]}" ${[a,b].some(c=>c+''==='0,0,1')?'stroke-dasharray="3 4"':''}/>`}}
- const at=cs.map(c=>[...c,9]);
- if(type==='bcc')at.push([.5,.5,.5,12]);
- if(type==='fcc')at.push([.5,.5,0,10],[.5,.5,1,10],[.5,0,.5,10],[.5,1,.5,10],[0,.5,.5,10],[1,.5,.5,10]);
+ let at=[];
+ if(type==='nacl'){const v=[0,.5,1];for(const x of v)for(const y of v)for(const z of v){const big=Math.round((x+y+z)*2)%2===0;at.push([x,y,z,big?11:7,big?ga:gb])}}
+ else{at=cs.map(c=>[...c,type==='cscl'?10:9,ga]);
+  if(type==='bcc')at.push([.5,.5,.5,12,ga]);
+  if(type==='cscl')at.push([.5,.5,.5,14,gb]);
+  if(type==='fcc')at.push([.5,.5,0,10,ga],[.5,.5,1,10,ga],[.5,0,.5,10,ga],[.5,1,.5,10,ga],[0,.5,.5,10,ga],[1,.5,.5,10,ga]);}
  at.sort((a,b)=>b[2]-a[2]);
- return `<svg viewBox="6 6 162 150" aria-hidden="true"><defs><radialGradient id="${g}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="var(--c)"/><stop offset="1" stop-color="var(--c)"/></radialGradient></defs>
+ const rg=(id,c)=>`<radialGradient id="${id}" cx=".35" cy=".3"><stop offset="0" stop-color="#fff"/><stop offset=".5" stop-color="${c}"/><stop offset="1" stop-color="${c}"/></radialGradient>`;
+ const A=type==='nacl'?'#22a06b':type==='cscl'?'#22a06b':'var(--c)',B=type==='nacl'?'#8e6bd8':'#e4572e';
+ return `<svg viewBox="6 6 162 150" aria-hidden="true"><defs>${rg(ga,A)}${rg(gb,B)}</defs>
  <g stroke="currentColor" stroke-opacity=".45" stroke-width="2">${ed}</g>
- ${at.map(([x,y,z,r])=>{const p=P(x,y,z);return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="url(#${g})" ${z===1?'opacity=".5"':''}/>`}).join('')}</svg>`}
+ ${at.map(([x,y,z,r,g])=>{const p=P(x,y,z);return `<circle cx="${p[0]}" cy="${p[1]}" r="${r}" fill="url(#${g})" ${z===1?'opacity=".5"':z===.5?'opacity=".85"':''}/>`}).join('')}</svg>`}
 const esH=c=>c.e?`<div class="es"><span class="esl">なぜ</span>${c.e}</div>`:'';
-function ans(c){return c.v?`<div class="a hv"><div class="av ${c.v.split('|')[0]}">${vis(c.v)}</div><div>${c.a}${esH(c)}</div></div>`:`<div class="a">${c.a}${esH(c)}</div>`}
+function ans(c,k=1){return `<div class="a">${c.v?`<div class="vrow">${vis(c.v,k)}</div>`:''}<div class="at">${c.a}</div>${esH(c)}</div>`}
 function pviz(v){if(!v)return '';const cap=v.c?`<p class="cap">${v.c}</p>`:'';let h='';
  if(v.k==='steps')h=`<div class="steps">${v.d.map((x,i)=>`<div><s style="height:${20+i*20}%;opacity:${.45+i*.18}"></s><b>${x[0]}</b><small>${x[1]}</small></div>`).join('')}</div>`;
  else if(v.k==='bars')h=`<div class="hb">${v.d.map(x=>`<div><b>${x[0]}</b><i><s style="width:${x[2]}%"></s></i><small>${x[1]}</small></div>`).join('')}</div>`;
@@ -514,8 +659,145 @@ function pviz(v){if(!v)return '';const cap=v.c?`<p class="cap">${v.c}</p>`:'';le
  else if(v.k==='series')h=`<div class="ser">${[['K Ca Na','常温の水と反応'],['Mg Al Zn Fe Ni Sn Pb','希酸に溶けて H₂'],['(H₂)',''],['Cu Hg Ag','酸化力のある酸だけ'],['Pt Au','王水だけ']].map((g,i)=>`<div class="z${i}"><p>${g[0].split(' ').map(e=>`<span>${e}</span>`).join('')}</p><small>${g[1]}</small></div>`).join('')}</div><p class="cap">左ほど電子を手放して陽イオンになりやすい。右ほど陽イオンが還元されやすく、硫化物は酸性でも沈む</p>`;
  return `<div class="vz">${h}${v.k==='series'?'':cap}</div>`}
 function ppHTML(f,t){const x=TP[f]&&TP[f][t];if(!x)return '';return `<div class="pp${x.v?'':' nv'}"><div><span class="ppl">原理</span><h4>${x.h}</h4><p>${x.b}</p></div>${pviz(x.v)}</div>`}
-function vis(v){if(!v)return '';const [k,a,b]=v.split('|');
- return k==='tube'?tube(a,b):k==='flame'?flame(a):k==='ring'?ring(a):k==='haw'?haw(a):k==='geo'?geo(a,b):k==='cube'?cube(a):''}
+function vis1(v,k){const i=v.indexOf('|');const t=i<0?v:v.slice(0,i),a=i<0?'':v.slice(i+1),p=a.split('|');
+ switch(t){
+ case 'rx':return rx(a,k);case 'ms':return ms(a,k);case 'tubes':return tubes(a);case 'flames':return flames(a);case 'grp':return grp(a);
+ case 'tube':return fig(tube(p[0],p[1]),'','k-tube');case 'flame':return fig(flame(p[0]),'','k-tube');
+ case 'haw':return fig(haw(p[0]),p[0]==='a'?'α-グルコース（ハース式）':'β-グルコース（ハース式）','k-haw');
+ case 'geo':return fig(geo(p[0],p[1]),'','k-geo');
+ case 'cube':return fig(cube(p[0]),{bcc:'体心立方格子',fcc:'面心立方格子',nacl:'NaCl 型（緑 Cl⁻・紫 Na⁺）',cscl:'CsCl 型（緑 Cl⁻・赤 Cs⁺）'}[p[0]],'k-cube');
+ case 'app':return fig(app(p[0]),{up:'上方置換（空気より軽い・水に溶ける）',down:'下方置換（空気より重い・水に溶ける）',water:'水上置換（水に溶けにくい）'}[p[0]],'k-app');
+ case 'fun':return fig(fun(p[0],p[1],p[2],p[3]),p[4]||'','k-fun');
+ case 'mic':return fig(mic(),'ミセル：尻尾で油を包み、頭を水に向ける','k-mic');
+ case 'dis':return dis();case 'amy':return fig(amy(),'','k-wide');
+ case 'sec':return fig(sec(),'','k-wide');case 'den':return fig(den(),'','k-wide');case 'net':return fig(net(),'','k-wide');case 'dna':return fig(dna(),'','k-wide');
+ case 'pas':return fig(pas(),'','k-mid');case 'cell':return cell(a);
+ case 'tit':return fig(tit(),'滴定曲線と指示薬の変色域','k-wide');case 'en':return fig(en(),'','k-wide');case 'boltz':return fig(boltz(),'温度が上がると、Ea を越えられる分子が急に増える','k-wide');
+ case 'enth':return fig(enth(),'','k-mid');case 'bond':return fig(bond(),'','k-wide');case 'vp':return fig(vp(),'','k-wide');
+ case 'sep':return sep();case 'mat':return mat();case 'ring':return fig(ring(a),'','k-ring');}
+ return ''}
+function vis(v,k=1){return v?v.split('&&').map(x=>vis1(x,k)).join(''):''}
+/* ---------- figure kit ---------- */
+const NS='http://www.w3.org/2000/svg';
+const SDT={C:'currentColor',H:'currentColor',O:'#e0533d',N:'#3b82f6',S:'#c9a227',CL:'#22a06b',BR:'#b5653a',I:'#9b59b6',P:'#e67e22',F:'#22a06b',NA:'#8e6bd8',BACKGROUND:'transparent'};
+let SD=null;try{SD=new SmilesDrawer.SvgDrawer({bondThickness:1.5,fontSizeLarge:11,fontSizeSmall:7,padding:4,terminalCarbons:false,compactDrawing:false,themes:{t:SDT}})}catch(e){}
+const stage=document.createElement('div');stage.style.cssText='position:absolute;left:-9999px;top:0;visibility:hidden';document.body.append(stage);
+const SMC=new Map();
+function molC(s){if(SMC.has(s))return SMC.get(s);let out=null;
+ if(SD){const svg=document.createElementNS(NS,'svg');stage.append(svg);
+  try{SmilesDrawer.parse(s,t=>{SD.draw(t,svg,'t');const b=svg.getBBox();svg.setAttribute('viewBox',`${(b.x-3).toFixed(1)} ${(b.y-3).toFixed(1)} ${(b.width+6).toFixed(1)} ${(b.height+6).toFixed(1)}`);svg.setAttribute('class','mol');svg.setAttribute('aria-hidden','true');out={svg:svg.outerHTML,w:b.width+6}},()=>{})}catch(e){}
+  svg.remove()}
+ SMC.set(s,out);return out}
+function mol(s,k){const m=molC(s);return m?m.svg.replace('<svg ',`<svg width="${(m.w*k).toFixed(0)}" `):`<code class="smi">${s}</code>`}
+const fig=(inner,cap,cls='')=>`<figure class="fx ${cls}">${inner}${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const poly=(s,k)=>`<span class="po">${mol(s,k)}<sub>n</sub></span>`;
+function rx(spec,k){return `<div class="rx">${spec.split('~').map(x=>{
+ if(x==='+')return '<span class="pl">＋</span>';
+ if(x[0]==='>')return `<span class="ar"><small>${x.slice(1)}</small><i></i></span>`;
+ if(x[0]==='<')return `<span class="ar l"><small>${x.slice(1)}</small><i></i></span>`;
+ if(x[0]==='=')return `<span class="ar eq"><small>${x.slice(1)}</small><i></i><i></i></span>`;
+ if(x[0]==='"')return `<span class="tx">${x.slice(1)}</span>`;
+ const [s,c]=x.split('^');return fig(s[0]==='{'?poly(s.slice(1),k):mol(s,k),c,'mo')}).join('')}</div>`}
+const ms=(spec,k)=>`<div class="ms">${spec.split(';').map(x=>{const [s,c]=x.split('^');return fig(mol(s,k),c,'mo')}).join('')}</div>`;
+const tubes=spec=>`<div class="ms">${spec.split(';').map(x=>{const [c,l]=x.split(':');const [a,b]=c.split('/');return fig(tube(a||CL,b||''),l,'k-tube')}).join('')}</div>`;
+const flames=spec=>`<div class="ms">${spec.split(';').map(x=>{const [c,l]=x.split(':');return fig(flame(c),l,'k-tube')}).join('')}</div>`;
+const grp=spec=>`<div class="grp">${spec.split('|').map(g=>{const i=g.indexOf(':');return `<div><b>${g.slice(0,i)}</b><p>${g.slice(i+1).split(',').map(x=>`<span>${x}</span>`).join('')}</p></div>`}).join('')}</div>`;
+const SV=(vb,inner,ext='')=>`<svg viewBox="${vb}" aria-hidden="true" font-family="'Zen Kaku Gothic New',system-ui,sans-serif" font-size="13" fill="currentColor" ${ext}>${inner}</svg>`;
+const T=(x,y,t,a='middle',ex='')=>`<text x="${x}" y="${y}" text-anchor="${a}" ${ex}>${t}</text>`;
+const arrowDef=id=>`<defs><marker id="${id}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="context-stroke"/></marker></defs>`;
+const WATER='#7cc4ef';
+function app(t){const g='<g fill="var(--c)">',D=p=>g+p.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.2"/>`).join('')+'</g>',P='stroke="#8a96a3" stroke-width="6" fill="none" stroke-linecap="round" stroke-linejoin="round"';
+ if(t==='up')return SV('0 0 160 152',`<path d="M8 146H80V48" ${P}/><path d="M58 124V42a22 22 0 0 1 44 0V124" fill="none" stroke="currentColor" stroke-width="3"/>${D([[70,34],[88,30],[80,44],[93,46],[66,50],[86,58]])}${T(130,96,'気体','middle','font-size="12" opacity=".6"')}`);
+ if(t==='down')return SV('0 0 160 152',`<path d="M58 14V112a22 22 0 0 0 44 0V14" fill="none" stroke="currentColor" stroke-width="3"/><path d="M8 6H80V124" ${P}/>${D([[68,126],[90,124],[80,114],[66,110],[94,106],[72,98]])}`);
+ return SV('0 0 160 152',`<rect x="10" y="96" width="140" height="48" fill="${WATER}" opacity=".35"/><path d="M8 84V146H152V84" fill="none" stroke="currentColor" stroke-width="3"/><path d="M64 128V64h32V128Z" fill="${WATER}" opacity=".45"/><path d="M64 130V40a16 16 0 0 1 32 0V130" fill="none" stroke="currentColor" stroke-width="3"/><path d="M0 140H80V122" ${P}/>${D([[74,40],[86,46],[78,54],[90,58]])}<circle cx="82" cy="104" r="3" fill="none" stroke="currentColor"/><circle cx="78" cy="88" r="2.5" fill="none" stroke="currentColor"/>`)}
+function fun(a,b,c,d){const id='fc'+(uid++);
+ return SV('0 0 300 196',`<defs><clipPath id="${id}"><path d="M52 30C10 70 12 118 56 150H64C108 118 110 70 68 30Z"/></clipPath></defs>
+ <g clip-path="url(#${id})"><rect x="0" y="44" width="120" height="54" fill="#f6d77a" opacity=".55"/><rect x="0" y="98" width="120" height="60" fill="${WATER}" opacity=".5"/></g>
+ <path d="M52 30C10 70 12 118 56 150V164H64V150C108 118 110 70 68 30Z" fill="none" stroke="currentColor" stroke-width="2.6"/>
+ <rect x="50" y="8" width="20" height="14" rx="3" fill="currentColor" opacity=".6"/><path d="M54 22V30M66 22V30" stroke="currentColor" stroke-width="2.6"/>
+ <rect x="44" y="164" width="32" height="10" rx="3" fill="currentColor" opacity=".6"/><path d="M60 174V192" stroke="currentColor" stroke-width="2.6"/>
+ <path d="M96 70H122M98 124H122" stroke="currentColor" stroke-opacity=".5"/>
+ ${T(128,66,a,'start','font-weight="700"')}${T(128,86,b,'start','opacity=".75"')}${T(128,120,c,'start','font-weight="700"')}${T(128,140,d,'start','opacity=".75"')}`)}
+function mic(){let s='';const n=16;for(let i=0;i<n;i++){const a=i/n*2*Math.PI,cx=90,cy=90,ux=Math.cos(a),uy=Math.sin(a),px=-uy,py=ux;
+ const pts=[];for(let j=0;j<=6;j++){const r=62-j*5.5,o=j%2?4:-4;pts.push(`${(cx+ux*r+px*o).toFixed(1)},${(cy+uy*r+py*o).toFixed(1)}`)}
+ s+=`<polyline points="${pts.join(' ')}" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><circle cx="${(cx+ux*69).toFixed(1)}" cy="${(cy+uy*69).toFixed(1)}" r="7" fill="var(--c)"/>`}
+ return SV('0 0 180 180',`<circle cx="90" cy="90" r="24" fill="#f2c94c" opacity=".75"/>${s}${T(90,95,'油','middle','font-weight="700"')}`)}
+const hx=(x,y,r,f,o=1)=>`<path d="${[0,1,2,3,4,5].map(i=>{const a=(i*60-30)*Math.PI/180;return (i?'L':'M')+(x+r*Math.cos(a)).toFixed(1)+' '+(y+r*Math.sin(a)).toFixed(1)}).join('')}Z" fill="${f}" opacity="${o}" stroke="currentColor" stroke-width="1.2"/>`;
+function dis(){const ic=(u)=>{const c={G:'var(--c)',Ga:'#8e6bd8',F:'#e69a2e'}[u];return u==='F'?`<svg viewBox="0 0 34 30" width="34"><path d="M17 3L31 13L26 27H8L3 13Z" fill="${c}" stroke="currentColor" stroke-width="1.2"/></svg>`:`<svg viewBox="0 0 34 30" width="34">${hx(17,15,13,c)}</svg>`};
+ const R=[['マルトース','G','G','α-1,4',1],['セロビオース','G','G','β-1,4',1],['ラクトース','Ga','G','β-1,4',1],['スクロース','G','F','α1−β2',0]];
+ return `<div class="dis">${R.map(r=>`<div><b>${r[0]}</b><span class="du">${ic(r[1])}<i>${r[3]}</i>${ic(r[2])}</span><em class="${r[4]?'y':'n'}">還元性${r[4]?'あり':'なし'}</em></div>`).join('')}<p class="lg">${ic('G')}グルコース ${ic('Ga')}ガラクトース ${ic('F')}フルクトース</p></div>`}
+function amy(){let L='',R='';for(let i=0;i<9;i++){const x=22+i*14,y=62+24*Math.sin(i*0.9);L+=hx(x,y,7,'var(--c)',.85)}
+ for(let i=0;i<6;i++)L+=`<ellipse cx="${36+i*18}" cy="62" rx="5" ry="3" fill="#2a2a7a"/>`;
+ const chain=(x0,y0,n,dx,dy)=>{let s='';for(let i=0;i<n;i++)s+=hx(x0+i*dx,y0+i*dy,7,'var(--c)',.85);return s};
+ R=chain(180,34,9,15,0)+chain(225,49,5,13,9)+chain(270,49,3,12,9)+chain(244,93,3,15,0);
+ return SV('0 0 330 150',`${L}${R}${T(80,124,'アミロース：らせん')}${T(80,142,'ヨウ素が中に入る → 濃青','middle','opacity=".7" font-size="12"')}${T(250,124,'アミロペクチン：枝分かれ')}${T(250,142,'α-1,6 で分岐 → 赤紫','middle','opacity=".7" font-size="12"')}`)}
+function sec(){let p=[];for(let t=0;t<=6*Math.PI;t+=.2)p.push(`${(70+22*Math.sin(t)).toFixed(1)},${(14+t*5.6).toFixed(1)}`);
+ let hb='';for(const t of[1.6,1.6+Math.PI*2,1.6+Math.PI*4-0.01].slice(0,2)){const x=70+22*Math.sin(t);hb+=`<line x1="${x}" y1="${14+t*5.6}" x2="${x}" y2="${14+(t+2*Math.PI)*5.6}" stroke="var(--c)" stroke-width="2" stroke-dasharray="3 3"/>`}
+ const zig=y=>{let s=[];for(let i=0;i<=8;i++)s.push(`${180+i*15},${y+(i%2?8:-8)}`);return s.join(' ')};
+ let sb='';for(let i=1;i<=7;i+=2)sb+=`<line x1="${180+i*15}" y1="${50+8}" x2="${180+i*15}" y2="${100-8}" stroke="var(--c)" stroke-width="2" stroke-dasharray="3 3"/>`;
+ return SV('0 0 320 150',`<polyline points="${p.join(' ')}" fill="none" stroke="currentColor" stroke-width="3"/>${hb}<polyline points="${zig(50)}" fill="none" stroke="currentColor" stroke-width="3"/><polyline points="${zig(100)}" fill="none" stroke="currentColor" stroke-width="3"/>${sb}${T(70,146,'α-ヘリックス')}${T(240,146,'β-シート')}${T(240,80,'水素結合','middle','font-size="12" fill="var(--cc)"')}`)}
+function den(){return SV('0 0 300 120',`${arrowDef('da')}<path d="M40 60c0-25 40-30 45-8s-35 30-38 10 25-30 35-10-10 30-25 22-5-25 10-20 20 10 8 18" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/><path d="M115 60H175" stroke="var(--c)" stroke-width="3" marker-end="url(#da)"/>${T(145,48,'熱・酸・塩基','middle','font-size="12"')}<path d="M190 60c12-20 20 20 32 0s20 20 32 0 20 20 32 0" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>${T(62,112,'折りたたまれた形')}${T(238,112,'ほどけた形（変性）')}`)}
+function net(){let L='';const cs=['M20 30c30 20 60-20 90 5s30 15 40 0','M15 60c25-15 50 25 80 0s40 20 55 5','M25 90c30 10 50-25 80-5s30 20 45 0','M18 112c30-12 60 15 85-5s25 0 47 8'];L=cs.map(d=>`<path d="${d}" fill="none" stroke="currentColor" stroke-width="2.5"/>`).join('');
+ let R='';for(let i=0;i<4;i++){R+=`<path d="M180 ${28+i*28}H300" stroke="currentColor" stroke-width="2.5"/>`;}for(let j=0;j<4;j++)R+=`<path d="M${196+j*32} 28V112" stroke="currentColor" stroke-width="2.5" stroke-dasharray="${j%2?'0':'0'}"/>`;
+ for(let i=0;i<4;i++)for(let j=0;j<4;j++)R+=`<circle cx="${196+j*32}" cy="${28+i*28}" r="4" fill="var(--c)"/>`;
+ return SV('0 0 320 150',`${L}${R}${T(85,140,'熱可塑性：鎖がばらばら')}${T(240,140,'熱硬化性：網目でつながる')}`)}
+function dna(){const B={A:'#e4572e',T:'#2463eb',G:'#1f9d55',C:'#d99a00'};const P=[['A','T',2],['G','C',3],['T','A',2],['C','G',3]];
+ let s=`<path d="M20 26H280M20 124H280" stroke="currentColor" stroke-width="4" stroke-linecap="round"/>`;
+ P.forEach(([a,b,n],i)=>{const x=55+i*65;s+=`<rect x="${x-16}" y="30" width="32" height="34" rx="6" fill="${B[a]}"/><rect x="${x-16}" y="86" width="32" height="34" rx="6" fill="${B[b]}"/>`+T(x,53,a,'middle','fill="#fff" font-weight="700" font-size="15"')+T(x,109,b,'middle','fill="#fff" font-weight="700" font-size="15"');
+  for(let j=0;j<n;j++){const xx=x+(j-(n-1)/2)*9;s+=`<line x1="${xx}" y1="66" x2="${xx}" y2="84" stroke="currentColor" stroke-width="2" stroke-dasharray="3 2"/>`}});
+ return SV('0 0 300 150',s+T(150,146,'点線＝水素結合　A−T は2本、G−C は3本','middle','font-size="12" opacity=".75"'))}
+function pas(){return SV('0 0 200 130',`<defs><linearGradient id="pm" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b8c0c8"/><stop offset="1" stop-color="#6b7480"/></linearGradient></defs><rect x="30" y="66" width="140" height="46" rx="3" fill="url(#pm)"/><rect x="30" y="59" width="140" height="8" fill="var(--c)"/>${T(100,96,'Fe・Ni・Al','middle','fill="#fff" font-weight="700"')}${[50,95,140].map(x=>`<path d="M${x} 14c6 10 9 15 9 20a9 9 0 0 1-18 0c0-5 3-10 9-20Z" fill="${WATER}"/><path d="M${x-12} 50q12-10 24 0" fill="none" stroke="currentColor" stroke-opacity=".4"/>`).join('')}${T(100,126,'緻密な酸化被膜が中を守る','middle','font-size="12" fill="var(--cc)"')}`)}
+function cell(spec){const o=Object.fromEntries(spec.split('|').map(x=>{const i=x.indexOf('=');return [x.slice(0,i),x.slice(i+1)]}));
+ const ac=o.ac||'#3a3f45',cc=o.cc||'#3a3f45',liq=o.melt?'#f3a25b':WATER;
+ const bub=(x)=>[0,1,2,3].map(i=>`<circle cx="${x+(i%2?6:-6)}" cy="${150-i*24}" r="${3+i%2}" fill="none" stroke="currentColor" stroke-width="1.4"/>`).join('');
+ const box=o.bat?`<circle cx="130" cy="20" r="12" fill="#ffd84a" stroke="currentColor" stroke-width="2"/><path d="M124 20l4 4 4-8 4 8" fill="none" stroke="currentColor" stroke-width="1.5"/>`:`<rect x="106" y="8" width="48" height="24" rx="4" fill="none" stroke="currentColor" stroke-width="2"/>${T(118,25,'＋','middle','font-weight="700"')}${T(142,25,'−','middle','font-weight="700"')}`;
+ return `<div class="cell">${SV('0 0 260 232',`${box}<path d="M${o.bat?118:106} 20H70V44M${o.bat?142:154} 20H190V44" fill="none" stroke="currentColor" stroke-width="2"/>
+ <rect x="32" y="80" width="196" height="108" fill="${liq}" opacity=".35"/>
+ <path d="M30 60V180q0 10 10 10H220q10 0 10-10V60" fill="none" stroke="currentColor" stroke-width="3"/>
+ ${o.mem?`<path d="M130 82V188" stroke="var(--c)" stroke-width="3" stroke-dasharray="6 4"/>`:''}
+ ${o.mud?`<path d="M44 188q26-18 52 0Z" fill="#6b5a3a"/>`:''}${o.pool?`<rect x="150" y="174" width="70" height="14" fill="#c9ced3"/>`:''}
+ <rect x="62" y="44" width="16" height="122" rx="2" fill="${ac}"/><rect x="182" y="44" width="16" height="122" rx="2" fill="${cc}"/>
+ ${o.plate?`<rect x="180" y="110" width="20" height="56" rx="2" fill="#c87533" opacity=".9"/>`:''}
+ ${o.ga?bub(92):''}${o.gc?bub(168):''}
+ ${T(130,74,o.e,'middle','font-weight="700" font-size="12"')}${o.mem?T(130,204,'陽イオン交換膜','middle','font-size="12" fill="var(--cc)"'):''}
+ ${T(70,218,o.L,'middle','font-weight="700"')}${T(190,218,o.R,'middle','font-weight="700"')}${T(70,232,o.a,'middle','font-size="12" opacity=".75"')}${T(190,232,o.c,'middle','font-size="12" opacity=".75"')}`)}
+ <p><b>${o.L}</b>${o.an}</p><p><b>${o.R}</b>${o.cn}</p></div>`}
+function tit(){const X=v=>36+v*230,Y=p=>160-p*10.7;let pts=[];for(let i=1;i<200;i++){const x=i/200;let p;
+ if(x<.495)p=4.76+Math.log10(x/(.5-x));else if(x>.505)p=13+Math.log10((x-.5)/.5)*1.2;else p=8.7;pts.push(`${X(x).toFixed(1)},${Y(Math.max(2.9,Math.min(12.8,p))).toFixed(1)}`)}
+ return SV('0 0 280 190',`<rect x="36" y="${Y(9.8)}" width="230" height="${Y(8)-Y(9.8)}" fill="#d6337a" opacity=".2"/><rect x="36" y="${Y(4.4)}" width="230" height="${Y(3.1)-Y(4.4)}" fill="#e8661c" opacity=".22"/>
+ <path d="M36 10V160H268" fill="none" stroke="currentColor" stroke-opacity=".6"/>${[0,7,14].map(p=>T(30,Y(p)+4,p,'end','font-size="11" opacity=".7"')).join('')}
+ <polyline points="${pts.join(' ')}" fill="none" stroke="var(--c)" stroke-width="3"/><circle cx="${X(.5)}" cy="${Y(8.7)}" r="4" fill="var(--c)"/>
+ ${T(262,Y(9.8)-4,'フェノールフタレイン 8.0〜9.8','end','font-size="11" fill="#d6337a"')}${T(262,Y(3.1)+12,'メチルオレンジ 3.1〜4.4','end','font-size="11" fill="#e8661c"')}
+ ${T(X(.5)+8,Y(8.7)+4,'中和点（弱酸＋強塩基）','start','font-size="11"')}${T(14,14,'pH','middle','font-size="11"')}${T(152,180,'加えた塩基の量 →','middle','font-size="11" opacity=".7"')}`)}
+function en(){return SV('0 0 280 180',`${arrowDef('ea')}<path d="M20 100H70C110 100 118 24 140 24S170 130 210 130H262" fill="none" stroke="currentColor" stroke-width="3"/><path d="M70 100C108 100 120 66 140 66S172 130 210 130" fill="none" stroke="var(--c)" stroke-width="3" stroke-dasharray="7 5"/>
+ <path d="M60 100H160" stroke="currentColor" stroke-opacity=".4" stroke-dasharray="3 3"/><path d="M150 98V28" stroke="currentColor" stroke-width="1.6" marker-end="url(#ea)"/><path d="M128 98V70" stroke="var(--c)" stroke-width="1.6" marker-end="url(#ea)"/>
+ ${T(156,56,'Ea','start','font-weight="700"')}${T(124,92,'Ea′','end','fill="var(--cc)" font-weight="700" font-size="12"')}${T(96,64,'触媒あり','end','fill="var(--cc)" font-size="12"')}
+ ${T(45,118,'反応物')}${T(236,148,'生成物')}${T(140,174,'触媒は山を低くするだけで、平衡は動かさない','middle','font-size="11" opacity=".75"')}`)}
+function boltz(){const X=E=>20+E*30,f=(E,T)=>Math.sqrt(E)*Math.exp(-E/T)/(T**1.5);const m=f(.5,1);const Y=v=>150-v/m*110;
+ const pth=T=>{let s=[];for(let E=0;E<=8;E+=.1)s.push(`${X(E).toFixed(1)},${Y(f(E,T)).toFixed(1)}`);return s};
+ let a=[`${X(5)},150`];for(let E=5;E<=8;E+=.1)a.push(`${X(E).toFixed(1)},${Y(f(E,1.7)).toFixed(1)}`);a.push(`${X(8)},150`);
+ return SV('0 0 280 175',`<polygon points="${a.join(' ')}" fill="var(--c)" opacity=".35"/><path d="M20 20V150H266" fill="none" stroke="currentColor" stroke-opacity=".6"/>
+ <polyline points="${pth(1).join(' ')}" fill="none" stroke="currentColor" stroke-width="2.5"/><polyline points="${pth(1.7).join(' ')}" fill="none" stroke="var(--c)" stroke-width="2.5"/>
+ <path d="M${X(5)} 30V150" stroke="currentColor" stroke-dasharray="4 3"/>${T(X(5),24,'Ea')}${T(58,40,'低温')}${T(110,96,'高温','start','fill="var(--cc)"')}
+ ${T(X(6.5),140,'越えられる分子','middle','font-size="11" fill="var(--cc)"')}${T(143,170,'分子のエネルギー →','middle','font-size="11" opacity=".7"')}`)}
+function enth(){return SV('0 0 260 165',`${arrowDef('eh')}<path d="M40 40H160M110 130H230" stroke="currentColor" stroke-width="3"/><path d="M135 44V124" stroke="var(--c)" stroke-width="3" marker-end="url(#eh)"/>
+ ${T(100,30,'H₂(気) ＋ ½O₂(気)')}${T(170,152,'H₂O(液)')}${T(144,90,'ΔH ＝ −286 kJ','start','font-weight="700" fill="var(--cc)"')}<path d="M14 150V14" stroke="currentColor" stroke-opacity=".5" marker-end="url(#eh)"/>${T(22,14,'H','start','font-size="12" opacity=".7"')}${T(60,105,'熱が出ていく','middle','font-size="12" opacity=".7"')}`)}
+function bond(){return SV('0 0 310 200',`${arrowDef('eb')}<path d="M60 30H290M14 104H136M170 166H290" stroke="currentColor" stroke-width="3"/>
+ <path d="M76 100V36" stroke="#d64545" stroke-width="3" marker-end="url(#eb)"/><path d="M230 34V160" stroke="var(--c)" stroke-width="3" marker-end="url(#eb)"/><path d="M136 108L168 160" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#eb)"/>
+ ${T(175,22,'2H ＋ O（ばらばらの原子）')}${T(75,124,'H₂ ＋ ½O₂')}${T(230,186,'H₂O（気）')}
+ ${T(84,62,'切る：吸収','start','font-size="12" fill="#d64545"')}${T(84,78,'436 ＋ 249 ＝ ＋685','start','font-size="12" fill="#d64545"')}
+ ${T(222,96,'作る：放出','end','font-size="12" fill="var(--cc)"')}${T(222,112,'463 × 2 ＝ −926','end','font-size="12" fill="var(--cc)"')}${T(120,150,'ΔH ＝ −241 kJ','end','font-weight="700"')}`)}
+function vp(){const D=[[0,.6],[10,1.2],[20,2.3],[30,4.2],[40,7.4],[50,12.3],[60,19.9],[70,31.2],[80,47.4],[90,70.1],[100,101.3]];const X=t=>34+t*2.3,Y=p=>160-p*1.4;
+ return SV('0 0 280 190',`${arrowDef('va')}<path d="M34 10V160H270" fill="none" stroke="currentColor" stroke-opacity=".6"/><polygon points="34,160 ${D.map(([t,p])=>`${X(t)},${Y(p)}`).join(' ')} 264,160" fill="${WATER}" opacity=".2"/>
+ <polyline points="${D.map(([t,p])=>`${X(t)},${Y(p)}`).join(' ')}" fill="none" stroke="var(--c)" stroke-width="3"/>
+ <circle cx="${X(50)}" cy="${Y(40)}" r="5" fill="none" stroke="#d64545" stroke-width="2.5"/><path d="M${X(50)} ${Y(40)+7}V${Y(12.3)-6}" stroke="#d64545" stroke-width="2" marker-end="url(#va)"/>
+ ${T(X(50)+10,Y(40)+4,'全部気体と仮定した分圧','start','font-size="11" fill="#d64545"')}${T(X(50)+10,Y(26),'→ 超えた分は液体に','start','font-size="11" fill="#d64545"')}
+ ${T(X(76),Y(60),'飽和蒸気圧曲線','end','font-size="11" fill="var(--cc)"')}${T(150,180,'温度（℃） →','middle','font-size="11" opacity=".7"')}${T(12,14,'P','middle','font-size="11"')}${T(X(70),Y(8),'全部気体でいられる','middle','font-size="11" opacity=".7"')}`)}
+function sep(){const R=[['HCl','AgCl 白, PbCl₂ 白',['#f7f7f2','#f7f7f2']],['H₂S（酸性）','CuS 黒, CdS 黄',['#1d1d1d','#efb810']],['煮沸 → HNO₃ → NH₃','水酸化鉄(III) 赤褐, Al(OH)₃ 白',['#9c4a1e','#f7f7f2']],['H₂S（塩基性）','ZnS 白, MnS 淡赤, NiS 黒',['#f7f7f2','#f2b8b0','#1d1d1d']],['(NH₄)₂CO₃','CaCO₃ 白, BaCO₃ 白',['#f7f7f2','#f7f7f2']],['炎色反応','Na⁺ 黄, K⁺ 赤紫',['#f6c22c','#b05fc9']]];
+ return `<div class="sep">${R.map((r,i)=>`<div><span class="sr">${i+1}　${r[0]}</span><span class="sa"></span><span class="sp">${r[1].split(', ').map((x,j)=>`<i style="background:${r[2][j]}"></i>${x}`).join('　')}</span></div>`).join('')}</div>`}
+function mat(){const C=['濃硫酸','P₄O₁₀','CaCl₂','ソーダ石灰'],R=[['NH₃（塩基性）',[0,0,0,1]],['HCl・Cl₂・CO₂（酸性）',[1,1,1,0]],['H₂S（酸性・還元性）',[0,1,1,0]],['H₂・O₂・N₂（中性）',[1,1,1,1]]];
+ return `<div class="scroll"><table class="mat"><tr><th></th>${C.map(c=>`<th>${c}</th>`).join('')}</tr>${R.map(r=>`<tr><th>${r[0]}</th>${r[1].map(v=>`<td class="${v?'ok':'ng'}">${v?'○':'×'}</td>`).join('')}</tr>`).join('')}</table></div>`}
+
 const DECO={
  o:`<svg viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"><path d="M100 30L160 65V135L100 170L40 135V65Z"/><path d="M100 52L141 76M141 124L100 148M59 124V76" /><path d="M100 30V2M160 135L190 152"/></g><circle cx="100" cy="2" r="10" fill="#fff"/><circle cx="190" cy="152" r="10" fill="#fff"/></svg>`,
  p:`<svg viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="7" stroke-linejoin="round"><path d="M20 120L50 100H90L110 120L90 140H50Z"/><path d="M110 120L140 80"/><path d="M140 80L170 60H210L230 80L210 100H170Z"/><path d="M50 100V70M170 100V130"/></g><circle cx="50" cy="66" r="9" fill="#fff"/><circle cx="170" cy="134" r="9" fill="#fff"/></svg>`,
@@ -546,8 +828,9 @@ function renderMap(){
 const pass=c=>ui.filt==='all'||(ui.filt==='weak'&&S[c.id]!==2)||(ui.filt==='must'&&c.k===3);
 const stl=['まだ','あやしい','覚えた'];
 function grades(c,keys){return [0,1,2].map(g=>`<button class="g g${g}" data-g="${g}" data-id="${c.id}" aria-pressed="${S[c.id]===g}">${stl[g]}${keys?`<kbd>${g+1}</kbd>`:''}</button>`).join('')}
+const isWide=v=>!!v&&v.split('&&').some(x=>(x.startsWith('rx|')&&x.slice(3).split('~').filter(t=>t!=='+'&&!/^[<>=]/.test(t)).length>=4)||(x.startsWith('ms|')&&x.split(';').length>=5));
 function cardHTML(c){const st=S[c.id];
- return `<article class="card${opened.has(c.id)?' open':''}" data-card="${c.id}">
+ return `<article class="card${opened.has(c.id)?' open':''}${isWide(c.v)?' wide':''}" data-card="${c.id}">
  <div class="cb"><div class="meta"><span class="pr k${c.k}">${PR[c.k]}</span></div>
  ${st!==undefined?`<span class="st s${st}">${stl[st]}</span>`:''}
  <button class="q" data-flip="${c.id}" aria-expanded="${opened.has(c.id)}">${c.q}</button>
@@ -576,7 +859,7 @@ function renderWork(){
    h+=`<div class="drill"><div class="done"><div class="big">${dq.length?'このセット完了':'出すカードがない'}</div><p>${dq.length?`覚えた ${s.ok}　あやしい ${s.mb}　まだ ${s.ng}`:'条件を「すべて」にすると全カードから出題する。'}</p><button class="rv" data-again style="max-width:320px">もう一周する</button></div></div>`;
   }else{const c=dq[di];
    h+=`<div class="drill"><div class="dtop"><span>${di+1} ／ ${dq.length}</span><div class="dbar"><s style="width:${di/dq.length*100}%"></s></div><span>${c.t}</span></div>
-   <article class="dcard"><span class="pr k${c.k}">${PR[c.k]}</span><p class="dq">${c.q}</p>${rev?ans(c)+(TP[c.f][c.t]?`<p class="dpp"><span class="ppl">単元の原理</span>${TP[c.f][c.t].h}</p>`:''):''}</article>
+   <article class="dcard"><span class="pr k${c.k}">${PR[c.k]}</span><p class="dq">${c.q}</p>${rev?ans(c,1.15)+(TP[c.f][c.t]?`<p class="dpp"><span class="ppl">単元の原理</span>${TP[c.f][c.t].h}</p>`:''):''}</article>
    <div class="dctl">${rev?grades(c,1):`<button class="rv" data-reveal>答えを見る<kbd>Space</kbd></button>`}</div>
    <div class="dctl"><button class="ghost" data-prev ${di?'':'disabled'}>← 前へ</button><button class="ghost" data-skip>とばす →</button></div></div>`}
  }
