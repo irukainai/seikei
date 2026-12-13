@@ -194,3 +194,136 @@ begin
   return true;
 end $$;
 grant execute on function karaoke_set_lyrics(text, text, text, jsonb) to anon, authenticated;
+
+create or replace function karaoke_unplay(n text, k text, t text) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not karaoke_ok(n, k) then return; end if;
+  update karaoke_plays set cnt = cnt - 1 where name = n and title = t and cnt > 0;
+  delete from karaoke_plays where name = n and title = t and cnt <= 0;
+  update karaoke_song_plays set cnt = cnt - 1, updated_at = now() where title = t and cnt > 0;
+end $$;
+grant execute on function karaoke_unplay(text, text, text) to anon, authenticated;
+
+create table if not exists karaoke_gone(name text, title text, d bigint, primary key(name, title, d));
+alter table karaoke_gone enable row level security;
+create or replace function karaoke_gone_chk() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  if exists(select 1 from karaoke_gone g where g.name = new.name and g.title = new.title and g.d = new.d) then return null; end if;
+  return new;
+end $$;
+drop trigger if exists karaoke_gone_trg on karaoke_scores;
+create trigger karaoke_gone_trg before insert on karaoke_scores for each row execute function karaoke_gone_chk();
+
+-- 利用状況（管理者だけが見られる）
+create table if not exists karaoke_sessions(
+  id bigserial primary key, name text not null, started timestamptz not null default now(),
+  last timestamptz not null default now(), active int not null default 0, sing int not null default 0);
+create index if not exists karaoke_sessions_name on karaoke_sessions(name, started desc);
+alter table karaoke_sessions enable row level security;
+create or replace function karaoke_sess_start(n text, k text) returns bigint
+language plpgsql security definer set search_path = public as $$
+declare i bigint;
+begin
+  if not karaoke_ok(n, k) then return null; end if;
+  insert into karaoke_sessions(name) values (n) returning id into i;
+  return i;
+end $$;
+create or replace function karaoke_sess_beat(n text, k text, i bigint, a int, s int) returns void
+language plpgsql security definer set search_path = public as $$
+begin
+  if not karaoke_ok(n, k) then return; end if;
+  update karaoke_sessions set last = now(),
+    active = active + greatest(0, least(coalesce(a,0), 180)),
+    sing = sing + greatest(0, least(coalesce(s,0), 180))
+  where id = i and name = n;
+end $$;
+create or replace function karaoke_user_usage(n text, k text, t text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return null; end if;
+  return jsonb_build_object(
+    'count', (select count(*) from karaoke_sessions where name = t),
+    'active', (select coalesce(sum(active),0) from karaoke_sessions where name = t),
+    'sing', (select coalesce(sum(sing),0) from karaoke_sessions where name = t),
+    'recent', (select coalesce(jsonb_agg(x order by x.started desc), '[]'::jsonb) from
+      (select started, last, active, sing from karaoke_sessions where name = t order by started desc limit 15) x));
+end $$;
+grant execute on function karaoke_sess_start(text, text), karaoke_sess_beat(text, text, bigint, int, int),
+  karaoke_user_usage(text, text, text) to anon, authenticated;
+
+-- 登録プレイヤー一覧（最終ログインつき）
+drop function if exists karaoke_players(text, text);
+create or replace function karaoke_players(n text, k text) returns table(name text, created_at timestamptz, last_seen timestamptz)
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return; end if;
+  return query select a.name, a.created_at, nullif(greatest(
+      coalesce((select max(s.started) from karaoke_sessions s where s.name = a.name), 'epoch'::timestamptz),
+      coalesce((select to_timestamp(max(p.last) / 1000.0) from karaoke_plays p where p.name = a.name and p.last > 0), 'epoch'::timestamptz),
+      coalesce((select to_timestamp(max(c.d) / 1000.0) from karaoke_scores c where c.name = a.name), 'epoch'::timestamptz)), 'epoch'::timestamptz)
+    from karaoke_accounts a;
+end $$;
+grant execute on function karaoke_players(text, text) to anon, authenticated;
+
+-- 採点の確認用：ランキングに載せた回の歌声（管理者だけが聞ける）
+create table if not exists karaoke_recs(
+  id bigserial primary key, name text not null, title text not null, d bigint not null,
+  mime text, data bytea, created_at timestamptz default now(), unique(name, title, d));
+alter table karaoke_recs enable row level security;
+
+create or replace function karaoke_put_rec(n text, k text, t text, dd bigint, m text, b text) returns boolean
+language plpgsql security definer set search_path = public as $$
+begin
+  if not karaoke_ok(n, k) or length(b) > 6000000 or m !~ '^audio/[a-z0-9.+;=, -]{1,60}$' then return false; end if;
+  insert into karaoke_recs(name, title, d, mime, data) values (n, t, dd, m, decode(b, 'base64'))
+  on conflict (name, title, d) do update set mime = excluded.mime, data = excluded.data, created_at = now();
+  return true;
+end $$;
+
+create or replace function karaoke_rec_list(n text, k text, u text) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return null; end if;
+  return (select coalesce(jsonb_agg(jsonb_build_object('t', r.title, 'd', r.d, 's', s.score, 'z', length(r.data)) order by r.d desc), '[]'::jsonb)
+    from karaoke_recs r left join karaoke_scores s on s.name = r.name and s.title = r.title and s.d = r.d where r.name = u);
+end $$;
+
+create or replace function karaoke_get_rec(n text, k text, u text, t text, dd bigint) returns jsonb
+language plpgsql security definer set search_path = public as $$
+begin
+  if n <> '歯学部の王' or not karaoke_ok(n, k) then return null; end if;
+  return (select jsonb_build_object('m', mime, 'b', encode(data, 'base64')) from karaoke_recs where name = u and title = t and d = dd);
+end $$;
+
+-- 記録を消したら録音も消す
+create or replace function karaoke_recs_gc() returns trigger
+language plpgsql security definer set search_path = public as $$
+begin
+  delete from karaoke_recs where name = old.name and title = old.title and d = old.d;
+  return old;
+end $$;
+drop trigger if exists karaoke_recs_gc_trg on karaoke_scores;
+create trigger karaoke_recs_gc_trg after delete on karaoke_scores for each row execute function karaoke_recs_gc();
+
+grant execute on function karaoke_put_rec(text, text, text, bigint, text, text),
+  karaoke_rec_list(text, text, text), karaoke_get_rec(text, text, text, text, bigint) to anon, authenticated;
+
+-- 録音はやめる
+drop function if exists karaoke_put_rec(text, text, text, bigint, text, text);
+drop function if exists karaoke_rec_list(text, text, text);
+drop function if exists karaoke_get_rec(text, text, text, text, bigint);
+drop trigger if exists karaoke_recs_gc_trg on karaoke_scores;
+drop function if exists karaoke_recs_gc();
+drop table if exists karaoke_recs;
+
+-- 100点はランキングに入れない
+create or replace function karaoke_no100() returns trigger
+language plpgsql as $$
+begin
+  if new.score >= 99.9995 then return null; end if;
+  return new;
+end $$;
+drop trigger if exists karaoke_no100_trg on karaoke_scores;
+create trigger karaoke_no100_trg before insert or update on karaoke_scores for each row execute function karaoke_no100();
