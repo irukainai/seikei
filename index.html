@@ -403,15 +403,18 @@ function home(){
  <section class="card"><div class="big">${av}<small>問から出題</small></div>
  <p class="sub">${sel.size}単元を選択中${lk.length?`　🔒ロック中${lk.length}問（最短あと${lkm}分）`:''}</p>
  <button class="go" onclick="start()">10問はじめる</button>
- ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}</section>
+ ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}${weakQ().length?`<button class="ghost" style="margin:0" onclick="start('weak')">苦手${weakQ().length}問を解く（間違い2回以上・勘たぶん）</button>`:''}</section>
 ${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinGarden()">思想の庭</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinBattleMenu()">思想家バトル</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
  ${subj()==='nihon'?grp('歴史総合',39,41,'var(--g5)')+grp('日本史',42,51,'var(--g6)'):subj()==='sekai'?grp('歴史総合',39,41,'var(--g5)')+grp('世界史',52,GEO0,'var(--g7)'):subj()==='chiri'?grp('地理',GEO0+1,GEO0+10,'#2f8f6b'):grp('公共',23,25,'var(--g3)')+(subj()==='rinri'?grp('倫理',26,38,'var(--g4)'):grp('政治',1,10,'var(--g1)')+grp('経済',11,22,'var(--g2)'))}`;
 }
 function tg(u){sel.has(u)?(sel.size>1&&sel.delete(u)):sel.add(u);home()}
 function tgg(lo,hi){const us=[];for(let u=lo;u<=hi;u++)us.push(u);const all=us.every(u=>sel.has(u));if(all){us.forEach(u=>sel.delete(u));if(!sel.size)us.forEach(u=>sel.add(u))}else us.forEach(u=>sel.add(u));home()}
+// 苦手：間違えが2回以上、または直近の回答が「勘」「たぶん」だった問題
+const isWeak=id=>!!S[id]&&((S[id].n-S[id].c)>=2||!!(M[id]&&M[id].c<=1));
+function weakQ(){return QS().filter(q=>isWeak(q.id))}
 function start(rev){
- tab='play';qmode=rev==='due'?'rev':rev?'miss':'new';
- const pool=rev==='due'?QS().filter(q=>M[q.id]&&ret(q.id)<.75):rev?missed:Q.filter(q=>sel.has(q.u));
+ tab='play';qmode=rev==='due'||rev==='weak'?'rev':rev?'miss':'new';
+ const pool=rev==='due'?QS().filter(q=>M[q.id]&&ret(q.id)<.75):rev==='weak'?weakQ():rev?missed:Q.filter(q=>sel.has(q.u));
  const av=pool.filter(q=>!isLk(q.id));
  if(!av.length){const mm=Math.min(...pool.map(q=>lkLeft(q.id)));notice=pool.length?'対象の問題はすべてロック中だ。最短あと'+mm+'分で解除される。':'対象の問題がない。';home();return}
  deck=shuffle(av).sort((a,b)=>((S[a.id]||{n:0}).n)-((S[b.id]||{n:0}).n)).slice(0,10).map(q=>({...q,opts:q.kp?q.kp.slice():shuffle(q.o)}));
