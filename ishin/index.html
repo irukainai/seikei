@@ -305,6 +305,24 @@ button{cursor:pointer;border:0;background:none}
 .ecg-l{width:180px;height:60px}
 .ecg-l path{stroke-dasharray:400;stroke-dashoffset:400;animation:ecg 1.6s cubic-bezier(.6,0,.4,1) infinite}
 @keyframes ecg{to{stroke-dashoffset:-400}}
+
+/* intro */
+.intro{position:fixed;inset:0;z-index:250;display:none;place-items:center;padding:20px 16px calc(20px + var(--safe-b));background:rgba(2,4,14,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);overflow:auto}
+.intro.on{display:grid;animation:fade .4s both}
+.intro .ib{width:100%;max-width:440px;padding:26px 20px 20px;animation:rise .7s cubic-bezier(.2,.8,.2,1) both}
+.shield{width:74px;height:74px;margin:0 auto 14px;position:relative}
+.shield svg{width:100%;height:100%;overflow:visible;filter:drop-shadow(0 0 18px rgba(62,240,208,.55))}
+.shield::after{content:"";position:absolute;inset:-35%;border-radius:50%;background:radial-gradient(circle,rgba(62,240,208,.28),transparent 62%);z-index:-1;animation:breathe 3s ease-in-out infinite}
+.intro h2{text-align:center;font-size:21px;font-weight:900;letter-spacing:.06em}
+.intro h2 em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.intro .il{text-align:center;color:var(--mute);font-size:12.5px;margin:6px 0 18px}
+.pt3{display:flex;gap:12px;padding:13px 13px;border-radius:16px;background:rgba(0,0,0,.24);border:1px solid var(--line);margin-bottom:9px;animation:pop .6s both}
+.pt3 .pi{width:38px;height:38px;border-radius:12px;flex:none;display:grid;place-items:center;font-size:18px;background:linear-gradient(140deg,rgba(62,240,208,.22),rgba(139,123,255,.22));border:1px solid rgba(62,240,208,.3)}
+.pt3 b{display:block;font-size:14px;font-weight:900;margin:1px 0 3px}
+.pt3 p{font-size:12px;color:#b9c5e6;line-height:1.75}
+.pt3 p strong{color:var(--cy);font-weight:800}
+.intro .btn{margin-top:10px}
+.foot a{color:var(--mute);text-decoration:underline;cursor:pointer}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;transition-duration:.01ms!important}}
 @media (max-width:380px){.ring{width:124px;height:124px}.ring .ct b{font-size:33px}.hero .hx{gap:12px}}
 </style>
@@ -336,7 +354,7 @@ button{cursor:pointer;border:0;background:none}
    </form>
    <div class="note" id="lnote" style="display:none"><b>合言葉は忘れないで！</b> 合言葉がそのままアカウントになります。忘れると二度とログインできず、だれにも復元できません。6文字以上で、他の人に推測されないものにしてください。<br>名前は最初は「匿名」。あとから<b>あだ名</b>に変えられます（本名は禁止）。</div>
   </div>
-  <p class="foot">40人クラス専用 · 点数は名前（あだ名）と一緒にクラスに表示されます</p>
+  <p class="foot">40人クラス専用 · <a id="introAgain">安心して使えるしくみ</a></p>
  </div>
 </section>
 
@@ -390,6 +408,17 @@ button{cursor:pointer;border:0;background:none}
 </div>
 
 <div class="sheet" id="sheet"><div class="bd"></div><div class="pn glass" id="sheetPn"></div></div>
+<div class="intro" id="intro"><div class="glass ib">
+ <div class="shield"><svg viewBox="0 0 74 74"><defs><linearGradient id="sg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3ef0d0"/><stop offset=".5" stop-color="#4da3ff"/><stop offset="1" stop-color="#8b7bff"/></linearGradient></defs>
+  <path d="M37 5l26 10v19c0 17-11 29-26 35C22 63 11 51 11 34V15z" fill="rgba(10,16,48,.9)" stroke="url(#sg)" stroke-width="3" stroke-linejoin="round"/>
+  <rect x="26" y="33" width="22" height="17" rx="4" fill="url(#sg)"/><path d="M30 33v-5a7 7 0 0 1 14 0v5" fill="none" stroke="url(#sg)" stroke-width="3.2" stroke-linecap="round"/><circle cx="37" cy="41.5" r="2.6" fill="#06101f"/></svg></div>
+ <h2>はじめに<br><em>安心して使えるしくみ</em></h2>
+ <p class="il">名前を出さずに使えるアプリです</p>
+ <div class="pt3" style="animation-delay:.1s"><span class="pi">🕶️</span><div><b>本名も連絡先も登録しません</b><p>名前は最初は全員<strong>「匿名」</strong>。メールアドレス・電話番号・学籍番号などは<strong>一切聞きません</strong>。アプリの中に、あなたがだれかを示す情報はありません。</p></div></div>
+ <div class="pt3" style="animation-delay:.2s"><span class="pi">🔒</span><div><b>合言葉はだれにも見られません</b><p>合言葉はスマホの中で<strong>元に戻せない暗号（ハッシュ）</strong>に変えてから送ります。保存されるのは暗号だけなので、<strong>アプリを作った人も含めて、だれも元の合言葉を見ることはできません。</strong></p></div></div>
+ <div class="pt3" style="animation-delay:.3s"><span class="pi">📊</span><div><b>表示されるのは「あだ名と点数」だけ</b><p>ランキングに出るのはあだ名と点数だけです。あだ名を<strong>本名や自分だとわかるもの</strong>にしなければ、だれの点数かは分かりません。</p></div></div>
+ <button class="btn" id="introOk">わかった、はじめる</button>
+</div></div>
 <div id="toast" class="glass"><i></i><span></span></div>
 
 <script>
@@ -706,6 +735,12 @@ $("refBtn").onclick=()=>loadBoard();
 setInterval(()=>{if(S.me&&!document.hidden&&S.view!=="input")loadBoard()},45000);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&S.me&&S.view!=="input")loadBoard()});
 
+
+// はじめの注意書き（端末ごとに最初の1回）
+function showIntro(){$("intro").classList.add("on")}
+$("introOk").onclick=()=>{$("intro").classList.remove("on");SS("ishin-intro",1)};
+$("introAgain").onclick=showIntro;
+if(!LS("ishin-intro",0))showIntro();
 // ================= 起動 =================
 (async()=>{const sess=LS("ishin-sess",null);
  try{if(sess&&sess.k){const me=await rpc("login",{k:sess.k});if(me){S.k=sess.k;S.me=me;await enter(false)}else showScreen("login")}else showScreen("login")}
