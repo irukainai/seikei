@@ -165,6 +165,69 @@ code.smi{font-size:13px;color:var(--mut)}
 .rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px;margin-top:30px}
 .rcard{background:var(--card);border-radius:22px;padding:clamp(18px,2.5vw,28px);border-top:6px solid var(--c);scroll-margin-top:16px}
 .rcard.hl{animation:hl 1.6s ease}@keyframes hl{0%{box-shadow:0 0 0 6px var(--c)}100%{box-shadow:0 0 0 0 transparent}}
+.dims{--c:#5b4bd6;--cc:light-dark(#5b4bd6,#a99cf5);border-top:1px solid var(--line)}
+.dims h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px}
+.dmap{position:relative;margin:28px 0 6px;padding:0 0 0 38px}
+.dbg,.dl{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.dl path{fill:none;stroke:light-dark(#c4bfec,#3d3770);stroke-width:1.3;opacity:.55;transition:opacity .2s}
+.dl path.up{stroke:#5b4bd6;stroke-width:2.8;opacity:1}
+.dl path.down{stroke:#0e8f80;stroke-width:2.2;opacity:1}
+.dax{position:absolute;left:0;top:10px;bottom:10px;width:26px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.dax span{writing-mode:vertical-rl;font-size:13px;font-weight:700;letter-spacing:.12em;color:var(--cc)}
+.dax span:last-child{color:var(--mut)}
+.dax s{position:relative;flex:1;width:6px;border-radius:3px;background:linear-gradient(#3b2fb0,color-mix(in srgb,#7a6cf0 18%,transparent));margin-top:12px}
+.dax s::before{content:'';position:absolute;top:-13px;left:50%;transform:translateX(-50%);border:9px solid transparent;border-top:0;border-bottom:13px solid #3b2fb0}
+.lvl{display:grid;grid-template-columns:150px minmax(0,1fr);align-items:center}
+.lvh{display:flex;flex-direction:column;gap:2px;padding:12px 10px 12px 0;position:relative;z-index:1}
+.lvh b{font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:24px;line-height:1;color:var(--cc)}
+.lvl[data-lv="4"] .lvh b{opacity:.85}.lvl[data-lv="3"] .lvh b{opacity:.7}.lvl[data-lv="2"] .lvh b{opacity:.58}.lvl[data-lv="1"] .lvh b{opacity:.46}
+.lvh span{font-weight:700;font-size:15px}
+.lvh small{color:var(--mut);font-size:12px;line-height:1.55}
+.lrow{position:relative;z-index:1;display:flex;flex-wrap:wrap;justify-content:center;gap:10px 12px;padding:22px 10px}
+.lvl[data-lv="1"] .lrow{gap:8px}
+.dn{position:relative;display:inline-flex;align-items:center;gap:8px;min-height:40px;border-radius:14px;padding:9px 14px;cursor:pointer;font:inherit;text-align:start;line-height:1.35;transition:opacity .2s,transform .2s,box-shadow .2s}
+.dn b{font-weight:700}
+.dn em{font-style:normal;font-size:12px;font-weight:700;padding:1px 8px;border-radius:999px;background:rgba(255,255,255,.22);white-space:nowrap}
+.dn.l5{min-width:min(250px,100%);padding:18px 24px;background:linear-gradient(135deg,#251b86,#5b4bd6);color:#fff;border:0;box-shadow:0 14px 30px -12px #3b2fb0;flex-direction:column;align-items:flex-start;gap:6px}
+.dn.l5 b{font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:20px}
+.dn.l4{background:linear-gradient(135deg,#4b3cc8,#6e60e6);color:#fff;border:0;box-shadow:0 8px 20px -12px #3b2fb0}
+.dn.l4 b{font-size:16px}
+.dn.l3{background:var(--bg);color:var(--ink);border:2.5px solid #5b4bd6}
+.dn.l3 em,.dn.l2 em{background:color-mix(in srgb,#5b4bd6 14%,transparent);color:var(--cc)}
+.dn.l2{background:var(--bg);color:var(--ink);border:2px solid color-mix(in srgb,#5b4bd6 45%,transparent);font-size:15px}
+.dn.l1{min-height:34px;border-radius:999px;padding:5px 13px 5px 10px;font-size:13px;background:var(--bg);color:var(--ink);border:1.5px solid var(--line)}
+.dn.l1 b{font-weight:500}
+.dn.l1 i{width:9px;height:9px;border-radius:50%;background:var(--fc);flex:none}
+.dn.dim{opacity:.26}
+.dn.up{outline:3px solid #8b7ff0;outline-offset:2px}
+.dn.down{outline:2.5px solid #0e8f80;outline-offset:2px}
+.dn.cur{outline:3.5px solid var(--ink);outline-offset:3px;transform:translateY(-2px)}
+.dn:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
+.dleg{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:center;margin:4px 0 0 38px;font-size:13px;color:var(--mut)}
+.dleg i{display:inline-block;width:22px;height:3px;border-radius:2px;vertical-align:middle;margin-right:6px}.dleg i.u{background:#5b4bd6}.dleg i.d{background:#0e8f80}
+.dleg .fl b{display:inline-block;width:9px;height:9px;border-radius:50%;background:var(--fc);margin:0 5px 0 12px}.dleg .fl b:first-child{margin-left:0}
+.dsel{margin-top:22px;padding:clamp(18px,3vw,28px);border-radius:22px;background:var(--card);border-top:5px solid #5b4bd6}
+.dsh h3{font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:clamp(20px,3vw,26px);line-height:1.25;margin:8px 0 6px}
+.dsh p{margin:0;max-width:46em}
+.dlv,.dfd{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#5b4bd6;color:#fff;margin-right:6px}
+.dfd{background:var(--fc)}
+.chain{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0 4px}
+.sup{font-size:20px;font-weight:700;color:var(--cc)}
+.dc{min-height:32px;border-radius:999px;padding:3px 12px;font:inherit;font-size:13px;font-weight:700;cursor:pointer;border:1.5px solid var(--line);background:var(--bg);color:var(--ink)}
+.dc.l5{background:#2c2290;color:#fff;border-color:#2c2290}.dc.l4{background:#5b4bd6;color:#fff;border-color:#5b4bd6}.dc.l3{border:2px solid #5b4bd6}.dc.l2{border-color:color-mix(in srgb,#5b4bd6 45%,transparent)}
+.dc.me{outline:3px solid var(--ink);outline-offset:2px}
+.dnote{margin:10px 0 0;font-size:14px;color:var(--mut)}
+.dcols{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:22px;margin-top:18px}
+.dcols h4{margin:0 0 8px;font-size:14px}
+.dcols>div:first-child h4{color:var(--cc)}.dcols>div:last-child h4{color:light-dark(#0e8f80,#3fcab8)}
+.dg{display:grid;grid-template-columns:42px minmax(0,1fr);gap:8px;align-items:start;margin:6px 0}
+.dg>span{font-size:12px;font-weight:700;color:var(--mut);padding-top:7px}
+.dg>div{display:flex;flex-wrap:wrap;gap:6px}
+.dnone{margin:0;font-size:14px;color:var(--mut)}
+.dact{display:flex;flex-wrap:wrap;gap:10px;margin-top:18px}
+.dact:empty{display:none}
+@media(max-width:760px){.dl path:not(.up):not(.down){opacity:0}.lvl{grid-template-columns:minmax(0,1fr)}.lvh{flex-direction:row;align-items:baseline;gap:8px;padding:14px 0 0}.lvh small{display:none}.lvh b{font-size:18px}.lrow{padding:10px 4px 18px}.dcols{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:520px){.dmap{padding-left:30px}.dleg{margin-left:0}.dn.l5{min-width:0;flex:1 1 100%;padding:14px 18px}.dn.l5 b{font-size:18px}.dn.l4,.dn.l3,.dn.l2{flex:1 1 40%}}
 @media(prefers-reduced-motion:reduce){.rcard.hl{animation:none;outline:3px solid var(--c)}}
 .rcard h3{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400;font-size:26px;line-height:1.2;margin:0 0 6px}
 .rcard .rs{font-size:18px;font-weight:900;color:var(--cc);margin:0 0 10px;line-height:1.5}
@@ -220,12 +283,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   <div>
    <h1>阪大化学 暗記マップ</h1>
    <p class="lead">理屈で導けない知識だけを、4分野に分けて全部並べた地図。色のパネルで全体を見て、苦手な単元からカードで潰していく。</p>
-   <nav class="jn"><button data-jump="map">分野マップ</button><button data-jump="roots">根っこの原理</button><button data-jump="work">カード</button></nav>
+   <nav class="jn"><button data-jump="map">分野マップ</button><button data-jump="dims">原理の次元</button><button data-jump="roots">根っこの原理</button><button data-jump="work">カード</button></nav>
   </div>
   <div class="tot" id="tot"></div>
  </div>
 </header>
 <section class="band map" id="map-s"><div class="wrap grid" id="map"></div></section>
+<section class="band dims" id="dims"><div class="wrap">
+ <h2>原理の次元</h2>
+ <p class="lead">上の層ほど次元が高い。仮定が少なく、適用範囲が広く、下の層をすべて包含する。下の層は、上の層を特定の条件に当てはめた結果にすぎない。暗記事項（Lv.1）で詰まったら、線を上へたどれば理由が言える。押すと、その原理の上位と下位が光る。</p>
+ <div id="dm"></div></div></section>
 <section class="band roots" id="roots"><div class="wrap">
  <h2>根っこの原理</h2>
  <p class="lead">4分野の暗記事項は、8つの原理の組み合わせで説明できる。いちばん上のギブズエネルギーが「どちらへ進むか」を決め、その中身を電子と電荷の性質が決める。ノードを押すと詳しい説明へ飛ぶ。</p>
@@ -1019,6 +1086,101 @@ function drawRL(){const m=document.getElementById('rmap'),svg=document.getElemen
   else{const [U,D]=A.cy<B.cy?[A,B]:[B,A];const my=(U.b+D.t)/2;d=`M${U.x} ${U.b}C${U.x} ${my} ${D.x} ${my} ${D.x} ${D.t}`}
   return `<path d="${d}" data-e="${a} ${b}"/>`}).join('')}
 
+/* ---------- 原理の次元 ---------- */
+const LV={5:['基本法則','物理そのもの。化学の外でも成り立つ'],4:['化学の大原理','基本法則を、物質と反応の言葉に言い換えたもの'],3:['原理','大原理を、測れる量（K・Ea・電気陰性度）に落としたもの'],2:['法則・分野','原理を、特定の現象に当てはめたもの'],1:['個別の事実','入試で問われる暗記事項。すべて上の層から出てくる']};
+const DN=[
+ {id:'th',lv:5,n:'熱力学の二法則',s:'エネルギーは消えず（第一法則）、全体の乱雑さ＝エントロピーは増える（第二法則）。「どちらへ進むか」の究極の答え。',p:[]},
+ {id:'qe',lv:5,n:'電磁気と量子力学',s:'電荷どうしは引き合い・反発し（クーロン力）、電子はとびとびのエネルギー準位にしか入れない。「エネルギーの中身」の究極の答え。',p:[]},
+ {id:'bz',lv:4,n:'ボルツマン分布',s:'粒子のエネルギーはばらつく。高いエネルギーを持つ粒子の割合は、温度が上がると急に増える。',p:['th']},
+ {id:'G',lv:4,n:'ギブズエネルギー',s:'ΔG = ΔH − TΔS。「全体の乱雑さが増える」を、物質だけを見て判定できるように言い換えたもの。ΔG＜0 の向きに進む。',p:['th'],r:'G'},
+ {id:'cfg',lv:4,n:'電子配置と軌道',s:'電子はエネルギーの低い軌道から詰まり、閉殻（貴ガス型）が安定。量子力学の「とびとびの席」の帰結。',p:['qe'],r:'cfg'},
+ {id:'es',lv:4,n:'静電相互作用',s:'電荷が大きく、距離が近いほど強く引き合う。イオン結合・共有結合・分子間力はすべてこの力の現れ方の違い。',p:['qe'],r:'cou'},
+ {id:'kin',lv:3,n:'反応速度と活性化エネルギー',s:'Ea を越えられる粒子の割合が速さを決める。ボルツマン分布の山のすそ野の面積。',p:['bz'],r:'kin'},
+ {id:'hs',lv:3,n:'ヘスの法則',s:'反応熱は経路によらない。エネルギー保存（第一法則）をそのまま反応に当てはめたもの。',p:['th']},
+ {id:'K',lv:3,n:'化学平衡と平衡定数',s:'ΔG° = −RT ln K。反応はQ（今の比）がK に近づく向きに進み、Q = K で止まって見える。',p:['G']},
+ {id:'en',lv:3,n:'電気陰性度',s:'核の電荷が大きく、電子が核に近いほど、結合電子を強く引き寄せる。電子配置とクーロン力の掛け算。',p:['cfg','es'],r:'en'},
+ {id:'vp',lv:2,n:'気体・蒸気圧・溶液',s:'蒸発できる分子の割合はエネルギー分布で決まる。沸点上昇・浸透圧は、溶媒が乱雑さを増やしたがる結果。',p:['bz','G']},
+ {id:'le',lv:2,n:'ルシャトリエの原理',s:'条件を変えると Q か K がずれ、そのずれを埋める向きに平衡が動く。結果として「変化を打ち消す」ように見える。',p:['K'],r:'le'},
+ {id:'sl',lv:2,n:'溶解と沈殿（Ksp）',s:'水和で得するエネルギーと、結晶のままのエネルギーの勝負。溶解度積は溶解平衡の K。',p:['K','es']},
+ {id:'ab',lv:2,n:'酸と塩基・電離平衡',s:'H⁺ の受け渡し。強さは Ka で表され、Ka は結合の極性と、残った陰イオンの安定性で決まる。',p:['K','en'],r:'ab'},
+ {id:'ox',lv:2,n:'酸化還元と電池',s:'電子の受け渡し。電子を欲しがる度合いの差が起電力になり、ΔG = −nFE でギブズエネルギーとつながる。',p:['G','en'],r:'ox'},
+ {id:'im',lv:2,n:'分子間力と水素結合',s:'極性が大きい分子ほど強く引き合う。F・O・N の H は特に強い水素結合をつくる。',p:['en','es']},
+ {id:'pt',lv:2,n:'周期律',s:'価電子の数で性質が決まり、殻の大きさで強弱が決まる。周期表の縦と横の傾向はすべてここから。',p:['cfg']},
+ {id:'f8',lv:1,n:'触媒・温度上昇で反応が速くなる',p:['kin'],f:'t',go:'t|平衡・速度'},
+ {id:'f9',lv:1,n:'沸点上昇・凝固点降下・浸透圧',p:['vp'],f:'t',go:'t|気体・溶液'},
+ {id:'f7',lv:1,n:'反応熱・結合エネルギーの計算',p:['hs'],f:'t',go:'t|熱化学'},
+ {id:'f1',lv:1,n:'ハーバー法：低温が有利なのに約500℃',p:['le','kin'],f:'i',go:'i|工業的製法'},
+ {id:'f18',lv:1,n:'溶解度と温度・再結晶',p:['sl','le'],f:'t',go:'t|気体・溶液'},
+ {id:'f2',lv:1,n:'緩衝液・共通イオン効果',p:['le','ab'],f:'t',go:'t|電離平衡・滴定'},
+ {id:'f5',lv:1,n:'AgCl 白・AgI 黄、硫化物の沈殿',p:['sl','en'],f:'i',go:'i|沈殿の色'},
+ {id:'f17',lv:1,n:'NaCl 型・CsCl 型の結晶',p:['es'],f:'t',go:'t|結晶格子'},
+ {id:'f3',lv:1,n:'フェノール＜炭酸＜カルボン酸',p:['ab','en'],f:'o',go:'o|芳香族'},
+ {id:'f16',lv:1,n:'弱酸の遊離による有機化合物の分離',p:['ab'],f:'o',go:'o|芳香族'},
+ {id:'f15',lv:1,n:'アミノ酸の等電点・電気泳動',p:['ab'],f:'p',go:'p|アミノ酸・タンパク質'},
+ {id:'f4',lv:1,n:'イオン化傾向と電気分解の生成物',p:['ox'],f:'t',go:'t|電気化学'},
+ {id:'f12',lv:1,n:'アルカリ金属・ハロゲンの反応性',p:['pt','ox'],f:'i'},
+ {id:'f13',lv:1,n:'マルコフニコフ則・ベンゼンの配向性',p:['en'],f:'o',go:'o|主要な反応'},
+ {id:'f6',lv:1,n:'沸点 H₂O＞HF＞NH₃',p:['im'],f:'t'},
+ {id:'f14',lv:1,n:'セルロースの強さ・タンパク質の二次構造',p:['im'],f:'p',go:'p|糖'},
+ {id:'f10',lv:1,n:'炎色反応・遷移金属イオンの色',p:['cfg'],f:'i',go:'i|分離と検出'},
+ {id:'f11',lv:1,n:'錯イオンの配位数と形',p:['cfg','es'],f:'i',go:'i|錯イオン'}
+];
+const DM=Object.fromEntries(DN.map(d=>[d.id,d]));
+const DCH={};DN.forEach(d=>d.p.forEach(p=>(DCH[p]=DCH[p]||[]).push(d.id)));
+const walk=(id,nx)=>{const s=new Set(),q=[...(nx[id]||[])];while(q.length){const x=q.shift();if(!s.has(x)){s.add(x);q.push(...(nx[x]||[]))}}return s};
+const DPAR=Object.fromEntries(DN.map(d=>[d.id,d.p]));
+const anc=id=>walk(id,DPAR),des=id=>walk(id,DCH);
+const FC=Object.fromEntries(FIELDS.map(f=>[f.k,f]));
+let dSel='f1';
+
+function dnHTML(d){const n=des(d.id).size;
+ return `<button class="dn l${d.lv}" data-dn="${d.id}"${d.f?` style="--fc:${FC[d.f].col}"`:''} aria-pressed="false">${d.f?'<i></i>':''}<b>${d.n}</b>${n?`<em title="包含する原理・事実の数">⊃ ${n}</em>`:''}</button>`}
+function renderDims(){
+ const el=document.getElementById('dm');if(!el)return;
+ el.innerHTML=`<div class="dmap" id="dmap"><svg class="dbg" id="dbg" aria-hidden="true"></svg><svg class="dl" id="dl" aria-hidden="true"></svg>
+ <div class="dax" aria-hidden="true"><span>次元が高い</span><s></s><span>次元が低い</span></div>
+ ${[5,4,3,2,1].map(l=>`<div class="lvl" data-lv="${l}"><div class="lvh"><b>Lv.${l}</b><span>${LV[l][0]}</span><small>${LV[l][1]}</small></div><div class="lrow">${DN.filter(d=>d.lv===l).map(dnHTML).join('')}</div></div>`).join('')}
+ </div>
+ <div class="dleg"><span><i class="u"></i>上位：これを包含する原理</span><span><i class="d"></i>下位：これが包含するもの</span><span>⊃ の数字＝包含する原理・事実の数</span><span class="fl">${FIELDS.map(f=>`<b style="--fc:${f.col}"></b>${f.name}`).join('')}</span></div>
+ <div class="dsel" id="dsel" aria-live="polite"></div>`;
+ dHi(dSel);dInfo(dSel)}
+
+function drawDims(){const m=document.getElementById('dmap');if(!m)return;const dbg=document.getElementById('dbg'),dl=document.getElementById('dl');
+ const R=m.getBoundingClientRect(),W=R.width,H=R.height;
+ for(const s of [dbg,dl]){s.setAttribute('viewBox',`0 0 ${W} ${H}`);s.setAttribute('width',W);s.setAttribute('height',H)}
+ const lv=[...m.querySelectorAll('.lvl')].map(x=>{const r=x.querySelector('.lrow').getBoundingClientRect(),b=x.getBoundingClientRect();return {l:r.left-R.left,r:r.right-R.left,t:b.top-R.top,b:b.bottom-R.top,lv:+x.dataset.lv}});
+ const cx=(lv[0].l+lv[0].r)/2,full=lv[0].r-lv[0].l;
+ const wid=i=>{const ns=[...m.querySelectorAll(`.lvl[data-lv="${lv[i].lv}"] .dn`)].map(n=>n.getBoundingClientRect());const a=Math.min(...ns.map(n=>n.left))-R.left,b=Math.max(...ns.map(n=>n.right))-R.left;return Math.min(full,Math.max(cx-a,b-cx)*2+36)};
+ const ws=lv.map((_,i)=>wid(i));
+ const op=[.36,.25,.17,.11,.06],y0=lv[0].t,Ht=lv[lv.length-1].b-y0;
+ let a=.34;lv.forEach((L,i)=>{const r=Math.min(1,ws[i]/full),u=(L.t+14-y0)/Ht;if(u<1)a=Math.max(a,(r-u)/(1-u))});a=Math.min(a,1);
+ const wy=y=>full*(a+(1-a)*(y-y0)/Ht);let P='';
+ lv.forEach((L,i)=>{const t=L.t+(i?2:0),b=L.b-2,T=wy(t),B=wy(b);P+=`<path d="M${cx-T/2} ${t}L${cx+T/2} ${t}L${cx+B/2} ${b}L${cx-B/2} ${b}Z" fill="url(#dgr)" fill-opacity="${op[i]}" stroke="#5b4bd6" stroke-opacity="${op[i]*1.3}" stroke-linejoin="round"/>`});
+ dbg.innerHTML=`<defs><linearGradient id="dgr" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b2fb0"/><stop offset="1" stop-color="#7a6cf0"/></linearGradient></defs>`+P;
+ const box=id=>{const b=m.querySelector(`[data-dn="${id}"]`).getBoundingClientRect();return {x:b.left-R.left+b.width/2,t:b.top-R.top,b:b.bottom-R.top}};
+ dl.innerHTML=DN.flatMap(d=>d.p.map(p=>{const A=box(d.id),B=box(p),my=(A.t+B.b)/2;return `<path d="M${A.x} ${A.t}C${A.x} ${my} ${B.x} ${my} ${B.x} ${B.b}" data-c="${d.id}" data-p="${p}"/>`})).join('');
+ dHi(dHov||dSel)}
+let dHov=null;
+function dHi(id){const m=document.getElementById('dmap');if(!m)return;
+ const A=anc(id),D=des(id);
+ m.querySelectorAll('.dn').forEach(n=>{const k=n.dataset.dn;n.classList.toggle('up',A.has(k));n.classList.toggle('down',D.has(k));n.classList.toggle('dim',k!==id&&!A.has(k)&&!D.has(k));n.setAttribute('aria-pressed',k===dSel);n.classList.toggle('cur',k===id)});
+ document.querySelectorAll('#dl path').forEach(p=>{const c=p.dataset.c,q=p.dataset.p;
+  const up=(c===id||A.has(c))&&A.has(q),dn=(q===id||D.has(q))&&D.has(c);p.setAttribute('class',up?'up':dn?'down':'')});
+ const g=document.getElementById('dl');if(g){[...g.querySelectorAll('.up,.down')].forEach(p=>g.appendChild(p))}}
+function chainOf(id){const c=[id];let x=id;while(DM[x].p.length){x=DM[x].p[0];c.unshift(x)}return c}
+function dInfo(id){const d=DM[id],A=[...anc(id)],D=[...des(id)],el=document.getElementById('dsel');
+ const chip=k=>`<button class="dc l${DM[k].lv}" data-dn="${k}">${DM[k].n}</button>`;
+ const byLv=(arr)=>[5,4,3,2,1].map(l=>{const xs=arr.filter(k=>DM[k].lv===l);return xs.length?`<div class="dg"><span>Lv.${l}</span><div>${xs.map(chip).join('')}</div></div>`:''}).join('');
+ const other=d.p.length>1?`<p class="dnote">ほかにも ${d.p.slice(1).map(k=>`<b>${DM[k].n}</b>`).join('・')} から流れ込んでいる。複数の原理が交わるところほど、入試で「理由を説明せよ」が出やすい。</p>`:'';
+ el.innerHTML=`<div class="dsh"><span class="dlv">Lv.${d.lv} ${LV[d.lv][0]}</span>${d.f?`<span class="dfd" style="--fc:${FC[d.f].col}">${FC[d.f].name}</span>`:''}<h3>${d.n}</h3>${d.s?`<p>${d.s}</p>`:''}</div>
+ <div class="chain" aria-label="包含の連鎖">${chainOf(id).map((k,i,a)=>`<button class="dc l${DM[k].lv}${k===id?' me':''}" data-dn="${k}">${DM[k].n}</button>${i<a.length-1?'<span class="sup">⊃</span>':''}`).join('')}</div>${other}
+ <div class="dcols"><div><h4>▲ これを包含する上位（${A.length}）</h4>${A.length?byLv(A):'<p class="dnone">これより上はない。ここが出発点。</p>'}</div>
+ <div><h4>▼ これが包含するもの（${D.length}）</h4>${D.length?byLv(D):'<p class="dnone">最下層の具体的な事実。上の層をたどれば理由が言える。</p>'}</div></div>
+ <div class="dact">${d.r?`<button class="rc" data-root="${d.r}">根っこの原理で詳しく →</button>`:''}${d.go?`<button class="tc" style="--c:${FC[d.f].col}" data-go="${d.go}">${FC[d.f].name}「${d.go.split('|')[1]}」のカードへ →</button>`:''}</div>`}
+document.addEventListener('click',e=>{const n=e.target.closest('[data-dn]');if(!n)return;dSel=n.dataset.dn;dHov=null;dHi(dSel);dInfo(dSel);
+ if(n.classList.contains('dc')){document.getElementById('dmap').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+document.addEventListener('mouseover',e=>{const n=e.target.closest('.dmap .dn');if(n){if(dHov!==n.dataset.dn){dHov=n.dataset.dn;dHi(dHov)}}else if(dHov){dHov=null;dHi(dSel)}});
+
 /* ---------- stats ---------- */
 const cnt=list=>({n:list.length,ok:list.filter(c=>S[c.id]===2).length,mb:list.filter(c=>S[c.id]===1).length,ng:list.filter(c=>S[c.id]===0).length});
 function donut(fr){const r=24,L=2*Math.PI*r;
@@ -1121,7 +1283,7 @@ const fromHash=()=>{const f=FIELDS.find(x=>'#'+x.hash===location.hash);if(f&&f.k
 window.addEventListener('hashchange',fromHash);
 const f0=FIELDS.find(x=>'#'+x.hash===location.hash);if(f0)ui.f=f0.k;
 if(!FM[ui.f])ui.f='o';
-renderRoots();const rlo=new ResizeObserver(drawRL);rlo.observe(document.getElementById('rmap'));
+renderRoots();const rlo=new ResizeObserver(drawRL);rlo.observe(document.getElementById('rmap'));renderDims();const dmo=new ResizeObserver(drawDims);dmo.observe(document.getElementById('dmap'));
 document.addEventListener('mouseover',e=>{const n=e.target.closest('.rn');const id=n&&n.dataset.n;
  document.querySelectorAll('#rl path,.edges li').forEach(x=>x.classList.toggle('on',!!id&&x.dataset.e.split(' ').includes(id)));
  document.querySelectorAll('.rn').forEach(x=>x.classList.toggle('dim',!!id&&x!==n&&!EDGES.some(([a,b])=>(a===id&&b===x.dataset.n)||(b===id&&a===x.dataset.n))))});
