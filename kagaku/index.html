@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>阪大化学 暗記マップ</title>
-<meta name="claude:search" content="大学入試化学で暗記が必要な知識を、有機・高分子・無機・理論の4分野に分けて全体像として見渡せる暗記アプリ。分野ごとの色面パネルで達成度を確認し、カードをタップして答えを見て「覚えた・あやしい・まだ」を記録する。試験管の沈殿色、炎色反応、ベンゼン環、ハース式、錯イオンの形、結晶格子を図で表示する。フラッシュカード、単語帳、ドリルの一種。構造式・反応式・実験装置・グラフの図が答えと一緒に出る。各単元の「原理」と各カードの「なぜ」で、理屈から覚えられる。">
+<meta name="claude:search" content="大学入試化学で暗記が必要な知識を、有機・高分子・無機・理論の4分野に分けて全体像として見渡せる暗記アプリ。分野ごとの色面パネルで達成度を確認し、カードをタップして答えを見て「覚えた・あやしい・まだ」を記録する。試験管の沈殿色、炎色反応、ベンゼン環、ハース式、錯イオンの形、結晶格子を図で表示する。フラッシュカード、単語帳、ドリルの一種。ギブズエネルギー・ルシャトリエの原理・電気陰性度など8つの根本原理の関係図と、各単元へのつながりも示す。構造式・反応式・実験装置・グラフの図が答えと一緒に出る。各単元の「原理」と各カードの「なぜ」で、理屈から覚えられる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&display=swap" rel="stylesheet">
@@ -134,6 +134,49 @@ code.smi{font-size:13px;color:var(--mut)}
 .mat td.ok{color:var(--ok);font-weight:900}.mat td.ng{color:var(--ng);font-weight:900}
 .at{line-height:1.75}
 .card.wide{grid-column:1/-1}
+.jn{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.jn button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--ink);background:none;font-weight:700;cursor:pointer}
+.jn button:first-child{background:var(--ink);color:var(--bg)}
+.roots{--c:#5b4bd6;--cc:light-dark(#5b4bd6,#a99cf5);border-top:1px solid var(--line)}
+.roots h2{font-size:clamp(28px,4vw,40px);line-height:1.1;margin:0 0 10px}
+.rmap{position:relative;margin:26px 0 8px;padding:6px 0}
+.rl{position:absolute;inset:0;pointer-events:none;overflow:visible}
+.rl path{fill:none;stroke:var(--mut);stroke-opacity:.45;stroke-width:2}
+.rl path.on{stroke:var(--c);stroke-opacity:1;stroke-width:3.5}
+.tier{position:relative;margin-bottom:44px}.tier:last-child{margin-bottom:0}
+.tlb{margin:0 0 8px;font-size:13px;font-weight:700;color:var(--mut);text-align:center}
+.trow{display:flex;flex-wrap:wrap;justify-content:center;gap:14px 18px}
+.rn{position:relative;z-index:1;flex:0 1 230px;min-height:76px;padding:12px 16px;border-radius:18px;border:2.5px solid var(--ink);background:var(--bg);text-align:start;cursor:pointer;display:flex;flex-direction:column;gap:4px;transition:opacity .2s}
+.rn b{font-size:17px;font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400;line-height:1.3}
+.rn small{font-size:13px;color:var(--mut);line-height:1.45}
+.rn.top{background:var(--c);border-color:var(--c);color:#fff;flex-basis:300px}.rn.top small{color:#fff;opacity:.9}
+.rn:hover{border-color:var(--c)}.rn.dim{opacity:.35}
+@media(max-width:620px){.rn{flex-basis:calc(50% - 9px)}.rn.top{flex-basis:100%}.tier{margin-bottom:22px}.rl{display:none}}
+.rh{font-size:21px;margin:34px 0 12px}
+.edges{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,360px),1fr));gap:10px}
+.edges li{background:var(--card);border-radius:14px;padding:12px 14px;border:2px solid transparent}
+.edges li.on{border-color:var(--c)}
+.edges p{margin:8px 0 0;font-size:15px;line-height:1.7}
+.ep{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.ep i{font-style:normal;color:var(--cc);font-weight:900}
+.rc{min-height:34px;padding:2px 12px;border-radius:999px;border:0;background:color-mix(in srgb,var(--c) 15%,transparent);color:var(--cc);font-weight:700;font-size:14px;cursor:pointer}
+.roots .rc{--c:#5b4bd6}.pp .rc{--c:#5b4bd6;color:light-dark(#5b4bd6,#a99cf5)}
+.rc:hover{background:#5b4bd6;color:#fff}
+.tc{min-height:34px;padding:2px 12px;border-radius:999px;border:0;background:var(--c);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.rcards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,520px),1fr));gap:16px;margin-top:30px}
+.rcard{background:var(--card);border-radius:22px;padding:clamp(18px,2.5vw,28px);border-top:6px solid var(--c);scroll-margin-top:16px}
+.rcard.hl{animation:hl 1.6s ease}@keyframes hl{0%{box-shadow:0 0 0 6px var(--c)}100%{box-shadow:0 0 0 0 transparent}}
+@media(prefers-reduced-motion:reduce){.rcard.hl{animation:none;outline:3px solid var(--c)}}
+.rcard h3{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400;font-size:26px;line-height:1.2;margin:0 0 6px}
+.rcard .rs{font-size:18px;font-weight:900;color:var(--cc);margin:0 0 10px;line-height:1.5}
+.rcard>p{margin:0 0 12px;line-height:1.8}
+.rcard h4{font-size:15px;margin:18px 0 8px}
+.eqs{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}.eqs span{padding:6px 12px;border-radius:10px;background:var(--bg);font-weight:700;font-size:15px}
+.rcard .vz,.rcard .fx{background:var(--bg);border-radius:14px;padding:14px}
+.dv{margin:0;padding-left:1.2em;display:grid;gap:8px}.dv li{line-height:1.7;font-size:15.5px}.dv i,.rpath i{font-style:normal;color:var(--cc);font-weight:900}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:0}
+.rnote{margin:16px 0 0;font-size:14px;color:var(--mut);border-top:1px dashed var(--line);padding-top:12px}
+.rr{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin-top:14px}.rr .ppl{background:#5b4bd6}
+.rpath{margin:8px 0 0!important;font-size:15px;line-height:1.75}.rpath i{color:light-dark(#5b4bd6,#a99cf5)}
 .es{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--c) 10%,transparent);font-size:15px;line-height:1.75}
 .esl,.ppl{display:inline-block;font-size:13px;font-weight:900;color:#fff;background:var(--c);border-radius:999px;padding:0 9px;margin-right:8px;line-height:1.7}
 .pp{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:18px 32px;align-items:center;background:color-mix(in srgb,var(--c) 9%,var(--bg));border-radius:22px;padding:clamp(16px,2.5vw,26px);margin-bottom:14px}
@@ -149,7 +192,7 @@ code.smi{font-size:13px;color:var(--mut)}
 .steps small,.hb small,.chips small,.geos small{font-size:13px;color:var(--mut);line-height:1.35}
 .hb div{display:grid;grid-template-columns:6.5em minmax(0,1fr) 6.2em;gap:10px;align-items:center;padding:5px 0}
 .hb i{height:14px;border-radius:7px;background:var(--line);overflow:hidden}.hb s{display:block;height:100%;background:var(--c);border-radius:7px}
-.chips{display:grid;grid-template-columns:repeat(auto-fit,minmax(88px,1fr));gap:10px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}.chips .rc,.chips .tc{white-space:nowrap;max-width:100%}
 .chips div,.geos div{display:flex;flex-direction:column;align-items:center;text-align:center}
 .chips span{display:block;width:100%;height:56px;border-radius:14px;border:1px solid var(--line);margin-bottom:6px;box-shadow:inset 0 -10px 18px rgba(0,0,0,.08)}
 .geos{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}.geos svg{width:100%;max-width:96px;height:auto;color:var(--ink)}
@@ -177,11 +220,16 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
   <div>
    <h1>阪大化学 暗記マップ</h1>
    <p class="lead">理屈で導けない知識だけを、4分野に分けて全部並べた地図。色のパネルで全体を見て、苦手な単元からカードで潰していく。</p>
+   <nav class="jn"><button data-jump="map">分野マップ</button><button data-jump="roots">根っこの原理</button><button data-jump="work">カード</button></nav>
   </div>
   <div class="tot" id="tot"></div>
  </div>
 </header>
-<section class="band map"><div class="wrap grid" id="map"></div></section>
+<section class="band map" id="map-s"><div class="wrap grid" id="map"></div></section>
+<section class="band roots" id="roots"><div class="wrap">
+ <h2>根っこの原理</h2>
+ <p class="lead">4分野の暗記事項は、8つの原理の組み合わせで説明できる。いちばん上のギブズエネルギーが「どちらへ進むか」を決め、その中身を電子と電荷の性質が決める。ノードを押すと詳しい説明へ飛ぶ。</p>
+ <div id="rt"></div></div></section>
 <section class="band work" id="work"><div class="wrap" id="wk"></div></section>
 <footer class="band"><div class="wrap"><span>記録はこのブラウザだけに保存される。出題傾向の最終確認は最新の過去問と募集要項で。</span><button class="ghost" id="reset">記録をリセット</button></div></footer>
 <script src="https://cdn.jsdelivr.net/npm/smiles-drawer@2.1.7/dist/smiles-drawer.min.js"></script>
@@ -658,7 +706,7 @@ function pviz(v){if(!v)return '';const cap=v.c?`<p class="cap">${v.c}</p>`:'';le
  else if(v.k==='geos')h=`<div class="geos">${[['linear','#e3e9ee','Ag⁺','配位数2・直線'],['square','#1f4fd1','Cu²⁺','4・正方形'],['tetra','#e3e9ee','Zn²⁺','4・正四面体'],['octa','#c99a2a','Fe²⁺／Fe³⁺','6・正八面体']].map(x=>`<div>${geo(x[0],x[1])}<b>${x[2]}</b><small>${x[3]}</small></div>`).join('')}</div>`;
  else if(v.k==='series')h=`<div class="ser">${[['K Ca Na','常温の水と反応'],['Mg Al Zn Fe Ni Sn Pb','希酸に溶けて H₂'],['(H₂)',''],['Cu Hg Ag','酸化力のある酸だけ'],['Pt Au','王水だけ']].map((g,i)=>`<div class="z${i}"><p>${g[0].split(' ').map(e=>`<span>${e}</span>`).join('')}</p><small>${g[1]}</small></div>`).join('')}</div><p class="cap">左ほど電子を手放して陽イオンになりやすい。右ほど陽イオンが還元されやすく、硫化物は酸性でも沈む</p>`;
  return `<div class="vz">${h}${v.k==='series'?'':cap}</div>`}
-function ppHTML(f,t){const x=TP[f]&&TP[f][t];if(!x)return '';return `<div class="pp${x.v?'':' nv'}"><div><span class="ppl">原理</span><h4>${x.h}</h4><p>${x.b}</p></div>${pviz(x.v)}</div>`}
+function ppHTML(f,t){const x=TP[f]&&TP[f][t];if(!x)return '';return `<div class="pp${x.v?'':' nv'}"><div><span class="ppl">原理</span><h4>${x.h}</h4><p>${x.b}</p>${TPR[f]&&TPR[f][t]?`<div class="rr"><span class="ppl">根っこ</span>${TPR[f][t].r.map(rchip).join('')}</div><p class="rpath">${TPR[f][t].p.replace(/ → /g,' <i>→</i> ')}</p>`:''}</div>${pviz(x.v)}</div>`}
 function vis1(v,k){const i=v.indexOf('|');const t=i<0?v:v.slice(0,i),a=i<0?'':v.slice(i+1),p=a.split('|');
  switch(t){
  case 'rx':return rx(a,k);case 'ms':return ms(a,k);case 'tubes':return tubes(a);case 'flames':return flames(a);case 'grp':return grp(a);
@@ -804,6 +852,173 @@ const DECO={
  i:`<svg viewBox="0 0 200 200"><g stroke="#fff" stroke-width="7"><line x1="100" y1="100" x2="100" y2="20"/><line x1="100" y1="100" x2="100" y2="180"/><line x1="100" y1="100" x2="20" y2="100"/><line x1="100" y1="100" x2="180" y2="100"/><line x1="100" y1="100" x2="60" y2="70"/><line x1="100" y1="100" x2="140" y2="130"/></g><circle cx="100" cy="100" r="26" fill="#fff"/>${[[100,20],[100,180],[20,100],[180,100],[60,70],[140,130]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="14" fill="#fff"/>`).join('')}</svg>`,
  t:`<svg viewBox="0 0 200 200"><g fill="none" stroke="#fff" stroke-width="6"><path d="M40 70H130V160H40Z"/><path d="M80 30H170V120H80Z"/><path d="M40 70L80 30M130 70L170 30M130 160L170 120M40 160L80 120"/></g>${[[40,70],[130,70],[40,160],[130,160],[80,30],[170,30],[170,120],[80,120]].map(([x,y])=>`<circle cx="${x}" cy="${y}" r="13" fill="#fff"/>`).join('')}<circle cx="105" cy="95" r="18" fill="#fff"/></svg>`};
 
+const ROOTS=[
+{id:'G',n:'ギブズエネルギー',s:'エネルギーは下がりたい、乱雑さは増えたい',
+ g:'すべての変化は、全体としてギブズエネルギー G が下がる向き（ΔG ＜ 0）に自然に進む。G は「エネルギー（ΔH）」と「乱雑さ（エントロピー ΔS）」の綱引きで決まり、温度 T が高いほど乱雑さの側が強くなる。平衡定数も電池の電圧も、この G の言い換えにすぎない。',
+ eq:['ΔG ＝ ΔH − TΔS','ΔG° ＝ −RT ln K（平衡定数）','ΔG ＝ −nFE（電池の起電力）'],
+ d:['発熱（ΔH＜0）でも分子数が減る（ΔS＜0）反応は、高温で ΔG が正に転じる → ハーバー法は高温ほど NH₃ が減る',
+  '吸熱でも気体が増える反応は、高温で進む → CaCO₃ → CaO ＋ CO₂ は強く熱すると進む',
+  '融解・蒸発は吸熱だが乱雑さが増す → 融点・沸点を超えると ΔG ＜ 0 になって起こる',
+  'ΔG° が大きく負 ＝ K が大きい ＝ 反応がほぼ完結する',
+  '起電力 E も ΔG の言い換え → イオン化傾向の差が大きい組み合わせほど電池の電圧が高い',
+  '溶ける・沈殿するも ΔG の決着 → 水和で得するエネルギー、結晶のままのエネルギー、散らばる乱雑さの綱引き'],
+ note:'ΔS と ΔG は教科書では発展的な内容。答案は ΔH・平衡・ルシャトリエの原理の言葉で書けば十分だが、この見方を持つと「なぜ」が一本につながる。'},
+{id:'le',n:'ルシャトリエの原理',s:'平衡は、加えられた変化を弱める向きにずれる',
+ g:'正体は「今の比 Q」と「行き着く比 K」の比較。Q ＜ K なら右へ、Q ＞ K なら左へ進み、Q ＝ K で止まる。濃度や圧力を変えると Q が変わり、温度を変えると K そのものが変わる。',
+ eq:['K ＝ [C]ᶜ[D]ᵈ ／ [A]ᵃ[B]ᵇ','Q ＜ K → 右へ　Q ＞ K → 左へ','K を変えるのは温度だけ（触媒は変えない）'],
+ d:['生成物を取り除く（気体が逃げる・沈殿する）→ Q が小さいまま → 反応が完結 → 揮発性の酸の遊離、弱酸の遊離、ソルベー法の NaHCO₃',
+  '分子数が減る向きへ圧力で押す → ハーバー法の高圧',
+  '発熱反応は高温で K が小さくなる → 低温が有利（ただし遅い → 反応速度との折り合い）',
+  '同じイオンを加える → 共通イオン効果 → 溶解度が下がる、緩衝液',
+  'H⁺ を増やす → H₂S ⇄ 2H⁺ ＋ S²⁻ が左へ → S²⁻ が減る → 酸性では溶けにくい硫化物だけが沈む',
+  'H⁺ の増減で 2CrO₄²⁻ ⇄ Cr₂O₇²⁻ の色が変わる、アミノ酸の電荷が変わる'],
+ note:'「変化を打ち消す」と丸暗記するより「Q を K に戻す」と考える方が、平衡の計算問題とそのままつながる。'},
+{id:'en',n:'電気陰性度',s:'結合の電子を、どちらがどれだけ強く引き寄せるか',
+ g:'電気陰性度に差がある結合では電子が片寄り（分極）、δ＋ と δ− ができる。差が大きければイオン結合、小さければ共有結合。有機反応の大半は「δ＋ の場所に電子の豊富なものが近づく」で説明でき、酸の強さ、水素結合、溶けやすさ、酸化数の決め方もここから出てくる。',
+ eq:['F 4.0 ＞ O 3.4 ＞ Cl 3.2 ＞ N 3.0 ＞ C 2.6 ＞ H 2.2 ＞ Na 0.9','差が大 → イオン結合　差が小 → 共有結合'],
+ d:['O−H の O が電子を引く → H⁺ が離れやすい → アルコール ＜ フェノール ＜ カルボン酸（隣の C=O がさらに電子を引き、残った陰イオンの電荷も広がって安定）',
+  'F・O・N に結合した H は強い δ＋ → 水素結合 → H₂O・HF・NH₃ の沸点が高い、タンパク質・DNA・セルロースの形',
+  '極性どうし・無極性どうしがよく混ざる → 抽出（水層とエーテル層）、セッケンのミセル',
+  'C=O の C は δ＋ → 電子の豊富なものに攻撃される。隣の CH₃ の H も外れやすい → ヨードホルム反応',
+  '置換基が環に電子を押すか引くか → 配向性と反応の速さ',
+  '結合の電子を電気陰性度の大きい方に全部渡したと仮定した電荷 ＝ 酸化数 → 酸化還元の帳簿',
+  '差の小さい組（Ag⁺ と I⁻ など）は共有結合性が増す → 溶けにくく、色がつく'],
+ note:'周期表の右上ほど大きい（貴ガスを除く）。理由は電子配置：陽子が多いのに、電子が原子核に近いから。'},
+{id:'cfg',n:'電子配置と軌道',s:'電子は決まった席に座り、埋まりきった配置・広がった配置が安定',
+ g:'電子はエネルギーの決まった席（電子殻・軌道）に入る。貴ガスのように席が埋まった配置や、π電子が輪や長い鎖に広がった配置はエネルギーが低い。席と席のエネルギー差が、吸収・放出する光の色になる。',
+ eq:['ΔE ＝ hν（席の差 ＝ 光のエネルギー）','貴ガス配置（オクテット）が安定'],
+ d:['貴ガス配置に近づく向きに電子をやりとりする → Na⁺・Mg²⁺・Cl⁻・O²⁻ の価数、イオン化エネルギーの周期性',
+  '熱で上の席に上がった電子が戻る → 決まった色の光 → 炎色反応',
+  'd軌道の席の間で光を吸う → 遷移金属イオンの色。席が満杯（d¹⁰：Zn²⁺、Ag⁺）なら無色',
+  '空いた席に配位子の電子対が入る → 錯イオン、配位数と形',
+  'π電子が6個の輪に広がる → ベンゼンは特に安定 → 付加でなく置換',
+  '共役（二重結合の連なり）が長いほど席の差が小さくなり、可視光を吸う → アゾ染料の色',
+  '炭素は4本の手（sp³ は正四面体、sp² は平面）→ 異性体の形。二重結合は回転できない → シス-トランス'],
+ note:'電気陰性度もイオン化傾向も、元をたどれば「原子核の引力が電子にどれだけ効くか」という電子配置の話。'},
+{id:'cou',n:'クーロン力と分子間力',s:'＋と−は引き合う。電荷が大きく、距離が近いほど強い',
+ g:'化学結合も、水素結合も、ファンデルワールス力も、つきつめれば電荷どうしの引き合い。電荷が大きいほど、距離が近い（イオンが小さい）ほど強い。強く引き合うほどエネルギーが下がり（ΔH が負に大きく）、引き離すのに熱が要る（融点・沸点が高い）。',
+ eq:['F ∝ q₁q₂ ／ r²','共有結合・イオン結合 ≫ 水素結合 ＞ 双極子間 ＞ ファンデルワールス力'],
+ d:['イオンの電荷が大きく、小さいほど結晶の融点が高い → MgO ＞ NaCl ＞ KCl',
+  '異符号がたくさん接する並び方が安定 → 結晶の配位数（陽イオンが大きいと8、小さいと6、さらに小さいと4）',
+  '水分子がイオンを囲んで安定化（水和）→ イオン結晶が水に溶ける',
+  '分子が大きいほど（電子が多いほど）ファンデルワールス力が強い → 分子量とともに沸点が上がる。枝分かれすると接触が減って下がる',
+  '水素結合の数 → G−C は A−T より強い、ナイロンやセルロースが丈夫',
+  '小さく電荷の大きいイオン（Al³⁺ など）は OH⁻ を強く引きつける → 両性水酸化物が錯イオンになって溶ける',
+  '鎖どうしが分子間力でつながる → 熱で滑る（熱可塑性）。共有結合の網目 → 滑れない（熱硬化性）'],
+ note:'沸点の比較は「分子間力の種類 → 同じ種類なら分子量と形」の順で考える。'},
+{id:'ox',n:'酸化還元（電子のやりとり）',s:'電子は、手放したい物質から欲しい物質へ流れる',
+ g:'酸化 ＝ 電子を失う、還元 ＝ 電子を得る。電子の手放しやすさ（イオン化傾向）の差が大きいほど反応は強く進み、その差を電圧として取り出したものが電池の起電力。電気分解は、外から電圧をかけて電子を逆向きに押し込むこと。',
+ eq:['ΔG ＝ −nFE','電子 1mol ＝ 9.65 × 10⁴ C（ファラデー定数 F）'],
+ d:['イオン化傾向の大きい金属が負極、小さい方が正極 → 電池',
+  '陰極では電子を欲しいもの（イオン化傾向の小さい金属イオン、なければ水）、陽極では電子を出しやすいもの（Cl⁻・I⁻、なければ水）→ 電気分解の生成物',
+  'Cu より貴な Ag・Au は溶けず、卑な Fe・Zn は溶けたまま → 電解精錬',
+  'Al・Na は水溶液だと水が先に還元される → 溶融塩電解',
+  'H より卑な金属は H⁺ で溶ける。Cu・Ag は酸化力のある酸（硝酸・熱濃硫酸）だけが溶かす',
+  '−CHO が Ag⁺・Cu²⁺ に電子を渡す → 銀鏡反応・フェーリング反応',
+  'ハロゲンの酸化力 F₂ ＞ Cl₂ ＞ Br₂ ＞ I₂（電気陰性度の順）'],
+ note:'電気陰性度は「結合の中での電子の取り合い」、イオン化傾向は「水の中で電子を丸ごと手放すかどうか」。同じ発想を2つの場面で使っている。'},
+{id:'ab',n:'酸と塩基（H⁺ のやりとり）',s:'H⁺ は、手放したい物質から欲しい物質へ移る',
+ g:'酸 ＝ H⁺ を与えるもの、塩基 ＝ H⁺ を受け取るもの（ブレンステッドの定義）。強い酸ほど H⁺ を手放しやすく、その相手（共役塩基）は H⁺ を受け取りにくい。だから強い酸は弱い酸の塩に H⁺ を押しつけ、弱い酸を追い出す。酸化還元と同じ形で、移るものが電子か H⁺ かの違いだけ。',
+ eq:['HA ⇄ H⁺ ＋ A⁻　Ka ＝ [H⁺][A⁻] ／ [HA]','pH ＝ pKa ＋ log([A⁻] ／ [HA])'],
+ d:['強い酸 ＋ 弱い酸の塩 → 弱い酸が遊離 → NaHCO₃ でカルボン酸だけ CO₂、気体の製法（H₂S・CO₂・SO₂）',
+  '塩にすると水に溶け、分子のままなら油に溶ける → 抽出による分離',
+  '弱酸とその塩が両方ある → 加えた H⁺・OH⁻ を吸収 → 緩衝液',
+  '弱酸と強塩基の塩は水中で OH⁻ を生む → セッケンの水溶液は塩基性、中和点が塩基性 → フェノールフタレイン',
+  '−COOH と −NH₂ が分子の中で H⁺ をやりとり → 双性イオン、等電点',
+  '酸性の乾燥剤と塩基性の気体は反応する → 乾燥剤の相性'],
+ note:'酸の強さは電気陰性度と陰イオンの安定性で決まり、H⁺ がどちらに移るかは平衡（ルシャトリエ）で決まる。'},
+{id:'kin',n:'反応速度と活性化エネルギー',s:'どこまで進むか（ΔG）と、どれだけ速いか（Ea）は別の話',
+ g:'反応するには、分子がエネルギーの山（活性化エネルギー Ea）を越えなければならない。温度を上げると、山を越えられる分子の割合が指数関数的に増える。触媒は山を低くするが、行き先（平衡）は変えない。ΔG がいくら負でも、山が高すぎれば事実上起こらない。',
+ eq:['k ＝ A·e^(−Ea／RT)','触媒：Ea を下げる。K は変えない'],
+ d:['平衡には低温が有利でも遅すぎる → 触媒と中くらいの温度で折り合う → ハーバー法・接触法・オストワルト法',
+  'ジアゾニウム塩は分解したがっている（ΔG ＜ 0）が、5℃以下なら分解が遅い → 低温で使う',
+  'Al・Fe は濃硝酸と反応してよいはずなのに、酸化被膜が反応を止める → 不動態',
+  '酵素は生体内の触媒 → 体温で速く進む。熱で形が壊れると失活する',
+  'エタノールの脱水で、温度によって生成物が変わる → どの反応の山を越えやすいかが温度で変わる'],
+ note:'答案では「平衡の話（収率）」と「速度の話（時間）」を混ぜない。触媒が出てきたら、必ず速度の話。'}];
+const EDGES=[
+['G','le','ΔG ＝ ΔG° ＋ RT ln Q。平衡（ΔG ＝ 0）からずらされると ΔG が 0 でなくなり、0 に戻る向きに反応が進む。これを言葉にしたのがルシャトリエの原理。'],
+['G','ab','Ka も平衡定数なので ΔG° ＝ −RT ln Ka。強い酸とは、H⁺ を手放すと G が大きく下がる酸のこと。'],
+['G','ox','ΔG ＝ −nFE。電池の電圧は、電子が移るときに下がる G を電気の形で取り出したもの。'],
+['G','kin','G は行き先、Ea は道のり。2つは独立していて、触媒は道のりだけを変える。'],
+['cou','G','引き合いが強いほど、結合・結晶・水和でエネルギーが下がる。これが ΔH の中身。'],
+['cfg','G','貴ガス配置、芳香族、共役など、安定な電子配置はエネルギーが低い。これも ΔH の中身。'],
+['cfg','en','陽子が多いのに電子が原子核に近い（周期表の右上）ほど、電子を強く引く。これが電気陰性度の正体。'],
+['en','cou','電気陰性度の差が δ＋ と δ− を生み、水素結合や双極子の引き合いになる。差が大きいとイオン結合。'],
+['en','ab','O−H の分極が大きく、残った陰イオンの電荷が広がって安定なほど H⁺ を手放しやすい（強い酸）。'],
+['en','ox','酸化数は、電子を電気陰性度の大きい方に割り振った帳簿。ハロゲンの酸化力も電気陰性度の順。'],
+['cfg','ox','電子を出して（または受け取って）貴ガス配置になりやすい原子ほど、陽イオン（陰イオン）になりやすい。'],
+['le','ab','弱酸の遊離・緩衝液・共通イオン効果・指示薬の色は、どれも H⁺ の平衡がずれる話。'],
+['ab','ox','移るものが H⁺ か電子かの違いだけで、「手放したい側から欲しい側へ移る」という同じ構造。']];
+const TPR={
+o:{'検出反応':{r:['en','ox','ab'],p:'電気陰性度で C=O が分極 → −CHO の C−H は酸化されやすい（還元剤）→ Ag⁺・Cu²⁺ に電子を渡す（酸化還元）。酸の強さ（電気陰性度）とルシャトリエ → NaHCO₃ で CO₂ が出るかどうか。'},
+'主要な反応':{r:['en','cfg','G'],p:'C=O・O−H の分極（電気陰性度）が反応の起点 → π電子は結合の外にはみ出て攻撃されやすい（電子配置）→ 置換基の多いアルケンや C=O のような、安定でエネルギーの低い生成物ほど多くできる（ΔH）。'},
+'芳香族':{r:['cfg','en','ab'],p:'6個のπ電子の輪は特に安定（電子配置）→ 輪を保つ置換反応 → 置換基の電気陰性度や非共有電子対が環の電子の濃さを変える → 配向性。分離は H⁺ の移動（酸・塩基）と、極性による水と油への分かれ方。'},
+'異性体':{r:['cfg'],p:'炭素は4本の手（sp³ は正四面体、sp² は平面）→ 骨格と結合の位置の数え上げ。二重結合は回転できない → シス-トランス。4本の手が全部違うと鏡像が重ならない → 鏡像異性体。'},
+'油脂':{r:['cou','ab'],p:'長い炭化水素鎖は油になじみ、イオンの頭は水和される（分子間力・クーロン力）→ ミセル。二重結合で鎖が曲がると分子間力が弱まり、融点が下がる。セッケンの塩基性は弱酸の塩の加水分解（酸・塩基）。'}},
+p:{'糖':{r:['cou','le'],p:'環 ⇄ 鎖の平衡（ルシャトリエ）→ 鎖が消費されると補充される → −CHO が還元剤として働き続ける。β-1,4 のまっすぐな鎖どうしが水素結合（分子間力）で束になる → セルロースは丈夫で水に溶けない。'},
+'アミノ酸・タンパク質':{r:['ab','le','cou'],p:'−COOH と −NH₂ が H⁺ をやりとり（酸・塩基）→ pH に応じて平衡がずれる（ルシャトリエ）→ 電荷が変わり、等電点で 0。立体構造は水素結合・イオン結合（クーロン力）で保たれる → 熱で壊れる（変性）。'},
+'合成高分子':{r:['cou','le'],p:'縮合重合は水が抜ける反応 → 水を除くと右へ進む（ルシャトリエ）。アミド結合どうしの水素結合（分子間力）→ ナイロンの強さ。網目構造は分子間力でなく共有結合でつながる → 熱で溶けない。'},
+'核酸':{r:['cou'],p:'水素結合の本数（G−C 3本、A−T 2本）→ 二本鎖の強さ。大きいプリンと小さいピリミジンの組み合わせ（形）→ 相補性。'}},
+i:{'沈殿の色':{r:['en','cou','cfg'],p:'電気陰性度の差が小さい組（Ag⁺ と I⁻、金属と S²⁻）→ 分極して共有結合性が増す → 水和で得するより結晶のままの方が安定（溶けにくい）→ 電子が光を吸いやすく色がつく。d電子の配置で色が決まる。'},
+'分離と検出':{r:['le','G','cfg'],p:'溶解度積を超えると沈殿（ΔG の決着）→ 加える陰イオンの濃度を pH で調整（ルシャトリエ：H₂S ⇄ 2H⁺ ＋ S²⁻）→ 段階的に分けられる。炎色反応は電子配置（席の間隔 ＝ 色）。'},
+'錯イオン':{r:['cfg','cou'],p:'金属イオンの空いた軌道に配位子の電子対が入る（電子配置）→ 数と形が決まる → d電子が光を吸って色がつく（d¹⁰ は無色）。小さく電荷の大きいイオンほど配位子を強く引く（クーロン力）。'},
+'気体':{r:['ab','le','cou'],p:'酸・塩基の強さ ＋ ルシャトリエ：気体が逃げる、弱い酸が分子に戻る向きに反応が完結 → 製法。分子量（密度）と水への溶けやすさ（極性・分子間力）→ 捕集法。'},
+'工業的製法':{r:['le','kin','ox'],p:'ルシャトリエ（どこまで進むか）と反応速度（どれだけ速いか）の折り合い → 触媒 ＋ 中温・高圧。イオン化傾向（酸化還元）→ 水溶液で電解できるか、溶融塩が必要か。'}},
+t:{'結晶格子':{r:['cou'],p:'異符号のイオンが最も多く接し、同符号どうしが離れる配置が安定（クーロン力）→ 半径の比で配位数が決まる。'},
+'電離平衡・滴定':{r:['ab','le'],p:'酸・塩基の平衡（Ka）→ 加えた H⁺・OH⁻ を打ち消す向きにずれる（ルシャトリエ）→ 緩衝作用・共通イオン効果。中和点の pH は塩の加水分解で決まる。'},
+'平衡・速度':{r:['G','le','kin'],p:'ΔG° が K を決め（どこまで）、Ea が k を決める（どれだけ速く）。ルシャトリエは Q を K に近づける動き。触媒は Ea だけを変える。'},
+'熱化学':{r:['G','cou'],p:'ΔH は結合（クーロン力）の強さの収支 → ΔG のエネルギー側。エントロピーとの綱引きで反応の向きが決まる。'},
+'気体・溶液':{r:['G'],p:'溶質が混ざると乱雑さが増え、溶媒は液体のままでいたがる（ΔG）→ 蒸発・凍結しにくい → 沸点上昇・凝固点降下・浸透圧。だから粒子の数だけが効く。'},
+'電気化学':{r:['ox','G'],p:'電子を手放したい物質から欲しい物質へ（イオン化傾向）→ その差が起電力 E、ΔG ＝ −nFE。電気分解は外から電子を押し込んで逆向きに進める。'}}};
+const RM=Object.fromEntries(ROOTS.map(r=>[r.id,r]));
+function gT(){const X=t=>40+t*220,Y=g=>90-g*60;return SV('0 0 280 185',`${arrowDef('gt')}<rect x="40" y="90" width="${X(.45)-40}" height="60" fill="var(--c)" opacity=".14"/><rect x="${X(.45)}" y="20" width="${260-X(.45)}" height="70" fill="#d64545" opacity=".1"/>
+ <path d="M40 14V156M40 90H262" stroke="currentColor" stroke-opacity=".55" fill="none"/><path d="M${X(0)} ${Y(-.9)}L${X(1)} ${Y(1.1)}" stroke="var(--c)" stroke-width="3"/>
+ <circle cx="${X(.45)}" cy="90" r="4" fill="var(--c)"/>${T(X(.45),106,'ΔH ／ ΔS','middle','font-size="11"')}
+ ${T(50,140,'ΔG ＜ 0：右へ進む','start','font-size="12" fill="var(--cc)" font-weight="700"')}${T(254,36,'ΔG ＞ 0：逆向きが進む','end','font-size="12" fill="#d64545" font-weight="700"')}
+ ${T(30,18,'ΔG','end','font-size="11"')}${T(150,176,'温度 T →（例：N₂ ＋ 3H₂ → 2NH₃、ΔH＜0・ΔS＜0）','middle','font-size="11" opacity=".75"')}`)}
+function qk(){return SV('0 0 280 130',`${arrowDef('qa')}<path d="M20 40H262M20 96H262" stroke="currentColor" stroke-opacity=".4"/><path d="M170 22V58M170 78V114" stroke="currentColor" stroke-width="3"/>${T(170,16,'K')}${T(170,126,'K')}
+ <circle cx="60" cy="40" r="6" fill="var(--c)"/><path d="M70 40H160" stroke="var(--c)" stroke-width="3" marker-end="url(#qa)"/>${T(60,62,'Q','middle','font-weight="700"')}${T(115,32,'Q ＜ K：右へ','middle','font-size="12" fill="var(--cc)" font-weight="700"')}
+ <circle cx="240" cy="96" r="6" fill="#d64545"/><path d="M230 96H180" stroke="#d64545" stroke-width="3" marker-end="url(#qa)"/>${T(240,118,'Q','middle','font-weight="700"')}${T(205,88,'Q ＞ K：左へ','middle','font-size="12" fill="#d64545" font-weight="700"')}`)}
+function lev(){const L=[[150,'K'],[96,'L'],[66,'M'],[50,'N']];return SV('0 0 270 175',`${arrowDef('lv')}${L.map(([y,n])=>`<path d="M40 ${y}H170" stroke="currentColor" stroke-width="2.5"/>${T(28,y+4,n,'middle','font-size="12" opacity=".7"')}`).join('')}
+ ${[60,80,100,120,140].map(x=>`<circle cx="${x}" cy="150" r="4" fill="var(--c)"/>`).join('')}<circle cx="70" cy="96" r="4" fill="var(--c)"/><circle cx="130" cy="50" r="4" fill="var(--c)" opacity=".5"/>
+ <path d="M76 92L124 54" stroke="currentColor" stroke-dasharray="4 3" marker-end="url(#lv)"/>${T(86,66,'熱','middle','font-size="12"')}
+ <path d="M140 54q8 7 0 14t0 14t0 12" fill="none" stroke="#f0a020" stroke-width="3" marker-end="url(#lv)"/><path d="M152 74H200" stroke="#f0a020" stroke-width="3" marker-end="url(#lv)"/>
+ ${T(206,70,'光','start','font-weight="700" fill="#e08a00"')}${T(206,88,'ΔE ＝ hν','start','font-size="12"')}${T(150,172,'席の差が色を決める。埋まった殻は安定','middle','font-size="11" opacity=".75"')}`)}
+function rviz(id){
+ if(id==='G')return fig(gT(),'温度が上がると、乱雑さ（−TΔS）が効いてくる','k-wide');
+ if(id==='le')return fig(qk(),'ルシャトリエ ＝ Q を K に戻す動き','k-wide');
+ if(id==='cfg')return fig(lev(),'','k-wide');
+ if(id==='kin')return fig(en(),'','k-wide');
+ if(id==='en')return pviz({k:'bars',c:'電気陰性度（ポーリング）',d:[['F','4.0',100],['O','3.4',85],['Cl','3.2',80],['N','3.0',75],['C','2.6',65],['H','2.2',55],['Na','0.9',23]]});
+ if(id==='cou')return pviz({k:'bars',c:'結合・分子間力の強さ（kJ/mol の目安。対数目盛りのイメージ）',d:[['共有結合','約 200〜500',100],['水素結合','約 10〜40',58],['双極子間','数〜十数',40],['ファンデルワールス','数以下（分子が大きいと増える）',24]]});
+ if(id==='ox')return pviz({k:'series'});
+ if(id==='ab')return pviz({k:'bars',c:'酸の強さ（pKa の目安）。上の酸は下の酸の塩から、下の酸を追い出す',d:[['塩酸・硫酸','強酸',100],['スルホン酸','約 −1',92],['カルボン酸','約 4〜5',66],['炭酸','約 6.4',52],['フェノール','約 10',30],['水','約 14',12]]});
+ return ''}
+const rchip=id=>`<button class="rc" data-root="${id}">${RM[id].n}</button>`;
+function renderRoots(){
+ const tiers=[['行き先と速さ',['G','kin']],['平衡、そして ΔH の中身（電子と電荷）',['le','cou','en','cfg']],['やりとりするもの',['ab','ox']]];
+ const uses={};for(const f of FIELDS)for(const t in TPR[f.k])for(const r of TPR[f.k][t].r)(uses[r]=uses[r]||[]).push([f,t]);
+ document.getElementById('rt').innerHTML=`
+ <div class="rmap" id="rmap"><svg class="rl" id="rl" aria-hidden="true"></svg>
+ ${tiers.map(([lab,ids])=>`<div class="tier"><p class="tlb">${lab}</p><div class="trow">${ids.map(id=>`<button class="rn${id==='G'?' top':''}" data-root="${id}" data-n="${id}"><b>${RM[id].n}</b><small>${RM[id].s}</small></button>`).join('')}</div></div>`).join('')}</div>
+ <h3 class="rh">つながり ── 線の1本ずつに理由がある</h3>
+ <ol class="edges">${EDGES.map(([a,b,t])=>`<li data-e="${a} ${b}"><span class="ep">${rchip(a)}<i>→</i>${rchip(b)}</span><p>${t}</p></li>`).join('')}</ol>
+ <div class="rcards">${ROOTS.map(r=>`<article class="rcard" id="r-${r.id}"><h3>${r.n}</h3><p class="rs">${r.s}</p><p>${r.g}</p>
+  <div class="eqs">${r.eq.map(e=>`<span>${e}</span>`).join('')}</div>${rviz(r.id)}
+  <h4>ここから導かれること</h4><ul class="dv">${r.d.map(x=>`<li>${x.replace(/ → /g,' <i>→</i> ')}</li>`).join('')}</ul>
+  <h4>つながっている原理</h4><p class="chips">${[...new Set(EDGES.filter(e=>e[0]===r.id||e[1]===r.id).map(e=>e[0]===r.id?e[1]:e[0]))].map(rchip).join('')}</p>
+  <h4>効いている単元</h4><p class="chips">${(uses[r.id]||[]).map(([f,t])=>`<button class="tc" style="--c:${f.col}" data-go="${f.k}|${t}">${f.name}・${t}</button>`).join('')}</p>
+  <p class="rnote">${r.note}</p></article>`).join('')}</div>`;
+ drawRL();}
+function drawRL(){const m=document.getElementById('rmap'),svg=document.getElementById('rl');if(!m||!svg)return;
+ const R=m.getBoundingClientRect();svg.setAttribute('viewBox',`0 0 ${R.width} ${R.height}`);svg.setAttribute('width',R.width);svg.setAttribute('height',R.height);
+ const box=id=>{const b=m.querySelector(`[data-n="${id}"]`).getBoundingClientRect();return {x:b.left-R.left+b.width/2,t:b.top-R.top,b:b.bottom-R.top,l:b.left-R.left,r:b.right-R.left,cy:b.top-R.top+b.height/2}};
+ svg.innerHTML=EDGES.map(([a,b])=>{const A=box(a),B=box(b);let d;
+  if(Math.abs(A.cy-B.cy)<10){const L=A.x<B.x;d=`M${L?A.r:A.l} ${A.cy}L${L?B.l:B.r} ${B.cy}`}
+  else{const [U,D]=A.cy<B.cy?[A,B]:[B,A];const my=(U.b+D.t)/2;d=`M${U.x} ${U.b}C${U.x} ${my} ${D.x} ${my} ${D.x} ${D.t}`}
+  return `<path d="${d}" data-e="${a} ${b}"/>`}).join('')}
+
 /* ---------- stats ---------- */
 const cnt=list=>({n:list.length,ok:list.filter(c=>S[c.id]===2).length,mb:list.filter(c=>S[c.id]===1).length,ng:list.filter(c=>S[c.id]===0).length});
 function donut(fr){const r=24,L=2*Math.PI*r;
@@ -877,6 +1092,8 @@ document.addEventListener('click',e=>{
  else if(d.go){const [f,t]=d.go.split('|');setField(f);ui.mode='list';ui.filt='all';render();
   const el=document.getElementById(`t-${f}-${topics(f).indexOf(t)}`);el&&el.scrollIntoView({behavior:'smooth'})}
  else if(d.tab){setField(d.tab);render()}
+ else if(d.root){const el=document.getElementById('r-'+d.root);if(el){el.scrollIntoView({behavior:'smooth',block:'start'});el.classList.remove('hl');void el.offsetWidth;el.classList.add('hl')}}
+ else if(d.jump){document.getElementById(d.jump==='map'?'map-s':d.jump).scrollIntoView({behavior:'smooth'})}
  else if(d.mode){ui.mode=d.mode;buildQ();render()}
  else if(d.filt){ui.filt=d.filt;buildQ();render()}
  else if(d.flip){opened.has(d.flip)?opened.delete(d.flip):opened.add(d.flip);
@@ -904,6 +1121,10 @@ const fromHash=()=>{const f=FIELDS.find(x=>'#'+x.hash===location.hash);if(f&&f.k
 window.addEventListener('hashchange',fromHash);
 const f0=FIELDS.find(x=>'#'+x.hash===location.hash);if(f0)ui.f=f0.k;
 if(!FM[ui.f])ui.f='o';
+renderRoots();const rlo=new ResizeObserver(drawRL);rlo.observe(document.getElementById('rmap'));
+document.addEventListener('mouseover',e=>{const n=e.target.closest('.rn');const id=n&&n.dataset.n;
+ document.querySelectorAll('#rl path,.edges li').forEach(x=>x.classList.toggle('on',!!id&&x.dataset.e.split(' ').includes(id)));
+ document.querySelectorAll('.rn').forEach(x=>x.classList.toggle('dim',!!id&&x!==n&&!EDGES.some(([a,b])=>(a===id&&b===x.dataset.n)||(b===id&&a===x.dataset.n))))});
 buildQ();render();
 }
 </script>
