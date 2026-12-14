@@ -319,6 +319,33 @@ button{cursor:pointer;border:0;background:none}
 .sc.day .nm{flex-wrap:wrap;white-space:nowrap}.sc.day .nm small{flex-basis:100%;font-weight:600;color:var(--mute);font-size:10.5px;margin:2px 0 0 15px}
 .sc .dpts{font-family:var(--num);font-size:11.5px;color:var(--mute);position:relative;z-index:1}
 .sc.day .st div{padding:6px 6px}
+.sc.day .tap{margin-left:auto;font-size:10.5px;font-weight:700;color:var(--c);opacity:.9}
+.dsh .dhd{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-bottom:14px}
+.dsh .dhd small{font-size:11px;color:var(--mute);font-weight:700}
+.dsh .dhd h3{margin:2px 0 2px;font-size:21px}
+.dsh .dhd p{font-size:12px;color:var(--c);font-weight:800}
+.dtot{text-align:right}
+.dtot b{display:block;font-family:var(--num);font-weight:800;font-size:44px;line-height:1;color:#fff;text-shadow:0 0 24px color-mix(in srgb,var(--c) 70%,transparent)}
+.dtot b em{font-style:normal;font-size:.4em;color:var(--mute);margin-left:2px}
+.dtot span{font-family:var(--num);font-size:12px;color:var(--mute)}
+.dk{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.dk div{padding:10px;border-radius:13px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.dk small{display:block;font-size:10.5px;color:var(--mute);font-weight:700}
+.dk b{font-family:var(--num);font-size:20px;font-weight:800}
+.dk b em{font-style:normal;font-size:11px;color:var(--mute);font-weight:500}
+.dl{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.dr{padding:12px 13px;border-radius:15px;background:linear-gradient(100deg,color-mix(in srgb,var(--c) 12%,transparent),rgba(0,0,0,.2) 60%);border:1px solid var(--line);animation:pop .5s both}
+.dt{display:flex;align-items:center;gap:8px}
+.dt i{width:9px;height:9px;border-radius:3px;background:var(--c);box-shadow:0 0 10px var(--c)}
+.dt b{font-size:14px;font-weight:800}
+.dp{margin-left:auto;font-family:var(--num);font-weight:800;font-size:24px}
+.dp em{font-style:normal;font-size:12px;color:var(--mute);font-weight:500;margin-left:2px}
+.db{position:relative;height:7px;border-radius:9px;background:rgba(255,255,255,.07);margin:7px 0 7px}
+.db i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:9px;background:linear-gradient(90deg,color-mix(in srgb,var(--c) 45%,transparent),var(--c));box-shadow:0 0 12px var(--c);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.db u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;background:#ffd166;border-radius:2px;box-shadow:0 0 6px #ffd166}
+.ds{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute);font-family:var(--num)}
+.ds span:first-child{color:var(--ink);font-weight:700}
+.ds b{color:var(--ink)}
 .wtag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(139,123,255,.25);color:#d6ceff;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
 .wg{display:grid;grid-template-columns:1fr auto auto;gap:7px 10px;align-items:center;margin:4px 0 10px}
 .wg .wl{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;min-width:0}
@@ -652,11 +679,23 @@ function renderDash(){const m=mine(),T=totalStat(),sl=slots(),filled=sl.filter(k
  <div class="sec"><span class="tag">DISTRIBUTION</span><h3>総合得点率の分布</h3></div>
  <div class="glass card chart" id="hist"></div>`;
  countUp($("kTot"),sum,isInt(sum)?0:1);if(done){countUp($("kDev"),T.dev,1,1400);countUp($("kRk"),T.rank,0,900)}
- animRings(el);el.querySelectorAll(".sc").forEach(c=>c.onclick=()=>{S.rsub=c.dataset.k||c.dataset.d;go("rank")});const wc=$("wChip");if(wc)wc.onclick=weightSheet;drawCharts()}
+ animRings(el);el.querySelectorAll(".sc").forEach(c=>c.onclick=()=>{if(c.dataset.d)return daySheet(c.dataset.d);S.rsub=c.dataset.k;go("rank")});const wc=$("wChip");if(wc)wc.onclick=weightSheet;drawCharts()}
 function dayCards(){const m=mine();return`<div class="sec"><span class="tag">BY DAY</span><h3>試験日ごとの成績</h3></div><div class="days">${Object.entries(DAYS).map(([d,v],i)=>{const st0=dayStat(d),pts=dayPts(m,d),ks=dayKeys(m,d),have=ks.filter(k=>m[k]!=null).length;
- return`<div class="glass sc day" style="--c:${v.c};animation-delay:${i*60}ms" data-d="${d}"><div class="nm">${v.n}<small>${v.sub}</small></div>
+ return`<div class="glass sc day" style="--c:${v.c};animation-delay:${i*60}ms" data-d="${d}"><div class="nm">${v.n}<span class="tap">詳しく ›</span><small>${v.sub}</small></div>
  ${pts!=null?`<div class="pt">${f1(pts/5)}<small>%</small></div><div class="dpts">${pts}/500点</div>`:`<div class="pt na">${have}/${ks.length}科目</div><div class="dpts">すべて入れると順位が出ます</div>`}
  <div class="st"><div><small>順位</small><b>${pts!=null?st0.rank:"—"}<em>${pts!=null?"/"+st0.n:""}</em></b></div><div><small>偏差値</small><b>${pts!=null?f1(st0.dev):"—"}</b></div><div><small>平均</small><b>${st0?f1(st0.mean):"—"}<em>${st0?"%":""}</em></b></div></div></div>`}).join("")}</div>`}
+function daySheet(d){const v=DAYS[d],m=mine(),ks=dayKeys(m,d).map(k=>SUBJ[k]?k:(d==="d1"?S.me.soc:k==="sci1"?S.me.sci1:S.me.sci2)),pts=dayPts(m,d),ds=dayStat(d),full=ks.reduce((a,k)=>a+SUBJ[k].max,0);
+ const got=ks.filter(k=>m[k]!=null).reduce((a,k)=>a+m[k],0);
+ openSheet(`<div class="dsh" style="--c:${v.c}"><div class="dhd"><div><small>${esc(S.exams.find(e=>e.id===S.eid)?.title||"")}</small><h3>${v.n}の成績</h3><p>${v.sub}</p></div>
+  <div class="dtot"><b>${pts!=null?f1(pts/5):"—"}<em>%</em></b><span>${pts!=null?pts:got}/${full}点${pts==null?"（途中）":""}</span></div></div>
+  <div class="dk"><div><small>順位</small><b>${pts!=null?ds.rank:"—"}<em>${pts!=null?" / "+ds.n+"人":""}</em></b></div><div><small>偏差値</small><b>${pts!=null?f1(ds.dev):"—"}</b></div><div><small>クラス平均</small><b>${ds?f1(ds.mean):"—"}<em>${ds?"%":""}</em></b></div></div>
+  <div class="dl">${ks.map((k,i)=>{const x=m[k],sj=SUBJ[k],ss=subjStat(k),pc=x!=null?x/sj.max*100:0;
+   return`<div class="dr" style="--c:${sj.c};animation-delay:${i*60}ms"><div class="dt"><i></i><b>${esc(sj.n)}</b><span class="dp">${x!=null?`${x}<em>/${sj.max}</em>`:'<em>未入力</em>'}</span></div>
+   <div class="db"><i data-w="${pc}"></i>${ss?`<u style="left:${ss.mean/sj.max*100}%"></u>`:""}</div>
+   <div class="ds"><span>${x!=null?f1(pc)+"%":"—"}</span><span>順位 <b>${x!=null?ss.rank:"—"}</b>${x!=null?"/"+ss.n:""}</span><span>偏差値 <b>${x!=null?f1(ss.dev):"—"}</b></span><span>平均 ${ss?f1(ss.mean/sj.max*100)+"%":"—"}</span></div></div>`}).join("")}</div>
+  <button class="btn ghost" id="dRank">${v.n}のランキングを見る</button><button class="btn" id="dIn" style="margin-top:8px">点数を入力・修正する</button></div>`,p=>{
+  requestAnimationFrame(()=>requestAnimationFrame(()=>p.querySelectorAll(".db i").forEach(i=>i.style.width=i.dataset.w+"%")));
+  p.querySelector("#dRank").onclick=()=>{closeSheet();S.rsub=d;go("rank")};p.querySelector("#dIn").onclick=()=>{closeSheet();go("input")}})}
 function mineP(){const me=S.board.find(b=>b.u===S.me.id);return me&&me.p!=null?+me.p:null}
 function wChip(){return`<button class="wchip ${wOn()?"on":""}" id="wChip"><span class="wi">⚖️</span><span>傾斜配点：${wOn()?esc(wName())+"（"+fp(wFull())+"点）":"なし（素点1000点）"}<small>${wOn()?"ランキングには傾斜後の得点率で載ります":"志望校の配点で得点率・順位を出せます"}</small></span><span class="go">設定 ›</span></button>`}
 
