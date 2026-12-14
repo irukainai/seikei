@@ -249,6 +249,17 @@ code.smi{font-size:13px;color:var(--mut)}
 .dex b{color:light-dark(#0e8f80,#3fcab8);font-size:14px}.dex p{margin:4px 0 0;line-height:1.75}
 .dwhy{margin:16px 0 4px;padding:14px 18px;border-radius:14px;background:var(--bg);border-left:4px solid #5b4bd6}.dwhy p{margin:0;line-height:1.8}
 @media(max-width:860px){.deep{grid-template-columns:minmax(0,1fr)}.dfg{position:static}}
+.uni{margin:26px 0 8px;border-radius:20px;background:linear-gradient(160deg,#1d1757,#2c2290 60%,#3b2fb0);color:#eef0ff;padding:4px clamp(16px,2.6vw,26px) 18px;--cc:#c9c2ff;--mut:#bdb8e8;--bg:rgba(255,255,255,.07);--ink:#eef0ff;box-shadow:0 18px 40px -22px #2c2290}
+.uni summary{cursor:pointer;list-style:none;display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;padding:16px 0 4px}
+.uni summary::-webkit-details-marker{display:none}
+.uni summary::after{content:'▾';margin-left:auto;font-size:18px;opacity:.7;transition:transform .2s}.uni:not([open]) summary::after{transform:rotate(-90deg)}
+.ub{font-family:'Dela Gothic One',sans-serif;font-size:20px;letter-spacing:.04em;background:linear-gradient(90deg,#fff,#b9b0ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ul{font-weight:700;line-height:1.6;flex:1 1 20em}
+.uni .eqi{background:rgba(255,255,255,.08);border-left-color:#a99cf5}
+.uni .dst li::before{background:#a99cf5;color:#1d1757}
+.uni .dst li:not(:last-child)::after{background:rgba(169,156,245,.35)}
+.uni .fx{background:#fff;color:#14171a;--c:#5b4bd6;--cc:#5b4bd6;--mut:#5b636c;--bg:#fff;--ink:#14171a}
+.uni .dex{background:rgba(63,202,184,.14);border-left-color:#3fcab8}.uni .dex b{color:#7fe3d6}
 @media(prefers-reduced-motion:reduce){.rcard.hl{animation:none;outline:3px solid var(--c)}}
 .rcard h3{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400;font-size:26px;line-height:1.2;margin:0 0 6px}
 .rcard .rs{font-size:18px;font-weight:900;color:var(--cc);margin:0 0 10px;line-height:1.5}
@@ -1312,7 +1323,209 @@ const SUP=t=>t.replace(/e\^\{([^}]*)\}/g,'e<sup>$1</sup>').replace(/e\^\(([^)]*)
 function deepHTML(id){const x=DX[id];if(!x)return FX[id]?`<div class="dwhy"><h4>なぜそうなるか</h4><p>${SUP(FX[id])}</p></div>`:'';
  return `<div class="deep"><div class="dtx"><h4>式で見る</h4><div class="eqb">${x.eq.map(([m,t])=>`<div class="eqi"><div class="mx">${MX(m)}</div><small>${t}</small></div>`).join('')}</div>
  <h4>考え方の筋道</h4><ol class="dst">${x.st.map(s=>`<li>${SUP(s)}</li>`).join('')}</ol></div>
- <div class="dfg">${x.fig()}<div class="dex"><b>数字で確かめる</b><p>${SUP(x.ex)}</p></div></div></div>`}
+ <div class="dfg">${x.fig()}<div class="dex"><b>数字で確かめる</b><p>${SUP(x.ex)}</p></div></div></div>${uniHTML(id)}`}
+
+/* ---------- 大学の視点：図 ---------- */
+const H_=String.fromCharCode(8202);
+function uPop(){const pan=(x0,t,lab)=>{const p=[0,1,2,3,4,5].map(i=>Math.exp(-i/t));const s=p.reduce((a,b)=>a+b);
+ return [0,1,2,3,4,5].map(i=>{const y=196-i*30;return `<path d="M${x0} ${y}H${x0+40}" stroke="currentColor" stroke-width="2"/><rect x="${x0+46}" y="${y-8}" width="${(p[i]/s*100).toFixed(1)}" height="8" rx="2" fill="${IND}" opacity="${i?.7:1}"/>`}).join('')+T(x0+60,222,lab,'middle','font-size="12" font-weight="700"')};
+ return SV('0 0 320 230',`${pan(14,.55,'低温：下に集中（S 小）')}${pan(172,2.2,'高温：上にも広がる（S 大）')}${T(8,26,'ε','start','font-style="italic" opacity=".7"')}`)}
+function uRad(){const P=[[r=>4*r*r*Math.exp(-2*r),'1s',IND],[r=>r*r*(2-r)**2*Math.exp(-r)/8,'2s',RED],[r=>r**4*Math.exp(-r)/24,'2p',TEA]];const X=r=>34+r*18.5,Y=v=>186-v*270;
+ return SV('0 0 320 230',`${axes(34,186,304,14,'r / a₀','r²|R|²','ur')}${[1,4,8,12].map(r=>T(X(r),202,r,'middle','font-size="10" opacity=".7"')).join('')}
+ ${P.map(([f,n,c])=>`<polyline points="${ptsF(r=>[X(r),Y(f(r))],0,14,140)}" fill="none" stroke="${c}" stroke-width="2.6"/>`).join('')}
+ ${T(X(1)+6,Y(.54)-4,'1s','start','font-weight="700" fill="'+IND+'"')}${T(X(5.4),Y(.19)-8,'2s','middle','font-weight="700" fill="'+RED+'"')}${T(X(3.2),Y(.17)-10,'2p','middle','font-weight="700" fill="'+TEA+'"')}
+ <path d="M${X(7.2)} ${Y(.4)+4}L${X(.75)} ${Y(.03)-4}" stroke="${RED}" stroke-width="1.2" stroke-dasharray="3 3"/>${T(X(7.3),Y(.4),'2s の内側の山（貫入）','start','font-size="11" font-weight="700" fill="'+RED+'"')}
+ ${T(170,226,'2s は r = 2a₀ に節があり、内側にも山がある','middle','font-size="11" opacity=".8"')}`)}
+function uMB(){const R=8.314,T0=300,G=[['He',.004,RED],['N₂',.028,IND],['CO₂',.044,TEA]];const f=(v,M)=>4*Math.PI*(M/(2*Math.PI*R*T0))**1.5*v*v*Math.exp(-M*v*v/(2*R*T0));
+ const mx=f(Math.sqrt(2*R*T0/.044),.044),X=v=>34+v*.108,Y=y=>186-y/mx*160;
+ return SV('0 0 320 225',`${axes(34,186,306,14,'速さ v（m/s）','f(v)','um')}${[500,1000,1500].map(v=>T(X(v),200,v,'middle','font-size="10" opacity=".7"')).join('')}
+ ${G.map(([n,M,c])=>{const vp=Math.sqrt(2*R*T0/M);return `<polyline points="${ptsF(v=>[X(v),Y(f(v,M))],0,2500,150)}" fill="none" stroke="${c}" stroke-width="2.6"/>${T(X(vp)+(n==='He'?0:6),Y(f(vp,M))-8,n,n==='He'?'middle':'start','font-weight="700" fill="'+c+'"')}`}).join('')}
+ ${T(170,220,'300 K。軽い分子ほど速く、分布も広い','middle','font-size="11" opacity=".8"')}`)}
+function uMu(){const X=t=>40+t*250,Y=m=>60-m*150;const L=[['固体',t=>-.3*t,0,.35],['液体',t=>.0875-.55*t,.35,.7],['気体',t=>.6125-1.3*t,.7,1]];
+ return SV('0 0 310 242',`${axes(40,200,300,12,'温度 T','μ','uu')}
+ ${L.map(([n,f,a,b],i)=>`<polyline points="${ptsF(t=>[X(t),Y(f(t))],.03,.97,60)}" fill="none" stroke="currentColor" stroke-opacity=".25" stroke-dasharray="4 4"/><polyline points="${ptsF(t=>[X(t),Y(f(t))],Math.max(.03,a),Math.min(.97,b),40)}" fill="none" stroke="${[IND,TEA,RED][i]}" stroke-width="3.2"/>`).join('')}
+ ${T(X(.12),Y(-.036)-10,'固体','middle','font-weight="700" fill="'+IND+'"')}${T(X(.52),Y(.0875-.55*.52)-10,'液体','middle','font-weight="700" fill="'+TEA+'"')}${T(X(.86),Y(.6125-1.3*.86)-12,'気体','middle','font-weight="700" fill="'+RED+'"')}
+ ${[[.35,'融点',-.105],[.7,'沸点',-.2975]].map(([t,n,m])=>`<path d="M${X(t)} 200V${Y(m)}" stroke="currentColor" stroke-dasharray="2 3" stroke-opacity=".5"/>${T(X(t),214,n,'middle','font-size="11" font-weight="700"')}`).join('')}
+ ${T(170,236,'傾き ＝ −S。最も低い μ の相が安定','middle','font-size="11" opacity=".8"')}`)}
+function uMO(){const lv=(x,y,n,e,w=26)=>[...Array(n)].map((_,i)=>{const xx=x+i*(w+6)-(n-1)*(w+6)/2;return `<path d="M${xx-w/2} ${y}H${xx+w/2}" stroke="currentColor" stroke-width="2.4"/>${e[i]?T(xx,y-3,e[i],'middle','font-size="13" font-weight="700" fill="'+IND+'"'):''}`}).join('');
+ const c=160;
+ return SV('0 0 320 250',`${lv(40,206,1,['↑↓'])}${lv(40,120,3,['↑↓','↑','↑'],20)}${lv(280,206,1,['↑↓'])}${lv(280,120,3,['↑↓','↑','↑'],20)}
+ ${T(40,226,'O 2s','middle','font-size="11"')}${T(40,140,'O 2p','middle','font-size="11"')}${T(280,226,'O 2s','middle','font-size="11"')}${T(280,140,'O 2p','middle','font-size="11"')}
+ ${lv(c,222,1,['↑↓'])}${lv(c,190,1,['↑↓'])}${lv(c,148,1,['↑↓'])}${lv(c,126,2,['↑↓','↑↓'])}${lv(c,78,2,['↑','↑'])}${lv(c,42,1,[''])}
+ ${[[222,'σ2s'],[190,'σ*2s'],[148,'σ2p'],[126,'π2p'],[78,'π*2p'],[42,'σ*2p']].map(([y,n])=>T(c+46,y+4,n,'start','font-size="11" opacity=".8"')).join('')}
+ <rect x="${c-36}" y="58" width="72" height="30" rx="8" fill="none" stroke="${RED}" stroke-width="1.6" stroke-dasharray="4 3"/>
+ ${T(c,16,'O₂ の分子軌道','middle','font-weight="700"')}${T(c-42,66,'不対電子 2個','end','font-size="11" fill="'+RED+'" font-weight="700"')}${T(c-42,80,'→ 常磁性','end','font-size="11" fill="'+RED+'"')}
+ ${[[54,206,c-14,222],[54,206,c-14,190],[66,120,c-14,148],[66,120,c-36,78],[266,206,c+14,222],[266,206,c+14,190],[254,120,c+14,148],[254,120,c+36,78]].map(([a,b,d,e])=>`<path d="M${a} ${b}L${d} ${e}" stroke="currentColor" stroke-opacity=".18" stroke-dasharray="3 3"/>`).join('')}
+ ${T(c,246,'結合次数 ＝ (8 − 4) / 2 ＝ 2','middle','font-size="11" font-weight="700"')}`)}
+function uBH(){const Y=e=>190-e*.21;const L=[[0,'Na(s) + ½Cl₂(g)'],[107,'Na(g) + ½Cl₂(g)'],[229,'Na(g) + Cl(g)'],[725,'Na⁺(g) + e⁻ + Cl(g)'],[376,'Na⁺(g) + Cl⁻(g)'],[-411,'NaCl(固)']];
+ const ar=(x,a,b,c)=>`<path d="M${x} ${Y(a)+(b>a?-1:1)}V${Y(b)+(b>a?7:-7)}" stroke="${c}" stroke-width="2.6" marker-end="url(#ub)"/>`;
+ return SV('0 0 340 304',`${arrowDef('ub')}${L.map(([e,n])=>`<path d="M80 ${Y(e)}H196" stroke="currentColor" stroke-width="2"/>${T(202,Y(e)+4,n,'start','font-size="11"')}`).join('')}
+ ${ar(100,0,107,RED)}${ar(100,107,229,RED)}${ar(100,229,725,RED)}${ar(150,725,376,TEA)}${ar(176,376,-411,TEA)}${ar(40,0,-411,IND)}
+ ${T(94,Y(53)+4,'+107','end','font-size="10" font-weight="700" fill="'+RED+'"')}${T(94,Y(168)+4,'+122','end','font-size="10" font-weight="700" fill="'+RED+'"')}${T(94,Y(500)+4,'+496','end','font-size="11" font-weight="700" fill="'+RED+'"')}${T(94,Y(500)+18,'イオン化','end','font-size="10" fill="'+RED+'"')}
+ ${T(156,Y(560)+4,'−349','start','font-size="11" font-weight="700" fill="'+TEA+'"')}${T(156,Y(560)+18,'電子親和力','start','font-size="10" fill="'+TEA+'"')}
+ ${T(182,Y(-200)+4,'−787 格子','start','font-size="11" font-weight="700" fill="'+TEA+'"')}${T(46,Y(-250)+4,'−411','start','font-size="11" font-weight="700" fill="var(--cc)"')}${T(46,Y(-250)+18,'生成熱','start','font-size="10" fill="var(--cc)"')}
+ ${T(170,300,'kJ/mol。格子エネルギーで一気に取り返す','middle','font-size="11" opacity=".8"')}`)}
+function uArr(){const X=x=>40+x*250,Y=y=>30+y*160;
+ return SV('0 0 310 225',`${axes(40,196,300,12,'1/T','ln k','ua')}
+ <path d="M${X(.05)} ${Y(.02)}L${X(.95)} ${Y(.95)}" stroke="${RED}" stroke-width="3"/><path d="M${X(.05)} ${Y(.3)}L${X(.95)} ${Y(.68)}" stroke="${IND}" stroke-width="3"/>
+ ${T(X(.1)+10,Y(.02)+6,'Ea 大：急','start','font-weight="700" fill="'+RED+'"')}${T(X(.04),Y(.3)+22,'Ea 小：緩やか','start','font-weight="700" fill="var(--cc)"')}
+ <path d="M${X(.6)} ${Y(.59)}H${X(.8)}V${Y(.8)}" fill="none" stroke="${RED}" stroke-dasharray="3 3"/>${T(X(.58),Y(.8)+4,'傾き −Ea/R','end','font-size="11" font-weight="700" fill="'+RED+'"')}
+ ${T(X(.05),212,'← 高温','start','font-size="11" opacity=".75"')}${T(X(.95),212,'低温 →','end','font-size="11" opacity=".75"')}`)}
+function uAtom(){const Y=e=>150-e*.13;const lv=(e,t)=>`<path d="M40 ${Y(e)}H280" stroke="currentColor" stroke-width="2.2"/>${T(160,Y(e)-6,t,'middle','font-weight="700"')}`;
+ return SV('0 0 310 230',`${arrowDef('uh')}${lv(685,'2H + O（ばらばらの原子）')}${lv(0,'H₂ + ½O₂')}${lv(-241,'H₂O(g)')}
+ <path d="M70 ${Y(0)-2}V${Y(685)+6}" stroke="${RED}" stroke-width="3" marker-end="url(#uh)"/>${T(78,Y(340),'切る：436 + 249','start','font-size="11" font-weight="700" fill="'+RED+'"')}${T(78,Y(340)+14,'＝ +685','start','font-size="11" font-weight="700" fill="'+RED+'"')}
+ <path d="M240 ${Y(685)+2}V${Y(-241)-6}" stroke="${TEA}" stroke-width="3" marker-end="url(#uh)"/>${T(234,Y(250),'つくる：2 × 463','end','font-size="11" font-weight="700" fill="'+TEA+'"')}${T(234,Y(250)+14,'＝ −926','end','font-size="11" font-weight="700" fill="'+TEA+'"')}
+ ${T(160,Y(-241)+22,'ΔH ＝ 685 − 926 ＝ −241 kJ/mol','middle','font-size="12" font-weight="700" fill="var(--cc)"')}`)}
+function uGmix(){const GA=.62,GB=.22,c=.42,mix=x=>x>0&&x<1?c*(x*Math.log(x)+(1-x)*Math.log(1-x)):0,X=x=>36+x*236,Y=v=>40+(GA-v)*190,Ym=v=>196-v*110;
+ return SV('0 0 300 270',`<path d="M36 150V16" stroke="currentColor" stroke-opacity=".6"/>${T(42,22,'G','start','font-style="italic" font-weight="700"')}
+ <path d="M${X(0)} ${Y(GA)}L${X(1)} ${Y(GB)}" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" stroke-opacity=".7"/><path d="M150 20H174" stroke="currentColor" stroke-width="2" stroke-dasharray="6 4" stroke-opacity=".7"/>${T(180,24,'混ざらない場合','start','font-size="11"')}<path d="M150 38H174" stroke="${IND}" stroke-width="3"/>${T(180,42,'実際の G','start','font-size="11" font-weight="700" fill="var(--cc)"')}
+ <polyline points="${ptsF(x=>[X(x),Y((1-x)*GA+x*GB+mix(x))],0,1,120)}" fill="none" stroke="${IND}" stroke-width="3"/>
+ <path d="M36 196H272" stroke="currentColor" stroke-opacity=".4"/><polyline points="${ptsF(x=>[X(x),196-mix(x)*110],0,1,80)}" fill="none" stroke="${TEA}" stroke-width="2.6" stroke-dasharray="2 3"/>${T(X(.5),196-mix(.5)*110+16,'混合の項 RT(x ln x + …) ＜ 0','middle','font-size="11" font-weight="700" fill="'+TEA+'"')}
+ ${T(150,262,'直線 ＋ 下向きの膨らみ ＝ 谷が必ずできる','middle','font-size="11" opacity=".8"')}`)}
+function uPau(){const B=[['H−H',436,'currentColor'],['Cl−Cl',243,'currentColor'],['H−Cl',432,IND]];const Y=v=>190-v*.36;
+ return SV('0 0 300 230',`<path d="M30 190H250" stroke="currentColor" stroke-opacity=".5"/>${B.map(([n,v,c],i)=>`<rect x="${50+i*76}" y="${Y(v)}" width="50" height="${190-Y(v)}" rx="4" fill="${c}" opacity="${c===IND?.85:.25}"/>${T(75+i*76,206,n,'middle','font-weight="700"')}${T(75+i*76,Y(v)+16,v,'middle','font-size="11" font-weight="700" '+(c===IND?'fill="#fff"':''))}`).join('')}
+ <path d="M40 ${Y(339.5)}H258" stroke="${RED}" stroke-dasharray="5 4"/>${T(151,Y(339.5)+18,'平均 340','middle','font-size="11" font-weight="700" fill="'+RED+'"')}
+ <path d="M258 ${Y(339.5)}V${Y(432)}" stroke="${RED}" stroke-width="2.4"/>${T(263,Y(386)-2,'余分','start','font-size="11" font-weight="700" fill="'+RED+'"')}${T(263,Y(386)+12,'92','start','font-size="12" font-weight="700" fill="'+RED+'"')}
+ ${T(150,226,'Δχ ＝ √(92 / 96.5) ≈ 0.98（表の差 0.96）','middle','font-size="11" font-weight="700" fill="var(--cc)"')}`)}
+function uPhase(){return SV('0 0 310 240',`${axes(36,196,300,12,'温度 T','圧力 P','up')}
+ <path d="M44 190Q90 170 120 132" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M120 132Q180 108 250 44" fill="none" stroke="currentColor" stroke-width="2.6"/><path d="M120 132L110 18" fill="none" stroke="currentColor" stroke-width="2.6"/>
+ <circle cx="120" cy="132" r="5" fill="${RED}"/><circle cx="250" cy="44" r="5" fill="${RED}"/>${T(128,148,'三重点','start','font-size="11" fill="'+RED+'" font-weight="700"')}${T(254,38,'臨界点','start','font-size="11" fill="'+RED+'" font-weight="700"')}
+ <path d="M36 92H292" stroke="${IND}" stroke-dasharray="4 4"/>${T(292,86,'1 atm','end','font-size="11" fill="var(--cc)"')}<circle cx="115" cy="92" r="3.5" fill="${IND}"/><circle cx="183" cy="92" r="3.5" fill="${IND}"/>${T(112,106,'0℃','end','font-size="10"')}${T(186,106,'100℃','start','font-size="10"')}
+ ${T(70,60,'氷','middle','font-weight="700"')}${T(160,60,'水','middle','font-weight="700" fill="'+WATER+'"')}${T(220,160,'水蒸気','middle','font-weight="700"')}
+ ${T(168,232,'固液線の傾きが負 ＝ 氷の方が体積が大きい','middle','font-size="11" opacity=".8"')}`)}
+function uVH(){const X=x=>40+x*250,Y=y=>30+y*160;
+ return SV('0 0 310 225',`${axes(40,196,300,12,'1/T','ln K','uv')}
+ <path d="M${X(.05)} ${Y(.9)}L${X(.95)} ${Y(.1)}" stroke="${RED}" stroke-width="3"/><path d="M${X(.05)} ${Y(.15)}L${X(.95)} ${Y(.85)}" stroke="${TEA}" stroke-width="3"/>
+ ${T(X(.9),Y(.1)-10,'発熱（ΔH° ＜ 0）','end','font-weight="700" fill="'+RED+'"')}${T(X(.9),Y(.85)+20,'吸熱（ΔH° ＞ 0）','end','font-weight="700" fill="'+TEA+'"')}
+ ${T(X(.06),Y(.5),'傾き ＝ −ΔH°/R','start','font-size="11" opacity=".85"')}${T(X(.05),212,'← 高温','start','font-size="11" opacity=".75"')}${T(X(.95),212,'低温 →','end','font-size="11" opacity=".75"')}`)}
+function uDH(){const X=s=>40+s*820,Y=g=>24-g*260;
+ return SV('0 0 310 225',`${axes(40,24,300,200,'√I','log γ±','ud')}${[.1,.2,.3].map(s=>T(X(s),16,s,'middle','font-size="10" opacity=".7"')).join('')}
+ <path d="M${X(0)} ${Y(0)}L${X(.3)} ${Y(-.153)}" stroke="${IND}" stroke-width="2.6"/><polyline points="${ptsF(s=>[X(s),Y(-.51*s/(1+s))],0,.3)}" fill="none" stroke="${IND}" stroke-width="2" stroke-dasharray="4 3"/>
+ <path d="M${X(0)} ${Y(0)}L${X(.155)} ${Y(-.632)}" stroke="${RED}" stroke-width="2.6"/><polyline points="${ptsF(s=>[X(s),Y(-2.04*s/(1+s))],0,.3)}" fill="none" stroke="${RED}" stroke-width="2" stroke-dasharray="4 3"/>
+ ${T(X(.3),Y(-.153)+20,'1価−1価（NaCl）','end','font-size="11" font-weight="700" fill="var(--cc)"')}${T(X(.17),Y(-.6),'2価−2価（MgSO₄）','start','font-size="11" font-weight="700" fill="'+RED+'"')}
+ ${T(170,218,'実線：極限則　破線：拡張式（濃い所で緩む）','middle','font-size="11" opacity=".8"')}`)}
+function uDist(){const K1=10**-6.35,K2=10**-10.33,X=p=>34+(p-3)*25.5,Y=a=>186-a*160;const fr=p=>{const h=10**-p,d=h*h+K1*h+K1*K2;return [h*h/d,K1*h/d,K1*K2/d]};
+ const S=[['H₂CO₃',IND],['HCO₃⁻',TEA],['CO₃²⁻',RED]];
+ return SV('0 0 320 225',`${axes(34,186,306,14,'pH','割合','ue')}${[4,6,8,10,12].map(p=>T(X(p),200,p,'middle','font-size="10" opacity=".7"')).join('')}${T(28,Y(1)+4,'1','end','font-size="10" opacity=".7"')}${T(28,Y(.5)+4,'0.5','end','font-size="10" opacity=".7"')}
+ <path d="M34 ${Y(.5)}H300" stroke="currentColor" stroke-opacity=".2" stroke-dasharray="3 3"/>
+ ${S.map(([n,c],i)=>`<polyline points="${ptsF(p=>[X(p),Y(fr(p)[i])],3,13.5,140)}" fill="none" stroke="${c}" stroke-width="2.8"/>`).join('')}
+ ${T(X(5.6),Y(1)-8,'H₂CO₃','middle','font-weight="700" fill="'+IND+'"')}${T(X(8.3),Y(1)-8,'HCO₃⁻','middle','font-weight="700" fill="'+TEA+'"')}${T(X(12.6),Y(1)-8,'CO₃²⁻','middle','font-weight="700" fill="'+RED+'"')}
+ ${[[6.35,'pKa₁'],[10.33,'pKa₂']].map(([p,n])=>`<path d="M${X(p)} 186V${Y(.5)}" stroke="currentColor" stroke-dasharray="2 3" stroke-opacity=".5"/><circle cx="${X(p)}" cy="${Y(.5)}" r="4" fill="currentColor"/>${T(X(p)+(n==='pKa₁'?-6:6),Y(.06),n,n==='pKa₁'?'end':'start','font-size="11" font-weight="700"')}`).join('')}
+ <path d="M${X(8.34)} 190V182" stroke="${TEA}" stroke-width="2.5"/>`)}
+function uPour(){const X=p=>40+p*18,Y=E=>112-E*62;
+ return SV('0 0 320 236',`${axes(40,Y(-1.3),306,8,'pH','E（V）','uo')}${[0,7].map(p=>T(X(p),Y(-1.3)+14,p,'middle','font-size="10" opacity=".7"')).join('')}${[1,0,-1].map(e=>T(34,Y(e)+4,e,'end','font-size="10" opacity=".7"')).join('')}
+ <polygon points="${X(0)},${Y(1.23)} ${X(14)},${Y(1.23-.829)} ${X(14)},${Y(-.829)} ${X(0)},${Y(0)}" fill="${WATER}" opacity=".25"/>
+ <path d="M${X(0)} ${Y(1.23)}L${X(14)} ${Y(1.23-.829)}" stroke="${RED}" stroke-width="2.6"/><path d="M${X(0)} ${Y(0)}L${X(14)} ${Y(-.829)}" stroke="${IND}" stroke-width="2.6"/>
+ ${T(X(5),Y(1.48),'O₂ が出る（水が酸化される）','middle','font-size="11" font-weight="700" fill="'+RED+'"')}${T(X(7),Y(.28),'水が安定','middle','font-weight="700"')}${T(X(5),Y(-1.0),'H₂ が出る（水が還元される）','middle','font-size="11" font-weight="700" fill="var(--cc)"')}
+ ${T(X(1),Y(1.17)+22,'E = 1.23 − 0.059 pH','start','font-size="10" font-weight="700" fill="'+RED+'"')}${T(X(13.5),Y(-.79)-8,'E = −0.059 pH','end','font-size="10" font-weight="700" fill="var(--cc)"')}
+ <path d="M${X(13.4)} ${Y(1.12)}V${Y(1.62)}" stroke="${RED}" stroke-width="2" marker-end="url(#uo)"/>${T(X(13.1),Y(1.5)+4,'F₂ +2.87','end','font-size="10" font-weight="700" fill="'+RED+'"')}
+ <path d="M${X(13.4)} ${Y(-.95)}V${Y(-1.22)}" stroke="${IND}" stroke-width="2" marker-end="url(#uo)"/>${T(X(13.1),Y(-1.15)+4,'Na −2.71','end','font-size="10" font-weight="700" fill="var(--cc)"')}`)}
+function uAlk(){const B=[-162,-89,-42,-1,36,69,98,126],X=n=>36+n*31,Y=b=>186-(b+180)*.52;
+ return SV('0 0 320 230',`${axes(36,186,306,12,'炭素数','沸点 ℃','ul')}${[0,100].map(b=>`<path d="M36 ${Y(b)}H296" stroke="currentColor" stroke-opacity=".12"/>${T(30,Y(b)+4,b,'end','font-size="10" opacity=".7"')}`).join('')}
+ <polyline points="${B.map((b,i)=>`${X(i+1)},${Y(b)}`).join(' ')}" fill="none" stroke="${IND}" stroke-width="2.6"/>${B.map((b,i)=>`<circle cx="${X(i+1)}" cy="${Y(b)}" r="4" fill="${IND}"/>${i<7?T(X(i+1),200,i+1,'middle','font-size="10" opacity=".7"'):''}`).join('')}
+ <circle cx="${X(5)}" cy="${Y(28)}" r="4.5" fill="${TEA}"/><circle cx="${X(5)}" cy="${Y(10)}" r="4.5" fill="${RED}"/>
+ <path d="M${X(5)+4} ${Y(10)+3}L${X(5.35)} ${Y(-50)-4}" stroke="currentColor" stroke-opacity=".35"/>${T(X(5.4),Y(-30),'n-ペンタン 36℃','start','font-size="10" font-weight="700" fill="var(--cc)"')}${T(X(5.4),Y(-30)+14,'イソペンタン 28℃','start','font-size="10" font-weight="700" fill="'+TEA+'"')}${T(X(5.4),Y(-30)+28,'ネオペンタン 10℃','start','font-size="10" font-weight="700" fill="'+RED+'"')}${T(X(5.4),Y(-30)+42,'（球に近い）','start','font-size="10" opacity=".75"')}
+ ${T(170,224,'電子が多いほど・接触面積が大きいほど高い','middle','font-size="11" opacity=".8"')}`)}
+function uZeff(){const N=['Li','Be','B','C','N','O','F'],Z=[1.3,1.95,2.6,3.25,3.9,4.55,5.2],Rr=[128,96,84,76,71,66,57],X=i=>58+i*36,Y=z=>186-z*30,Yr=r=>186-r*1.2;
+ return SV('0 0 320 225',`<path d="M36 186H300" stroke="currentColor" stroke-opacity=".5"/>
+ ${Z.map((z,i)=>`<rect x="${X(i)-12}" y="${Y(z)}" width="24" height="${186-Y(z)}" rx="3" fill="${IND}" opacity=".75"/>${T(X(i),Y(z)-5,z.toFixed(2),'middle','font-size="10" font-weight="700" fill="var(--cc)"')}${T(X(i),200,N[i],'middle','font-weight="700"')}`).join('')}
+ <polyline points="${Rr.map((r,i)=>`${X(i)},${Yr(r)}`).join(' ')}" fill="none" stroke="${RED}" stroke-width="2.6"/>${Rr.map((r,i)=>`<circle cx="${X(i)}" cy="${Yr(r)}" r="4" fill="${RED}"/>`).join('')}
+ ${T(X(0)+8,Yr(128)-8,'共有結合半径（pm）','start','font-size="11" font-weight="700" fill="'+RED+'"')}${T(X(6),Y(5.2)-20,'Zeff','middle','font-size="11" font-weight="700" fill="var(--cc)"')}
+ ${T(170,220,'右へ Zeff が 0.65 ずつ増え、原子は縮む','middle','font-size="11" opacity=".8"')}`)}
+
+/* ---------- 大学の視点：内容 ---------- */
+const UX={
+ th:{lead:'熱力学は分子を見ずに成り立つ巨視的な理論で、統計力学がそれを分子の数え上げから導く。',
+  eq:[['dS = '+Fr('δq<sub>rev</sub>','T'),'クラウジウスの定義：可逆に受け取った熱を温度で割ったもの'],['dU = TdS − PdV','第一法則と第二法則を合わせた基本式（閉じた系）'],['p<sub>i</sub> = '+Fr('e<sup>−ε<sub>i</sub>/k'+H_+'T</sup>','q')+'，q = Σ e<sup>−ε<sub>i</sub>/k'+H_+'T</sup>','分配関数 q。準位 i を占める確率はボルツマン因子に比例'],['S = −k Σ p<sub>i</sub> ln p<sub>i</sub>','ギブズのエントロピー。全状態が等確率なら k ln W に戻る']],
+  st:['孤立系では、全エネルギーが同じ微視的状態はすべて等確率（等重率の原理）。するとマクロな状態の起こりやすさは、それに属する微視的状態の数 W に比例する。','系を大きな熱浴と接触させる。系が準位 ε を占めると熱浴のエネルギーが ε 減り、ln W浴 ≈ ln W浴(E) − ε/kT と展開できる。よって確率は e^(−ε/kT) に比例する（ボルツマン因子）。ここで 1/T = ∂S/∂E が温度の本当の定義。','分配関数 q がわかればすべて出る：U = kT²(∂ln Q/∂T)、A = −kT ln Q（ヘルムホルツエネルギー）、S = (U − A)/T。熱力学量はすべて「準位の並び」から計算できる。','低温では最低準位に集中して S が小さく、高温では上の準位にも広がって S が大きい（図）。第三法則：完全結晶は 0 K で W = 1、S = 0。'],
+  fig:()=>fig(uPop(),'同じ準位の並びでも、温度で占有のしかたが変わる','k-wide'),
+  ex:'理想気体 1 mol の等温膨張 V → 2V：分子1個あたりの居場所が2倍なので、W は 2^N 倍。ΔS = k ln 2^N = R ln 2 = 5.76 J/K。熱力学の式 ΔS = ∫δq/T = R ln(V₂/V₁) と一致する。'},
+ qe:{lead:'電子は波動関数 ψ で表され、シュレーディンガー方程式の解が軌道になる。|ψ|² が電子の存在確率。',
+  eq:[['Ĥψ = Eψ','時間に依存しないシュレーディンガー方程式'],['Ĥ = −'+Fr('ħ²','2m')+'∇² − '+Fr('Ze²','4πε₀r'),'運動エネルギー ＋ クーロンの位置エネルギー'],['ψ<sub>nlm</sub> = R<sub>nl</sub>(r) Y<sub>lm</sub>(θ, φ)','量子数 n・l・m で軌道が決まる（l = 0: s、1: p、2: d）'],['Δx · Δp ≥ '+Fr('ħ','2'),'不確定性原理：電子を核に押し込めると運動エネルギーが上がる。原子がつぶれない理由']],
+  st:['箱に閉じ込めた波は定在波しか許されず、E_n = n²h²/8mL² となる。閉じ込めが狭いほど、n が大きいほどエネルギーが高い。これがとびとびの準位の根本。','水素原子では、クーロン引力による閉じ込めと運動エネルギーの釣り合いから、E_n = −13.6/n² eV が厳密に出る。最も確率の高い距離がボーア半径 a₀ = 52.9 pm。','動径分布 r²R² を見ると（図）、1s は a₀ で最大。2s には存在確率ゼロの球面（節）があり、その内側にも小さな山がある。この山のおかげで 2s は 2p より核に近づける（貫入）。だから多電子原子では 2s ＜ 2p。','電子はフェルミ粒子で、2個の電子を入れ替えると波動関数の符号が反転する（反対称）。ここからパウリの排他原理が出る。同じスピンの電子は互いに避け合う（交換相互作用）ので、フントの規則が成り立つ。'],
+  fig:()=>fig(uRad(),'水素原子の動径分布（核からの距離ごとの存在確率）','k-wide'),
+  ex:'1s 電子の平均距離 ⟨r⟩ = 1.5a₀ ≈ 79 pm。He⁺（Z = 2）なら E = −13.6 × 4 = −54.4 eV で、軌道の大きさは半分になる。'},
+ bz:{lead:'ボルツマン分布は統計力学の中心。気体分子の速さの分布（マクスウェル・ボルツマン分布）はその代表例。',
+  eq:[[Fr('N<sub>i</sub>','N')+' = '+Fr('g<sub>i</sub> e<sup>−ε<sub>i</sub>/k'+H_+'T</sup>','q'),'縮退度 g を含む一般形'],['f(v) = 4π('+Fr('M','2πR'+H_+'T')+')<sup>3/2</sup> v² e<sup>−Mv²/2R'+H_+'T</sup>','マクスウェル・ボルツマンの速さ分布'],['v<sub>rms</sub> = √('+Fr('3R'+H_+'T','M')+')','根平均二乗速度'],['⟨E⟩ = ½ k'+H_+'T（自由度1つあたり）','エネルギー等分配則']],
+  st:['速度の各成分は、それぞれ独立にガウス分布 e^(−mv_x²/2kT) に従う。3次元で速さ v の球殻の体積 4πv²dv を掛けると f(v) になる。v² は「速いほど方向の選び方が多い」、指数は「エネルギーが高いほど珍しい」を表す。','分子量 M が小さいほど、分布は速い側へ広がる（図）。H₂ や He が大気から逃げやすいこと、グレアムの法則（拡散の速さ ∝ 1/√M）の理由。','等分配則：直線分子なら並進3＋回転2で、定積モル熱容量 Cv = 5/2 R（N₂ など）。振動は準位の間隔が kT より大きいので、常温ではほぼ凍結している。これは量子効果の現れ。','衝突理論では、衝突のエネルギーが Ea を超える割合を数えて k = P·Z·e^(−Ea/RT) を得る（Z：衝突頻度、P：向きの条件を表す立体因子）。'],
+  fig:()=>fig(uMB(),'','k-wide'),
+  ex:'300 K の N₂（M = 0.028 kg/mol）：v_rms = √(3 × 8.31 × 300 / 0.028) ≈ 517 m/s。He なら約 1370 m/s。音速（約 350 m/s）と同じくらいの桁。'},
+ G:{lead:'ギブズエネルギーの本体は化学ポテンシャル μ（1 mol あたりの G）。物質は μ の高い所から低い所へ移る。',
+  eq:[['dG = −SdT + VdP + Σ μ<sub>i</sub> dn<sub>i</sub>','ギブズの基本式'],['μ<sub>i</sub> = μ<sub>i</sub>° + R'+H_+'T ln a<sub>i</sub>','活量 a（理想気体なら P/P°、希薄溶液なら c/c° に近い）'],['('+Fr('∂G','∂T')+')<sub>P</sub> = −S，('+Fr('∂G','∂P')+')<sub>T</sub> = V','グラフの傾きがエントロピーと体積'],[Fr('∂(G/T)','∂T')+' = −'+Fr('H','T²'),'ギブズ・ヘルムホルツの式。K の温度変化の出発点']],
+  st:['G = H − TS を微分し、dU = TdS − PdV を使うと dG = −SdT + VdP。温度・圧力一定なら dG ≤ 0 が自然変化の条件で、これは第二法則と同じ内容。','各相の μ を温度に対して描くと、傾きは −S（図）。気体は S が大きいので急に下がる。最も μ が低い相が安定で、直線の交点が融点・沸点。','圧力を上げると、μ は体積 V の分だけ上がる。気体は V が大きいので大きく上がり、沸点が上がる。水は液体の方が V が小さいので、加圧すると融点が下がる。','反応では ΔG = Σνᵢμᵢ。μ に RT ln a が入っているので、ΔG = ΔG° + RT ln Q が自動的に出てくる。平衡・電池・相平衡・溶液の性質が、すべて「μ をそろえる」の一言でまとまる。'],
+  fig:()=>fig(uMu(),'','k-wide'),
+  ex:'水の沸点：ΔH蒸発 = 40.7 kJ/mol、ΔS蒸発 = 109 J/(K·mol) から T = 40700/109 ≈ 373 K。μ(液体) = μ(気体) となる温度がちょうど 100℃。'},
+ cfg:{lead:'分子の中では原子軌道が重なり合い、分子軌道（MO）ができる。結合とは、電子が結合性軌道に入って得をすること。',
+  eq:[['ψ<sub>±</sub> = c₁φ<sub>A</sub> ± c₂φ<sub>B</sub>','LCAO：分子軌道を原子軌道の足し合わせで表す'],['結合次数 = '+Fr('結合性電子 − 反結合性電子','2'),'大きいほど結合は短く強い'],['E<sub>±</sub> ≈ '+Fr('α ± β','1 ± S'),'重なり積分 S が大きいほど分裂が大きい（β ＜ 0）'],['Δ<sub>o</sub>（結晶場分裂）','遷移金属錯体の d 軌道の分裂。色と磁性を決める']],
+  st:['2つの原子軌道を同じ位相で足すと、核の間に電子が集まる結合性軌道ができてエネルギーが下がる。逆の位相では節ができる反結合性軌道になり、エネルギーが上がる。しかも上がる量は下がる量より大きい。','電子を低い順に詰めて結合次数を数える。He₂ は結合性2個・反結合性2個で結合次数0なので存在しない。','O₂ では、最後の2電子が同じエネルギーの π* 軌道2つに、1個ずつ平行スピンで入る（フント）。不対電子が2個あるので常磁性で、液体酸素は磁石に引き寄せられる。ルイス構造では説明できない、MO 理論の代表的な勝利（図）。','混成軌道（sp³・sp²・sp）は、分子軌道を局在化させて見やすくした描き方。CH₄ の正四面体、エチレンの平面形、π 結合が回転しにくいこと（シス・トランス異性）が説明できる。'],
+  fig:()=>fig(uMO(),'','k-wide'),
+  ex:'結合次数と結合エネルギー：N₂ は3（945 kJ/mol）、O₂ は2（498）、F₂ は1（159）。O₂⁺ は π* の電子が1個減るので結合次数 2.5 になり、O₂ より結合が短く強い。'},
+ es:{lead:'イオン結晶の安定性はボルン・ハーバーサイクルで分解でき、格子エネルギーはクーロン力の総和（マーデルング定数）で計算できる。',
+  eq:[['U = −'+Fr('N<sub>A</sub> M z₊z₋ e²','4πε₀ r₀')+'(1 − '+Fr('1','n')+')','ボルン・ランデの式。M：マーデルング定数（NaCl 型は 1.748）'],['V(r) = 4ε[('+Fr('σ','r')+')<sup>12</sup> − ('+Fr('σ','r')+')<sup>6</sup>]','レナード＝ジョーンズポテンシャル'],['V<sub>分散</sub> ∝ −'+Fr('α₁α₂','r⁶'),'ロンドン：分極率 α が大きい（電子が多く柔らかい）ほど強い'],['μ = q · d','双極子モーメント（単位 D）。H₂O は 1.85 D']],
+  st:['結晶中のあるイオンは、隣の反対符号のイオンに引かれ、その外側の同符号のイオンに押され…と影響が無限に続く。その和を結晶の形だけで決まる数にまとめたのがマーデルング定数 M。','近づきすぎると電子雲が重なって強く反発する（ボルン指数 n ≈ 8〜10）。引力と反発の釣り合いで、イオン間距離 r₀ と格子エネルギー U が決まる。','ボルン・ハーバーサイクル（図）：Na(s) を Na⁺(g) と Cl⁻(g) にするまではエネルギー的に大損だが、格子エネルギー −787 kJ/mol で一気に取り返す。NaCl ができる本当の理由は「Cl が電子を欲しがるから」ではなく「格子を組めるから」。','分子間力も、すべて電荷分布どうしのクーロン相互作用。イオン−双極子（1/r²）、双極子−双極子（回転平均で 1/r⁶）、誘起・分散（1/r⁶）。距離への依存が急なものほど、近距離でしか効かない。'],
+  fig:()=>fig(uBH(),'NaCl のボルン・ハーバーサイクル','k-wide'),
+  ex:'−411 = 107 + 122 + 496 + (−349) + U より、U = −787 kJ/mol。MgO では約 −3800 kJ/mol（電荷の積が4倍で、距離も短い）。'},
+ kin:{lead:'遷移状態理論（アイリング）は、反応物と遷移状態の間に擬平衡を仮定し、速度定数を熱力学の量で表す。',
+  eq:[['k = '+Fr('k<sub>B</sub>T','h')+' e<sup>−ΔG‡/R'+H_+'T</sup>','アイリングの式'],['ΔG‡ = ΔH‡ − TΔS‡','活性化エンタルピーと活性化エントロピー'],['[A] = [A]₀ e<sup>−kt</sup>，t<sub>½</sub> = '+Fr('ln 2','k'),'一次反応。半減期は初濃度によらない'],['v = '+Fr('V<sub>max</sub>[S]','K<sub>m</sub> + [S]'),'ミカエリス・メンテン式（酵素反応）']],
+  st:['遷移状態は、ポテンシャルエネルギー面の峠（鞍点）。反応物と遷移状態が平衡にあるとみなし、峠を越える頻度 k_BT/h（298 K で約 6×10¹² s⁻¹）を掛けると k が出る。','活性化エントロピー ΔS‡ が負に大きい（向きをそろえる必要がある、2分子が1つになる）と反応は遅い。これが衝突理論の立体因子 P の正体。','実験では ln k を 1/T に対してプロットし（アレニウスプロット）、傾きから Ea を読む（図）。Ea が大きい反応ほど直線が急で、温度に敏感。','多段階反応では、最も遅い段階（律速段階）が全体の速さを決める。速度式の次数は化学反応式の係数ではなく、律速段階までの仕組みで決まる。触媒は ΔG‡ の低い別の経路をつくる。'],
+  fig:()=>fig(uArr(),'アレニウスプロット','k-wide'),
+  ex:'H₂O₂ の分解（一次反応）で k = 1.0×10⁻³ s⁻¹ なら、t½ = 0.693 / k ≈ 693 s（約12分）。濃度が半分になる時間は、初濃度によらず一定。'},
+ hs:{lead:'エンタルピー H = U + PV は、一定圧力で出入りする熱を表すための量。状態量なので、どんな仮想的な経路で計算してもよい。',
+  eq:[['H = U + PV，ΔH = ΔU + Δn<sub>気体</sub>R'+H_+'T','気体の物質量が変わると、ΔH と ΔU がずれる'],['q<sub>P</sub> = ΔH，q<sub>V</sub> = ΔU','定圧の熱は ΔH、定積（ボンベ熱量計）の熱は ΔU'],['ΔH(T₂) = ΔH(T₁) + ∫ΔC<sub>P</sub> dT','キルヒホッフの法則：反応熱の温度変化'],['ΔH ≈ Σ D(切る) − Σ D(できる)','結合エンタルピーは平均値なので近似']],
+  st:['一定圧力で反応すると、体積が変わった分だけ外に仕事 PΔV をする。その分を最初から含めた量が H。だから実験室（大気圧下）で測る反応熱は ΔH。','状態量なので、測りにくい反応も仮想的な経路を組めばよい。代表例が「全部を気体の原子までばらして組み直す」経路（図）。','結合エンタルピーは化合物によって少しずつ違う（平均値）ので、この方法は近似になる。生成熱を使う方が正確。','反応熱は温度によってわずかに変わる（キルヒホッフの法則）。高校で「反応熱は一定」とするのは、ΔC_P が小さいという近似。'],
+  fig:()=>fig(uAtom(),'原子までばらして組み直す経路','k-wide'),
+  ex:'C₃H₈ + 5O₂ → 3CO₂ + 4H₂O(液)：Δn気体 = 3 − 6 = −3。ΔH − ΔU = −3 × 8.31 × 298 ≈ −7.4 kJ/mol で、燃焼熱 2220 kJ/mol に比べると小さい。'},
+ K:{lead:'平衡定数は本来、濃度ではなく活量 a で定義される無次元の量。G に谷ができるのは混合のエントロピーのおかげ。',
+  eq:[['K = Π a<sub>i</sub><sup>ν<sub>i</sub></sup>','活量で書いた平衡定数。Kc・Kp は理想的な場合の近似'],['ΔG<sub>mix</sub> = nR'+H_+'T(x ln x + (1−x) ln(1−x))','混合のギブズエネルギー（必ず負）'],['K<sub>p</sub> = K<sub>c</sub>(R'+H_+'T)<sup>Δn</sup>','気体の圧平衡定数と濃度平衡定数'],[Fr('dG','dξ')+' = ΔG° + R'+H_+'T ln Q','反応進行度 ξ に対する G の傾き']],
+  st:['反応物と生成物が混ざらずに別々にあるなら、G は進行度 ξ に対して直線になり（図の破線）、ΔG° ＜ 0 なら最後まで進む。','実際には混ざるので、混合のエントロピーによる下向きの膨らみ（図の点線）が足される。両端では傾きが無限大なので、必ず途中に谷ができる。だからどんな反応も「完全には」進みきらない。','谷底の条件 dG/dξ = 0 から ΔG° = −RT ln K。活量で書いた K は温度だけの関数。','濃い溶液やイオンの多い溶液では、活量 a = γc の γ（活量係数）が 1 からずれ、濃度で書いた K は一定にならない（溶解と沈殿の大学の視点を参照）。'],
+  fig:()=>fig(uGmix(),'','k-wide'),
+  ex:'N₂O₄ ⇄ 2NO₂ で Kp = 0.15（298 K、bar 単位）のとき、Δn = 1、RT = 0.0831 × 298 = 24.8 L·bar/mol なので Kc = Kp / RT ≈ 6.1×10⁻³ mol/L。'},
+ en:{lead:'電気陰性度は直接は測れない。結合エネルギー（ポーリング）、イオン化エネルギーと電子親和力（マリケン）などから作られた尺度。',
+  eq:[['D(A−B) − '+Fr('D(A−A) + D(B−B)','2')+' = 96.5(χ<sub>A</sub> − χ<sub>B</sub>)²','ポーリングの定義（kJ/mol）'],['χ<sub>M</sub> = '+Fr('I + A','2'),'マリケンの定義（I：イオン化エネルギー、A：電子親和力）'],['イオン性 ≈ 1 − e<sup>−(Δχ)²/4</sup>','ポーリングの経験式'],['χ<sub>AR</sub> ∝ '+Fr('Z<sub>eff</sub>','r²'),'オールレッド・ロコウの定義']],
+  st:['異なる原子の結合 A−B は、同種の結合 A−A と B−B の平均より強い。ポーリングは、その余分を電子が偏ることによるイオン的な安定化と考えた。','余分のエネルギーの平方根を物差しにし、F = 3.98 を基準に並べたのがポーリングの値（図：H−Cl の例）。','マリケンの定義は「電子を放さない力 I」と「受け取る力 A」の平均で、物理的な意味がはっきりしている。両者の値はほぼ比例する。','電気陰性度は混成によっても変わる。s 性が大きいほど電子が核に近いので χ が大きい。sp 炭素（アセチレン）の H が弱い酸性（pKa ≈ 25）を示し、Na と反応するのはこのため。'],
+  fig:()=>fig(uPau(),'ポーリングの定義を H−Cl で計算','k-wide'),
+  ex:'Δχ(H−Cl) = 3.16 − 2.20 = 0.96 なので、イオン性 ≈ 1 − e^(−0.23) ≈ 21%。Δχ(Na−Cl) = 2.23 なら約 71%。'},
+ vp:{lead:'相の安定性は化学ポテンシャル μ の比較で決まる。束一的性質は「溶媒の μ が、溶質によって RT ln x だけ下がる」ことの帰結。',
+  eq:[[Fr('dP','dT')+' = '+Fr('ΔH','TΔV'),'クラペイロンの式（相境界の傾き）'],['ln '+Fr('P₂','P₁')+' = −'+Fr('ΔH<sub>蒸発</sub>','R')+'('+Fr('1','T₂')+' − '+Fr('1','T₁')+')','クラウジウス・クラペイロンの式'],['P<sub>A</sub> = x<sub>A</sub>P<sub>A</sub>*','ラウールの法則（理想溶液）'],['K<sub>b</sub> = '+Fr('R'+H_+'T<sub>b</sub>² M','ΔH<sub>蒸発</sub>'),'モル沸点上昇は溶媒だけで決まる']],
+  st:['2相が共存する線の上では μ(α) = μ(β)。この条件を微分するとクラペイロンの式になる。水の固液線の傾きが負なのは、氷の方が体積が大きい（ΔV ＜ 0）から（図）。','気液線では ΔV ≈ V(気体) = RT/P と近似して積分すると、クラウジウス・クラペイロンの式になる。ln P は 1/T に対して直線。','溶質を溶かすと、溶媒の μ が μ* + RT ln x_A に下がる。気相と固相の μ は変わらないので、交点がずれる。これが沸点上昇・凝固点降下で、K_b は溶媒の性質だけで決まる。','臨界点（水：374℃、22.1 MPa）を超えると、気体と液体の区別がなくなる（超臨界流体）。三重点（0.01℃、611 Pa）では3相が共存する。'],
+  fig:()=>fig(uPhase(),'水の状態図（模式図）','k-wide'),
+  ex:'水：K_b = RT_b²M / ΔH = 8.31 × 373² × 0.018 / 40700 ≈ 0.51 K·kg/mol。教科書の値 0.52 とよく合う。'},
+ le:{lead:'ルシャトリエの原理は、熱力学の安定性条件から出てくる結論の一つ。温度依存はファントホッフの式で定量的に計算できる。',
+  eq:[[Fr('d ln K','dT')+' = '+Fr('ΔH°','R'+H_+'T²'),'ファントホッフの式'],['ln '+Fr('K₂','K₁')+' = −'+Fr('ΔH°','R')+'('+Fr('1','T₂')+' − '+Fr('1','T₁')+')','積分形（ΔH° 一定の近似）'],['('+Fr('∂ ln K<sub>x</sub>','∂P')+')<sub>T</sub> = −'+Fr('Δn','P'),'圧力で変わるのはモル分率で書いた K_x。Kp 自体は変わらない'],['不活性気体：定積なら動かない','分圧が変わらないから']],
+  st:['ギブズ・ヘルムホルツの式に ΔG° = −RT ln K を代入すると、d ln K/dT = ΔH°/RT²。発熱反応（ΔH° ＜ 0）なら、温度を上げると K が減る。','ln K を 1/T に対してプロットすると直線で、傾きは −ΔH°/R（図）。発熱反応は右上がり、吸熱反応は右下がり。','圧力の効果：Kp は温度だけで決まり、変わらない。変わるのは各成分のモル分率の比。Δn ＜ 0 の反応では、圧縮するとモル分率で書いた K_x が大きくなる。','定積で不活性気体を入れても、各成分の分圧は変わらないので平衡は動かない。高校の「圧力を上げると…」は、全圧ではなく分圧の変化で考えると間違えない。'],
+  fig:()=>fig(uVH(),'ファントホッフプロット','k-wide'),
+  ex:'NH₃ 生成（ΔH° = −92 kJ）：300 K → 700 K で ln(K₂/K₁) = (92000/8.31)(1/700 − 1/300) ≈ −21。K は約 10⁹ 分の1 になる。高温が平衡の面でいかに不利かがわかる。'},
+ sl:{lead:'現実の溶液ではイオン同士が互いを遮蔽し合い、活量係数 γ ＜ 1 になる。HSAB 則が、どの組み合わせが沈殿しやすいかを整理する。',
+  eq:[['K<sub>sp</sub> = a(Ag⁺) a(Cl⁻) = γ±²[Ag⁺][Cl⁻]','本来は活量の積'],['log γ± = −0.51|z₊z₋|√I','デバイ・ヒュッケルの極限則（25℃ の水）'],['I = ½ Σ c<sub>i</sub>z<sub>i</sub>²','イオン強度'],['ΔG°<sub>溶解</sub> = −R'+H_+'T ln K<sub>sp</sub>','Ksp も ΔG° の言い換え']],
+  st:['イオンのまわりには反対符号のイオンが少し多く集まり（イオン雰囲気）、電荷が遮蔽されて安定化する。その分 μ が下がり、活量係数 γ ＜ 1 になる。','γ は電荷の2乗に効くので、2価・3価のイオンでは大きくずれる（図）。極限則が使えるのはイオン強度 0.01 mol/kg 程度まで。','その結果、関係のない塩（KNO₃ など）を加えると γ が下がり、AgCl の溶解度はかえって少し増える（塩効果）。共通イオン効果とは逆向き。','HSAB 則：硬い酸（小さく電荷が大きい Mg²⁺・Al³⁺）は硬い塩基（F⁻・OH⁻・O²⁻）と、柔らかい酸（大きく分極しやすい Ag⁺・Cu⁺・Hg²⁺・Pb²⁺）は柔らかい塩基（I⁻・S²⁻）と強く結びつく。AgI・硫化物の沈殿・CaF₂ がすべてこれで説明できる。'],
+  fig:()=>fig(uDH(),'活量係数とイオン強度','k-wide'),
+  ex:'0.010 mol/kg の MgSO₄（|z₊z₋| = 4、I = 0.040）：log γ± = −0.51 × 4 × 0.20 ≈ −0.41 なので γ± ≈ 0.39。濃度の4割程度しか効いていない。'},
+ ab:{lead:'酸と塩基の定義は、ブレンステッド（H⁺ の授受）からルイス（電子対の授受）へ一般化される。多段階の電離は分率図で一目でわかる。',
+  eq:[['α(A⁻) = '+Fr('K<sub>a</sub>','[H⁺] + K<sub>a</sub>'),'分率（A⁻ の割合）。pH = pKa でちょうど半分'],['pK<sub>a</sub> = '+Fr('ΔG°','2.303R'+H_+'T'),'pKa が 1 違うと、ΔG° は 5.7 kJ/mol 違う（25℃）'],['log '+Fr('K','K₀')+' = ρσ','ハメット則：置換基の電子的効果を数値化'],['ルイス酸 ＝ 電子対を受け取る','BF₃・Al³⁺・金属イオン（錯イオン形成も酸塩基反応）']],
+  st:['酸の強さは ΔG° の問題。H−A 結合を切るエネルギー、A の電子親和力、イオンの水和の総和で決まる。HF が弱酸なのは、H−F 結合が非常に強く（570 kJ/mol）、小さい F⁻ が周囲の水を強く束縛してエントロピーの面で損をするから。','分率図（図）：H₂CO₃ は pH = pKa₁ = 6.35 で H₂CO₃ と HCO₃⁻ が半々、pH = pKa₂ = 10.33 で HCO₃⁻ と CO₃²⁻ が半々。二段階の中和・緩衝域・NaHCO₃ の pH が一目でわかる。','置換基の効果はハメット則で数値化される。電子を引く基（−NO₂）は共役塩基の負電荷を安定化して酸を強くし、電子を押す基（−CH₃）は弱くする。p-ニトロ安息香酸 pKa 3.4 ＜ 安息香酸 4.2。','ルイスの定義では、錯イオンの形成（Cu²⁺ + 4NH₃）も酸塩基反応。金属イオンがルイス酸、配位子がルイス塩基。'],
+  fig:()=>fig(uDist(),'炭酸の分率図。緑の目盛り（pH 8.3）が NaHCO₃ 水溶液の pH','k-wide'),
+  ex:'NaHCO₃ 水溶液の pH ≈ (6.35 + 10.33)/2 ≈ 8.3。Na₂CO₃ を塩酸で二段階滴定するとき、第1中和点の指示薬にフェノールフタレイン（変色域 8.0〜9.8）を使う理由。'},
+ ox:{lead:'電極電位は濃度によって変わり（ネルンストの式）、pH との関係を地図にしたものがプールベ図。',
+  eq:[['E = E° − '+Fr('R'+H_+'T','nF')+' ln Q','ネルンストの式'],['E = E° − '+Fr('0.0592','n')+' log Q','25℃ での形'],['log K = '+Fr('nE°','0.0592'),'起電力から平衡定数がわかる'],['E(O₂/H₂O) = 1.23 − 0.0592 pH','水の酸化側の限界（還元側は −0.0592 pH）']],
+  st:['ΔG = ΔG° + RT ln Q に ΔG = −nFE を代入し、−nF で割るとネルンストの式。電極電位は濃度の対数で動き、濃度が10倍違うと 59/n mV 変わる。','濃淡電池：同じ金属でも濃度が違えば起電力が生じる。神経細胞の膜電位（約 −70 mV）も、K⁺ の濃度差によるネルンスト電位。','水の電気分解の理論電圧は 1.23 V で、pH によらない（図の2本の平行線の差）。この帯の外側にある酸化剤・還元剤は水を分解してしまう。F₂ が水を酸化し、Na が水を還元する理由。','実際の電気分解には過電圧が必要（電極反応にも活性化エネルギーがある）。食塩水の電解で陽極から O₂ ではなく Cl₂ が出るのは、O₂ 発生の過電圧が大きいから。'],
+  fig:()=>fig(uPour(),'水のプールベ図','k-wide'),
+  ex:'ダニエル電池で [Zn²⁺] = 1.0、[Cu²⁺] = 0.010 mol/L なら E = 1.10 − (0.0592/2) log(1.0/0.010) ≈ 1.04 V。平衡定数は K = 10^(2 × 1.10 / 0.0592) ≈ 10³⁷ で、事実上完全に進む。'},
+ im:{lead:'分子間力はすべてクーロン力の現れで、分子の電荷分布（双極子など）と分極率で整理できる。',
+  eq:[['V<sub>キーソム</sub> ∝ −'+Fr('μ₁²μ₂²','k'+H_+'T r⁶'),'回転平均した双極子−双極子の力'],['V<sub>ロンドン</sub> ≈ −'+Fr('3','4')+Fr('α² I','r⁶'),'分散力（α：分極率、I：イオン化エネルギー）'],['V<sub>LJ</sub> = 4ε[('+Fr('σ','r')+')<sup>12</sup> − ('+Fr('σ','r')+')<sup>6</sup>]','レナード＝ジョーンズポテンシャル'],['水素結合 ＝ 静電引力 ＋ 電荷移動','部分的な共有結合性を持ち、方向性が強い']],
+  st:['中性分子どうしの引力は、すべて 1/r⁶ に比例する（ファンデルワールス力の3種：キーソム・デバイ・ロンドン）。極性分子でも、多くの場合ロンドン分散力の寄与が最も大きい。','分散力は分極率 α の2乗に比例する。α は電子の数と、電子雲の広がりやすさで決まる。だから同族では下へ行くほど、炭素数が増えるほど沸点が上がる（図）。','形も効く：枝分かれが多い（球に近い）と接触面積が減り、分散力が弱まる。ペンタンの異性体で、n-ペンタン 36℃ ＞ イソペンタン 28℃ ＞ ネオペンタン 10℃。','水素結合は静電的な引力に加えて、O の非共有電子対から O−H の σ* 軌道へわずかに電子が流れ込む（電荷移動）。そのため方向性が強く（X−H···Y がほぼ一直線）、氷は隙間の多い正四面体ネットワークになって水より密度が小さい。'],
+  fig:()=>fig(uAlk(),'直鎖アルカンの沸点','k-wide'),
+  ex:'双極子モーメントは HCl（1.08 D）＞ HBr（0.82 D）なのに、沸点は HBr（−67℃）＞ HCl（−85℃）。分散力が支配的であることの証拠。'},
+ pt:{lead:'周期性は電子配置の繰り返しから生まれる。スレーター則で有効核電荷を見積もると、傾向を定量的に説明できる。',
+  eq:[['Z<sub>eff</sub> = Z − S','スレーター則：同じ殻の電子は 0.35、1つ内側の殻は 0.85、さらに内側は 1.00 ずつ遮蔽する'],['r ∝ '+Fr('n²','Z<sub>eff</sub>'),'原子の大きさの目安（水素型原子）'],['I ∝ '+Fr('Z<sub>eff</sub>²','n²'),'イオン化エネルギーの目安'],['ランタノイド収縮・相対論効果','第6周期の異常（金の色、常温で液体の水銀）']],
+  st:['スレーター則で第2周期の価電子の Zeff を計算すると、Li の 1.30 から F の 5.20 まで、右へ1つ進むごとに 0.65 ずつ増える（図）。陽子は1個増えるが、同じ殻の電子は 0.35 しか遮蔽しないから。','Zeff が増えるので、原子半径は右へ行くほど縮み、イオン化エネルギーと電気陰性度は増える。','例外も説明できる。B（2p¹）は 2s より高い 2p から電子を取るので、Be よりイオン化エネルギーが小さい。O（2p⁴）は、同じ軌道に入った2電子どうしの反発があるので N より小さい。','下の周期ほど d・f 電子の遮蔽が弱い（ランタノイド収縮）。さらに重い原子では内殻電子が光速に近づく相対論効果で 6s 軌道が縮む。金が黄色く、水銀が常温で液体なのはこのため。'],
+  fig:()=>fig(uZeff(),'第2周期の有効核電荷と原子半径','k-wide'),
+  ex:'Na の 3s 電子：Zeff = 11 − (8 × 0.85 + 2 × 1.00) = 2.2。K の 4s 電子も 19 − (8 × 0.85 + 10 × 1.00) = 2.2 だが、n が大きく外側にあるので、より取れやすい。'}
+};
+function uniHTML(id){const x=UX[id];if(!x)return '';
+ return `<details class="uni" open><summary><span class="ub">大学の視点</span><span class="ul">${x.lead}</span></summary>
+ <div class="deep"><div class="dtx"><h4>式で見る</h4><div class="eqb">${x.eq.map(([m,t])=>`<div class="eqi"><div class="mx">${MX(m)}</div><small>${t}</small></div>`).join('')}</div>
+ <h4>導出と考え方</h4><ol class="dst">${x.st.map(s=>`<li>${SUP(s)}</li>`).join('')}</ol></div>
+ <div class="dfg">${x.fig()}<div class="dex"><b>数字で確かめる</b><p>${SUP(x.ex)}</p></div></div></div></details>`}
 
 /* ---------- 原理の次元 ---------- */
 const LV={5:['基本法則','物理そのもの。化学の外でも成り立つ'],4:['化学の大原理','基本法則を、物質と反応の言葉に言い換えたもの'],3:['原理','大原理を、測れる量（K・Ea・電気陰性度）に落としたもの'],2:['法則・分野','原理を、特定の現象に当てはめたもの'],1:['個別の事実','入試で問われる暗記事項。すべて上の層から出てくる']};
