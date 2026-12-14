@@ -149,3 +149,49 @@ language sql security definer set search_path = public as $$
   where not u.hidden or u.k = ishin_board.k $$;
 grant execute on function ishin_board(int, text) to anon, authenticated;
 update ishin_users set hidden = true where name = 'Vityaz';
+
+-- 傾斜配点：本人が設定した配点で総合の得点率(%)を出す。配点の中身は本人以外に返さない
+alter table ishin_users add column if not exists w jsonb;
+create or replace function ishin_wkey(s text) returns text language sql immutable as $$
+  select case when s in ('phy','chem','bio','ear') then 'sci' when s in ('geo','jhi','whi','rin','pol','kou') then 'soc' else s end $$;
+
+create or replace function ishin_me(u bigint) returns jsonb
+language sql security definer set search_path = public as
+$$ select jsonb_build_object('id', id, 'name', name, 'sci1', sci1, 'sci2', sci2, 'soc', soc, 'w', w) from ishin_users where id = u $$;
+revoke all on function ishin_me(bigint) from public, anon, authenticated;
+
+-- x = {"p": "handai", "w": {"kok":100, ...}}  null で傾斜なし
+create or replace function ishin_set_weights(k text, x jsonb) returns boolean
+language plpgsql security definer set search_path = public as $$
+declare u bigint := ishin_uid(k); key text; tot numeric := 0; v numeric;
+begin
+  if u is null then return false; end if;
+  if x is null or jsonb_typeof(x) = 'null' then update ishin_users set w = null where id = u; return true; end if;
+  if jsonb_typeof(x->'w') <> 'object' then return false; end if;
+  foreach key in array array['kok','m1','m2','er','el','sci','soc','inf'] loop
+    if jsonb_typeof(x->'w'->key) <> 'number' then return false; end if;
+    v := (x->'w'->>key)::numeric;
+    if v < 0 or v > 1000 then return false; end if;
+    tot := tot + v * case when key = 'sci' then 2 else 1 end;
+  end loop;
+  if tot <= 0 then return false; end if;
+  update ishin_users set w = jsonb_build_object('p', left(coalesce(x->>'p',''), 20),
+    'w', (select jsonb_object_agg(k2, (x->'w'->>k2)::numeric) from unnest(array['kok','m1','m2','er','el','sci','soc','inf']) k2))
+  where id = u;
+  return true;
+end $$;
+
+drop function if exists ishin_board(int, text);
+create or replace function ishin_board(e int, k text default null) returns jsonb
+language sql security definer set search_path = public as $$
+  with x as (
+    select sc.uid, jsonb_object_agg(sc.subj, sc.score) s, count(*) c, sum(sc.score) raw,
+      sum(sc.score::numeric / ishin_max(sc.subj) * coalesce((u.w->'w'->>ishin_wkey(sc.subj))::numeric, 0)) ws
+    from ishin_scores sc join ishin_users u on u.id = sc.uid where sc.eid = e group by sc.uid)
+  select coalesce(jsonb_agg(jsonb_build_object('u', u.id, 'n', u.name, 's', x.s, 't', u.w is not null,
+    'p', case when x.c < 9 then null
+              when u.w is null then x.raw / 10.0
+              else x.ws / nullif((select sum((value)::numeric * case when key = 'sci' then 2 else 1 end) from jsonb_each_text(u.w->'w')), 0) * 100 end)), '[]'::jsonb)
+  from x join ishin_users u on u.id = x.uid
+  where not u.hidden or u.k = ishin_board.k $$;
+grant execute on function ishin_board(int, text), ishin_set_weights(text, jsonb) to anon, authenticated;

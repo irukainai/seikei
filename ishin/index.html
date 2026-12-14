@@ -313,6 +313,8 @@ button{cursor:pointer;border:0;background:none}
 .wchip .wi{width:28px;height:28px;border-radius:9px;display:grid;place-items:center;background:rgba(255,255,255,.07);flex:none}
 .wchip small{display:block;font-size:10.5px;color:var(--mute);font-weight:600}
 .wchip .go{margin-left:auto;color:var(--mute);font-size:11px;white-space:nowrap}
+.pctl{font-size:12px;color:var(--mute);font-weight:700;margin-top:2px;letter-spacing:.06em}
+.pctl b{font-family:var(--num);font-size:16px;color:var(--cy);margin-left:3px}
 .wtag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(139,123,255,.25);color:#d6ceff;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
 .wg{display:grid;grid-template-columns:1fr auto auto;gap:7px 10px;align-items:center;margin:4px 0 10px}
 .wg .wl{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;min-width:0}
@@ -500,11 +502,12 @@ const wv=(k,v)=>wOn()?v/SUBJ[k].max*(+S.W.w[wkey(k)]||0):v;
 const wName=()=>wOn()?(S.W.p&&WPRE[S.W.p]?WPRE[S.W.p].n:"カスタム"):"";
 const fp=v=>v==null||isNaN(v)?"—":Math.abs(v-Math.round(v))<1e-9?String(Math.round(v)):(Math.round(v*10)/10).toFixed(1);
 const isInt=v=>Math.abs(v-Math.round(v))<1e-9;
-function loadW(){S.W=S.me?LS("ishin-w:"+S.me.id,null):null}
+function loadW(){const sv=S.me&&S.me.w;S.W=null;if(sv&&sv.w){S.W={on:true,p:sv.p||"",w:sv.w};return}
+ const loc=S.me?LS("ishin-w:"+S.me.id,null):null;if(loc&&loc.on&&loc.w){S.W=loc;rpc("set_weights",{k:S.k,x:{p:loc.p||"",w:loc.w}}).then(ok=>{if(ok){S.me.w={p:loc.p||"",w:loc.w};loadBoard()}}).catch(()=>{})}}
 const totalOf=s=>Object.entries(s).reduce((a,[k,v])=>a+wv(k,v),0);
 function mine(){return(S.board.find(b=>b.u===S.me.id)||{s:{}}).s}
 function subjStat(k){const vals=S.board.filter(b=>b.s[k]!=null).map(b=>b.s[k]);const x=mine()[k];return st(vals,x==null?null:x)}
-function totalStat(){const done=S.board.filter(b=>isComplete(b.s));const vals=done.map(b=>totalOf(b.s));const m=mine();return st(vals,isComplete(m)?totalOf(m):null)}
+function totalStat(){const done=S.board.filter(b=>b.p!=null);const vals=done.map(b=>+b.p);const me=S.board.find(b=>b.u===S.me.id);return st(vals,me&&me.p!=null?+me.p:null)}
 const f1=v=>v==null||isNaN(v)?"—":(Math.round(v*10)/10).toFixed(1);
 
 // ================= 演出：背景 =================
@@ -620,11 +623,11 @@ function renderDash(){const m=mine(),T=totalStat(),sl=slots(),filled=sl.filter(k
  const done=T&&T.rank!=null,top=done?Math.max(1,Math.round(T.rank/T.n*100)):null;
  el.innerHTML=`<div class="glass hero"><div class="hx">
    <div class="ring">${ringSVG(done?T.dev:null)}<div class="ct"><small>偏差値</small><b id="kDev">—</b><i>${done?"総合":"未確定"}</i></div></div>
-   <div class="kpi"><div class="lb">総合得点${wOn()?'<span class="wtag">傾斜</span>':""}</div><div class="total"><span id="kTot">0</span><small>/${fp(full)}</small></div>
+   <div class="kpi"><div class="lb">総合得点${wOn()?'<span class="wtag">傾斜</span>':""}</div><div class="total"><span id="kTot">0</span><small>/${fp(full)}</small></div><div class="pctl">得点率 <b>${done?f1(mineP())+"%":"—"}</b></div>
     <div class="rankline">${done?`<span class="rk"><span id="kRk">0</span><small>位</small></span><span class="of">/ ${T.n}人</span>${top<=30?`<span class="badge">★ 上位${top}%</span>`:""}`:`<span class="of">順位は9科目そろうと出ます（${filled.length}/9）</span>`}</div></div></div>
-  <div class="minis"><div class="mini"><small>クラス平均</small><b>${T?f1(T.mean):"—"}</b></div>
-   <div class="mini"><small>平均との差</small><b class="${done?(sum-T.mean>=0?"up":"dn"):""}">${done?(sum-T.mean>=0?"+":"")+f1(sum-T.mean):"—"}</b></div>
-   <div class="mini"><small>クラス最高</small><b>${T?fp(T.max):"—"}</b></div></div>
+  <div class="minis"><div class="mini"><small>クラス平均</small><b>${T?f1(T.mean):"—"}<em>%</em></b></div>
+   <div class="mini"><small>平均との差</small><b class="${done?(mineP()-T.mean>=0?"up":"dn"):""}">${done?(mineP()-T.mean>=0?"+":"")+f1(mineP()-T.mean):"—"}<em>${done?"pt":""}</em></b></div>
+   <div class="mini"><small>クラス最高</small><b>${T?f1(T.max):"—"}<em>%</em></b></div></div>
   <div class="stackbar">${sl.map(k=>`<i style="width:${m[k]!=null&&full?wv(k,m[k])/full*100:0}%;background:${SUBJ[k].c}"></i>`).join("")}</div>
   <div class="legend">${sl.map(k=>`<span style="--c:${SUBJ[k].c}">${SHORT[k]} ${m[k]!=null?fp(wv(k,m[k])):"—"}</span>`).join("")}</div>
   ${wChip()}
@@ -634,13 +637,14 @@ function renderDash(){const m=mine(),T=totalStat(),sl=slots(),filled=sl.filter(k
  <div class="subs">${sl.map((k,i)=>subjCard(k,i)).join("")}</div>
  <div class="sec"><span class="tag">BALANCE</span><h3>得点率レーダー</h3></div>
  <div class="glass card chart" id="radar"></div>
- <div class="sec"><span class="tag">DISTRIBUTION</span><h3>総合点の分布</h3></div>
+ <div class="sec"><span class="tag">DISTRIBUTION</span><h3>総合得点率の分布</h3></div>
  <div class="glass card chart" id="hist"></div>`;
  countUp($("kTot"),sum,isInt(sum)?0:1);if(done){countUp($("kDev"),T.dev,1,1400);countUp($("kRk"),T.rank,0,900)}
  animRings(el);el.querySelectorAll(".sc").forEach(c=>c.onclick=()=>{S.rsub=c.dataset.k;go("rank")});const wc=$("wChip");if(wc)wc.onclick=weightSheet;drawCharts()}
-function wChip(){return`<button class="wchip ${wOn()?"on":""}" id="wChip"><span class="wi">⚖️</span><span>傾斜配点：${wOn()?esc(wName())+"（"+fp(wFull())+"点）":"なし（素点1000点）"}<small>${wOn()?"クラス全員に同じ配点をかけて順位を計算中":"志望校の配点で総合点・順位を出せます"}</small></span><span class="go">設定 ›</span></button>`}
+function mineP(){const me=S.board.find(b=>b.u===S.me.id);return me&&me.p!=null?+me.p:null}
+function wChip(){return`<button class="wchip ${wOn()?"on":""}" id="wChip"><span class="wi">⚖️</span><span>傾斜配点：${wOn()?esc(wName())+"（"+fp(wFull())+"点）":"なし（素点1000点）"}<small>${wOn()?"ランキングには傾斜後の得点率で載ります":"志望校の配点で得点率・順位を出せます"}</small></span><span class="go">設定 ›</span></button>`}
 
-function classOverview(){return`<div class="sec"><span class="tag">DISTRIBUTION</span><h3>クラスの総合点の分布</h3></div><div class="glass card chart" id="hist"></div>`}
+function classOverview(){return`<div class="sec"><span class="tag">DISTRIBUTION</span><h3>クラスの総合得点率の分布</h3></div><div class="glass card chart" id="hist"></div>`}
 
 function subjCard(k,i){const m=mine(),x=m[k],s=subjStat(k),sj=SUBJ[k];
  return`<div class="glass sc" style="--c:${sj.c};animation-delay:${i*45}ms" data-k="${k}"><div class="nm">${esc(sj.n)}</div>
@@ -657,9 +661,9 @@ function drawCharts(){const h=$("hist");if(h)h.innerHTML=histSVG();const r=$("ra
  document.querySelectorAll(".hbar").forEach((b,i)=>{b.style.transition=`transform .9s cubic-bezier(.2,.9,.3,1.1) ${i*30}ms`;requestAnimationFrame(()=>requestAnimationFrame(()=>b.style.transform="scaleY(1)"))});
  const poly=document.querySelector(".rpoly");if(poly){poly.style.transition="transform 1.2s cubic-bezier(.2,.9,.3,1.15),opacity .8s";requestAnimationFrame(()=>requestAnimationFrame(()=>{poly.style.transform="scale(1)";poly.style.opacity=1}))}}
 
-function histSVG(){const done=S.board.filter(b=>isComplete(b.s)).map(b=>totalOf(b.s));
+function histSVG(){const done=S.board.filter(b=>b.p!=null).map(b=>+b.p);
  if(!done.length)return`<div class="empty" style="padding:24px">9科目すべて入力した人がまだいません</div>`;
- const m=mine(),me=isComplete(m)?totalOf(m):null,hi=wFull()||1,bw=hi/20,lo=Math.max(0,Math.floor((Math.min(...done)-bw)/bw)*bw),nb=Math.max(1,Math.round((hi-lo)/bw)),cnt=Array(nb).fill(0);
+ const me=mineP(),hi=100,bw=5,lo=Math.max(0,Math.floor((Math.min(...done)-bw)/bw)*bw),nb=Math.max(1,Math.round((hi-lo)/bw)),cnt=Array(nb).fill(0);
  done.forEach(v=>cnt[Math.min(nb-1,Math.floor((v-lo)/bw+1e-9))]++);const mx=Math.max(...cnt),W=600,H=230,pl=26,pr=8,pt=28,pb=30,iw=W-pl-pr,ih=H-pt-pb,bwp=iw/nb;
  const meB=me==null?-1:Math.min(nb-1,Math.floor((me-lo)/bw+1e-9));const mean=done.reduce((a,b)=>a+b,0)/done.length,mx2=v=>pl+(v-lo)/(hi-lo)*iw;
  let s=`<svg viewBox="0 0 ${W} ${H}"><defs><linearGradient id="hb" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4da3ff" stop-opacity=".8"/><stop offset="1" stop-color="#4da3ff" stop-opacity=".12"/></linearGradient>
@@ -667,8 +671,8 @@ function histSVG(){const done=S.board.filter(b=>isComplete(b.s)).map(b=>totalOf(
  for(let i=0;i<=mx;i+=Math.max(1,Math.ceil(mx/4))){const y=pt+ih-i/mx*ih;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y}" y2="${y}" stroke="rgba(150,180,255,.08)"/><text x="${pl-6}" y="${y+4}" fill="#5b6894" font-size="11" text-anchor="end" font-family="Outfit">${i}</text>`}
  cnt.forEach((c,i)=>{const x=pl+i*bwp+2,h=c/mx*ih,y=pt+ih-h,isMe=i===meB;
   if(c)s+=`${isMe?`<rect x="${x}" y="${y}" width="${bwp-4}" height="${h}" rx="5" fill="#3ef0d0" filter="url(#hgl)" opacity=".6"/>`:""}<rect class="hbar" style="transform-origin:${x}px ${pt+ih}px;transform:scaleY(0)" x="${x}" y="${y}" width="${bwp-4}" height="${h}" rx="5" fill="url(#${isMe?"hm":"hb"})"/>`;
-  if(i%2===0||nb<=10)s+=`<text x="${pl+i*bwp}" y="${H-10}" fill="#5b6894" font-size="11" font-family="Outfit">${fp(lo+i*bw)}</text>`});
- s+=`<line x1="${mx2(mean)}" x2="${mx2(mean)}" y1="${pt-6}" y2="${pt+ih}" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${mx2(mean)}" y="${pt-10}" fill="#ffd166" font-size="11.5" text-anchor="middle" font-family="Outfit" font-weight="600">平均 ${f1(mean)}</text>`;
+  if(i%2===0||nb<=10)s+=`<text x="${pl+i*bwp}" y="${H-10}" fill="#5b6894" font-size="11" font-family="Outfit">${fp(lo+i*bw)}%</text>`});
+ s+=`<line x1="${mx2(mean)}" x2="${mx2(mean)}" y1="${pt-6}" y2="${pt+ih}" stroke="#ffd166" stroke-width="1.5" stroke-dasharray="4 4"/><text x="${mx2(mean)}" y="${pt-10}" fill="#ffd166" font-size="11.5" text-anchor="middle" font-family="Outfit" font-weight="600">平均 ${f1(mean)}%</text>`;
  if(me!=null){const x=mx2(me);s+=`<g><line x1="${x}" x2="${x}" y1="${pt+4}" y2="${pt+ih}" stroke="#3ef0d0" stroke-width="2"/><rect x="${x-24}" y="${pt+ih-ih-2}" width="48" height="20" rx="10" fill="#3ef0d0"/><text x="${x}" y="${pt+ih-ih+12}" fill="#04101e" font-size="11" font-weight="700" text-anchor="middle" font-family="Outfit" letter-spacing="1.5">YOU</text></g>`}
  return s+`</svg>`}
 
@@ -722,17 +726,17 @@ function renderRank(){const ex=S.exams.find(e=>e.id===S.eid);const present=new S
  $("rChips").innerHTML=`<button data-k="total" class="${S.rsub==="total"?"on":""}" style="--c:#3ef0d0">総合</button>`+order.map(k=>`<button data-k="${k}" class="${S.rsub===k?"on":""}" style="--c:${SUBJ[k].c}">${SHORT[k]}</button>`).join("");
  $("rChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.rsub=b.dataset.k;renderRank()});
  const on=$("rChips").querySelector(".on");on&&on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
- const k=S.rsub,isT=k==="total",max=isT?wFull():SUBJ[k].max,col=isT?null:SUBJ[k].c;
- const rows=S.board.filter(b=>isT?isComplete(b.s):b.s[k]!=null).map(b=>({u:b.u,n:b.n,v:isT?totalOf(b.s):b.s[k]})).sort((a,b)=>b.v-a.v);
+ const k=S.rsub,isT=k==="total",max=100,col=isT?null:SUBJ[k].c;
+ const rows=S.board.filter(b=>isT?b.p!=null:b.s[k]!=null).map(b=>({u:b.u,n:b.n,t:isT&&b.t,v:isT?+b.p:b.s[k]/SUBJ[k].max*100})).sort((a,b)=>b.v-a.v);
  const vals=rows.map(r=>r.v),stt=st(vals,null);rows.forEach(r=>{r.r=1+vals.filter(v=>v>r.v).length;r.d=stt&&stt.sd>0?50+10*(r.v-stt.mean)/stt.sd:50});
- $("rSub").textContent=`${ex?ex.title:""} · ${isT?(wOn()?"総合・傾斜（"+wName()+" "+fp(wFull())+"点）":"総合（9科目入力者）"):SUBJ[k].n} · ${rows.length}人${stt?" · 平均 "+f1(stt.mean):""}`;
+ $("rSub").textContent=`${ex?ex.title:""} · ${isT?"総合 得点率（傾斜設定者は傾斜後）":SUBJ[k].n+" 得点率"} · ${rows.length}人${stt?" · 平均 "+f1(stt.mean)+"%":""}`;
  if(!rows.length){$("rBody").innerHTML=`<div class="glass empty"><svg viewBox="0 0 24 24" fill="none" stroke="#8d9cc7" stroke-width="1.5"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg><br>${isT?"9科目すべて入力した人がまだいません":"この科目はまだだれも入力していません"}</div>`;return}
  const crown=`<svg class="crown" viewBox="0 0 28 20"><path d="M2 18L0 4l8 6 6-10 6 10 8-6-2 14z" fill="#ffd166" stroke="#fff3c4" stroke-width="1"/></svg>`;
  const p=[rows[1],rows[0],rows[2]],gc=["g2","g1","g3"];
- const pod=`<div class="podium">${p.map((r,i)=>r?`<div class="pod ${gc[i]} ${r.u===S.me.id?"me":""}" style="animation-delay:${[150,0,300][i]}ms"><div class="pa">${gc[i]==="g1"?crown:""}${esc(initial(r.n))}</div><div class="pn">${esc(r.n)}${r.u===S.me.id?" (あなた)":""}</div><div class="ps">${fp(r.v)}</div><div class="base">${r.r}</div></div>`:`<div></div>`).join("")}</div>`;
+ const pod=`<div class="podium">${p.map((r,i)=>r?`<div class="pod ${gc[i]} ${r.u===S.me.id?"me":""}" style="animation-delay:${[150,0,300][i]}ms"><div class="pa">${gc[i]==="g1"?crown:""}${esc(initial(r.n))}</div><div class="pn">${esc(r.n)}${r.u===S.me.id?" (あなた)":""}</div><div class="ps">${f1(r.v)}<small style="font-size:.6em">%</small></div><div class="base">${r.r}</div></div>`:`<div></div>`).join("")}</div>`;
  const list=`<div class="glass rlist">${rows.map((r,i)=>`<div class="rr ${r.u===S.me.id?"me":""}" style="animation-delay:${Math.min(i,20)*30}ms;--c:${col||"linear-gradient(90deg,#3ef0d0,#8b7bff)"}"><div class="no">${r.r<=3?["🥇","🥈","🥉"][r.r-1]:r.r}</div>
-  <div style="min-width:0"><div class="nm">${esc(r.n)}${r.u===S.me.id?'<span class="you">YOU</span>':""}</div><div class="bar"><i style="width:0" data-w="${r.v/max*100}"></i></div></div>
-  <div class="vl"><b>${fp(r.v)}</b><small>偏差値 ${f1(r.d)}</small></div></div>`).join("")}</div>`;
+  <div style="min-width:0"><div class="nm">${esc(r.n)}${r.u===S.me.id?'<span class="you">YOU</span>':""}${r.t?'<span class="wtag">傾斜</span>':""}</div><div class="bar"><i style="width:0" data-w="${r.v/max*100}"></i></div></div>
+  <div class="vl"><b>${f1(r.v)}<small style="display:inline;font-size:.6em;color:var(--mute)">%</small></b><small>偏差値 ${f1(r.d)}</small></div></div>`).join("")}</div>`;
  $("rBody").innerHTML=pod+list;requestAnimationFrame(()=>requestAnimationFrame(()=>$("rBody").querySelectorAll(".bar i").forEach(i=>i.style.width=i.dataset.w+"%")));
  const me=$("rBody").querySelector(".rr.me");if(me&&rows.length>8)setTimeout(()=>me.scrollIntoView({block:"center",behavior:"smooth"}),700)}
 
@@ -764,7 +768,7 @@ function examSheet(){openSheet(`<h3>テストを選ぶ</h3><p class="lead">模�
   p.querySelector("#exAdd").onclick=async()=>{const t=p.querySelector("#exIn").value.trim();if(!t)return;
    try{const id=await rpc("add_exam",{k:S.k,t});if(!id)return toast("追加できませんでした",1);await loadExams();S.eid=id;SS("ishin-eid",id);paintExam();closeSheet();S.draft=null;await loadBoard();toast("「"+t+"」を追加しました")}catch(e){toast("通信できませんでした",1)}}})}
 function weightSheet(){const cur=S.W||{on:false,p:"handai",w:{...WPRE.handai.w}};let on=!!cur.on,pre=cur.p||"",w={...WPRE.handai.w,...cur.w};
- openSheet(`<h3>傾斜配点</h3><p class="lead">志望校の配点で総合点を計算し直します。クラス全員の素点に<b>同じ配点</b>をかけて、順位・偏差値・平均を出し直します。設定はこの端末だけに保存され、<b>ほかの人の画面は変わりません</b>。</p>
+ openSheet(`<h3>傾斜配点</h3><p class="lead">志望校の配点で総合点を計算し直します。傾斜をかけると、ランキングには<b>あなたの傾斜後の得点率（%）</b>で載ります。配点の中身はほかの人には見えません（名前の横に「傾斜」の印だけ付きます）。</p>
  <div class="seg" id="wSeg" data-i="${on?1:0}"><span class="pill"></span><button class="${on?"":"on"}" data-on="0">素点のまま</button><button class="${on?"on":""}" data-on="1">傾斜をかける</button></div>
  <div class="wbody ${on?"":"off"}" id="wBody"><div class="exl" id="wPre">${Object.entries(WPRE).filter(([k])=>k!=="raw").map(([k,v])=>`<button data-p="${k}">${esc(v.n)}<small>${fp(WKEYS.reduce((a,x)=>a+(x==="sci"?2:1)*v.w[x],0))}点</small></button>`).join("")}<button data-p="">カスタム（自分で決める）<small>下の数字を変更</small></button></div>
  <div class="wg">${WKEYS.map(k=>`<div class="wl" style="--c:${WCOL[k]}"><i></i><span>${WLAB[k][0]} <small>${WLAB[k][1]}</small></span></div><input type="number" inputmode="decimal" min="0" max="1000" step="any" data-k="${k}"><span class="wx" data-x="${k}"></span>`).join("")}</div>
@@ -782,7 +786,9 @@ function weightSheet(){const cur=S.W||{on:false,p:"handai",w:{...WPRE.handai.w}}
   paint();
   p.querySelector("#wSave").onclick=()=>{const tot=WKEYS.reduce((a,k)=>a+(k==="sci"?2:1)*(+w[k]||0),0);
    if(on&&!(tot>0)){p.querySelector("#wErr").textContent="配点の合計が0点です";return}
-   S.W={on,p:pre,w};SS("ishin-w:"+S.me.id,S.W);closeSheet();render();toast(on?"傾斜配点（"+wName()+" "+fp(wFull())+"点）で計算しました":"素点1000点に戻しました")}})}
+   const bt=p.querySelector("#wSave");bt.disabled=true;
+   rpc("set_weights",{k:S.k,x:on?{p:pre,w}:null}).then(async ok=>{if(!ok)throw 0;S.W=on?{on,p:pre,w}:null;S.me.w=on?{p:pre,w}:null;SS("ishin-w:"+S.me.id,S.W||{on:false});closeSheet();await loadBoard();
+    toast(on?"傾斜後の得点率でランキングに載せました":"素点に戻しました")}).catch(()=>{p.querySelector("#wErr").textContent="保存できませんでした";bt.disabled=false})}})}
 $("liW").onclick=weightSheet;
 $("exBtn").onclick=examSheet;$("liExam").onclick=examSheet;
 $("liOut").onclick=()=>{if(!confirm("ログアウトしますか？"))return;S.k=null;S.me=null;S.board=[];S.draft=null;S.dirty=false;try{localStorage.removeItem("ishin-sess")}catch(e){}document.querySelector('#lseg button[data-m=login]').click();showScreen("login")};
