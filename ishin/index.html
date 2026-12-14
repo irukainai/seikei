@@ -315,6 +315,10 @@ button{cursor:pointer;border:0;background:none}
 .wchip .go{margin-left:auto;color:var(--mute);font-size:11px;white-space:nowrap}
 .pctl{font-size:12px;color:var(--mute);font-weight:700;margin-top:2px;letter-spacing:.06em}
 .pctl b{font-family:var(--num);font-size:16px;color:var(--cy);margin-left:3px}
+.days{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.sc.day .nm{flex-wrap:wrap;white-space:nowrap}.sc.day .nm small{flex-basis:100%;font-weight:600;color:var(--mute);font-size:10.5px;margin:2px 0 0 15px}
+.sc .dpts{font-family:var(--num);font-size:11.5px;color:var(--mute);position:relative;z-index:1}
+.sc.day .st div{padding:6px 6px}
 .wtag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(139,123,255,.25);color:#d6ceff;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
 .wg{display:grid;grid-template-columns:1fr auto auto;gap:7px 10px;align-items:center;margin:4px 0 10px}
 .wg .wl{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;min-width:0}
@@ -507,6 +511,13 @@ function loadW(){const sv=S.me&&S.me.w;S.W=null;if(sv&&sv.w){S.W={on:true,p:sv.p
 const totalOf=s=>Object.entries(s).reduce((a,[k,v])=>a+wv(k,v),0);
 function mine(){return(S.board.find(b=>b.u===S.me.id)||{s:{}}).s}
 function subjStat(k){const vals=S.board.filter(b=>b.s[k]!=null).map(b=>b.s[k]);const x=mine()[k];return st(vals,x==null?null:x)}
+// 試験日ごとの合計（1日目：地歴公民・国語・英語R・英語L ／ 2日目：理科2科目・数学ⅠA・数学ⅡBC・情報Ⅰ）各500点
+const DAYS={d1:{n:"1日目",sub:"国語・英語・地歴公民",c:"#ff9f7a"},d2:{n:"2日目",sub:"数学・理科・情報",c:"#5fb8ff"}};
+function dayKeys(s,d){if(d==="d1"){const so=SOC.filter(k=>s[k]!=null);return["kok","er","el",so[0]||"soc"]}
+ const sc=SCI.filter(k=>s[k]!=null);return["m1","m2",sc[0]||"sci1",sc[1]||"sci2","inf"]}
+function dayPts(s,d){const ks=dayKeys(s,d);if(ks.some(k=>s[k]==null))return null;return ks.reduce((a,k)=>a+s[k],0)}
+function dayVal(s,d){const v=dayPts(s,d);return v==null?null:v/5}
+function dayStat(d){const vals=S.board.map(b=>dayVal(b.s,d)).filter(v=>v!=null);return st(vals,dayVal(mine(),d))}
 function totalStat(){const done=S.board.filter(b=>b.p!=null);const vals=done.map(b=>+b.p);const me=S.board.find(b=>b.u===S.me.id);return st(vals,me&&me.p!=null?+me.p:null)}
 const f1=v=>v==null||isNaN(v)?"—":(Math.round(v*10)/10).toFixed(1);
 
@@ -633,6 +644,7 @@ function renderDash(){const m=mine(),T=totalStat(),sl=slots(),filled=sl.filter(k
   ${wChip()}
   ${filled.length<9?`<div class="pend">✍️ あと${9-filled.length}科目入力すると総合順位が出ます<button onclick="go('input')">入力する</button></div>`:""}
  </div>
+ ${dayCards()}
  <div class="sec"><span class="tag">SUBJECTS</span><h3>科目ごとの成績</h3></div>
  <div class="subs">${sl.map((k,i)=>subjCard(k,i)).join("")}</div>
  <div class="sec"><span class="tag">BALANCE</span><h3>得点率レーダー</h3></div>
@@ -640,7 +652,11 @@ function renderDash(){const m=mine(),T=totalStat(),sl=slots(),filled=sl.filter(k
  <div class="sec"><span class="tag">DISTRIBUTION</span><h3>総合得点率の分布</h3></div>
  <div class="glass card chart" id="hist"></div>`;
  countUp($("kTot"),sum,isInt(sum)?0:1);if(done){countUp($("kDev"),T.dev,1,1400);countUp($("kRk"),T.rank,0,900)}
- animRings(el);el.querySelectorAll(".sc").forEach(c=>c.onclick=()=>{S.rsub=c.dataset.k;go("rank")});const wc=$("wChip");if(wc)wc.onclick=weightSheet;drawCharts()}
+ animRings(el);el.querySelectorAll(".sc").forEach(c=>c.onclick=()=>{S.rsub=c.dataset.k||c.dataset.d;go("rank")});const wc=$("wChip");if(wc)wc.onclick=weightSheet;drawCharts()}
+function dayCards(){const m=mine();return`<div class="sec"><span class="tag">BY DAY</span><h3>試験日ごとの成績</h3></div><div class="days">${Object.entries(DAYS).map(([d,v],i)=>{const st0=dayStat(d),pts=dayPts(m,d),ks=dayKeys(m,d),have=ks.filter(k=>m[k]!=null).length;
+ return`<div class="glass sc day" style="--c:${v.c};animation-delay:${i*60}ms" data-d="${d}"><div class="nm">${v.n}<small>${v.sub}</small></div>
+ ${pts!=null?`<div class="pt">${f1(pts/5)}<small>%</small></div><div class="dpts">${pts}/500点</div>`:`<div class="pt na">${have}/${ks.length}科目</div><div class="dpts">すべて入れると順位が出ます</div>`}
+ <div class="st"><div><small>順位</small><b>${pts!=null?st0.rank:"—"}<em>${pts!=null?"/"+st0.n:""}</em></b></div><div><small>偏差値</small><b>${pts!=null?f1(st0.dev):"—"}</b></div><div><small>平均</small><b>${st0?f1(st0.mean):"—"}<em>${st0?"%":""}</em></b></div></div></div>`}).join("")}</div>`}
 function mineP(){const me=S.board.find(b=>b.u===S.me.id);return me&&me.p!=null?+me.p:null}
 function wChip(){return`<button class="wchip ${wOn()?"on":""}" id="wChip"><span class="wi">⚖️</span><span>傾斜配点：${wOn()?esc(wName())+"（"+fp(wFull())+"点）":"なし（素点1000点）"}<small>${wOn()?"ランキングには傾斜後の得点率で載ります":"志望校の配点で得点率・順位を出せます"}</small></span><span class="go">設定 ›</span></button>`}
 
@@ -722,15 +738,15 @@ $("saveBtn").onclick=async()=>{const D=S.draft;if(!D)return;
 
 // ================= ランキング =================
 function renderRank(){const ex=S.exams.find(e=>e.id===S.eid);const present=new Set();S.board.forEach(b=>Object.keys(b.s).forEach(k=>present.add(k)));slots().forEach(k=>present.add(k));
- const order=["kok","m1","m2","er","el",...SCI,...SOC,"inf"].filter(k=>present.has(k));if(S.rsub!=="total"&&!order.includes(S.rsub))S.rsub="total";
- $("rChips").innerHTML=`<button data-k="total" class="${S.rsub==="total"?"on":""}" style="--c:#3ef0d0">総合</button>`+order.map(k=>`<button data-k="${k}" class="${S.rsub===k?"on":""}" style="--c:${SUBJ[k].c}">${SHORT[k]}</button>`).join("");
+ const order=["kok","m1","m2","er","el",...SCI,...SOC,"inf"].filter(k=>present.has(k));if(S.rsub!=="total"&&!DAYS[S.rsub]&&!order.includes(S.rsub))S.rsub="total";
+ $("rChips").innerHTML=`<button data-k="total" class="${S.rsub==="total"?"on":""}" style="--c:#3ef0d0">総合</button>`+Object.entries(DAYS).map(([d,v])=>`<button data-k="${d}" class="${S.rsub===d?"on":""}" style="--c:${v.c}">${v.n}</button>`).join("")+order.map(k=>`<button data-k="${k}" class="${S.rsub===k?"on":""}" style="--c:${SUBJ[k].c}">${SHORT[k]}</button>`).join("");
  $("rChips").querySelectorAll("button").forEach(b=>b.onclick=()=>{S.rsub=b.dataset.k;renderRank()});
  const on=$("rChips").querySelector(".on");on&&on.scrollIntoView({inline:"center",block:"nearest",behavior:"smooth"});
- const k=S.rsub,isT=k==="total",max=100,col=isT?null:SUBJ[k].c;
- const rows=S.board.filter(b=>isT?b.p!=null:b.s[k]!=null).map(b=>({u:b.u,n:b.n,t:isT&&b.t,v:isT?+b.p:b.s[k]/SUBJ[k].max*100})).sort((a,b)=>b.v-a.v);
+ const k=S.rsub,isT=k==="total",isD=!!DAYS[k],max=100,col=isT?null:isD?DAYS[k].c:SUBJ[k].c;
+ const rows=S.board.filter(b=>isT?b.p!=null:isD?dayVal(b.s,k)!=null:b.s[k]!=null).map(b=>({u:b.u,n:b.n,t:isT&&b.t,v:isT?+b.p:isD?dayVal(b.s,k):b.s[k]/SUBJ[k].max*100})).sort((a,b)=>b.v-a.v);
  const vals=rows.map(r=>r.v),stt=st(vals,null);rows.forEach(r=>{r.r=1+vals.filter(v=>v>r.v).length;r.d=stt&&stt.sd>0?50+10*(r.v-stt.mean)/stt.sd:50});
- $("rSub").textContent=`${ex?ex.title:""} · ${isT?"総合 得点率（傾斜設定者は傾斜後）":SUBJ[k].n+" 得点率"} · ${rows.length}人${stt?" · 平均 "+f1(stt.mean)+"%":""}`;
- if(!rows.length){$("rBody").innerHTML=`<div class="glass empty"><svg viewBox="0 0 24 24" fill="none" stroke="#8d9cc7" stroke-width="1.5"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg><br>${isT?"9科目すべて入力した人がまだいません":"この科目はまだだれも入力していません"}</div>`;return}
+ $("rSub").textContent=`${ex?ex.title:""} · ${isT?"総合 得点率（傾斜設定者は傾斜後）":isD?DAYS[k].n+"（"+DAYS[k].sub+"）得点率":SUBJ[k].n+" 得点率"} · ${rows.length}人${stt?" · 平均 "+f1(stt.mean)+"%":""}`;
+ if(!rows.length){$("rBody").innerHTML=`<div class="glass empty"><svg viewBox="0 0 24 24" fill="none" stroke="#8d9cc7" stroke-width="1.5"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0V4z"/></svg><br>${isT?"9科目すべて入力した人がまだいません":isD?DAYS[k].n+"の科目をすべて入力した人がまだいません":"この科目はまだだれも入力していません"}</div>`;return}
  const crown=`<svg class="crown" viewBox="0 0 28 20"><path d="M2 18L0 4l8 6 6-10 6 10 8-6-2 14z" fill="#ffd166" stroke="#fff3c4" stroke-width="1"/></svg>`;
  const p=[rows[1],rows[0],rows[2]],gc=["g2","g1","g3"];
  const pod=`<div class="podium">${p.map((r,i)=>r?`<div class="pod ${gc[i]} ${r.u===S.me.id?"me":""}" style="animation-delay:${[150,0,300][i]}ms"><div class="pa">${gc[i]==="g1"?crown:""}${esc(initial(r.n))}</div><div class="pn">${esc(r.n)}${r.u===S.me.id?" (あなた)":""}</div><div class="ps">${f1(r.v)}<small style="font-size:.6em">%</small></div><div class="base">${r.r}</div></div>`:`<div></div>`).join("")}</div>`;
