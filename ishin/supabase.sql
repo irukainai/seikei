@@ -137,3 +137,15 @@ language sql security definer set search_path = public as $$ select count(*)::in
 grant execute on function ishin_signup(text), ishin_login(text), ishin_set_name(text, text),
   ishin_set_choice(text, text, text, text), ishin_set_scores(text, int, jsonb), ishin_add_exam(text, text),
   ishin_board(int), ishin_count(), ishin_max(text) to anon, authenticated;
+
+-- 非表示にしたユーザー（荒らし・ふざけた入力など）は、本人以外の成績表・平均・順位から外す
+alter table ishin_users add column if not exists hidden boolean not null default false;
+drop function if exists ishin_board(int);
+create or replace function ishin_board(e int, k text default null) returns jsonb
+language sql security definer set search_path = public as $$
+  select coalesce(jsonb_agg(jsonb_build_object('u', u.id, 'n', u.name, 's', x.s)), '[]'::jsonb)
+  from (select uid, jsonb_object_agg(subj, score) s from ishin_scores where eid = e group by uid) x
+  join ishin_users u on u.id = x.uid
+  where not u.hidden or u.k = ishin_board.k $$;
+grant execute on function ishin_board(int, text) to anon, authenticated;
+update ishin_users set hidden = true where name = 'Vityaz';

@@ -553,7 +553,7 @@ async function loadExams(){S.exams=(await sb("ishin_exams?select=id,title,sort&o
  const saved=LS("ishin-eid",null);S.eid=S.exams.some(e=>e.id===saved)?saved:(S.exams[0]&&S.exams[0].id);paintExam()}
 function paintExam(){const e=S.exams.find(e=>e.id===S.eid);$("exName").textContent=e?e.title:"—";$("liExSub").textContent=e?"いま："+e.title:"—"}
 async function loadBoard(){if(!S.eid)return;const r=$("refBtn");r.classList.add("spin");
- try{S.board=(await rpc("board",{e:S.eid}))||[];S.draft=null;S.dirty=false}catch(e){console.warn(e);toast("成績を読み込めませんでした",1)}finally{r.classList.remove("spin")}
+ try{S.board=(await rpc("board",{e:S.eid,k:S.k}))||[];S.draft=null;S.dirty=false}catch(e){console.warn(e);toast("成績を読み込めませんでした",1)}finally{r.classList.remove("spin")}
  render()}
 function paintMe(){const n=S.me.name;["avaBtn","meAva"].forEach(i=>$(i).textContent=initial(n));$("hName").textContent=n;$("meName").textContent=n;}
 
