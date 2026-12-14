@@ -233,7 +233,7 @@ code.smi{font-size:13px;color:var(--mut)}
 .deep h4,.dwhy h4{margin:0 0 10px;font-size:14px;color:var(--cc)}
 .eqb{display:grid;gap:8px;margin-bottom:20px}
 .eqi{background:var(--bg);border-radius:12px;padding:10px 14px 9px;border-left:4px solid #5b4bd6}
-.mx{font-family:'Times New Roman','STIX Two Text','Noto Serif JP',serif;font-size:20px;line-height:1.5;overflow-x:auto;white-space:nowrap}
+.mx{font-family:'Times New Roman','STIX Two Text','Noto Serif JP',serif;font-size:20px;line-height:1.5;overflow-wrap:anywhere}
 .mx i{font-style:italic}.mx sub,.mx sup{font-size:.62em}
 .eqi small{display:block;margin-top:2px;color:var(--mut);font-size:13px;line-height:1.5}
 .fr{display:inline-flex;flex-direction:column;vertical-align:middle;text-align:center;font-size:.8em;line-height:1.2;margin:0 3px}
@@ -260,6 +260,33 @@ code.smi{font-size:13px;color:var(--mut)}
 .uni .dst li:not(:last-child)::after{background:rgba(169,156,245,.35)}
 .uni .fx{background:#fff;color:#14171a;--c:#5b4bd6;--cc:#5b4bd6;--mut:#5b636c;--bg:#fff;--ink:#14171a}
 .uni .dex{background:rgba(63,202,184,.14);border-left-color:#3fcab8}.uni .dex b{color:#7fe3d6}
+.dsel{scroll-margin-top:12px}
+.leaf .why{margin:14px 0 4px;padding:16px 20px;border-radius:16px;background:var(--bg);border-left:5px solid var(--fc,#5b4bd6)}
+.leaf .why b{color:var(--cc);font-size:14px}.leaf .why p{margin:6px 0 0;font-size:17px;line-height:1.9}
+.sech{display:flex;flex-wrap:wrap;align-items:baseline;gap:4px 12px;margin:28px 0 4px;font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:clamp(18px,2.4vw,22px)}
+.sech small{font-family:'Zen Kaku Gothic New',sans-serif;font-size:13px;font-weight:700;color:var(--mut)}
+.pcs{position:relative;display:grid;gap:18px;margin-top:16px;padding-left:34px}
+.pcs::before{content:'';position:absolute;left:11px;top:14px;bottom:14px;width:3px;border-radius:2px;background:linear-gradient(#a99cf5,#2c2290)}
+.pcs.self{padding-left:0}.pcs.self::before,.pcs.self .pc::before{display:none}
+.pc{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:6px 26px;align-items:start;background:var(--bg);border-radius:20px;padding:20px 22px;border:1px solid var(--line);box-shadow:0 10px 26px -20px rgba(20,23,26,.5)}
+.pc::before{content:attr(data-lv);position:absolute;left:-34px;top:22px;width:26px;height:26px;border-radius:50%;color:#fff;font-size:13px;font-weight:700;display:grid;place-items:center;background:#a99cf5;box-shadow:0 0 0 4px var(--card)}
+.pc.l3::before{background:#7a6cf0}.pc.l4::before{background:#5b4bd6}.pc.l5::before{background:#2c2290}
+.pc.l5{border-top:5px solid #2c2290}.pc.l4{border-top:5px solid #5b4bd6}.pc.l3{border-top:5px solid #7a6cf0}.pc.l2{border-top:5px solid #a99cf5}
+.pct{display:flex;flex-wrap:wrap;gap:6px}
+.dir{display:inline-block;font-size:12px;font-weight:700;padding:2px 10px;border-radius:999px;background:#0e8f80;color:#fff}
+.pc h4{margin:10px 0 6px;font-family:'Dela Gothic One',sans-serif;font-weight:400;font-size:clamp(19px,2.2vw,23px);line-height:1.3}
+.pcn{all:unset;cursor:pointer}.pcn:hover{text-decoration:underline;text-underline-offset:4px}.pcn:focus-visible{outline:3px solid var(--ink);outline-offset:2px}
+.pcx p{margin:0 0 12px;line-height:1.85}
+.pcf{display:grid;gap:10px;justify-items:center}.pcf .fx{width:100%;background:var(--card)}.pcf .fx svg{width:100%;max-width:400px}.pcf .fx figcaption{max-width:28em}
+.more{grid-column:1/-1;margin-top:8px;border-top:1px dashed var(--line);padding-top:12px}
+.more>summary{display:inline-flex;align-items:center;gap:8px;min-height:36px;padding:4px 16px;border-radius:999px;background:color-mix(in srgb,#5b4bd6 12%,transparent);color:var(--cc);font-weight:700;font-size:14px;cursor:pointer;list-style:none}
+.more>summary::-webkit-details-marker{display:none}.more>summary::before{content:'＋';font-size:16px}.more[open]>summary::before{content:'－'}
+.mgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:22px;margin:16px 0 14px}
+.mgrid h5{margin:0 0 10px;font-size:14px;color:var(--cc)}
+.more .eqi{background:var(--card)}
+.more .uni{margin-top:16px}
+.leafs{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+@media(max-width:860px){.pc,.mgrid{grid-template-columns:minmax(0,1fr)}.pcs{padding-left:26px}.pcs::before{left:8px}.pc::before{left:-26px;width:22px;height:22px;font-size:12px}.pc{padding:16px}}
 @media(prefers-reduced-motion:reduce){.rcard.hl{animation:none;outline:3px solid var(--c)}}
 .rcard h3{font-family:'Dela Gothic One','Zen Kaku Gothic New',sans-serif;font-weight:400;font-size:26px;line-height:1.2;margin:0 0 6px}
 .rcard .rs{font-size:18px;font-weight:900;color:var(--cc);margin:0 0 10px;line-height:1.5}
@@ -323,7 +350,7 @@ footer .wrap{display:flex;flex-wrap:wrap;gap:12px;justify-content:space-between;
 <section class="band map" id="map-s"><div class="wrap grid" id="map"></div></section>
 <section class="band dims" id="dims"><div class="wrap">
  <h2>原理の次元</h2>
- <p class="lead">上の層ほど次元が高い。仮定が少なく、適用範囲が広く、下の層をすべて包含する。下の層は、上の層を特定の条件に当てはめた結果にすぎない。暗記事項（Lv.1）で詰まったら、線を上へたどれば理由が言える。押すと、その原理の上位と下位が光る。</p>
+ <p class="lead">上の層ほど次元が高く、仮定が少なく、下の層をすべて包含する。<b>いちばん下（Lv.1）の事実を押すと</b>、その事実の説明と、それを支える上位の原理が図つきで近い順に並ぶ。</p>
  <div id="dm"></div></div></section>
 <section class="band roots" id="roots"><div class="wrap">
  <h2>根っこの原理</h2>
@@ -1521,8 +1548,8 @@ const UX={
   fig:()=>fig(uZeff(),'第2周期の有効核電荷と原子半径','k-wide'),
   ex:'Na の 3s 電子：Zeff = 11 − (8 × 0.85 + 2 × 1.00) = 2.2。K の 4s 電子も 19 − (8 × 0.85 + 10 × 1.00) = 2.2 だが、n が大きく外側にあるので、より取れやすい。'}
 };
-function uniHTML(id){const x=UX[id];if(!x)return '';
- return `<details class="uni" open><summary><span class="ub">大学の視点</span><span class="ul">${x.lead}</span></summary>
+function uniHTML(id,op=true){const x=UX[id];if(!x)return '';
+ return `<details class="uni"${op?' open':''}><summary><span class="ub">大学の視点</span><span class="ul">${x.lead}</span></summary>
  <div class="deep"><div class="dtx"><h4>式で見る</h4><div class="eqb">${x.eq.map(([m,t])=>`<div class="eqi"><div class="mx">${MX(m)}</div><small>${t}</small></div>`).join('')}</div>
  <h4>導出と考え方</h4><ol class="dst">${x.st.map(s=>`<li>${SUP(s)}</li>`).join('')}</ol></div>
  <div class="dfg">${x.fig()}<div class="dex"><b>数字で確かめる</b><p>${SUP(x.ex)}</p></div></div></div></details>`}
@@ -1572,7 +1599,7 @@ const walk=(id,nx)=>{const s=new Set(),q=[...(nx[id]||[])];while(q.length){const
 const DPAR=Object.fromEntries(DN.map(d=>[d.id,d.p]));
 const anc=id=>walk(id,DPAR),des=id=>walk(id,DCH);
 const FC=Object.fromEntries(FIELDS.map(f=>[f.k,f]));
-let dSel='G';
+let dSel='f1';
 
 function dnHTML(d){const n=des(d.id).size;
  return `<button class="dn l${d.lv}" data-dn="${d.id}"${d.f?` style="--fc:${FC[d.f].col}"`:''} aria-pressed="false">${d.f?'<i></i>':''}<b>${d.n}</b>${n?`<em title="包含する原理・事実の数">⊃ ${n}</em>`:''}</button>`}
@@ -1609,18 +1636,32 @@ function dHi(id){const m=document.getElementById('dmap');if(!m)return;
   const up=(c===id||A.has(c))&&A.has(q),dn=(q===id||D.has(q))&&D.has(c);p.setAttribute('class',up?'up':dn?'down':'')});
  const g=document.getElementById('dl');if(g){[...g.querySelectorAll('.up,.down')].forEach(p=>g.appendChild(p))}}
 function chainOf(id){const c=[id];let x=id;while(DM[x].p.length){x=DM[x].p[0];c.unshift(x)}return c}
-function dInfo(id){const d=DM[id],A=[...anc(id)],D=[...des(id)],el=document.getElementById('dsel');
- const chip=k=>`<button class="dc l${DM[k].lv}" data-dn="${k}">${DM[k].n}</button>`;
- const byLv=(arr)=>[5,4,3,2,1].map(l=>{const xs=arr.filter(k=>DM[k].lv===l);return xs.length?`<div class="dg"><span>Lv.${l}</span><div>${xs.map(chip).join('')}</div></div>`:''}).join('');
- const other=d.p.length>1?`<p class="dnote">ほかにも ${d.p.slice(1).map(k=>`<b>${DM[k].n}</b>`).join('・')} から流れ込んでいる。複数の原理が交わるところほど、入試で「理由を説明せよ」が出やすい。</p>`:'';
- el.innerHTML=`<div class="dsh"><span class="dlv">Lv.${d.lv} ${LV[d.lv][0]}</span>${d.f?`<span class="dfd" style="--fc:${FC[d.f].col}">${FC[d.f].name}</span>`:''}<h3>${d.n}</h3>${d.s?`<p>${d.s}</p>`:''}</div>
- ${deepHTML(id)}
- <div class="chain" aria-label="包含の連鎖">${chainOf(id).map((k,i,a)=>`<button class="dc l${DM[k].lv}${k===id?' me':''}" data-dn="${k}">${DM[k].n}</button>${i<a.length-1?'<span class="sup">⊃</span>':''}`).join('')}</div>${other}
- <div class="dcols"><div><h4>▲ これを包含する上位（${A.length}）</h4>${A.length?byLv(A):'<p class="dnone">これより上はない。ここが出発点。</p>'}</div>
- <div><h4>▼ これが包含するもの（${D.length}）</h4>${D.length?byLv(D):'<p class="dnone">最下層の具体的な事実。上の層をたどれば理由が言える。</p>'}</div></div>
- <div class="dact">${d.r?`<button class="rc" data-root="${d.r}">根っこの原理で詳しく →</button>`:''}${d.go?`<button class="tc" style="--c:${FC[d.f].col}" data-go="${d.go}">${FC[d.f].name}「${d.go.split('|')[1]}」のカードへ →</button>`:''}</div>`}
+function pcard(k,opt={}){const d=DM[k],x=DX[k];
+ const more=x?`<details class="more"${opt.open?' open':''}><summary>式と考え方をくわしく見る</summary>
+  <div class="mgrid"><div><h5>式で見る</h5><div class="eqb">${x.eq.map(([m,t])=>`<div class="eqi"><div class="mx">${MX(m)}</div><small>${t}</small></div>`).join('')}</div></div>
+  <div><h5>考え方の筋道</h5><ol class="dst">${x.st.map(t=>`<li>${SUP(t)}</li>`).join('')}</ol></div></div>
+  <div class="dex"><b>数字で確かめる</b><p>${SUP(x.ex)}</p></div>${uniHTML(k,false)}</details>`:'';
+ return `<article class="pc l${d.lv}" data-lv="${d.lv}"><div class="pcx"><div class="pct"><span class="dlv">Lv.${d.lv} ${LV[d.lv][0]}</span>${opt.direct?'<span class="dir">直接の理由</span>':''}</div>
+ <h4><button class="pcn" data-dn="${k}">${d.n}</button></h4><p>${d.s||''}</p>${d.r?`<button class="rc" data-root="${d.r}">根っこの原理で →</button>`:''}</div>
+ <div class="pcf">${x?(x.fig().match(/<figure[\s\S]*?<\/figure>/)||[''])[0]:''}</div>${more}</article>`}
+function dInfo(id){const d=DM[id],el=document.getElementById('dsel');
+ const A=[...anc(id)].sort((a,b)=>DM[a].lv-DM[b].lv||DN.indexOf(a)-DN.indexOf(b));
+ const crumbs=`<div class="chain" aria-label="包含の連鎖">${chainOf(id).map((k,i,a)=>`<button class="dc l${DM[k].lv}${k===id?' me':''}" data-dn="${k}">${DM[k].n}</button>${i<a.length-1?'<span class="sup">⊃</span>':''}`).join('')}</div>`;
+ const tl=(arr,direct)=>arr.length?`<div class="pcs">${arr.map(k=>pcard(k,{direct:direct&&d.p.includes(k)})).join('')}</div>`:'';
+ if(d.lv===1){
+  el.innerHTML=`<div class="leaf"><div class="dsh"><span class="dlv">Lv.1 個別の事実</span><span class="dfd" style="--fc:${FC[d.f].col}">${FC[d.f].name}</span><h3>${d.n}</h3></div>
+  <div class="why"><b>なぜそうなるか</b><p>${SUP(FX[id]||'')}</p></div>${crumbs}
+  ${d.go?`<div class="dact"><button class="tc" style="--c:${FC[d.f].col}" data-go="${d.go}">${FC[d.f].name}「${d.go.split('|')[1]}」のカードへ →</button></div>`:''}</div>
+  <h3 class="sech">この事実を支える原理<small>近い順に、上の層へ</small></h3>${tl(A,true)}`;
+ }else{
+  const L=[...des(id)].filter(k=>DM[k].lv===1);
+  el.innerHTML=`${crumbs}
+  <div class="pcs self">${pcard(id,{open:false})}</div>
+  ${L.length?`<h3 class="sech">この原理が説明する事実<small>押すと、その事実から上へたどれる</small></h3><div class="leafs">${L.map(k=>`<button class="dn l1" data-dn="${k}" style="--fc:${FC[DM[k].f].col}"><i></i><b>${DM[k].n}</b></button>`).join('')}</div>`:''}
+  ${A.length?`<h3 class="sech">さらに上位の原理</h3>${tl(A,false)}`:''}`;
+ }}
 document.addEventListener('click',e=>{const n=e.target.closest('[data-dn]');if(!n)return;dSel=n.dataset.dn;dHov=null;dHi(dSel);dInfo(dSel);
- if(n.classList.contains('dc')){document.getElementById('dmap').scrollIntoView({behavior:'smooth',block:'nearest'})}});
+ document.getElementById('dsel').scrollIntoView({behavior:'smooth',block:'start'})});
 document.addEventListener('mouseover',e=>{const n=e.target.closest('.dmap .dn');if(n){if(dHov!==n.dataset.dn){dHov=n.dataset.dn;dHi(dHov)}}else if(dHov){dHov=null;dHi(dSel)}});
 
 /* ---------- stats ---------- */
@@ -1727,7 +1768,7 @@ const f0=FIELDS.find(x=>'#'+x.hash===location.hash);if(f0)ui.f=f0.k;
 if(!FM[ui.f])ui.f='o';
 renderRoots();const rlo=new ResizeObserver(drawRL);rlo.observe(document.getElementById('rmap'));renderDims();const dmo=new ResizeObserver(drawDims);dmo.observe(document.getElementById('dmap'));
 document.querySelectorAll('.rcard[id^="r-"]').forEach(c=>{const r=c.id.slice(2),k=r==='cou'?'es':r;if(!DM[k])return;const b=document.createElement('button');b.className='tc deepgo';b.dataset.dn=k;b.textContent='式と図で深掘り →';c.appendChild(b)});
-document.addEventListener('click',e=>{const b=e.target.closest('.deepgo');if(b)document.getElementById('dsel').scrollIntoView({behavior:'smooth',block:'start'})});
+
 document.addEventListener('mouseover',e=>{const n=e.target.closest('.rn');const id=n&&n.dataset.n;
  document.querySelectorAll('#rl path,.edges li').forEach(x=>x.classList.toggle('on',!!id&&x.dataset.e.split(' ').includes(id)));
  document.querySelectorAll('.rn').forEach(x=>x.classList.toggle('dim',!!id&&x!==n&&!EDGES.some(([a,b])=>(a===id&&b===x.dataset.n)||(b===id&&a===x.dataset.n))))});
