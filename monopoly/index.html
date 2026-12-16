@@ -483,6 +483,13 @@ body.fs .wrap{height:calc(100dvh - 46px)}
 .plog li:first-child{background:var(--dk);color:#fff;font-weight:700}
 #stg~.zk,.sheet .zk{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 .sheet ul{padding-left:20px}.sheet ul li{margin:6px 0}
+body.fs .pls{padding:4px 4px 6px;scrollbar-width:none}body.fs .pls::-webkit-scrollbar{display:none}
+.pl{box-shadow:0 0 0 2px var(--dk),0 3px 10px #17321f1f}.pl.cur{box-shadow:0 0 0 3px var(--dk),0 3px 10px #17321f2a}
+.pnl{box-shadow:0 0 0 2px var(--dk),0 6px 18px #17321f22}.lastc{box-shadow:0 0 0 2px #1b1b1b}
+.bwrap{margin:0 auto;border-radius:3px}#board{margin:0 auto;box-shadow:0 0 0 1px #1b1b1b,0 10px 28px #17321f40}
+.bwrap.zm{box-shadow:none}
+.top>*{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){body.fs .top b{font-size:16px}body.fs .top{gap:6px}.top .btn.sm{padding:0 10px}}
 </style>
 <script>
 {
@@ -928,14 +935,14 @@ sh.addEventListener('click',e=>{const m=e.target.closest('.mbar span');if(m&&S)s
 sh2.addEventListener('click',e=>{const r=e.target.closest('.hrow');if(r)info(+r.dataset.i)});
 $('#fast').onclick=()=>{fast=!fast;$('#fast').textContent='早送り:'+(fast?'オン':'オフ')};
 $('#zka').onclick=()=>{showAll=!showAll;$('#zka').textContent=showAll?'答えを隠す':'答えを全部見る';renderZk()};
-let zw=innerWidth<700?1100:1400;const setZ=n=>{zw=Math.max(600,Math.min(2000,n));$('#bw').style.setProperty('--zw',zw+'px');if(!$('#bw').classList.contains('zm'))$('#bw').classList.add('zm'),$('#zoom').textContent='全体表示';placeTokens();if(S)follow($('#t'+S.cur))};
+let zw=innerWidth<700?1100:1400;const setZ=n=>{zw=Math.max(600,Math.min(2000,n));$('#bw').style.setProperty('--zw',zw+'px');setTimeout(fitB,0);if(!$('#bw').classList.contains('zm'))$('#bw').classList.add('zm'),$('#zoom').textContent='全体表示';placeTokens();if(S)follow($('#t'+S.cur))};
 $('#fs').onclick=()=>{const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('#fs').textContent=on?'全画面を終了':'全画面';try{if(on){const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}else if(document.fullscreenElement){const r=document.exitFullscreen?.();r&&r.catch(()=>{})}}catch(e){}scrollTo(0,0);setTimeout(placeTokens,300)};
 document.addEventListener('fullscreenchange',()=>setTimeout(placeTokens,300));
 $('#zp').onclick=()=>setZ(zw+200);$('#zm1').onclick=()=>setZ(zw-200);
-$('#zoom').onclick=()=>{const w=$('#bw');w.style.setProperty('--zw',zw+'px');w.classList.toggle('zm');$('#zoom').textContent=w.classList.contains('zm')?'全体表示':'拡大表示';placeTokens();if(S&&w.classList.contains('zm'))follow($('#t'+S.cur))};
+$('#zoom').onclick=()=>{const w=$('#bw');w.style.setProperty('--zw',zw+'px');w.classList.toggle('zm');fitB();$('#zoom').textContent=w.classList.contains('zm')?'全体表示':'拡大表示';placeTokens();if(S&&w.classList.contains('zm'))follow($('#t'+S.cur))};
 $('#hbtn').onclick=()=>setup();
 $('.dice').onclick=()=>{const b=mb.querySelector('[data-v="roll"]');if(b)b.click()};
-const ro=new ResizeObserver(()=>{placeTokens();panels()});ro.observe(board);
+const ro=new ResizeObserver(()=>{placeTokens();panels()});ro.observe(board);ro.observe($('.dock'));
 /* ---------- settings & card layout ---------- */
 const lp=$('#lp'),rp=$('#rp');let PV=null,HS={},LC=0;
 function settings(){const z=$('#bw').classList.contains('zm');sh2.innerHTML=`<p class="big" id="stg">設定</p><span class="lab">レイアウト</span>${segH('lay',[['cards','カードを並べる'],['simple','シンプル']],PREF.lay||'cards')}<p class="hnote" style="margin:-6px 0 12px">「カードを並べる」では、盤の左右があいているときに持ち札・引いたカード・実験ノートを並べる。</p><span class="lab">盤の表示</span>${segH('zm',[[0,'全体'],[1,'拡大']],+z)}${z?`<span class="lab">拡大の大きさ</span>${segH('zl',[[1000,'小'],[1400,'中'],[1800,'大']],zw)}`:''}<span class="lab">アニメーション</span>${segH('fast',[[0,'ふつう'],[1,'早送り']],+fast)}<span class="lab">CPUの番の問題(あなたも解ける)</span>${segH('nl',[[0,'時間制限あり'],[1,'時間制限なし']],+noLimit)}<span class="lab">見る</span>${segH('go',[['zk','権利書一覧'],['rl','ルール']],'')}<div class="acts">${btns([{v:'c',l:'閉じる',pri:1}])}</div>`;ov2.hidden=false}
@@ -957,10 +964,14 @@ const prev=HS[k]||new Set(),now=new Set(list);let d=0;
 lp.innerHTML=`<h4>持ち札</h4><div class="ptabs">${S.players.map((q,j)=>`<button data-pv="${j}" class="${j===k?'on':''}"${q.out?' style="opacity:.4"':''}>${tok(q)}${esc(q.name)}</button>`).join('')}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span></div>${list.length||p.goj.length?`<div class="hand">${list.map(i=>mcard(i,!prev.has(i),prev.size?d++:d++)).join('')}${p.goj.map(g=>`<div class="mc gj ${g}"><span class="mh" style="background:${g==='ch'?'#f7941d':'#a8dcf2'};color:${g==='ch'?'#fff':'#1b1b1b'}">${g==='ch'?'反応カード':'試薬棚'}</span>${ICON[g]}<b>免除券</b><small>洗浄室から出る</small></div>`).join('')}</div>`:'<p class="pnone">まだ土地を持っていない。止まったマスの物質を当てて手に入れよう。</p>'}`;HS[k]=now}
 function renderRP(){const c=S.lastCard,nw=c&&c.t!==LC;if(c)LC=c.t;
 rp.innerHTML=`<h4>カード置き場</h4><div class="decks"><div class="dk2 cc">試薬棚</div><div class="dk2 ch">反応カード</div></div>${c?`<div class="lastc ${c.d}${nw?' nw':''}"><div class="lh">${ICON[c.d].replace('class="ic"','')}${c.d==='ch'?'反応カード':'試薬棚'}</div><p>${c.x}</p><small>${esc(c.who)} が引いた</small></div>`:'<p class="pnone">まだカードは引かれていない。</p>'}<div class="bank"><span><i></i>家 残り${S.houses}</span><span><i class="H"></i>ホテル 残り${S.hotels}</span></div><h4>実験ノート</h4><ol class="plog">${S.log.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}
-function panels(){if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=$('#bw').getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190){lp.hidden=rp.hidden=true;return}
+function panels(){fitB();if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=$('#bw').getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190){lp.hidden=rp.hidden=true;return}
 document.documentElement.style.setProperty('--pw',Math.min(sp,400)+'px');document.documentElement.style.setProperty('--pt',Math.max(8,r.top)+'px');lp.hidden=rp.hidden=false;renderLP();renderRP()}
 lp.addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(t){PV=+t.dataset.pv;renderLP();return}const m=e.target.closest('.mc[data-i]');if(m)info(+m.dataset.i)});
 $('#sbtn').onclick=()=>settings();
+function fitB(){const bw=$('#bw'),d=$('.dock');if(!d)return;const av=Math.floor(d.getBoundingClientRect().top-bw.getBoundingClientRect().top-12),zm=bw.classList.contains('zm');
+if(zm){bw.style.width='';bw.style.maxHeight=Math.max(200,av)+'px'}else{bw.style.maxHeight='';bw.style.width=Math.max(240,Math.min(bw.parentNode.clientWidth,av))+'px'}
+const n=N4-1,G=getComputedStyle(board),fx=(n+1)*(parseFloat(G.columnGap)||0)+2*(parseFloat(G.paddingLeft)||0),T=zm?zw:bw.clientWidth,U=Math.max(6,Math.floor((T-fx)/(n+3.2))),C=Math.floor((T-fx-n*U)/2),g=`${C}px repeat(${n},${U}px) ${C}px`;
+board.style.gridTemplate=g+'/'+g;board.style.width=(2*C+n*U+fx)+'px'}
 addEventListener('resize',()=>panels());
 
 
