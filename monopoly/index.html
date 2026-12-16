@@ -1012,7 +1012,7 @@ board.style.gridTemplate=g+'/'+g;board.style.width=(2*C+n*U+fx)+'px'}
 addEventListener('resize',()=>panels());
 document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('.v3d');if(!b)return;e.preventDefault();e.stopPropagation();
   const go=()=>window.Mol3D.open(b.dataset.v3d,{col:b.dataset.c,name:b.dataset.n});if(window.Mol3D)return go();b.classList.add('ld');
-  const s=document.createElement('script');s.src='mol3d.js?v=1';s.onload=()=>{b.classList.remove('ld');go()};s.onerror=()=>b.classList.remove('ld');document.head.appendChild(s)},true);
+  const s=document.createElement('script');s.src='mol3d.js?v=2';s.onload=()=>{b.classList.remove('ld');go()};s.onerror=()=>b.classList.remove('ld');document.head.appendChild(s)},true);
 window.openLab=e=>{if(e)e.preventDefault();let v=document.getElementById('labv');if(v)return false;v=document.createElement('div');v.id='labv';
   v.innerHTML='<iframe src="sugar/" title="シュガーラボ" allow="fullscreen" allowfullscreen></iframe><button class="lx" aria-label="ラボを閉じる"><b>←</b>モノポリーへ</button>';
   document.body.appendChild(v);requestAnimationFrame(()=>v.classList.add('on'));

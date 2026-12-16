@@ -30,12 +30,12 @@ function lig(m,mi,u,k,d){const c=m.A[mi].p,p=perp(u),w=P3(0,0,0).crossVectors(u,
 function cpx(M,ligs,geo,o={}){const m=Mdl(),mi=m.add(M,P3(0,0,0),{cen:1});const D={lin:LIN,tet:TET,sq:SQ,oct:OCT}[geo];
   ligs.forEach((k,i)=>lig(m,mi,D[i].clone(),k,i>=4&&o.ax?o.ax:o.d));m.geo=geo;return m}
 /* オキソ酸イオンなど（原子団） */
-function tet(m,c,X,d,q,x){const i=m.add(X,c,x);TET.forEach(v=>{const j=m.add('O',c.clone().addScaledVector(v.clone().applyQuaternion(q||new T.Quaternion()),d),{gx:1});m.bond(i,j)});return i}
-function tri(m,c,X,d,n,x){const i=m.add(X,c,x),p=perp(n),w=P3(0,0,0).crossVectors(n,p);for(let k=0;k<3;k++){const t=k*2.094;m.bond(i,m.add('O',c.clone().addScaledVector(p,Math.cos(t)*d).addScaledVector(w,Math.sin(t)*d),{gx:1}))}return i}
+function tet(m,c,X,d,q,x,od){const i=m.add(X,c,x),O=od||(X==='P'?[2,1,1,1]:[2,2,1,1]);TET.forEach((v,n)=>{const j=m.add('O',c.clone().addScaledVector(v.clone().applyQuaternion(q||new T.Quaternion()),d),{gx:1});m.bond(i,j,O[n])});return i}
+function tri(m,c,X,d,n,x){const i=m.add(X,c,x),p=perp(n),w=P3(0,0,0).crossVectors(n,p);for(let k=0;k<3;k++){const t=k*2.094;m.bond(i,m.add('O',c.clone().addScaledVector(p,Math.cos(t)*d).addScaledVector(w,Math.sin(t)*d),{gx:1}),k?1:2)}return i}
 function nh4(m,c){const i=m.add('N',c);TET.forEach(v=>m.bond(i,m.add('H',c.clone().addScaledVector(v,1.02))));return i}
 function cr2o7(m){const ax=P3(1,0,0),up=P3(0,1,0),br=P3(0,-.6,0),b=m.add('O',br,{gx:1});
   [-1,1].forEach(s=>{const c=P3(s*1.42,.35,0),n=m.add('Cr',c,{cen:1});m.bond(b,n);const dB=br.clone().sub(c).normalize(),p1=P3(0,0,0).crossVectors(dB,ax).normalize(),p2=dB.clone().cross(p1).normalize();
-    for(let k=0;k<3;k++){const t=k*2.094+(s>0?0:1.047),d=dB.clone().multiplyScalar(-1/3).addScaledVector(p1,.943*Math.cos(t)).addScaledVector(p2,.943*Math.sin(t));m.bond(n,m.add('O',c.clone().addScaledVector(d,1.63),{gx:1}))}});return m}
+    for(let k=0;k<3;k++){const t=k*2.094+(s>0?0:1.047),d=dB.clone().multiplyScalar(-1/3).addScaledVector(p1,.943*Math.cos(t)).addScaledVector(p2,.943*Math.sin(t));m.bond(n,m.add('O',c.clone().addScaledVector(d,1.63),{gx:1}),k<2?2:1)}});return m}
 /* ---------- 結晶 ---------- */
 const FCC=[[0,0,0],[.5,.5,0],[.5,0,.5],[0,.5,.5]],TH=[];for(const x of[.25,.75])for(const y of[.25,.75])for(const z of[.25,.75])TH.push([x,y,z]);
 const sh=(L,d)=>L.map(f=>[f[0]+d[0],f[1]+d[1],f[2]+d[2]]);
@@ -125,7 +125,7 @@ const DB={
 'Mn²⁺':[aqua('Mn'),'水和イオン','水溶液中では [Mn(H₂O)₆]²⁺（正八面体形）。ごく淡い桃色。',{Mn:'Mn²⁺'}],
 'CrO₄²⁻':[mol(m=>tet(m,P3(0,0,0),'Cr',1.66,null,{cen:1})),'オキソ酸イオン','正四面体形：Cr（酸化数 +6）を O 4個が囲む。',{Cr:'Cr(+6)'}],
 'Cr₂O₇²⁻':[()=>cr2o7(Mdl()),'オキソ酸イオン','CrO₄ 四面体 2個が O を 1個共有してつながった形。',{Cr:'Cr(+6)'}],
-'MnO₄⁻':[mol(m=>tet(m,P3(0,0,0),'Mn',1.63,null,{cen:1})),'オキソ酸イオン','正四面体形：Mn（酸化数 +7）を O 4個が囲む。赤紫色。',{Mn:'Mn(+7)'}],
+'MnO₄⁻':[mol(m=>tet(m,P3(0,0,0),'Mn',1.63,null,{cen:1},[2,2,2,1])),'オキソ酸イオン','正四面体形：Mn（酸化数 +7）を O 4個が囲む。赤紫色。',{Mn:'Mn(+7)'}],
 'MnO₄²⁻':[mol(m=>tet(m,P3(0,0,0),'Mn',1.66,null,{cen:1})),'オキソ酸イオン','正四面体形：Mn（酸化数 +6）。MnO₄⁻ より O–Mn が少し長い。緑色。',{Mn:'Mn(+6)'}],
 /* ハロゲン化物 */
 'AgCl':[X(rs('Ag','Cl',5.55)),'結晶','岩塩型（NaCl 型）：Ag⁺ と Cl⁻ がそれぞれ 6個に囲まれる。',{Ag:'Ag⁺',Cl:'Cl⁻'}],
@@ -188,6 +188,46 @@ const DB={
 'H₂S':[mol(m=>{const s=m.add('S',P3(0,.3,0));for(const k of[1,-1])m.bond(s,m.add('H',P3(k*.96,-.63,0)))}),'分子','折れ線形（H–S–H 約 92°）。水に少し溶けて弱酸性。'],
 'NH₃水':[mol(m=>{const n=m.add('N',P3(0,.12,0));for(let k=0;k<3;k++){const t=k*2.094;m.bond(n,m.add('H',P3(.94*Math.cos(t),-.26,.94*Math.sin(t))))}}),'分子','三角錐形の NH₃。N の非共有電子対で H⁺ や金属イオンと結びつく（配位結合）。'],
 '(NH₄)₂CO₃':[mol(m=>{tri(m,P3(0,0,0),'C',1.29,P3(0,0,1));nh4(m,P3(-3.6,-.4,0));nh4(m,P3(3.6,-.4,0))}),'イオン','正四面体形の NH₄⁺ 2個と、平面三角形の CO₃²⁻ 1個。']};
+/* ---------- 電子雲（シュガーラボのノーマル電子雲モード） ---------- */
+const VAL={H:1,C:4,N:3,O:2,S:2,P:3,Cl:1,Br:1,I:1},VE={H:1,C:4,N:5,O:6,S:6,P:5,Cl:7,Br:7,I:7},
+  ENEG={H:2.2,C:2.55,N:3.04,O:3.44,S:2.58,P:2.19,Cl:3.16,Br:2.96,I:2.66,Ag:1.93,Cu:1.9,Zn:1.65,Al:1.61,Fe:1.83,Co:1.88,Ni:1.91,Cr:1.66,Mn:1.55,Pb:2.33,Hg:2,Ca:1,Sr:.95,Ba:.89,Cd:1.69,K:.82,Mg:1.31,Sn:1.96};
+let CLs,CLp,CLl;
+const CVS=`varying float vI;void main(){vec4 p=vec4(position,1.0);vec3 n=normal;
+#ifdef USE_INSTANCING
+p=instanceMatrix*p;n=mat3(instanceMatrix)*n;
+#endif
+vec4 mv=modelViewMatrix*p;vec3 N=normalize(normalMatrix*n);vec3 V=normalize(-mv.xyz);vI=pow(abs(dot(N,V)),1.25);gl_Position=projectionMatrix*mv;}`;
+const CFS=`uniform vec3 c;uniform float o;varying float vI;void main(){gl_FragColor=vec4(c*vI*o,vI*o);}`;
+function cloudMesh(col,n,o){const m=new T.InstancedMesh(sph,new T.ShaderMaterial({uniforms:{c:{value:new T.Color(col)},o:{value:0}},vertexShader:CVS,fragmentShader:CFS,transparent:true,depthWrite:false,blending:T.AdditiveBlending}),n);
+  m.userData.o=o;m.count=0;m.frustumCulled=false;m.renderOrder=5;return m}
+const pOf=(v,r)=>{const p=r.clone().addScaledVector(v,-r.dot(v));if(p.lengthSq()<1e-4)p.set(v.y+.3,-v.x,v.z+.1).addScaledVector(v,-v.dot(p));return p.normalize()};
+/* 雲を一度だけ並べる（原子は動かないので組み立て時に計算） */
+function makeClouds(m){const CM=new T.Matrix4(),cx=P3(0,0,0),cy=P3(0,0,0),cz=P3(0,0,0),k={s:0,p:0,l:0};
+  const put=(mesh,key,c,x,y,sx,sy,sz)=>{if(k[key]>=mesh.instanceMatrix.count)return;cz.crossVectors(x,y).normalize().multiplyScalar(sz);CM.makeBasis(cx.copy(x).normalize().multiplyScalar(sx),cy.copy(y).normalize().multiplyScalar(sy),cz);CM.setPosition(c);mesh.setMatrixAt(k[key]++,CM)};
+  const A=m.A.map(a=>({a,p:a.p,el:a.el,nb:[],nco:0,bs:0,dbl:0,tri:0}));
+  for(const[i,j,o,t]of m.B){if(t==='i')continue;const a=A[i],b=A[j];a.nb.push({x:b,o,co:t==='co'});b.nb.push({x:a,o,co:t==='co'});
+    if(t==='co'){a.nco++;continue}a.bs+=o;b.bs+=o;if(o===2)a.dbl=b.dbl=1;if(o===3)a.tri=b.tri=1}
+  const UPv=P3(0,1,0);
+  /* σ・π・配位結合 */
+  for(const[i,j,o,t]of m.B){if(t==='i')continue;const a=A[i],b=A[j],d=b.p.clone().sub(a.p),L=d.length();if(L<.2)continue;d.divideScalar(L);
+    if(t==='co'){put(CLl,'l',a.p.clone().addScaledVector(d,L*.4),pOf(d,UPv),d,.32,L*.38,.32);continue}
+    const sh=Math.max(-.25,Math.min(.25,((ENEG[b.el]||2)-(ENEG[a.el]||2))*.12)),c=a.p.clone().add(b.p).multiplyScalar(.5).addScaledVector(d,sh*L*.5),r=(a.el==='H'||b.el==='H')?.3:.37;
+    put(CLs,'s',c,pOf(d,UPv),d,r,L*.5,r);
+    if(o>=2){const nb=a.nb.find(n=>n.x!==b&&!n.co)||b.nb.find(n=>n.x!==a&&!n.co),ref=nb?nb.x.p.clone().sub(a.p):UPv,nv=P3(0,0,0).crossVectors(d,pOf(d,ref)).normalize(),mid=a.p.clone().add(b.p).multiplyScalar(.5),pl=[nv];
+      if(o===3)pl.push(P3(0,0,0).crossVectors(d,nv).normalize());for(const v of pl)for(const s of[1,-1]){const ax=v.clone().multiplyScalar(s);put(CLp,'p',mid.clone().addScaledVector(ax,.5),ax,d,.26,L*.45,.36)}}}
+  /* 非共有電子対 */
+  for(const a of A){if(isM(a.el)||!VE[a.el]||a.el==='H')continue;const V0=VAL[a.el];let q=a.bs-V0;if((a.el==='S'||a.el==='P')&&a.bs>V0)q=0;if(a.el==='C'&&q>=0)continue;
+    const lp=Math.max(0,Math.floor((VE[a.el]-a.bs-q)/2))-a.nco;if(lp<=0)continue;
+    const v=a.nb.map(n=>n.x.p.clone().sub(a.p).normalize()),n=v.length,ds=[];
+    if(n===0){/* 結晶中の陰イオン：閉殻の丸い雲 */const R0=EL[a.el][1]*1.9;put(CLl,'l',a.p,P3(1,0,0),P3(0,1,0),R0,R0,R0);continue}
+    const nd=a.tri?2:a.dbl?3:4;
+    if(nd===2)ds.push(v[0].clone().negate());
+    else if(nd===3&&n===1){const C=a.nb[0].x,w=C.nb.find(z=>z.x!==a),p=pOf(v[0],w?w.x.p.clone().sub(C.p):UPv);ds.push(v[0].clone().multiplyScalar(-.5).addScaledVector(p,.866),v[0].clone().multiplyScalar(-.5).addScaledVector(p,-.866))}
+    else if(n===1){const p=pOf(v[0],UPv),w=P3(0,0,0).crossVectors(v[0],p);for(let g=0;g<3;g++){const th=g*2.094;ds.push(v[0].clone().multiplyScalar(-1/3).addScaledVector(p,Math.cos(th)*.943).addScaledVector(w,Math.sin(th)*.943))}}
+    else if(n===2){const bb=v[0].clone().add(v[1]).negate(),mm=P3(0,0,0).crossVectors(v[0],v[1]);if(bb.lengthSq()<1e-3)bb.copy(pOf(v[0],UPv));bb.normalize();mm.normalize();if(nd===3)ds.push(bb);else ds.push(bb.clone().multiplyScalar(.577).addScaledVector(mm,.816),bb.clone().multiplyScalar(.577).addScaledVector(mm,-.816))}
+    else{const s=v.reduce((s,x)=>s.add(x),P3(0,0,0)).negate();if(s.lengthSq()<.09)s.crossVectors(v[0],v[1]);ds.push(s.normalize())}
+    for(const dv of ds.slice(0,lp))put(CLl,'l',a.p.clone().addScaledVector(dv,.5),pOf(dv,UPv),dv,.26,.4,.26)}
+  CLs.count=k.s;CLp.count=k.p;CLl.count=k.l;[CLs,CLp,CLl].forEach(x=>{x.instanceMatrix.needsUpdate=true;G.add(x)})}
 /* ---------- 3D の舞台 ---------- */
 let R,S,cam,G,ov,st={};
 const CSS=`#m3d{position:fixed;inset:0;z-index:300;display:flex;flex-direction:column;color:#fbf1e7;font-family:var(--maru,"M PLUS Rounded 1c",system-ui,sans-serif);background:#2a1812;opacity:0;transition:opacity .25s;touch-action:none;user-select:none;-webkit-user-select:none}
@@ -204,7 +244,7 @@ const CSS=`#m3d{position:fixed;inset:0;z-index:300;display:flex;flex-direction:c
 #m3d .m3leg{position:absolute;z-index:2;left:0;right:0;bottom:calc(12px + env(safe-area-inset-bottom));display:flex;flex-wrap:wrap;justify-content:center;gap:6px;padding:0 12px;pointer-events:none}
 #m3d .m3leg span{display:flex;align-items:center;gap:6px;background:#1a0e0acc;border:1px solid #fbf1e722;border-radius:99px;padding:4px 10px 4px 4px;font-size:12.5px;font-weight:800;backdrop-filter:blur(6px)}
 #m3d .m3leg i{width:22px;height:22px;border-radius:50%;box-shadow:inset -3px -4px 6px #0007,inset 2px 2px 5px #fff5}
-#m3d .m3leg em{font-style:normal;color:#f2b45a}
+#m3d .m3leg em{font-style:normal;color:#f2b45a}#m3d .m3leg .cl i{width:14px;height:14px;margin:0 2px 0 6px;box-shadow:0 0 8px currentColor,0 0 12px #fff6}
 #m3d .m3hint{position:absolute;z-index:2;left:0;right:0;bottom:calc(52px + env(safe-area-inset-bottom));text-align:center;font-size:12px;font-weight:700;color:#fbf1e7aa;pointer-events:none;transition:opacity .6s}
 #m3d .m3ld{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:#fbf1e7aa}
 @media(min-width:760px){#m3d .m3top{max-width:720px;margin-left:auto;margin-right:auto;width:calc(100% - 24px)}}`;
@@ -229,7 +269,7 @@ function init(){if(R)return;T=window.THREE;dirs();
   shadow=new T.Mesh(new T.PlaneGeometry(1,1),new T.MeshBasicMaterial({map:shT,transparent:true,depthWrite:false,fog:false}));shadow.renderOrder=-1;S.add(shadow);
   const NB=80,bp=new Float32Array(NB*3);for(let i=0;i<NB;i++)bp.set([(Math.random()-.5)*60,(Math.random()-.5)*40,-10-Math.random()*30],i*3);const bg=new T.BufferGeometry();bg.setAttribute('position',new T.BufferAttribute(bp,3));
   dust=new T.Points(bg,new T.PointsMaterial({map:glowT,color:0xffd2a0,size:1,transparent:true,opacity:.5,depthWrite:false,blending:T.AdditiveBlending,fog:false}));dust.frustumCulled=false;S.add(dust);
-  G=new T.Group();S.add(G)}
+  G=new T.Group();S.add(G);CLs=cloudMesh(0x46b8ff,6000,.85);CLp=cloudMesh(0xff4fc0,3000,1.05);CLl=cloudMesh(0xffc23a,6000,.95)}
 const ease=x=>x<=0?0:x>=1?1:1+2.70158*Math.pow(x-1,3)+1.70158*Math.pow(x-1,2);
 const UP=()=>P3(0,1,0);
 function place(m,a,b,r){const d=b.clone().sub(a),L=d.length()||1e-3;m.position.addVectors(a,b).multiplyScalar(.5);m.quaternion.setFromUnitVectors(UP(),d.divideScalar(L));m.scale.set(r,L,r)}
@@ -243,21 +283,22 @@ function build(){G.clear();while(G.children.length)G.remove(G.children[0]);const
   if(m.cell){const g=new T.BufferGeometry().setFromPoints(m.cell);st.cell=new T.LineSegments(g,lineMat);G.add(st.cell)}else st.cell=null;
   /* 中心金属の光 */
   st.glow=null;const ci=m.A.findIndex(a=>a.cen);if(!m.cry&&ci>=0&&st.col){const s=new T.Sprite(new T.SpriteMaterial({map:glowT,color:new T.Color(st.col),blending:T.AdditiveBlending,depthWrite:false,transparent:true,opacity:.0,fog:false}));s.position.copy(m.A[ci].p);s.scale.setScalar(6);G.add(s);st.glow=s}
-  legend();$('.m3vt [data-k=big]').hidden=!m.cry}
+  makeClouds(m);legend();$('.m3vt [data-k=big]').hidden=!m.cry}
 const $=s=>ov.querySelector(s);
 function legend(){const m=st.m,ion=st.d[3]||{},els=[...new Set(m.A.map(a=>a.el))].sort((a,b)=>(isM(b)-isM(a)));
-  $('.m3leg').innerHTML=els.map(e=>`<span><i style="background:#${new T.Color(EL[e][0]).getHexString()}"></i>${ion[e]||EL[e][3]}</span>`).join('')+(m.B.some(b=>b[3]==='co')?'<span><i style="background:#ffcf5a;border-radius:4px;height:6px;width:22px;box-shadow:none"></i><em>→ 配位結合</em></span>':'')}
+  $('.m3leg').innerHTML=els.map(e=>`<span><i style="background:#${new T.Color(EL[e][0]).getHexString()}"></i>${ion[e]||EL[e][3]}</span>`).join('')+(m.B.some(b=>b[3]==='co')?'<span><i style="background:#ffcf5a;border-radius:4px;height:6px;width:22px;box-shadow:none"></i><em>→ 配位結合</em></span>':'')+(st.cloud&&!st.fill?`${m.B.some(b=>b[3]==='c')?'<span class="cl"><i style="background:#46b8ff"></i>σ結合</span>':''}${m.B.some(b=>b[3]==='c'&&b[2]>1)?'<span class="cl"><i style="background:#ff4fc0"></i>π結合</span>':''}<span class="cl"><i style="background:#ffc23a"></i>${m.B.some(b=>b[3]==='c')?'非共有電子対':'陰イオンの電子（閉殻）'}</span>`:'');const hb=$('.m3hint');if(hb)hb.style.bottom=`calc(${$('.m3leg').offsetHeight+20}px + env(safe-area-inset-bottom))`}
 /* 毎フレーム */
 const Q=new (function(){})();
-function frame(t){if(!st.open)return;st.raf=requestAnimationFrame(frame);const dt=Math.min(50,t-(st.lt||t));st.lt=t;const T0=performance.now(),fill=st.fill;
-  for(const o of st.atoms){const k=ease((T0-o.born)/380);o.me.scale.setScalar(Math.max(1e-4,(fill?o.fr:o.br)*k));o.me.visible=k>0}
+function frame(t){if(!st.open)return;st.raf=requestAnimationFrame(frame);const dt=Math.min(50,t-(st.lt||t));st.lt=t;const T0=performance.now(),fill=st.fill,cl=st.cloud&&!fill;
+  {const f=cl?Math.min(1,Math.max(0,(T0-st.t0-500)/700)):0;for(const x of[CLs,CLp,CLl]){x.visible=f>0;x.material.uniforms.o.value=x.userData.o*f}}
+  for(const o of st.atoms){const k=ease((T0-o.born)/380);o.me.scale.setScalar(Math.max(1e-4,(fill?o.fr:o.br*(cl?.55:1))*k));o.me.visible=k>0}
   const vis=o=>T0-o.born>160;
   for(const b of st.bonds){const show=!fill&&vis(st.atoms[b.i])&&vis(st.atoms[b.j]);
-    if(b.t==='co'){b.c.visible=b.k.visible=show;if(!show)continue;const d=b.B.p.clone().sub(b.A.p).normalize(),rb=st.atoms[b.j].br,tip=b.B.p.clone().addScaledVector(d,-(rb+.05)),base=tip.clone().addScaledVector(d,-.42);
-      place(b.c,b.A.p,base,.06);b.k.position.addVectors(base,tip).multiplyScalar(.5);b.k.quaternion.setFromUnitVectors(UP(),d);b.k.scale.set(.16,.42,.16);continue}
+    if(b.t==='co'){b.c.visible=b.k.visible=show;if(!show)continue;const d=b.B.p.clone().sub(b.A.p).normalize(),rb=st.atoms[b.j].br*(cl?.55:1),tip=b.B.p.clone().addScaledVector(d,-(rb+.05)),base=tip.clone().addScaledVector(d,-.42);
+      place(b.c,b.A.p,base,cl?.035:.06);b.k.position.addVectors(base,tip).multiplyScalar(.5);b.k.quaternion.setFromUnitVectors(UP(),d);b.k.scale.set(.16,.42,.16);continue}
     b.ms.forEach(x=>x.visible=show);if(!show)continue;const D=b.B.p.clone().sub(b.A.p).normalize();let off=P3(0,0,0);
     if(b.o>1){off.crossVectors(D,Math.abs(D.y)<.9?UP():P3(1,0,0)).normalize()}
-    const r=b.t==='i'?.075:b.o>2?.05:b.o>1?.065:.1;
+    const r=(b.t==='i'?.075:b.o>2?.05:b.o>1?.065:.1)*(cl?.5:1);
     b.off.forEach((s,n)=>{const p1=b.A.p.clone().addScaledVector(off,s),p2=b.B.p.clone().addScaledVector(off,s),mid=p1.clone().add(p2).multiplyScalar(.5);place(b.ms[n*2],p1,mid,r);place(b.ms[n*2+1],mid,p2,r)})}
   if(st.cell)st.cell.visible=!fill&&T0-st.t0>600;
   if(st.glow)st.glow.material.opacity=Math.min(.55,(T0-st.t0)/1500)*(.85+.15*Math.sin(t*.003));
@@ -286,15 +327,15 @@ async function open(f,o={}){const d=DB[f];if(!d)return;
   if(!document.getElementById('m3dcss')){const s=document.createElement('style');s.id='m3dcss';s.textContent=CSS;document.head.appendChild(s)}
   ov=document.getElementById('m3d')||document.createElement('div');ov.id='m3d';
   ov.innerHTML=`<div class="m3ld">読み込み中…</div><div class="m3top"><div class="m3card"><small>立体構造<span class="m3tg">${d[1]}</span>${d[4]?'<span class="m3tg">模式図</span>':''}</small><b>${f}</b>${o.name?`<p class="m3nm">${o.name}</p>`:''}<p>${d[2]}</p></div><button class="m3x" aria-label="閉じる">✕</button></div>
-  <div class="m3vt"><button data-k="spin" title="自動回転">回転</button><button data-k="fill" title="空間充填モデル">充填</button><button data-k="big" title="範囲を広げる">広く</button></div><div class="m3hint">ドラッグで回転・ピンチで拡大</div><div class="m3leg"></div>`;
+  <div class="m3vt"><button data-k="cloud" title="電子雲モード">雲</button><button data-k="spin" title="自動回転">回転</button><button data-k="fill" title="空間充填モデル">充填</button><button data-k="big" title="範囲を広げる">広く</button></div><div class="m3hint">ドラッグで回転・ピンチで拡大</div><div class="m3leg"></div>`;
   document.body.appendChild(ov);requestAnimationFrame(()=>ov.classList.add('on'));$('.m3x').onclick=close;addEventListener('keydown',kd);
   /* 物質の色で背景をほんのり染める（シュガーラボの錯イオンラボと同じ） */
   const c=/^#[0-9a-f]{6}$/i.test(o.col||'')?o.col:null,lum=c?[1,3,5].reduce((s,k,n)=>s+parseInt(c.substr(k,2),16)*[.3,.59,.11][n],0)/255:0,A=lum>.8?['40','14']:['77','26'];
   ov.style.background=c?`radial-gradient(ellipse at 50% 48%,${c}${A[0]} 0%,${c}${A[1]} 38%,#2a1812 76%),#2a1812`:'radial-gradient(ellipse at 50% 45%,#5a3424 0%,#2a1812 70%),#2a1812';
   try{await loadThree()}catch(e){$('.m3ld').textContent='3D の読み込みに失敗しました（通信を確認してください）';return}
   init();$('.m3ld').remove();ov.prepend(R.domElement);if(!R.domElement._b){bindInput(R.domElement);R.domElement._b=1}
-  st={open:true,d,f,col:o.col,spin:true,fill:false,big:false,z:1,t0:performance.now()};G.quaternion.setFromEuler(new T.Euler(.35,-.5,0));
-  ov.querySelector('.m3vt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;st[k]=!st[k];if(k==='big'){st.t0=performance.now();build()}sync()};
+  st={open:true,d,f,col:o.col,spin:true,cloud:true,fill:false,big:false,z:1,t0:performance.now()};G.quaternion.setFromEuler(new T.Euler(.35,-.5,0));
+  ov.querySelector('.m3vt').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;const k=b.dataset.k;st[k]=!st[k];if(k==='cloud'&&st[k])st.fill=false;if(k==='fill'&&st[k])st.cloud=false;if(k==='big'){st.t0=performance.now();build()}if(k==='cloud'||k==='fill')st.t0=performance.now()-500;legend();sync()};
   build();sync();cancelAnimationFrame(st.raf);st.raf=requestAnimationFrame(frame)}
 window.Mol3D={open,has:f=>!!DB[f],list:()=>Object.keys(DB)};
 })();
