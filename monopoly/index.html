@@ -4,6 +4,14 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>無機Monopoly</title>
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#e4f2e6">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="無機Monopoly">
 <meta name="claude:search" content="無機Monopoly。入試化学の無機化合物の色をテーマにしたモノポリー型ボードゲーム。沈殿盤とイオン・酸化物盤の2種類(48マス、物質27種ずつ)から選び、色グループを独占して家とホテルを建てる。初めて止まるマスは物質名を、2回目以降は色を答える。競売・抵当・交渉・器具洗浄室など公式ルール準拠、CPU対戦と交代プレイ、拡大表示に対応。紺青色の盤面。 ホーム画面で写真から自分の駒を作れる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -978,6 +986,7 @@ if(zm){bw.style.width='';bw.style.maxHeight=Math.max(200,av)+'px'}else{bw.style.
 const n=N4-1,G=getComputedStyle(board),fx=(n+1)*(parseFloat(G.columnGap)||0)+2*(parseFloat(G.paddingLeft)||0),T=zm?zw:bw.clientWidth,U=Math.max(6,Math.floor((T-fx)/(n+3.2))),C=Math.floor((T-fx-n*U)/2),g=`${C}px repeat(${n},${U}px) ${C}px`;
 board.style.gridTemplate=g+'/'+g;board.style.width=(2*C+n*U+fx)+'px'}
 addEventListener('resize',()=>panels());
+try{if('serviceWorker' in navigator&&/github\.io$/.test(location.hostname))navigator.serviceWorker.register('sw.js').catch(()=>{})}catch(e){}
 
 
 $('#bw').style.setProperty('--zw',zw+'px');if(innerWidth<700){$('#bw').classList.add('zm');$('#zoom').textContent='全体表示'}
