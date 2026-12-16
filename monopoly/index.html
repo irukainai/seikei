@@ -63,7 +63,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cell.hit{animation:hit .7s ease-out}
 @keyframes hit{0%{filter:brightness(1.35)}100%{filter:none}}
 </style>
-<header class="top"><b>無機Monopoly</b><span id="bdn"></span><button class="btn sm" id="hbtn">ホーム</button></header>
+<header class="top"><b>無機Monopoly</b><span id="bdn"></span><button class="btn sm" id="sbtn">設定</button><button class="btn sm" id="hbtn">ホーム</button></header>
 <div id="home" hidden><div class="hin"><div class="hhero"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="6" y="6" width="108" height="108" fill="#d3ead5" stroke="#1b1b1b" stroke-width="3"/><rect x="28" y="28" width="64" height="64" fill="#cfe8d2" stroke="#1b1b1b" stroke-width="2"/><path d="M6 28h22M6 50h22M6 72h22M6 92h22M92 28h22M92 50h22M92 72h22M92 92h22M28 6v22M50 6v22M72 6v22M92 6v22M28 92v22M50 92v22M72 92v22" stroke="#1b1b1b" stroke-width="2"/><rect x="28" y="6" width="22" height="6" fill="#f2c014"/><rect x="50" y="6" width="22" height="6" fill="#f2c014"/><rect x="6" y="50" width="6" height="22" fill="#2f63c4"/><rect x="6" y="72" width="6" height="20" fill="#2f63c4"/><rect x="108" y="28" width="6" height="22" fill="#3f9a4a"/><rect x="108" y="50" width="6" height="22" fill="#3f9a4a"/><rect x="50" y="108" width="22" height="6" fill="#d63a3f"/><rect x="72" y="108" width="20" height="6" fill="#d63a3f"/><path d="M54 40v12l-9 18a4 4 0 0 0 3.5 6h23a4 4 0 0 0 3.5-6l-9-18V40z" fill="#fff" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/><path d="M48.5 64h23l4 8a3 3 0 0 1-2.7 4H47.2a3 3 0 0 1-2.7-4z" fill="#e0313b"/><path d="M51 40h18" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round"/></svg><div><h1>無機Monopoly</h1><p>沈殿と水溶液の色で遊ぶ、公式ルールのモノポリー。</p></div></div><nav class="htabs" id="htabs"></nav><div id="hset"></div><div class="hact"><button class="btn" id="hcont" hidden>ゲームに戻る</button><button class="btn pri" id="hgo">ゲーム開始</button></div></div></div>
 <main class="wrap">
 <section>
@@ -196,6 +196,7 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
 .rules li{margin:6px 0;color:#dbe7f5}
 </style>
 
+<aside class="pnl" id="lp" hidden></aside><aside class="pnl" id="rp" hidden></aside>
 <div class="ov" id="ov" hidden><div class="sheet" id="sh"></div></div>
 <div class="ov ov2" id="ov2" hidden><div class="sheet" id="sh2"></div></div>
 <style>
@@ -442,6 +443,46 @@ body.athome{overflow:hidden}
 body.fs .top{display:flex;align-items:center;padding:6px max(8px,env(safe-area-inset-left)) 0}
 body.fs .top b{font-size:20px}
 body.fs .wrap{height:calc(100dvh - 46px)}
+.top #hbtn{margin-left:0}
+.pnl{position:fixed;z-index:5;top:var(--pt,110px);bottom:96px;width:var(--pw,240px);overflow:auto;display:flex;flex-direction:column;gap:10px;padding:14px;background:#fff;border-radius:18px;box-shadow:0 0 0 2px var(--dk),0 5px 0 2px var(--dk);color:var(--ink)}
+.pnl[hidden]{display:none}
+#lp{left:max(12px,env(safe-area-inset-left))}#rp{right:max(12px,env(safe-area-inset-right))}
+.pnl h4{margin:0;font:400 17px/1.2 var(--dela);color:var(--dk)}
+.pnl .inf{margin:0;color:var(--mut)}.pnl .inf b{color:var(--ink)}
+.ptabs{display:flex;gap:6px;flex-wrap:wrap}
+.ptabs button{display:flex;align-items:center;gap:4px;min-height:34px;padding:0 10px 0 6px;border-radius:99px;border:2px solid #17321f26;background:#fff;font:900 12px var(--maru);color:var(--ink);cursor:pointer}
+.ptabs button.on{border-color:var(--dk);background:#e4f2e6}
+.ptabs svg,.ptabs .tki{width:18px;height:20px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 8px}
+.mc{position:relative;display:flex;flex-direction:column;border:0;padding:0;background:#fff;border-radius:6px;box-shadow:0 0 0 1.5px #1b1b1b,0 3px 0 #17321f55;overflow:hidden;cursor:pointer;font-family:var(--maru);color:var(--ink);text-align:center;transition:transform .15s}
+.mc:hover{transform:translateY(-3px) rotate(-1.5deg)}
+.mc.nw{animation:deal .45s ease-out both}
+@keyframes deal{from{transform:translateY(-18px) rotate(-8deg);opacity:0}}
+.mc .mh{height:20px;display:flex;align-items:center;justify-content:center;gap:2px;font:900 10px var(--maru);box-shadow:inset 0 -1.5px 0 #1b1b1b;white-space:nowrap;overflow:hidden}
+.mc .mh i.h{width:7px;height:7px;background:#fff;border:1px solid #1b1b1b;border-radius:1px}.mc .mh i.H{width:14px;height:8px;background:var(--car);border:1px solid #fff;border-radius:2px}
+.mc .tu,.mc svg.ic{height:30px;width:auto;margin:5px auto 0;display:block}
+.mc b{font:900 14px/1.1 var(--maru);padding:4px 2px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc small{font:700 11px var(--maru);color:var(--mut);padding:2px 0 6px}
+.mc.m{filter:grayscale(.85);opacity:.6}.mc.m::after{content:'抵当';position:absolute;inset:auto 0 32% 0;color:var(--car);font:900 15px var(--maru);transform:rotate(-18deg)}
+.mc.gj{background:#fff1e0}.mc.gj.cc{background:#e3f4fb}
+.pnone{color:var(--mut);font-weight:700;font-size:14px;margin:0}
+.decks{display:grid;grid-template-columns:1fr 1fr;gap:14px;padding:0 6px 6px 0}
+.dk2{height:64px;border-radius:6px;transform:rotate(-2deg);display:grid;place-items:center;font:900 13px var(--maru);box-shadow:0 0 0 1.5px #1b1b1b,3px 3px 0 #fff,3px 3px 0 1.5px #1b1b1b,6px 6px 0 #fff,6px 6px 0 1.5px #1b1b1b}
+.dk2.cc{background:#a8dcf2;color:#1b1b1b}.dk2.ch{transform:rotate(2deg)}.dk2.ch{background:#f7941d;color:#fff}
+.lastc{border-radius:10px;padding:12px 14px;box-shadow:0 0 0 2px #1b1b1b,0 4px 0 2px #1b1b1b33}
+.lastc.nw{animation:flip .5s ease-out}
+.lastc.cc{background:#e3f4fb}.lastc.ch{background:#fff1e0}
+@keyframes flip{from{transform:perspective(600px) rotateY(85deg);opacity:0}}
+.lastc .lh{display:flex;align-items:center;gap:6px;font:400 15px var(--dela)}.lastc .lh svg{width:22px;height:22px}
+.lastc p{margin:6px 0 0;font-weight:900;font-size:14px;line-height:1.5}
+.lastc small{display:block;margin-top:4px;color:var(--mut);font-weight:700}
+.bank{display:flex;gap:14px;font-weight:900;font-size:14px}
+.bank i{display:inline-block;width:12px;height:12px;background:#fff;border:1.5px solid #1b1b1b;border-radius:2px;margin-right:5px;vertical-align:-1px}.bank i.H{width:20px;background:var(--car)}
+.plog{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px;line-height:1.45}
+.plog li{padding:6px 9px;border-radius:9px;background:#f2f8f3;box-shadow:0 0 0 1px #17321f1a}
+.plog li:first-child{background:var(--dk);color:#fff;font-weight:700}
+#stg~.zk,.sheet .zk{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
+.sheet ul{padding-left:20px}.sheet ul li{margin:6px 0}
 </style>
 <script>
 {
@@ -622,10 +663,10 @@ S.players.forEach((p,k)=>{const el=$('#t'+k);el.style.display=p.out?'none':'';if
 function follow(el){const w=$('#bw');if(!w.classList.contains('zm'))return;w.scrollTo({left:el.offsetLeft-w.clientWidth/2,top:el.offsetTop-w.clientHeight/2,behavior:fast?'auto':'smooth'})}
 let showAll=false;
 function renderZk(){let n=0;$('#zk').innerHTML=OWN.map(i=>{const s=SPC[i],w=S&&S.own[i],v=s.t!=='p'||showAll||seen(i);if(s.t==='p'&&seen(i))n++;return `<button class="zc" data-i="${i}" style="--gc:${bandC(s)}">${w?`<span class="o" style="background:${S.players[w.o].col}"></span>`:''}${icon(s).replace('class="tu"','class="tu" style="height:58px"').replace('class="ic"','style="height:58px"')}<b>${v?s.f:'?'}</b><span>${s.t==='p'?cn(s.c)+' ・ '+gname(s.g):s.n}</span></button>`}).join('');$('#zkc').textContent=showAll?'復習モード:すべて表示中(盤面は隠れたまま)':`同定した物質 ${n} / ${PROPS.length} ・ タップで家賃表とポイント`}
-function log(t){S.log.unshift(t);S.log.length=Math.min(S.log.length,60);drawLog()}
+function log(t){S.log.unshift(t);S.log.length=Math.min(S.log.length,60);drawLog();if(!rp.hidden)renderRP()}
 function drawLog(){$('#log').innerHTML='';S.log.slice(0,16).forEach(x=>{const li=document.createElement('li');li.textContent=x;$('#log').appendChild(li)})}
 const status=t=>{$('#st').textContent=t};
-function renderAll(){renderCells();renderPlayers();placeTokens();renderZk();if(S)drawLog()}
+function renderAll(){renderCells();renderPlayers();placeTokens();renderZk();if(S)drawLog();panels()}
 
 /* ---------- dice ---------- */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
@@ -757,7 +798,7 @@ if(s.t==='tax'){status(`${p.name}:${s.n} ${yen(s.a)}`);log(`${p.name} ${s.n} ${y
 if(s.t==='ch'||s.t==='cc')return drawCard(k,s.t);
 if(s.t==='gtj'){await notice(p,'試薬をこぼした!','器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。');await toJail(k);return}
 if(s.t==='go')status(`${p.name}:スタートにぴったり`);if(s.t==='free')status(`${p.name}:休憩中`);if(s.t==='jail')status(`${p.name}:器具洗浄室を見学`)}
-async function drawCard(k,d){const p=S.players[k],id=S.deck[d].shift(),c=(d==='ch'?CH:CC)[id];if(!c.goj)S.deck[d].push(id);
+async function drawCard(k,d){const p=S.players[k],id=S.deck[d].shift(),c=(d==='ch'?CH:CC)[id];if(!c.goj)S.deck[d].push(id);S.lastCard={d,x:c.x,who:p.name,t:Date.now()};
 openSheet(`<div class="qtop">${chip(p)}</div><div class="card ${d}"><div class="ch-h">${ICON[d].replace('class="ic"','')}${d==='ch'?'反応カード':'試薬棚'}</div><p class="cq">${c.x}</p></div><div class="after"></div>`);await acts(p,[{v:'ok',l:'OK',pri:1}],'ok',1700);closeSheet();log(`${p.name} ${d==='ch'?'反応カード':'試薬棚'}:${c.x}`);
 if(c.goj){p.goj.push(d);renderPlayers();return}
 if(c.m){if(c.m>0){p.money+=c.m;renderPlayers()}else await payDebt(k,-c.m,null);return}
@@ -858,10 +899,10 @@ const b=e.target.closest('.seg button');if(b){const k=b.parentNode.dataset.k,v=b
 if(k==='stm'){STM=v;drawHome();return}if(k==='sbd'){SBD=+v;drawStudyBoard();return}if(k==='sqr'||k==='sqf'){SQ[k==='sqr'?'rng':'fmt']=v;SQ.cur=null;drawSQ();return}
 if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}else if(k==='fast'){fast=v==='1';$('#fast').textContent='早送り:'+(fast?'オン':'オフ')}else PREF[k]=k==='mode'?v:+v;savePref();drawHome();return}
 const rm=e.target.closest('[data-rm]');if(rm){PREF.imgs[+rm.dataset.rm]=null;savePref();drawHome();return}
-if(e.target.closest('#hgo'))startGame();if(e.target.closest('#hcont')){home.hidden=true;document.body.classList.remove('athome')}});
+if(e.target.closest('#hgo'))startGame();if(e.target.closest('#hcont')){home.hidden=true;document.body.classList.remove('athome');panels()}});
 home.addEventListener('change',e=>{const f=e.target.closest('.hf');if(f)pickImg(f.files[0],+f.dataset.k)});
 home.addEventListener('input',e=>{const n=e.target.closest('.hn');if(n){PREF.names[+n.dataset.k]=n.value;savePref()}});
-function setup(){closeSheet();drawHome();home.hidden=false;document.body.classList.add('athome');scrollTo(0,0)}
+function setup(){closeSheet();drawHome();home.hidden=false;lp.hidden=rp.hidden=true;document.body.classList.add('athome');scrollTo(0,0)}
 function startGame(){try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}const P=PREF;home.hidden=true;document.body.classList.remove('athome');GEN++;mb.innerHTML='';const bd=P.bd,mode=P.mode,num=P.num,max=P.max;
 initBoard(bd);buildBoard();$('#bdn').textContent=BOARDS[bd].name;
 S={players:Array.from({length:num},(_,k)=>{const cpu=mode==='cpu'&&k>0;return{name:cpu?CPUN[k-1]:((P.names[k]||'').trim()||(k?`プレイヤー${k+1}`:'あなた')),img:cpu?null:P.imgs[k],col:PCOL[k],cpu,pos:0,money:1500,jail:false,jt:0,goj:[],out:false}}),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:{},ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false};
@@ -894,7 +935,34 @@ $('#zp').onclick=()=>setZ(zw+200);$('#zm1').onclick=()=>setZ(zw-200);
 $('#zoom').onclick=()=>{const w=$('#bw');w.style.setProperty('--zw',zw+'px');w.classList.toggle('zm');$('#zoom').textContent=w.classList.contains('zm')?'全体表示':'拡大表示';placeTokens();if(S&&w.classList.contains('zm'))follow($('#t'+S.cur))};
 $('#hbtn').onclick=()=>setup();
 $('.dice').onclick=()=>{const b=mb.querySelector('[data-v="roll"]');if(b)b.click()};
-const ro=new ResizeObserver(()=>placeTokens());ro.observe(board);
+const ro=new ResizeObserver(()=>{placeTokens();panels()});ro.observe(board);
+/* ---------- settings & card layout ---------- */
+const lp=$('#lp'),rp=$('#rp');let PV=null,HS={},LC=0;
+function settings(){const z=$('#bw').classList.contains('zm');sh2.innerHTML=`<p class="big" id="stg">設定</p><span class="lab">レイアウト</span>${segH('lay',[['cards','カードを並べる'],['simple','シンプル']],PREF.lay||'cards')}<p class="hnote" style="margin:-6px 0 12px">「カードを並べる」では、盤の左右があいているときに持ち札・引いたカード・実験ノートを並べる。</p><span class="lab">盤の表示</span>${segH('zm',[[0,'全体'],[1,'拡大']],+z)}${z?`<span class="lab">拡大の大きさ</span>${segH('zl',[[1000,'小'],[1400,'中'],[1800,'大']],zw)}`:''}<span class="lab">アニメーション</span>${segH('fast',[[0,'ふつう'],[1,'早送り']],+fast)}<span class="lab">CPUの番の問題(あなたも解ける)</span>${segH('nl',[[0,'時間制限あり'],[1,'時間制限なし']],+noLimit)}<span class="lab">見る</span>${segH('go',[['zk','権利書一覧'],['rl','ルール']],'')}<div class="acts">${btns([{v:'c',l:'閉じる',pri:1}])}</div>`;ov2.hidden=false}
+sh2.addEventListener('click',e=>{const b=e.target.closest('.seg button');if(!b||!sh2.querySelector('#stg'))return;const k=b.parentNode.dataset.k,v=b.dataset.v;
+if(k==='go'){const cl=`<div class="acts">${btns([{v:'c',l:'閉じる',pri:1}])}</div>`;sh2.innerHTML=v==='zk'?`<p class="big">権利書一覧</p><p class="hnote" style="margin:-4px 0 10px">${esc($('#zkc').textContent)}</p><div class="zk">${$('#zk').innerHTML}</div>${cl}`:`<p class="big">ルール</p>${$('.rules ul').outerHTML}${cl}`;sh2.scrollTop=0;return}
+if(k==='lay'){PREF.lay=v;savePref()}
+if(k==='zm'&&(v==='1')!==$('#bw').classList.contains('zm'))$('#zoom').click();
+if(k==='zl')setZ(+v);
+if(k==='fast'){fast=v==='1';$('#fast').textContent='早送り:'+(fast?'オン':'オフ')}
+if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}
+settings();setTimeout(panels,60)});
+sh2.addEventListener('click',e=>{const z=e.target.closest('.zc');if(z)info(+z.dataset.i)});
+function mcard(i,nw,d){const s=SPC[i],w=S.own[i];let hd,ic,sub;
+if(s.t==='p'){const G=GR[s.g];hd=`<span class="mh" style="background:${G.c};color:${G.t}">${w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):bandLab(s)}</span>`;ic=tube(s.c,s.k);sub=w.m?'家賃なし':yen(rentOf(i,0))}
+else{hd=`<span class="mh" style="background:${bandC(s)};color:#fff">${s.t==='rr'?'分析試薬':'装置'}</span>`;ic=s.t==='rr'?ICON.rr:ICON[s.ic];sub=w.m?'家賃なし':s.t==='ut'?(cnt('ut',w.o)===2?'出目×10':'出目×4'):yen(rentOf(i,0))}
+return `<button class="mc${w.m?' m':''}${nw?' nw':''}" data-i="${i}" style="${nw?`animation-delay:${d*40}ms`:''}">${hd}${ic}<b>${s.f}</b><small>${sub}</small></button>`}
+function renderLP(){const hum=S.players.filter(p=>!p.cpu).length;const k=PV!=null&&S.players[PV]?PV:(hum===1?S.players.findIndex(p=>!p.cpu):S.cur);const p=S.players[k],list=mine(k).sort((a,b)=>a-b);
+const prev=HS[k]||new Set(),now=new Set(list);let d=0;
+lp.innerHTML=`<h4>持ち札</h4><div class="ptabs">${S.players.map((q,j)=>`<button data-pv="${j}" class="${j===k?'on':''}"${q.out?' style="opacity:.4"':''}>${tok(q)}${esc(q.name)}</button>`).join('')}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span></div>${list.length||p.goj.length?`<div class="hand">${list.map(i=>mcard(i,!prev.has(i),prev.size?d++:d++)).join('')}${p.goj.map(g=>`<div class="mc gj ${g}"><span class="mh" style="background:${g==='ch'?'#f7941d':'#a8dcf2'};color:${g==='ch'?'#fff':'#1b1b1b'}">${g==='ch'?'反応カード':'試薬棚'}</span>${ICON[g]}<b>免除券</b><small>洗浄室から出る</small></div>`).join('')}</div>`:'<p class="pnone">まだ土地を持っていない。止まったマスの物質を当てて手に入れよう。</p>'}`;HS[k]=now}
+function renderRP(){const c=S.lastCard,nw=c&&c.t!==LC;if(c)LC=c.t;
+rp.innerHTML=`<h4>カード置き場</h4><div class="decks"><div class="dk2 cc">試薬棚</div><div class="dk2 ch">反応カード</div></div>${c?`<div class="lastc ${c.d}${nw?' nw':''}"><div class="lh">${ICON[c.d].replace('class="ic"','')}${c.d==='ch'?'反応カード':'試薬棚'}</div><p>${c.x}</p><small>${esc(c.who)} が引いた</small></div>`:'<p class="pnone">まだカードは引かれていない。</p>'}<div class="bank"><span><i></i>家 残り${S.houses}</span><span><i class="H"></i>ホテル 残り${S.hotels}</span></div><h4>実験ノート</h4><ol class="plog">${S.log.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}
+function panels(){if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=$('#bw').getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190){lp.hidden=rp.hidden=true;return}
+document.documentElement.style.setProperty('--pw',Math.min(sp,400)+'px');document.documentElement.style.setProperty('--pt',Math.max(8,r.top)+'px');lp.hidden=rp.hidden=false;renderLP();renderRP()}
+lp.addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(t){PV=+t.dataset.pv;renderLP();return}const m=e.target.closest('.mc[data-i]');if(m)info(+m.dataset.i)});
+$('#sbtn').onclick=()=>settings();
+addEventListener('resize',()=>panels());
+
 
 $('#bw').style.setProperty('--zw',zw+'px');if(innerWidth<700){$('#bw').classList.add('zm');$('#zoom').textContent='全体表示'}
 buildBoard();setDie($('#d1'),5);setDie($('#d2'),2);renderZk();
