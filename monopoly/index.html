@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:dark;--pr:#0b2f57;--ink:#0f1a2a;--car:#e0313b;--mut:#a9bed6;--dela:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;--maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif}
+:root{color-scheme:dark;--pr:#174a31;--ink:#0f1a2a;--car:#e0313b;--mut:#b9d6c3;--dela:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;--maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{padding-bottom:150px;background:var(--pr) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90'%3E%3Cpath d='M26 0l22 13v26L26 52 4 39V13zM26 52v38' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.4'/%3E%3C/svg%3E");color:#fff;font:16px/1.55 var(--maru);overflow-x:clip}
@@ -34,7 +34,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .band{flex:0 0 22%;display:flex;align-items:center;justify-content:center;gap:calc(.15cqw*var(--k,1));box-shadow:inset 0 0 0 1px #0002;font:900 calc(.62cqw*var(--k,1))/1 var(--maru);font-style:normal;white-space:nowrap;overflow:hidden}
 .s-l .band,.s-r .band{writing-mode:vertical-rl}
 .s-l .band,.s-r .band{flex-direction:column}
-.band .h{width:calc(.8cqw*var(--k,1));height:calc(.8cqw*var(--k,1));border-radius:calc(.12cqw*var(--k,1));background:#fff;box-shadow:0 0 0 calc(.12cqw*var(--k,1)) #0b2f57}
+.band .h{width:calc(.8cqw*var(--k,1));height:calc(.8cqw*var(--k,1));border-radius:calc(.12cqw*var(--k,1));background:#fff;box-shadow:0 0 0 calc(.12cqw*var(--k,1)) #174a31}
 .band .H{width:calc(1.7cqw*var(--k,1));height:calc(.9cqw*var(--k,1));border-radius:calc(.2cqw*var(--k,1));background:var(--car);box-shadow:0 0 0 calc(.12cqw*var(--k,1)) #fff}
 .s-l .band .H,.s-r .band .H{width:calc(.9cqw*var(--k,1));height:calc(1.7cqw*var(--k,1))}
 .bd{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.12cqw*var(--k,1));padding:calc(.12cqw*var(--k,1));min-height:0}
@@ -63,14 +63,15 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cell.hit{animation:hit .7s ease-out}
 @keyframes hit{0%{filter:brightness(1.35)}100%{filter:none}}
 </style>
+<header class="top"><b>無機Monopoly</b><span id="bdn"></span></header>
 <main class="wrap">
 <section>
 <div class="vt"><button class="btn" id="fs">全画面</button><button class="btn" id="zm1">縮小 −</button><button class="btn" id="zp">拡大 ＋</button><button class="btn" id="zoom">拡大表示</button></div>
 <div class="bwrap" id="bw">
 <div class="board" id="board">
   <div class="mid" id="mid">
-    <svg class="deck d1" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="104" height="64" rx="8" fill="#0a2240"/><rect x="6" y="7" width="104" height="64" rx="8" fill="#e9eef5"/><rect x="2" y="2" width="104" height="64" rx="8" fill="#fff"/><rect x="8" y="8" width="92" height="52" rx="5" fill="none" stroke="#3a8fe0" stroke-width="2"/><text x="54" y="42" font-size="17" font-weight="900" text-anchor="middle" fill="#0b2f57" font-family="sans-serif">試薬棚</text></svg>
-    <svg class="deck d2" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="104" height="64" rx="8" fill="#0a2240"/><rect x="6" y="7" width="104" height="64" rx="8" fill="#f6c9cd"/><rect x="2" y="2" width="104" height="64" rx="8" fill="#e0313b"/><rect x="8" y="8" width="92" height="52" rx="5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="54" y="42" font-size="15" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">反応カード</text></svg>
+    <svg class="deck d1" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="104" height="64" rx="8" fill="#17321f" fill-opacity=".35"/><rect x="6" y="7" width="104" height="64" rx="4" fill="#7cc4e4"/><rect x="2" y="2" width="104" height="64" rx="4" fill="#a8dcf2" stroke="#1b1b1b" stroke-width="1.5"/><rect x="8" y="8" width="92" height="52" rx="2" fill="none" stroke="#fff" stroke-width="2"/><text x="54" y="42" font-size="17" font-weight="900" text-anchor="middle" fill="#1b1b1b" font-family="sans-serif">試薬棚</text></svg>
+    <svg class="deck d2" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="104" height="64" rx="8" fill="#17321f" fill-opacity=".35"/><rect x="6" y="7" width="104" height="64" rx="4" fill="#d9760f"/><rect x="2" y="2" width="104" height="64" rx="4" fill="#f7941d" stroke="#1b1b1b" stroke-width="1.5"/><rect x="8" y="8" width="92" height="52" rx="5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="54" y="42" font-size="15" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">反応カード</text></svg>
     <div class="logo">無機Monopoly</div>
     <p class="rd" id="rd"></p>
   </div>
@@ -85,7 +86,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .d1{left:4cqw;top:8cqw;transform:rotate(-45deg)}
 .d2{right:4cqw;bottom:8cqw;transform:rotate(-45deg)}
 .mid>*:not(.deck){position:relative}
-.logo{font:400 5.2cqw/1 var(--dela);color:#fff;text-shadow:0 .6cqw 0 #061a33}
+.logo{font:400 5.2cqw/1 var(--dela);color:#fff;text-shadow:0 .6cqw 0 #0d2318}
 .st{margin:0;font-size:15px;font-weight:900;line-height:1.3;flex:1 1 180px}
 .dice{display:flex;gap:10px}
 .dice{cursor:pointer}
@@ -96,7 +97,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .die.roll{animation:tum .35s linear infinite}
 @keyframes tum{50%{transform:rotate(180deg) translateY(-8px)}100%{transform:rotate(360deg)}}
 .mbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 260px}
-.dock{position:fixed;left:50%;transform:translateX(-50%);width:min(1208px,calc(100% - 16px));bottom:max(8px,env(safe-area-inset-bottom));z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;padding:10px 14px;border-radius:20px;background:linear-gradient(170deg,#14467af2,#0a2546f2);box-shadow:0 10px 30px #0008,inset 0 0 0 1px #ffffff28}
+.dock{position:fixed;left:50%;transform:translateX(-50%);width:min(1208px,calc(100% - 16px));bottom:max(8px,env(safe-area-inset-bottom));z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;padding:10px 14px;border-radius:20px;background:linear-gradient(170deg,#1f6b47f2,#123f2af2);box-shadow:0 10px 30px #0008,inset 0 0 0 1px #ffffff28}
 .bwrap{border-radius:16px;width:min(100%,calc(100dvh - 110px));margin:0 auto}
 .bwrap.zm{width:100%;overflow:auto;max-height:calc(100dvh - 175px);box-shadow:inset 0 0 0 1px #ffffff22}
 .bwrap.zm .board{width:var(--zw,1000px)}
@@ -111,7 +112,7 @@ body.fs .pls{order:-1;position:static;display:flex;gap:6px;overflow-x:auto;paddi
 body.fs .pl{flex:1 0 auto;min-width:130px;padding:6px 10px!important}.body.fs .pl .ow{display:none}
 body.fs .pl .ow{display:none}body.fs .pl .mo{font-size:20px}body.fs .pl>svg{width:26px;height:30px}
 body.fs .vt{margin:0}
-body.fs .bwrap{width:min(100%,calc(100dvh - 160px))}
+body.fs .bwrap{width:min(100%,calc(100dvh - 180px))}
 body.fs .vt .btn{min-height:36px;padding:0 10px;font-size:14px;white-space:nowrap}
 .vt{flex-wrap:nowrap;overflow-x:auto}.vt .btn{white-space:nowrap}
 body.fs .bwrap.zm{width:100%;max-height:calc(100dvh - 190px)}
@@ -197,11 +198,11 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
 <div class="ov" id="ov" hidden><div class="sheet" id="sh"></div></div>
 <div class="ov ov2" id="ov2" hidden><div class="sheet" id="sh2"></div></div>
 <style>
-.ov{position:fixed;inset:0;background:#020b18cc;display:grid;align-items:end;justify-items:center;z-index:20;padding:10px}
+.ov{position:fixed;inset:0;background:#03140bcc;display:grid;align-items:end;justify-items:center;z-index:20;padding:10px}
 .ov[hidden]{display:none}
 .ov2{z-index:30}
 @media(min-width:700px){.ov{align-items:center}}
-.sheet{width:min(780px,100%);max-height:calc(100% - 8px);overflow:auto;background:linear-gradient(170deg,#14467a,#0a2546);border-radius:24px;padding:16px;box-shadow:0 -10px 50px #000a,inset 0 0 0 1px #ffffff28;animation:up .24s ease-out}
+.sheet{width:min(780px,100%);max-height:calc(100% - 8px);overflow:auto;background:linear-gradient(170deg,#1f6b47,#123f2a);border-radius:24px;padding:16px;box-shadow:0 -10px 50px #000a,inset 0 0 0 1px #ffffff28;animation:up .24s ease-out}
 @keyframes up{from{transform:translateY(30px);opacity:0}}
 .qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
 .chip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px}
@@ -213,7 +214,7 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
 .dh b{display:block;font:400 38px/1.1 var(--dela);margin:2px 0}
 .dh span{font-size:14px;font-weight:700}
 .dbody{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px 0}
-.dvis{display:grid;place-items:center;background:linear-gradient(#0f3b68,#0a2546);border-radius:14px;padding:6px}
+.dvis{display:grid;place-items:center;background:linear-gradient(#1a5a3c,#123f2a);border-radius:14px;padding:6px}
 .dvis>svg.tu{height:150px}
 .mbar{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 0}
 .mbar span{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#ffffff12;font-weight:700;font-size:13px}
@@ -290,6 +291,8 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
 .opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .opt{min-height:64px;padding:8px 12px;border-radius:14px;background:#ffffff10;border:2px solid #ffffff26;color:#fff;font:900 22px/1.2 var(--maru);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .opt.pick{border-style:dashed;border-color:#fff}
+.opt{flex-wrap:wrap}.opt .ans{flex-basis:100%;display:flex;align-items:center;justify-content:center;gap:4px;font:700 14px/1.3 var(--maru);color:#d6e4f3;margin-top:2px}.opt.ok .ans{color:#fff}
+.opt .ans .sw0.sm{width:16px;height:16px;min-height:0;margin:0;flex:none;align-self:center;vertical-align:0}
 .opt.ok{border-color:#fff;background:#ffffff30}
 .opt.ng{border-color:var(--car);background:#e0313b2a}
 .qc{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;align-items:center}
@@ -300,16 +303,93 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
 .fb b.ngb{background:var(--car);padding:1px 8px;border-radius:8px;margin-right:4px}
 </style>
 
+<style>
+.board{background:#1b1b1b;gap:1px;padding:2px;border-radius:3px;box-shadow:0 24px 60px #0009}
+.cell{background:#d3ead5;color:#141414;border-radius:0}
+.cell.ng,.cell.ng.k-go,.cell.ng.k-gtj,.corner.k-free,.corner.k-jail{background:#d3ead5;color:#141414}
+.cell.ng .band{display:none}
+.cell .band{box-shadow:0 0 0 1px #1b1b1b}
+.bd small,.corner em,.cell.ng.k-go em,.cell.ng.k-gtj em{color:#3d4a40}
+.bd b.q{color:#55705c}
+.mid{background:#cfe8d2;border-radius:0}
+.logo{color:#141414;text-shadow:none;transform:rotate(-33deg);font-size:7.2cqw;margin:2cqw 0}
+.rd{color:#355a41;position:absolute!important;bottom:3cqw;left:0;right:0}
+.deck{opacity:1;filter:drop-shadow(0 .6cqw .6cqw #0003)}
+.zc{background:#d3ead5;border-radius:6px;box-shadow:0 0 0 1px #1b1b1b}
+.deed{border-radius:6px;box-shadow:0 0 0 2px #1b1b1b,0 10px 0 #0003}.deed .dh{box-shadow:inset 0 -2px 0 #1b1b1b}
+</style>
+<style>
+:root{--pr:#e4f2e6;--ink:#17321f;--mut:#4f6f59;--dk:#17321f}
+body{background:#e4f2e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%2317321f' fill-opacity='.08'/%3E%3C/svg%3E");color:var(--ink)}
+.top{display:flex;align-items:baseline;gap:12px;max-width:1700px;margin:0 auto;padding:14px max(12px,env(safe-area-inset-left)) 2px}
+.top b{font:400 26px/1 var(--dela);letter-spacing:.01em}
+.top span{font-weight:900;font-size:14px;color:var(--mut);padding:3px 10px;border-radius:99px;background:#fff;box-shadow:0 0 0 1.5px var(--dk)}
+.top span:empty{display:none}
+body.fs .top{display:none}
+.btn{background:#fff;color:var(--dk);box-shadow:0 0 0 1.5px var(--dk),0 3px 0 var(--dk)}
+.btn.pri{background:var(--car);color:#fff;box-shadow:0 0 0 1.5px var(--dk),0 3px 0 var(--dk)}
+.btn:active:not(:disabled){transform:translateY(3px);box-shadow:0 0 0 1.5px var(--dk)}
+button:focus-visible{outline:3px solid var(--car)}
+.vt #fs,#nl.on{background:var(--dk);color:#fff}
+.pl{background:#fff;box-shadow:0 0 0 1.5px var(--dk);color:var(--ink)}
+.pl.cur{background:#fff;box-shadow:0 0 0 3px var(--dk),0 4px 0 3px var(--dk)}
+.pl .nm em{color:var(--car)}
+.pl .ow i{box-shadow:0 0 0 1px var(--dk)}
+@media(max-width:999px){.pls{background:linear-gradient(#e4f2e6 85%,transparent)!important}}
+.side h2,.zkh h2{color:var(--dk)}
+.log li{background:#fff;color:var(--ink);box-shadow:0 0 0 1px #17321f22}
+.log li:first-child{background:var(--dk);color:#fff}
+.dock{background:#fff;box-shadow:0 0 0 2px var(--dk),0 10px 30px #17321f33}
+.st{color:var(--ink)}
+.ov{background:#0b2a1866}
+.sheet{background:#f5fbf6;color:var(--ink);box-shadow:0 0 0 2px var(--dk),0 -10px 40px #0003}
+.big,.say,.inf,.inf b,.hi{color:var(--ink)}
+.sub{color:var(--car)}
+.tagq{background:var(--dk);color:#fff}
+.mbar span{background:#fff;box-shadow:0 0 0 1px #17321f33;color:var(--ink)}
+.mbar span.cur{background:#fff;box-shadow:0 0 0 2px var(--dk)}
+.opt{background:#fff;border:2px solid #17321f33;color:var(--ink)}
+.opt:hover:not(:disabled){border-color:var(--dk)}
+.opt .ans{color:var(--mut)}
+.opt.ok{border-color:#1f8a4c;background:#dcf2e3}.opt.ok .ans{color:#14633a}
+.opt.ng{border-color:var(--car);background:#fde4e6}
+.opt.mine{border-style:solid;box-shadow:0 0 0 3px var(--dk)}
+.opt.cpu{border-color:#2a7fc0;background:#e3f1fb}
+.opt.ok.cpu,.opt.ok.mine{background:#dcf2e3}
+.fb{background:#fff;box-shadow:0 0 0 1px #17321f22;color:var(--ink)}
+.fb b.okb{background:#1f8a4c;color:#fff}
+.res{display:flex;align-items:center;gap:12px;margin:10px 0 2px;padding:10px 16px;border-radius:16px;color:#fff;animation:pop .35s ease-out}
+.res svg{width:40px;height:40px;flex:none}
+.res b{font:400 28px/1 var(--dela)}
+.res span{margin-left:auto;font-weight:900;font-size:14px;opacity:.9}
+.res.ok{background:#1f8a4c}.res.ng{background:var(--car)}.res.na{background:#8a9a8f}
+@keyframes pop{0%{transform:scale(.92);opacity:0}100%{transform:none;opacity:1}}
+.seg button{border:2px solid #17321f33;color:var(--ink)}
+.seg button.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.lab{color:var(--mut)}
+.mrow{border-bottom:1px solid #17321f1f}.mrow small{color:var(--mut)}
+.hrow{color:var(--ink);border-bottom:1px solid #17321f1f}
+.tcol{background:#fff;box-shadow:0 0 0 1px #17321f22}
+.tg{border:2px solid #17321f26;color:var(--ink)}.tg.on{background:var(--dk);color:#fff;border-color:var(--dk)}
+.cash button{background:#e4f2e6;color:var(--ink)}
+.bidl div{background:#fff;box-shadow:0 0 0 1px #17321f22}
+.rk .bar{background:#17321f14}
+.rules{background:#fff;box-shadow:0 0 0 1.5px var(--dk)}
+.rules li{color:var(--ink)}
+.zkh p{color:var(--mut)}
+.rd{color:#355a41}
+.dvis{background:linear-gradient(#2c7a52,#174a31)}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
 const COL={white:['白','#f6f6f1'],none:['無色','#e4f2ff'],pale:['淡黄','#f1e29a'],yellow:['黄','#f3c316'],ybrown:['黄褐','#c4892c'],brown:['褐','#5a3a22'],rbrown:['赤褐','#9a3a1a'],black:['黒','#1c1c1f'],blue:['青','#2f7fe0'],dpblue:['深青','#1d3fb8'],bwhite:['青白','#93bde8'],dblue:['濃青','#18399a'],lgreen:['淡緑','#b9e0a4'],green:['緑','#3f9a4a'],gwhite:['緑白','#c3ddb0'],ggreen:['灰緑','#6d8b6b'],pink:['淡桃','#f3b3bf'],red:['赤','#c8281b'],ored:['橙赤','#f0602a'],bred:['血赤','#9e0f1c'],rpurple:['赤紫','#9c1d7a'],ygreen:['黄緑','#9acd32'],bpurple:['青紫','#6a4fc4']};
 const FAM={white:'w',none:'n',pale:'y1',yellow:'y2',ybrown:'br',brown:'br',rbrown:'br',black:'k',blue:'bl',dpblue:'bl',bwhite:'bl',dblue:'bl',lgreen:'gr',green:'gr',gwhite:'gr',ggreen:'gr',pink:'rd',red:'rd',ored:'rd',bred:'rd',rpurple:'pu',ygreen:'gr',bpurple:'pu'};
 const GR={a1:{n:'淡色(淡黄・淡桃・青白)',k:'淡',c:'#f0e08a',t:'#4a3d00'},a2:{n:'白(ハロゲン化物)',k:'ハロ',c:'#ffffff',t:'#33445a'},a3:{n:'白(硫酸塩)',k:'SO₄',c:'#ffffff',t:'#33445a'},a4:{n:'白(硫酸鉛・炭酸塩)',k:'CO₃',c:'#ffffff',t:'#33445a'},a5:{n:'白(水酸化物・硫化物)',k:'OH・S',c:'#ffffff',t:'#33445a'},a6:{n:'緑(水酸化物)',k:'緑',c:'#3f9a4a',t:'#fff'},a7:{n:'黄(沈殿)',k:'黄',c:'#f2c014',t:'#3b2c00'},a8:{n:'褐(沈殿)',k:'褐',c:'#7b3a1c',t:'#fff'},a9:{n:'黒(硫化物)',k:'黒',c:'#18191c',t:'#fff'},
-b1:{n:'淡色(白・淡黄)',k:'淡',c:'#efe7b0',t:'#4a3d00'},b2:{n:'無色(アンミン錯イオン)',k:'無色',c:'#cfe3f7',t:'#1d3a5c'},b3:{n:'緑(イオン)',k:'緑',c:'#3f9a4a',t:'#fff'},b4:{n:'黄(淡黄を含む)',k:'黄',c:'#f2c014',t:'#3b2c00'},b5:{n:'青',k:'青',c:'#2f63c4',t:'#fff'},b6:{n:'紫(イオン)',k:'紫',c:'#7a3fb0',t:'#fff'},b7:{n:'褐(黄褐・赤褐を含む)',k:'褐',c:'#7b3a1c',t:'#fff'},b8:{n:'赤',k:'赤',c:'#d63a3f',t:'#fff'},b9:{n:'黒(酸化物)',k:'黒',c:'#18191c',t:'#fff'}};
+b1:{n:'淡色(白・淡黄)',k:'淡',c:'#efe7b0',t:'#4a3d00'},b2:{n:'無色(錯イオン・ZnOは白)',k:'無色',c:'#cfe3f7',t:'#1d3a5c'},b3:{n:'緑(イオン)',k:'緑',c:'#3f9a4a',t:'#fff'},b4:{n:'黄(淡黄を含む)',k:'黄',c:'#f2c014',t:'#3b2c00'},b5:{n:'青',k:'青',c:'#2f63c4',t:'#fff'},b6:{n:'紫(イオン)',k:'紫',c:'#7a3fb0',t:'#fff'},b7:{n:'褐(黄褐・赤褐を含む)',k:'褐',c:'#7b3a1c',t:'#fff'},b8:{n:'赤',k:'赤',c:'#d63a3f',t:'#fff'},b9:{n:'黒(酸化物)',k:'黒',c:'#18191c',t:'#fff'}};
 Object.assign(GR,{a10:{n:'白(Mg・Pb・Sn の水酸化物)',k:'OH',c:'#ffffff',t:'#33445a'},a12:{n:'黄(クロム酸塩・硫化物)',k:'黄2',c:'#f2c014',t:'#3b2c00'},a13:{n:'黒(硫化物 その2)',k:'黒2',c:'#18191c',t:'#fff'},b1:{n:'桃(淡桃・桃)',k:'桃',c:'#e88aa0',t:'#fff'},b14:{n:'無色・白(ヒドロキシド錯イオン・ZnO)',k:'無色2',c:'#cfe3f7',t:'#1d3a5c'},b17:{n:'褐(酸化物)',k:'褐2',c:'#7b3a1c',t:'#fff'},b15:{n:'緑(酸化物・黄緑のイオン)',k:'緑2',c:'#3f9a4a',t:'#fff'},b16:{n:'黄緑・黄褐(錯イオン)',k:'黄緑',c:'#b5b94a',t:'#2b3000'},b8:{n:'赤(橙赤を含む)',k:'赤',c:'#d63a3f',t:'#fff'}});
 const BOARDS=[{name:'沈殿盤',sub:'塩・水酸化物の沈殿 27種',g:{a1:['AgBr','MnS','Cu(OH)₂'],a2:['AgCl','PbCl₂','Hg₂Cl₂'],a3:['CaSO₄','SrSO₄','BaSO₄'],a4:['PbSO₄','CaCO₃','BaCO₃'],a5:['Al(OH)₃','Zn(OH)₂','ZnS'],a6:['Fe(OH)₂','Cr(OH)₃','Ni(OH)₂'],a7:['AgI','BaCrO₄','PbCrO₄','CdS'],a8:['Fe(OH)₃','Ag₂CrO₄'],a9:['CuS','PbS','Ag₂S']}},
-{name:'イオン・酸化物盤',sub:'水溶液・錯イオン・酸化物 27種',g:{b6:['MnO₄⁻','[Ni(NH₃)₆]²⁺'],b2:['[Ag(NH₃)₂]⁺','[Zn(NH₃)₄]²⁺'],b14:['[Al(OH)₄]⁻','[Zn(OH)₄]²⁻','ZnO'],b7:['Fe³⁺','Ag₂O','Fe₂O₃'],b9:['CuO','MnO₂','FeO','Fe₃O₄'],b8:['Cu₂O','Cr₂O₇²⁻','[Fe(SCN)]²⁺'],b4:['[Fe(CN)₆]⁴⁻','CrO₄²⁻','[Fe(CN)₆]³⁻'],b3:['Fe²⁺','Cr³⁺','Ni²⁺','[Cr(OH)₄]⁻'],b5:['Cu²⁺','[Cu(NH₃)₄]²⁺','KFe[Fe(CN)₆]']}}];
+{name:'イオン・酸化物盤',sub:'水溶液・錯イオン・酸化物 27種',g:{b6:['MnO₄⁻','[Ni(NH₃)₆]²⁺'],b2:['[Ag(NH₃)₂]⁺','[Zn(NH₃)₄]²⁺','[Al(OH)₄]⁻','[Zn(OH)₄]²⁻','ZnO'],b7:['Fe³⁺','Ag₂O','Fe₂O₃'],b9:['CuO','MnO₂','FeO','Fe₃O₄'],b8:['Cu₂O','Cr₂O₇²⁻','[Fe(SCN)]²⁺'],b4:['[Fe(CN)₆]⁴⁻','CrO₄²⁻','[Fe(CN)₆]³⁻'],b3:['Fe²⁺','Cr³⁺','Ni²⁺','[Cr(OH)₄]⁻'],b5:['Cu²⁺','[Cu(NH₃)₄]²⁺','KFe[Fe(CN)₆]']}}];
 const IT=[
 ['cl','[Ag(NH₃)₂]⁺','ジアンミン銀(I)イオン','none','sol','cpx','Ag₂O + 4NH₃ + H₂O → 2[Ag(NH₃)₂]⁺ + 2OH⁻','Ag₂O や AgCl が NH₃水に溶けて生じる。直線形。'],
 ['cl','[Zn(NH₃)₄]²⁺','テトラアンミン亜鉛(II)イオン','none','sol','cpx','','Zn(OH)₂ が NH₃水の過剰で溶けて生じる。正四面体形。'],
@@ -390,32 +470,37 @@ const IT=[
 ['cl','[Ag(CN)₂]⁻','ジシアニド銀(I)酸イオン','none','sol','cpx','AgCl + 2CN⁻ → [Ag(CN)₂]⁻ + Cl⁻','無色。CN⁻ では AgBr・AgI も溶ける。',1],
 ['cl','[Ag(S₂O₃)₂]³⁻','ビス(チオスルファト)銀(I)酸イオン','none','sol','cpx','AgBr + 2S₂O₃²⁻ → [Ag(S₂O₃)₂]³⁻ + Br⁻','無色。写真の定着(ハイポ)で未反応の AgBr を溶かす。',1]];
 const TIERS=[[60,[2,10,30,90,160,250]],[60,[4,20,60,180,320,450]],[100,[6,30,90,270,400,550]],[120,[8,40,100,300,450,600]],[140,[10,50,150,450,625,750]],[160,[12,60,180,500,700,900]],[180,[14,70,200,550,750,950]],[200,[16,80,220,600,800,1000]],[220,[18,90,250,700,875,1050]],[240,[20,100,300,750,925,1100]],[260,[22,110,330,800,975,1150]],[280,[24,120,360,850,1025,1200]],[300,[26,130,390,900,1100,1275]],[320,[28,150,450,1000,1200,1400]],[350,[35,175,500,1100,1300,1500]],[400,[50,200,600,1400,1700,2000]]];
-const SPEC0={0:{t:'go'},2:{t:'cc'},4:{t:'tax',n:'試薬代',a:200},6:{t:'rr',f:'HCl',n:'塩酸',sub:'第1属の分属試薬',nt:'Ag⁺・Pb²⁺(・Hg₂²⁺)を塩化物(いずれも白)として沈殿させる。'},9:{t:'ch'},12:{t:'jail'},14:{t:'ch'},16:{t:'ut',f:'バーナー',n:'ガスバーナー',ic:'burner',nt:'炎色反応にも使う。Na 黄、K 赤紫、Li 赤、Ca 橙赤、Sr 紅、Ba 黄緑、Cu 青緑。'},18:{t:'rr',f:'H₂S',n:'硫化水素',sub:'第2属の分属試薬',nt:'酸性条件で Cu²⁺・Pb²⁺・Cd²⁺・Hg²⁺ などを硫化物として沈殿させる。'},20:{t:'cc'},24:{t:'free'},28:{t:'cc'},30:{t:'rr',f:'NH₃水',n:'アンモニア水',sub:'第3属の分属試薬',nt:'Fe³⁺・Al³⁺・Cr³⁺ を水酸化物として沈殿させる。'},32:{t:'ch'},34:{t:'tax',n:'廃液処理費',a:100},36:{t:'gtj'},38:{t:'cc'},40:{t:'ut',f:'純水装置',n:'純水製造装置',ic:'water',nt:'イオン交換樹脂で陽イオン・陰イオンを除き、純水をつくる。'},42:{t:'rr',f:'(NH₄)₂CO₃',n:'炭酸アンモニウム',sub:'第5属の分属試薬',nt:'Ca²⁺・Ba²⁺・Sr²⁺ を炭酸塩(いずれも白)として沈殿させる。'},45:{t:'ch'},47:{t:'tax',n:'器具破損費',a:150}};
-const SPEC1={0:{t:'go'},2:{t:'cc'},4:{t:'tax',n:'試薬代',a:200},6:{t:'rr',f:'HCl',n:'塩酸',sub:'第1属の分属試薬',nt:'Ag⁺・Pb²⁺(・Hg₂²⁺)を塩化物(いずれも白)として沈殿させる。'},9:{t:'ch'},12:{t:'jail'},14:{t:'ch'},16:{t:'ut',f:'バーナー',n:'ガスバーナー',ic:'burner',nt:'炎色反応にも使う。Na 黄、K 赤紫、Li 赤、Ca 橙赤、Sr 紅、Ba 黄緑、Cu 青緑。'},18:{t:'rr',f:'H₂S',n:'硫化水素',sub:'第2属の分属試薬',nt:'酸性条件で Cu²⁺・Pb²⁺・Cd²⁺・Hg²⁺ などを硫化物として沈殿させる。'},20:{t:'cc'},24:{t:'free'},28:{t:'cc'},30:{t:'rr',f:'NH₃水',n:'アンモニア水',sub:'第3属の分属試薬',nt:'Fe³⁺・Al³⁺・Cr³⁺ を水酸化物として沈殿させる。'},32:{t:'ch'},34:{t:'tax',n:'廃液処理費',a:100},36:{t:'gtj'},38:{t:'cc'},40:{t:'ut',f:'純水装置',n:'純水製造装置',ic:'water',nt:'イオン交換樹脂で陽イオン・陰イオンを除き、純水をつくる。'},42:{t:'rr',f:'(NH₄)₂CO₃',n:'炭酸アンモニウム',sub:'第5属の分属試薬',nt:'Ca²⁺・Ba²⁺・Sr²⁺ を炭酸塩(いずれも白)として沈殿させる。'},26:{t:'ch'},47:{t:'tax',n:'器具破損費',a:150}};
+const RRDEF=[{t:'rr',f:'HCl',n:'塩酸',sub:'第1属の分属試薬',nt:'Ag⁺・Pb²⁺(・Hg₂²⁺)を塩化物(いずれも白)として沈殿させる。'},{t:'rr',f:'H₂S',n:'硫化水素',sub:'第2属の分属試薬',nt:'酸性条件で Cu²⁺・Pb²⁺・Cd²⁺・Hg²⁺ などを硫化物として沈殿させる。'},{t:'rr',f:'NH₃水',n:'アンモニア水',sub:'第3属の分属試薬',nt:'Fe³⁺・Al³⁺・Cr³⁺ を水酸化物として沈殿させる。'},{t:'rr',f:'(NH₄)₂CO₃',n:'炭酸アンモニウム',sub:'第5属の分属試薬',nt:'Ca²⁺・Ba²⁺・Sr²⁺ を炭酸塩(いずれも白)として沈殿させる。'}];
+const UTDEF=[{t:'ut',f:'バーナー',n:'ガスバーナー',ic:'burner',nt:'炎色反応にも使う。Na 黄、K 赤紫、Li 赤、Ca 橙赤、Sr 紅、Ba 黄緑、Cu 青緑。'},{t:'ut',f:'純水装置',n:'純水製造装置',ic:'water',nt:'イオン交換樹脂で陽イオン・陰イオンを除き、純水をつくる。'}];
+const SPT={cc:{t:'cc'},ch:{t:'ch'},t2:{t:'tax',n:'試薬代',a:200},t1:{t:'tax',n:'廃液処理費',a:100},t15:{t:'tax',n:'器具破損費',a:150}};
+function mkSpec(sides){const o={0:{t:'go'},12:{t:'jail'},24:{t:'free'},36:{t:'gtj'}};let r=0,u=0;sides.forEach((sd,si)=>sd.split(' ').forEach((tk,j)=>{const i=si*12+1+j;if(tk==='P')return;o[i]=tk==='rr'?{...RRDEF[r++]}:tk==='ut'?{...UTDEF[u++]}:{...SPT[tk]}}));return o}
+const SPEC0=mkSpec(['P cc P P t2 rr P ch P P cc','P ut P P ch rr P cc P P t1','P ch P P cc rr P P ut P ch','P P P P rr P P P t15 P P']);
+const SPEC1=mkSpec(['P cc P t2 rr P P P ch P P','P ut P P rr P P cc P P ch','P ch P P cc rr P P ut P t1','P P cc P P rr ch P t15 P P']);
 let NS=48,N4=12,JAIL=12,GTJ=36,RRS=[6,18,30,42],UTS=[16,40],SPC=[],OWN=[],PROPS=[],GM={},CH=[],BID=0;
-function initBoard(b){BID=b;const SPEC=b?SPEC1:SPEC0;RRS=[6,18,30,42];UTS=[16,40];const B=BOARDS[b];SPC=[];GM={};const order=[];for(const g in B.g)B.g[g].forEach(f=>{const a=IT.find(x=>x[1]===f);order.push([g,a])});
+function initBoard(b){BID=b;const SPEC=b?SPEC1:SPEC0;const B=BOARDS[b];SPC=[];GM={};const order=[];for(const g in B.g)B.g[g].forEach(f=>{const a=IT.find(x=>x[1]===f);order.push([g,a])});
 let j=0;for(let i=0;i<NS;i++){if(SPEC[i]){SPC.push({...SPEC[i]});continue}const [g,a]=order[j],T=TIERS[Math.floor(j*16/order.length)];SPC.push({t:'p',g,f:a[1],n:a[2],c:a[3],k:a[4],cat:a[5],eq:a[6],nt:a[7],ex:a[8]||0,pr:T[0],r:T[1]});j++}
 SPC.forEach((s,i)=>{s.i=i;if(s.t==='rr')s.pr=200;if(s.t==='ut')s.pr=150});
-OWN=SPC.filter(s=>s.pr).map(s=>s.i);PROPS=SPC.filter(s=>s.t==='p').map(s=>s.i);
+OWN=SPC.filter(s=>s.pr).map(s=>s.i);RRS=SPC.filter(s=>s.t==='rr').map(s=>s.i);UTS=SPC.filter(s=>s.t==='ut').map(s=>s.i);PROPS=SPC.filter(s=>s.t==='p').map(s=>s.i);
 SPC.forEach(s=>{if(s.t==='p')(GM[s.g]=GM[s.g]||[]).push(s.i)});
 for(const g in GM)GR[g].hc=[50,100,150,200][Math.floor(GM[g][0]/N4)];
 const A_TOP=PROPS[PROPS.length-1],A_L=PROPS.find(i=>i>JAIL),A_RD=GM[Object.keys(GM).pop()][0];
 CH=[{x:'いちばん高い土地(最後のマス)へ進む。',adv:A_TOP},{x:'スタートへ進む(¥200を受け取る)。',adv:0},{x:'いちばん高い色グループの最初の土地へ進む。スタートを通過したら ¥200 を受け取る。',adv:A_RD},{x:'器具洗浄室の先の最初の土地へ進む。スタートを通過したら ¥200 を受け取る。',adv:A_L},{x:'いちばん近い分析試薬へ進む。持ち主がいれば通常の2倍の家賃を払う。いなければ買える。',rr:1},{x:'いちばん近い分析試薬へ進む。持ち主がいれば通常の2倍の家賃を払う。いなければ買える。',rr:1},{x:'いちばん近い装置へ進む。持ち主がいればサイコロを振り、出目×10を払う。いなければ買える。',ut:1},{x:'論文が引用された。配当 ¥50 を受け取る。',m:50},{x:'洗浄免除券。器具洗浄室から無料で出られる。使うまで持っておける。',goj:1},{x:'3マス戻る。',back:3},{x:'試薬をこぼした!器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。',jail:1},{x:'器具の総点検。家1軒につき ¥25、ホテル1軒につき ¥100 を払う。',rep:[25,100]},{x:'ドラフトの消し忘れで罰金 ¥15。',m:-15},{x:'「塩酸」へ進む。スタートを通過したら ¥200 を受け取る。',adv:RRS[0]},{x:'学会の座長に選ばれた。ほかの全員に ¥50 ずつ払う。',each:-50},{x:'研究費の貸付が満期になった。¥150 を受け取る。',m:150}]}
 initBoard(0);
 const cn=c=>c==='none'?'無色':COL[c][0]+'色';
+const bandLab=s=>{const base=GR[s.g].n.split('(')[0],c=COL[s.c][0].split('(')[0];return c===base?GR[s.g].k:c};
 const gname=g=>GR[g].n+(GR[g].sub?'・'+GR[g].sub:'');
 const CC=[{x:'スタートへ進む(¥200を受け取る)。',adv:0},{x:'試薬会社の請求ミスで返金。¥200 を受け取る。',m:200},{x:'実験中のやけどで保健室へ。¥50 を払う。',m:-50},{x:'余った試薬を譲った。¥50 を受け取る。',m:50},{x:'洗浄免除券。器具洗浄室から無料で出られる。使うまで持っておける。',goj:1},{x:'試薬をこぼした!器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。',jail:1},{x:'研究基金が満期。¥100 を受け取る。',m:100},{x:'試薬代の払い戻し。¥20 を受け取る。',m:20},{x:'誕生日!ほかの全員から ¥10 ずつ受け取る。',each:10},{x:'保険の満期。¥100 を受け取る。',m:100},{x:'病院代 ¥100 を払う。',m:-100},{x:'模試の受験料 ¥50 を払う。',m:-50},{x:'実験指導の謝礼。¥25 を受け取る。',m:25},{x:'実験室の修繕費。家1軒につき ¥40、ホテル1軒につき ¥115 を払う。',rep:[40,115]},{x:'ポスター発表で2位。¥10 を受け取る。',m:10},{x:'恩師から試薬セットを相続。¥100 を受け取る。',m:100}];
 const ICON={
-cc:'<svg class="ic" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="#0b2f57"/><path d="M5 15h22M5 26h22" stroke="#8a5426" stroke-width="2"/><rect x="7" y="8" width="5" height="7" rx="1" fill="#3a8fe0"/><rect x="13.5" y="6" width="5" height="9" rx="1" fill="#f3c316"/><rect x="20" y="9" width="5" height="6" rx="1" fill="#e0313b"/><rect x="8" y="19" width="6" height="7" rx="1" fill="#fff"/><rect x="17" y="18" width="7" height="8" rx="1" fill="#4f9a4f"/></svg>',
+cc:'<svg class="ic" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="#174a31"/><path d="M5 15h22M5 26h22" stroke="#8a5426" stroke-width="2"/><rect x="7" y="8" width="5" height="7" rx="1" fill="#3a8fe0"/><rect x="13.5" y="6" width="5" height="9" rx="1" fill="#f3c316"/><rect x="20" y="9" width="5" height="6" rx="1" fill="#e0313b"/><rect x="8" y="19" width="6" height="7" rx="1" fill="#fff"/><rect x="17" y="18" width="7" height="8" rx="1" fill="#4f9a4f"/></svg>',
 ch:'<svg class="ic" viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="3.5" fill="#e0313b"/><rect x="9" y="6" width="14" height="20" rx="2" fill="none" stroke="#fff" stroke-opacity=".55"/><text x="16" y="22.5" font-size="15" text-anchor="middle" fill="#fff" font-weight="900" font-family="sans-serif">?</text></svg>',
-tax:'<svg class="ic" viewBox="0 0 32 32"><rect x="12" y="2" width="8" height="5" rx="1" fill="#0b2f57"/><path d="M10 8h12l2.5 4.5V27a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V12.5z" fill="#8a5426"/><rect x="9.5" y="14" width="13" height="9" rx="1" fill="#fff"/><text x="16" y="21.4" font-size="7.5" text-anchor="middle" fill="#0b2f57" font-weight="900" font-family="sans-serif">¥</text></svg>',
-rr:'<svg class="ic" viewBox="0 0 32 32"><rect x="12" y="2" width="8" height="4" rx="1" fill="#e0313b"/><path d="M13 6h6v4l5 4v13a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V14l5-4z" fill="#dbe9f7" stroke="#0b2f57" stroke-width="1.5"/><rect x="9.5" y="16" width="13" height="8" fill="#fff" stroke="#0b2f57" stroke-width=".8"/><path d="M11 19h10M11 21.5h7" stroke="#0b2f57" stroke-width="1"/></svg>',
-burner:'<svg class="ic" viewBox="0 0 32 32"><path d="M16 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#3a8fe0"/><path d="M16 9c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 1-4 3-6z" fill="#bfe1ff"/><rect x="13" y="20" width="6" height="7" fill="#9aa6b4" stroke="#0b2f57"/><rect x="8" y="27" width="16" height="3" rx="1" fill="#0b2f57"/></svg>',
-water:'<svg class="ic" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="18" rx="3" fill="#0b2f57"/><rect x="9" y="7" width="14" height="8" rx="1.5" fill="#bfe1ff"/><circle cx="12" cy="18.5" r="1.5" fill="#e0313b"/><path d="M20 22v3" stroke="#0b2f57" stroke-width="2.5"/><path d="M20 26c-1.6 2-1.6 3.5 0 3.8 1.6-.3 1.6-1.8 0-3.8z" fill="#3a8fe0"/></svg>',
+tax:'<svg class="ic" viewBox="0 0 32 32"><rect x="12" y="2" width="8" height="5" rx="1" fill="#174a31"/><path d="M10 8h12l2.5 4.5V27a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V12.5z" fill="#8a5426"/><rect x="9.5" y="14" width="13" height="9" rx="1" fill="#fff"/><text x="16" y="21.4" font-size="7.5" text-anchor="middle" fill="#174a31" font-weight="900" font-family="sans-serif">¥</text></svg>',
+rr:'<svg class="ic" viewBox="0 0 32 32"><rect x="12" y="2" width="8" height="4" rx="1" fill="#e0313b"/><path d="M13 6h6v4l5 4v13a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V14l5-4z" fill="#dbe9f7" stroke="#174a31" stroke-width="1.5"/><rect x="9.5" y="16" width="13" height="8" fill="#fff" stroke="#174a31" stroke-width=".8"/><path d="M11 19h10M11 21.5h7" stroke="#174a31" stroke-width="1"/></svg>',
+burner:'<svg class="ic" viewBox="0 0 32 32"><path d="M16 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#3a8fe0"/><path d="M16 9c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 1-4 3-6z" fill="#bfe1ff"/><rect x="13" y="20" width="6" height="7" fill="#9aa6b4" stroke="#174a31"/><rect x="8" y="27" width="16" height="3" rx="1" fill="#174a31"/></svg>',
+water:'<svg class="ic" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="18" rx="3" fill="#174a31"/><rect x="9" y="7" width="14" height="8" rx="1.5" fill="#bfe1ff"/><circle cx="12" cy="18.5" r="1.5" fill="#e0313b"/><path d="M20 22v3" stroke="#174a31" stroke-width="2.5"/><path d="M20 26c-1.6 2-1.6 3.5 0 3.8 1.6-.3 1.6-1.8 0-3.8z" fill="#3a8fe0"/></svg>',
 go:'<svg viewBox="0 0 40 30"><path d="M36 15H8m9-10L6 15l11 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-jail:'<svg viewBox="0 0 40 40"><path d="M10 6h7v24a3.5 3.5 0 0 1-7 0z" fill="#e3f1ff" stroke="#0b2f57" stroke-width="1.5"/><path d="M21 6h7v24a3.5 3.5 0 0 1-7 0z" fill="#e3f1ff" stroke="#0b2f57" stroke-width="1.5"/><path d="M4 18h32v4H4zM6 22v14M34 22v14" stroke="#8a5426" stroke-width="2.4" fill="#b87a3e"/><path d="M33 3v15" stroke="#0b2f57" stroke-width="1.6"/><path d="M30.5 3h5v8h-5z" fill="#d7dde5" stroke="#0b2f57" stroke-width="1"/></svg>',
-free:'<svg viewBox="0 0 40 40"><rect x="5" y="4" width="30" height="32" rx="3" fill="#0b2f57"/><rect x="8" y="8" width="24" height="16" rx="1.5" fill="#bfe1ff"/><path d="M8 18h24" stroke="#fff" stroke-width="1.5"/><path d="M12 14c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#3a8fe0" stroke-width="1.6"/><rect x="8" y="27" width="24" height="6" rx="1" fill="#e0313b"/></svg>',
-gtj:'<svg viewBox="0 0 40 40"><g transform="rotate(-35 18 18)"><path d="M10 6v20q0 5 5 5h8q5 0 5-5V6" fill="#e3f1ff" stroke="#0b2f57" stroke-width="1.6"/><path d="M10 18h18v8q0 5-5 5h-8q-5 0-5-5z" fill="#f3c316"/></g><path d="M18 34q8-4 20 0q-10 4-20 0z" fill="#f3c316"/></svg>'};
+jail:'<svg viewBox="0 0 40 40"><path d="M10 6h7v24a3.5 3.5 0 0 1-7 0z" fill="#e3f1ff" stroke="#174a31" stroke-width="1.5"/><path d="M21 6h7v24a3.5 3.5 0 0 1-7 0z" fill="#e3f1ff" stroke="#174a31" stroke-width="1.5"/><path d="M4 18h32v4H4zM6 22v14M34 22v14" stroke="#8a5426" stroke-width="2.4" fill="#b87a3e"/><path d="M33 3v15" stroke="#174a31" stroke-width="1.6"/><path d="M30.5 3h5v8h-5z" fill="#d7dde5" stroke="#174a31" stroke-width="1"/></svg>',
+free:'<svg viewBox="0 0 40 40"><rect x="5" y="4" width="30" height="32" rx="3" fill="#174a31"/><rect x="8" y="8" width="24" height="16" rx="1.5" fill="#bfe1ff"/><path d="M8 18h24" stroke="#fff" stroke-width="1.5"/><path d="M12 14c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#3a8fe0" stroke-width="1.6"/><rect x="8" y="27" width="24" height="6" rx="1" fill="#e0313b"/></svg>',
+gtj:'<svg viewBox="0 0 40 40"><g transform="rotate(-35 18 18)"><path d="M10 6v20q0 5 5 5h8q5 0 5-5V6" fill="#e3f1ff" stroke="#174a31" stroke-width="1.6"/><path d="M10 18h18v8q0 5-5 5h-8q-5 0-5-5z" fill="#f3c316"/></g><path d="M18 34q8-4 20 0q-10 4-20 0z" fill="#f3c316"/></svg>'};
 const PCOL=['#e0313b','#3aa0ff','#ff7eb6','#f4f6f8'];
 const CPUN=['CPU 銀','CPU 銅','CPU 鉄'];
 let S=null,GEN=0,fast=false;
@@ -433,7 +518,7 @@ const full=(g,o)=>GM[g].every(i=>owner(i)===o);
 const gh=g=>GM[g].map(i=>S.own[i]?S.own[i].h:0);
 const cnt=(t,o)=>OWN.filter(i=>SPC[i].t===t&&owner(i)===o).length;
 const hc=i=>GR[SPC[i].g].hc;
-const bandC=s=>s.t==='p'?GR[s.g].c:s.t==='rr'?'#0b2f57':'#8a99ad';
+const bandC=s=>s.t==='p'?GR[s.g].c:s.t==='rr'?'#174a31':'#8a99ad';
 const seen=i=>!!(S&&(S.seen[i]||S.own[i]));
 const fmt=f=>`<b class="${f.length>7?'lg':''}" style="${f.length>9?`font-size:${(8.2/f.length).toFixed(2)}cqw`:''}">${f}</b>`;
 function rentOf(i,dice,o={}){const s=SPC[i],w=S.own[i];if(!w||w.m)return 0;
@@ -442,14 +527,14 @@ if(s.t==='rr')return 25*2**(cnt('rr',w.o)-1)*(o.x2?2:1);
 return dice*((o.ten||cnt('ut',w.o)===2)?10:4)}
 function tube(c,kd,h){const k=COL[c][1],sol=kd==='sol';return `<svg class="tu" viewBox="0 0 20 40"${h?` style="height:${h}px"`:''}><path d="M5 2h10v28a5 5 0 0 1-10 0z" fill="#eaf4ff" stroke="#6f86a0" stroke-width="1.3"/>${sol?`<path d="M5.7 13h8.6v17a4.3 4.3 0 0 1-8.6 0z" fill="${k}" opacity="${c==='none'?.5:.92}"/>`:`<path d="M5.7 15h8.6v15a4.3 4.3 0 0 1-8.6 0z" fill="#b9dcff" opacity=".7"/><path d="M5.7 24.5h8.6v5.5a4.3 4.3 0 0 1-8.6 0z" fill="${k}" stroke="#0004" stroke-width=".6"/>`}<path d="M7.2 4v18" stroke="#fff" stroke-width="1.4" opacity=".85" stroke-linecap="round"/><path d="M3.5 2h13" stroke="#6f86a0" stroke-width="1.6" stroke-linecap="round"/></svg>`}
 const icon=s=>s.t==='p'?tube(s.c,s.k):s.t==='rr'?ICON.rr:s.t==='ut'?ICON[s.ic]:'';
-function tokSVG(col){return `<svg viewBox="0 0 30 34"><path d="M12 2v9L4 27a3.5 3.5 0 0 0 3 5h16a3.5 3.5 0 0 0 3-5l-8-16V2z" fill="${col}" stroke="#061a33" stroke-width="2" stroke-linejoin="round"/><path d="M10 2h10" stroke="#061a33" stroke-width="2.4" stroke-linecap="round"/><path d="M6.4 26.5 10 19" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/></svg>`}
+function tokSVG(col){return `<svg viewBox="0 0 30 34"><path d="M12 2v9L4 27a3.5 3.5 0 0 0 3 5h16a3.5 3.5 0 0 0 3-5l-8-16V2z" fill="${col}" stroke="#0d2318" stroke-width="2" stroke-linejoin="round"/><path d="M10 2h10" stroke="#0d2318" stroke-width="2.4" stroke-linecap="round"/><path d="M6.4 26.5 10 19" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/></svg>`}
 const chip=p=>`<span class="chip">${tokSVG(p.col)}${p.name}</span>`;
 function beaker(kd){let pts='';if(kd!=='sol')for(let k=0;k<56;k++){const x=50+Math.random()*100,y=96+Math.random()*80,r=2+Math.random()*2.6;pts+=`<g class="sw" style="animation-delay:.45s,${(Math.random()*2).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" data-dy="${(190-y-Math.random()*9).toFixed(1)}" data-d="${(Math.random()*.6).toFixed(2)}"/></g>`}
 return `<svg class="bk" viewBox="0 0 200 222"><defs><linearGradient id="lq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d6ecff" stop-opacity=".5"/><stop offset="1" stop-color="#8fc3f2" stop-opacity=".75"/></linearGradient><clipPath id="bc"><path d="M42 40V188q0 14 14 14h88q14 0 14-14V40z"/></clipPath></defs><ellipse cx="100" cy="212" rx="76" ry="7" fill="#000" opacity=".3"/><path d="M42 40V188q0 14 14 14h88q14 0 14-14V40z" fill="#ffffff10"/><g clip-path="url(#bc)"><rect class="liq" x="40" y="86" width="122" height="122" fill="url(#lq)"/><path d="M40 86q30-5 60 0t62 0v4H40z" fill="#fff" opacity=".35"/><g class="pts">${pts}</g><path class="sed" d="M42 184q58-9 116 0v22H42z" fill="#aab4bf"/></g>${[110,135,160].map(y=>`<path d="M158 ${y}h-14" stroke="#e8f3ff" stroke-opacity=".7" stroke-width="2"/>`).join('')}<path d="M30 34q12 0 12 8V188q0 14 14 14h88q14 0 14-14V40h10" fill="none" stroke="#eef6ff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 52v126" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><rect x="89" y="0" width="22" height="20" rx="8" fill="#e0313b"/><path d="M93 18h14l-4 26h-6z" fill="#eef6ff" opacity=".9"/><circle class="drop" cx="100" cy="48" r="4.2" fill="#cfe8ff"/></svg>`}
 function reveal(root,c,kd){const svg=root.querySelector('.bk');if(!svg)return;svg.classList.add('rv');const h=COL[c][1];if(kd==='sol'){const l=svg.querySelector('.liq');l.style.fill=h;l.style.opacity=c==='none'?.35:.92;svg.querySelector('.sed').style.display='none';return}svg.querySelectorAll('.pts circle').forEach(ci=>{ci.style.transitionDelay=ci.dataset.d+'s,0s';ci.style.fill=h;ci.style.transform=`translateY(${ci.dataset.dy}px)`});svg.querySelector('.sed').style.fill=h}
 function deed(i,anim,hide){const s=SPC[i],w=S&&S.own[i];let h;
 if(s.t==='p'){const G=GR[s.g];h=`<div class="dh" style="background:${G.c};color:${G.t}"><small>権利書 ・ ${gname(s.g)}グループ</small><b>${hide?'?':s.f}</b><span>${hide?'まだ同定されていない':s.n} ・ ${cn(s.c)}</span></div><div class="dbody"><div class="dvis">${anim?beaker(s.k):tube(s.c,s.k,110)}</div><div>${hide?'<p class="nt">止まって、この色に当てはまる物質を選ぶと正体がわかる。</p>':`${s.eq?`<p class="eq">${s.eq}</p>`:''}<p class="nt">${s.nt}</p>`}</div></div><table class="rt"><tr><td>家賃(更地)</td><td>${yen(s.r[0])}</td></tr><tr><td>色グループ独占</td><td>${yen(s.r[0]*2)}</td></tr>${[1,2,3,4].map(n=>`<tr><td>家 ${n}軒</td><td>${yen(s.r[n])}</td></tr>`).join('')}<tr><td>ホテル</td><td>${yen(s.r[5])}</td></tr></table><p class="dfoot">価格 ${yen(s.pr)} ・ 家とホテルの建設費 各${yen(G.hc)} ・ 抵当 ${yen(s.pr/2)}</p>`}
-else if(s.t==='rr'){h=`<div class="dh" style="background:#0b2f57;color:#fff"><small>権利書 ・ 分析試薬</small><b>${s.f}</b><span>${s.n} ・ ${s.sub}</span></div><div class="dbody"><div class="dvis">${ICON.rr.replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt">${[1,2,3,4].map(n=>`<tr><td>分析試薬を${n}つ所有</td><td>${yen(25*2**(n-1))}</td></tr>`).join('')}</table><p class="dfoot">価格 ¥200 ・ 抵当 ¥100</p>`}
+else if(s.t==='rr'){h=`<div class="dh" style="background:#174a31;color:#fff"><small>権利書 ・ 分析試薬</small><b>${s.f}</b><span>${s.n} ・ ${s.sub}</span></div><div class="dbody"><div class="dvis">${ICON.rr.replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt">${[1,2,3,4].map(n=>`<tr><td>分析試薬を${n}つ所有</td><td>${yen(25*2**(n-1))}</td></tr>`).join('')}</table><p class="dfoot">価格 ¥200 ・ 抵当 ¥100</p>`}
 else{h=`<div class="dh" style="background:#8a99ad;color:#fff"><small>権利書 ・ 装置</small><b>${s.f}</b><span>${s.n}</span></div><div class="dbody"><div class="dvis">${ICON[s.ic].replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt"><tr><td>装置を1つ所有</td><td>出目×4</td></tr><tr><td>装置を2つ所有</td><td>出目×10</td></tr></table><p class="dfoot">価格 ¥150 ・ 抵当 ¥75</p>`}
 return `<div class="deed">${h}</div>`}
 
@@ -457,11 +542,11 @@ return `<div class="deed">${h}</div>`}
 function rc(i){const n=N4;if(i<=n)return[n+1,n+1-i];if(i<=2*n)return[n+1-(i-n),1];if(i<=3*n)return[1,1+(i-2*n)];return[1+(i-3*n),n+1]}
 const side=i=>i<N4?'b':i<2*N4?'l':i<3*N4?'t':'r';
 function buildBoard(){board.querySelectorAll('.cell').forEach(e=>e.remove());board.style.gridTemplate=`1.6fr repeat(${N4-1},1fr) 1.6fr/1.6fr repeat(${N4-1},1fr) 1.6fr`;board.style.setProperty('--k',(17/(N4-1)).toFixed(3));$('#mid').style.gridArea=`2/2/${N4+1}/${N4+1}`;let h='';SPC.forEach((s,i)=>{const [r,c]=rc(i),st=`grid-row:${r};grid-column:${c}`;
-if(i%N4===0){const m={go:['k-go',ICON.go,'スタート','通過で +¥200'],jail:['k-jail',ICON.jail,'器具洗浄室','見学のみ'],free:['k-free',ICON.free,'休憩','何も起きない'],gtj:['k-gtj',ICON.gtj,'試薬こぼし','器具洗浄室へ']}[s.t];h+=`<div class="cell ng corner ${m[0]}" id="c${i}" data-i="${i}" style="${st}">${m[1].replace(/#fff/g,"#0b2f57")}<span>${m[2]}</span><em>${m[3]}</em></div>`;return}
+if(i%N4===0){const m={go:['k-go',ICON.go,'スタート','通過で +¥200'],jail:['k-jail',ICON.jail,'器具洗浄室','見学のみ'],free:['k-free',ICON.free,'休憩','何も起きない'],gtj:['k-gtj',ICON.gtj,'試薬こぼし','器具洗浄室へ']}[s.t];h+=`<div class="cell ng corner ${m[0]}" id="c${i}" data-i="${i}" style="${st}">${m[1].replace(/#fff/g,"#174a31")}<span>${m[2]}</span><em>${m[3]}</em></div>`;return}
 if(s.pr){h+=`<div class="cell${s.t==="p"?"":" ng"} s-${side(i)}" id="c${i}" data-i="${i}" style="${st}"><i class="band" style="background:${bandC(s)};color:${s.t==='p'?GR[s.g].t:'#fff'}"></i><div class="bd">${icon(s)}<span class="fm">${s.t==='p'?'<b class="q">?</b>':fmt(s.f)}</span><small>¥${s.pr}</small></div><span class="mk">抵当</span></div>`;return}
 const lab=s.t==='ch'?'反応<br>カード':s.t==='cc'?'試薬棚':`${s.n}<br>¥${s.a}`;h+=`<div class="cell ng s-${side(i)}" id="c${i}" data-i="${i}" style="${st}"><div class="bd">${ICON[s.t]}<b class="lg" style="white-space:normal;text-align:center">${lab}</b></div></div>`});
 board.insertAdjacentHTML('afterbegin',h)}
-function renderCells(){OWN.forEach(i=>{const el=$('#c'+i),w=S&&S.own[i];el.classList.toggle('own',!!w);el.classList.toggle('mort',!!(w&&w.m));if(w)el.style.setProperty('--oc',S.players[w.o].col);const s=SPC[i],b=el.querySelector('.band');b.innerHTML=w&&w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):(s.t==='p'?GR[s.g].k:'');if(s.t==='p'){const fm=el.querySelector('.fm'),v=seen(i)?'1':'0';if(fm.dataset.v!==v){fm.dataset.v=v;fm.innerHTML=v==='1'?fmt(s.f):'<b class="q">?</b>'}}})}
+function renderCells(){OWN.forEach(i=>{const el=$('#c'+i),w=S&&S.own[i];el.classList.toggle('own',!!w);el.classList.toggle('mort',!!(w&&w.m));if(w)el.style.setProperty('--oc',S.players[w.o].col);const s=SPC[i],b=el.querySelector('.band');b.innerHTML=w&&w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):(s.t==='p'?bandLab(s):'');if(s.t==='p'){const fm=el.querySelector('.fm'),v=seen(i)?'1':'0';if(fm.dataset.v!==v){fm.dataset.v=v;fm.innerHTML=v==='1'?fmt(s.f):'<b class="q">?</b>'}}})}
 function renderPlayers(){if(!S)return;const mb2=sh.querySelector('.mbar');if(mb2)mb2.outerHTML=mbar();$('#pls').innerHTML=S.players.map((p,k)=>`<div role="button" tabindex="0" data-k="${k}" class="pl${k===S.cur&&!S.over?' cur':''}${p.out?' out':''}">${tokSVG(p.col)}<span class="nm">${p.name}${p.out?'<em>破産</em>':p.jail?'<em>洗浄中</em>':''}${p.goj.length?`<em>免除券×${p.goj.length}</em>`:''}</span><span class="mo">${yen(p.money)}</span><div class="ow">${mine(k).map(i=>`<i class="${S.own[i].m?'m':''}" style="background:${bandC(SPC[i])}" title="${SPC[i].f}"></i>`).join('')}</div></div>`).join('');
 $('#rd').textContent=`ラウンド ${S.round}${S.max?' / '+S.max:''} ・ 家 残り${S.houses} ・ ホテル 残り${S.hotels}`}
 function placeTokens(hopK){const t=$('#toks');if(!S){t.innerHTML='';return}
@@ -583,9 +668,10 @@ if(byName)setTimeout(()=>reveal(sh,s.c,s.k),600);
 const right=byName?i:s.c,nv=x=>byName?+x:x;let v,hv=null;
 if(p.cpu){hv=await humanGuess(4200);await D(hv==null?300:900);const good=Math.random()<.7;v=good?right:shuf(op.filter(j=>j!==right))[0];sh.querySelector(`.opt[data-v="${v}"]`).classList.add('cpu');await D(700)}else v=nv(await waitClick(sh,'.opt'));
 const ok=v===right;sh.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.remove('pick');const bv=nv(b.dataset.v);if(bv===right)b.classList.add('ok');else if(bv===v)b.classList.add('ng')});
+sh.querySelectorAll('.opt').forEach(b=>{const bv=nv(b.dataset.v);let a;if(byName){const t=SPC[bv];a=`<i class="sw0 sm" style="background:${COL[t.c][1]}"></i>${cn(t.c)}`}else{const ex=IT.filter(x=>x[3]===bv&&(x[4]==='sol')===(s.k==='sol')&&!x[8]).map(x=>x[1]);const ex2=ex.length?ex:IT.filter(x=>x[3]===bv&&!x[8]).map(x=>x[1]);a=bv===s.c?s.f:(ex2.slice(0,2).join('・')||'—')}b.insertAdjacentHTML('beforeend',`<small class="ans">${a}</small>`)});
 reveal(sh,s.c,s.k);S.seen[i]=1;renderCells();renderZk();
 const wrong=byName?`${SPC[v].f} は${cn(SPC[v].c)}。`:`${COL[v][0]}ではない。`;
-sh.querySelector('.after').insertAdjacentHTML('beforebegin',`<div class="fb">${ok?'<b class="okb">正解</b>':`<b class="ngb">不正解</b>${wrong}`}<b>${s.f}</b>(${s.n})は${cn(s.c)}。${s.nt}${hv!=null?`<br><b class="${nv(hv)===right?'okb':'ngb'}">あなたの答え:${nv(hv)===right?'正解':'不正解'}</b>`:''}</div>`);return ok}
+sh.querySelector('.after').insertAdjacentHTML('beforebegin',`<div class="fb">${ok?'<b class="okb">正解</b>':`<b class="ngb">不正解</b>${wrong}`}<b>${s.f}</b>(${s.n})は${cn(s.c)}。${s.nt}</div>`);const my=p.cpu?(hv==null?null:nv(hv)===right):ok;if(!p.cpu)sh.querySelector(`.opt[data-v="${v}"]`).classList.add('mine');sh.querySelector('.opts').insertAdjacentHTML('beforebegin',my==null?'<div class="res na"><b>あなたは未回答</b></div>':`<div class="res ${my?'ok':'ng'}">${my?'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="6"/></svg>':'<svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'}<b>${p.cpu?'あなたは':''}${my?'正解!':'不正解'}</b>${p.cpu?`<span>${p.name}は${ok?'正解':'不正解'}</span>`:''}</div>`);sh.querySelector('.res').scrollIntoView({block:'nearest'});return ok}
 async function buyOrAuction(k,i){const p=S.players[k],s=SPC[i];
 const money=`<p class="say money">所持金 <b>${yen(p.money)}</b> → 買うと <b>${yen(p.money-s.pr)}</b>(価格 ${yen(s.pr)})</p>`;
 if(s.t==='p'){const mode=S.seen[i]?'color':'name';const ok=await quiz(k,i,mode);if(!ok){await acts(p,[{v:'a',l:'買えないので競売へ',pri:1}],'a',1800);closeSheet();log(`${p.name} ${s.f} の${mode==='color'?'色':'物質'}を外した→ 競売へ`);return auction(i)}
@@ -656,7 +742,7 @@ async function setup(){GEN++;mb.innerHTML='';let mode='cpu',num=3,max=0,bd=0;
 const draw=()=>{sh.innerHTML=`<p class="big">無機Monopoly</p><p>公式モノポリーのルールで、沈殿の色グループを独占して家とホテルを建てよう。</p><span class="lab">盤面</span><div class="seg" data-k="bd">${BOARDS.map((b,v)=>`<button data-v="${v}" class="${bd===v?'on':''}">${b.name}<br><small>${b.sub}</small></button>`).join('')}</div><span class="lab">対戦方法</span><div class="seg" data-k="mode">${[['cpu','CPUと対戦'],['hot','みんなで交代']].map(([v,l])=>`<button data-v="${v}" class="${mode===v?'on':''}">${l}</button>`).join('')}</div><span class="lab">人数</span><div class="seg" data-k="num">${[2,3,4].map(v=>`<button data-v="${v}" class="${num===v?'on':''}">${v}人</button>`).join('')}</div><span class="lab">CPUの番の問題(あなたも解ける)</span><div class="seg" data-k="nl">${[[0,'時間制限あり'],[1,'時間制限なし']].map(([v,l])=>`<button data-v="${v}" class="${+noLimit===v?'on':''}">${l}</button>`).join('')}</div><span class="lab">終わり方</span><div class="seg" data-k="max">${[[0,'公式:最後の1人まで'],[30,'30周で総資産判定'],[15,'15周で総資産判定']].map(([v,l])=>`<button data-v="${v}" class="${max===v?'on':''}">${l}</button>`).join('')}</div><div class="acts"><button class="btn pri" id="go">ゲーム開始</button></div>`};
 ov.hidden=false;draw();
 await new Promise(r=>{sh.onclick=e=>{const b=e.target.closest('.seg button');if(b){const k=b.parentNode.dataset.k,v=b.dataset.v;if(k==='bd')bd=+v;if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}if(k==='mode')mode=v;if(k==='num')num=+v;if(k==='max')max=+v;draw();return}if(e.target.closest('#go'))r()}});
-sh.onclick=null;closeSheet();GEN++;initBoard(bd);buildBoard();
+sh.onclick=null;closeSheet();GEN++;initBoard(bd);buildBoard();$('#bdn').textContent=BOARDS[bd].name;
 S={players:Array.from({length:num},(_,k)=>({name:mode==='cpu'?(k?CPUN[k-1]:'あなた'):`プレイヤー${k+1}`,col:PCOL[k],cpu:mode==='cpu'&&k>0,pos:0,money:1500,jail:false,jt:0,goj:[],out:false})),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:Object.fromEntries(PROPS.filter(i=>SPC[i].ex).map(i=>[i,1])),ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false};
 $('#toks').innerHTML='';renderAll();log('ゲーム開始!所持金 ¥1,500');run()}
 
