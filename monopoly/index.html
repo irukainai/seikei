@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>無機Monopoly</title>
-<meta name="claude:search" content="無機Monopoly。入試化学の無機化合物の色をテーマにしたモノポリー型ボードゲーム。沈殿盤とイオン・酸化物盤の2種類(48マス、物質27種ずつ)から選び、色グループを独占して家とホテルを建てる。初めて止まるマスは物質名を、2回目以降は色を答える。競売・抵当・交渉・器具洗浄室など公式ルール準拠、CPU対戦と交代プレイ、拡大表示に対応。紺青色の盤面。">
+<meta name="claude:search" content="無機Monopoly。入試化学の無機化合物の色をテーマにしたモノポリー型ボードゲーム。沈殿盤とイオン・酸化物盤の2種類(48マス、物質27種ずつ)から選び、色グループを独占して家とホテルを建てる。初めて止まるマスは物質名を、2回目以降は色を答える。競売・抵当・交渉・器具洗浄室など公式ルール準拠、CPU対戦と交代プレイ、拡大表示に対応。紺青色の盤面。 ホーム画面で写真から自分の駒を作れる。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
@@ -22,7 +22,7 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
-<body>
+<body class="fs">
 
 <style>
 .wrap{max-width:1700px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-left)) 24px;display:grid;gap:12px}
@@ -63,7 +63,8 @@ button:focus-visible{outline:3px solid #fff;outline-offset:2px}
 .cell.hit{animation:hit .7s ease-out}
 @keyframes hit{0%{filter:brightness(1.35)}100%{filter:none}}
 </style>
-<header class="top"><b>無機Monopoly</b><span id="bdn"></span></header>
+<header class="top"><b>無機Monopoly</b><span id="bdn"></span><button class="btn sm" id="hbtn">ホーム</button></header>
+<div id="home" hidden><div class="hin"><div class="hhero"><svg viewBox="0 0 120 120" aria-hidden="true"><rect x="6" y="6" width="108" height="108" fill="#d3ead5" stroke="#1b1b1b" stroke-width="3"/><rect x="28" y="28" width="64" height="64" fill="#cfe8d2" stroke="#1b1b1b" stroke-width="2"/><path d="M6 28h22M6 50h22M6 72h22M6 92h22M92 28h22M92 50h22M92 72h22M92 92h22M28 6v22M50 6v22M72 6v22M92 6v22M28 92v22M50 92v22M72 92v22" stroke="#1b1b1b" stroke-width="2"/><rect x="28" y="6" width="22" height="6" fill="#f2c014"/><rect x="50" y="6" width="22" height="6" fill="#f2c014"/><rect x="6" y="50" width="6" height="22" fill="#2f63c4"/><rect x="6" y="72" width="6" height="20" fill="#2f63c4"/><rect x="108" y="28" width="6" height="22" fill="#3f9a4a"/><rect x="108" y="50" width="6" height="22" fill="#3f9a4a"/><rect x="50" y="108" width="22" height="6" fill="#d63a3f"/><rect x="72" y="108" width="20" height="6" fill="#d63a3f"/><path d="M54 40v12l-9 18a4 4 0 0 0 3.5 6h23a4 4 0 0 0 3.5-6l-9-18V40z" fill="#fff" stroke="#1b1b1b" stroke-width="2.5" stroke-linejoin="round"/><path d="M48.5 64h23l4 8a3 3 0 0 1-2.7 4H47.2a3 3 0 0 1-2.7-4z" fill="#e0313b"/><path d="M51 40h18" stroke="#1b1b1b" stroke-width="3" stroke-linecap="round"/></svg><div><h1>無機Monopoly</h1><p>沈殿と水溶液の色で遊ぶ、公式ルールのモノポリー。</p></div></div><nav class="htabs" id="htabs"></nav><div id="hset"></div><div class="hact"><button class="btn" id="hcont" hidden>ゲームに戻る</button><button class="btn pri" id="hgo">ゲーム開始</button></div></div></div>
 <main class="wrap">
 <section>
 <div class="vt"><button class="btn" id="fs">全画面</button><button class="btn" id="zm1">縮小 −</button><button class="btn" id="zp">拡大 ＋</button><button class="btn" id="zoom">拡大表示</button></div>
@@ -131,7 +132,7 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
   <div class="ctrl">
     <button class="btn" id="fast">早送り:オフ</button>
     <button class="btn" id="nl">CPUの問題:時間制限あり</button>
-    <button class="btn" id="new">新しいゲーム</button>
+    
   </div>
   <h2>実験ノート</h2>
   <ol class="log" id="log"></ol>
@@ -380,6 +381,68 @@ button:focus-visible{outline:3px solid var(--car)}
 .rd{color:#355a41}
 .dvis{background:linear-gradient(#2c7a52,#174a31)}
 </style>
+<style>
+.top .btn{margin-left:auto}
+.btn.sm{min-height:40px;padding:0 14px;font-size:14px}
+#home{position:fixed;inset:0;z-index:40;overflow:auto;background:#e4f2e6 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28'%3E%3Ccircle cx='2' cy='2' r='1.2' fill='%2317321f' fill-opacity='.08'/%3E%3C/svg%3E")}
+#home[hidden]{display:none}
+body.athome{overflow:hidden}
+.hin{max-width:980px;margin:0 auto;padding:max(20px,env(safe-area-inset-top)) max(16px,env(safe-area-inset-left)) 120px}
+.hhero{display:flex;align-items:center;gap:20px;margin:8px 0 22px;flex-wrap:wrap}
+.hhero svg{width:clamp(110px,22vw,170px);height:auto;flex:none;filter:drop-shadow(0 8px 0 #17321f22)}
+.hhero h1{font:400 clamp(34px,6vw,52px)/1.05 var(--dela);margin:0;color:var(--dk)}
+.hhero p{margin:8px 0 0;font-weight:700;color:var(--mut)}
+#hset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.hcard{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 0 0 2px var(--dk),0 5px 0 2px var(--dk)}
+.hcard h3{font:400 20px/1.2 var(--dela);margin:0 0 10px;color:var(--dk)}
+.hp{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed #17321f33}
+.hp:last-of-type{border-bottom:0}
+.hpic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#e4f2e6;box-shadow:0 0 0 4px var(--pc),0 0 0 6px var(--dk);overflow:hidden}
+.hpic img{width:100%;height:100%;object-fit:cover}
+.hpic svg{width:56px;height:64px}
+.hn{width:100%;font:700 16px var(--maru);padding:10px 12px;border-radius:12px;border:2px solid #17321f44;background:#f5fbf6;color:var(--ink);margin:2px 0 8px}
+.hn:focus{outline:none;border-color:var(--dk)}
+.hpb{display:flex;gap:8px;flex-wrap:wrap}
+.fbtn{display:inline-flex;align-items:center;cursor:pointer;position:relative}
+.fbtn input{position:absolute;inset:0;opacity:0;cursor:pointer;width:100%}
+.fbtn:focus-within{outline:3px solid var(--car)}
+.hnote{margin:8px 0 0;font-size:14px;color:var(--mut);font-weight:700}
+.hcard .seg button{border-color:#17321f33}
+.hact{position:fixed;left:0;right:0;bottom:0;display:flex;gap:10px;justify-content:center;padding:12px max(16px,env(safe-area-inset-left)) max(14px,env(safe-area-inset-bottom));background:linear-gradient(transparent,#e4f2e6 35%)}
+.hact .btn{min-height:56px;font-size:19px;padding:0 34px}
+.tki{width:100%;height:100%;display:block;border-radius:50%;object-fit:cover;box-shadow:0 0 0 2px var(--pc),0 0 0 3.5px #1b1b1b}
+.tok .tki{width:88%;height:auto;aspect-ratio:1;margin:6% auto 0}
+.chip .tki{width:24px;height:24px}
+.pl>.tki{grid-row:span 2;width:36px;height:36px}
+</style>
+<style>
+.ov2{z-index:50}
+.hhero{margin:4px 0 14px}.hhero svg{width:clamp(84px,16vw,130px)}
+.htabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:0 0 14px;padding:5px;border-radius:18px;background:#fff;box-shadow:0 0 0 2px var(--dk)}
+.htabs button{min-height:48px;border:0;border-radius:13px;background:transparent;color:var(--ink);font:900 16px var(--maru);cursor:pointer}
+.htabs button.on{background:var(--dk);color:#fff}
+.hcard.wide{grid-column:1/-1}
+.hact[hidden]{display:none}
+.htabs button{white-space:nowrap;font-size:clamp(13px,3.6vw,16px)}
+@media(max-width:600px){.hhero p{display:none}.hhero{gap:12px}.hhero svg{width:64px}.hhero h1{font-size:30px}}
+.sbw{margin-top:8px;max-width:900px;margin-inline:auto}
+.sbrd{display:grid;gap:1px;padding:2px;aspect-ratio:1;width:100%;container-type:inline-size;background:#1b1b1b;border-radius:3px}
+.sbrd .cell{border:0;padding:0;font-family:var(--maru);text-align:inherit}
+.sbrd .sbc:hover{filter:brightness(1.05)}
+.sbmid{background:#cfe8d2;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2cqw;padding:3cqw;text-align:center}
+.sbmid b{font:400 6cqw/1 var(--dela);color:#141414}
+.sbg{display:flex;flex-wrap:wrap;gap:1cqw 2cqw;justify-content:center;font-weight:900;font-size:max(10px,1.9cqw);color:#17321f}
+.sbg span{display:inline-flex;align-items:center;gap:.6cqw}.sbg i{width:2.2cqw;height:2.2cqw;min-width:9px;min-height:9px;border:1px solid #1b1b1b}
+.sbrd .bd small{color:#17321f}
+.sqtop{display:flex;flex-wrap:wrap;gap:0 16px}
+.sqst{display:flex;flex-wrap:wrap;gap:6px 18px;margin:2px 0 10px;font-weight:700;color:var(--mut)}
+.sqst b{font:400 22px var(--dela);color:var(--ink)}
+.sqbox{max-width:640px}
+.vt,.ctrl{display:none!important}
+body.fs .top{display:flex;align-items:center;padding:6px max(8px,env(safe-area-inset-left)) 0}
+body.fs .top b{font-size:20px}
+body.fs .wrap{height:calc(100dvh - 46px)}
+</style>
 <script>
 {
 const $=s=>document.querySelector(s);
@@ -528,7 +591,9 @@ return dice*((o.ten||cnt('ut',w.o)===2)?10:4)}
 function tube(c,kd,h){const k=COL[c][1],sol=kd==='sol';return `<svg class="tu" viewBox="0 0 20 40"${h?` style="height:${h}px"`:''}><path d="M5 2h10v28a5 5 0 0 1-10 0z" fill="#eaf4ff" stroke="#6f86a0" stroke-width="1.3"/>${sol?`<path d="M5.7 13h8.6v17a4.3 4.3 0 0 1-8.6 0z" fill="${k}" opacity="${c==='none'?.5:.92}"/>`:`<path d="M5.7 15h8.6v15a4.3 4.3 0 0 1-8.6 0z" fill="#b9dcff" opacity=".7"/><path d="M5.7 24.5h8.6v5.5a4.3 4.3 0 0 1-8.6 0z" fill="${k}" stroke="#0004" stroke-width=".6"/>`}<path d="M7.2 4v18" stroke="#fff" stroke-width="1.4" opacity=".85" stroke-linecap="round"/><path d="M3.5 2h13" stroke="#6f86a0" stroke-width="1.6" stroke-linecap="round"/></svg>`}
 const icon=s=>s.t==='p'?tube(s.c,s.k):s.t==='rr'?ICON.rr:s.t==='ut'?ICON[s.ic]:'';
 function tokSVG(col){return `<svg viewBox="0 0 30 34"><path d="M12 2v9L4 27a3.5 3.5 0 0 0 3 5h16a3.5 3.5 0 0 0 3-5l-8-16V2z" fill="${col}" stroke="#0d2318" stroke-width="2" stroke-linejoin="round"/><path d="M10 2h10" stroke="#0d2318" stroke-width="2.4" stroke-linecap="round"/><path d="M6.4 26.5 10 19" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/></svg>`}
-const chip=p=>`<span class="chip">${tokSVG(p.col)}${p.name}</span>`;
+const tok=p=>p.img?`<img class="tki" alt="" src="${p.img}" style="--pc:${p.col}">`:tokSVG(p.col);
+const esc=t=>String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const chip=p=>`<span class="chip">${tok(p)}${esc(p.name)}</span>`;
 function beaker(kd){let pts='';if(kd!=='sol')for(let k=0;k<56;k++){const x=50+Math.random()*100,y=96+Math.random()*80,r=2+Math.random()*2.6;pts+=`<g class="sw" style="animation-delay:.45s,${(Math.random()*2).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" data-dy="${(190-y-Math.random()*9).toFixed(1)}" data-d="${(Math.random()*.6).toFixed(2)}"/></g>`}
 return `<svg class="bk" viewBox="0 0 200 222"><defs><linearGradient id="lq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d6ecff" stop-opacity=".5"/><stop offset="1" stop-color="#8fc3f2" stop-opacity=".75"/></linearGradient><clipPath id="bc"><path d="M42 40V188q0 14 14 14h88q14 0 14-14V40z"/></clipPath></defs><ellipse cx="100" cy="212" rx="76" ry="7" fill="#000" opacity=".3"/><path d="M42 40V188q0 14 14 14h88q14 0 14-14V40z" fill="#ffffff10"/><g clip-path="url(#bc)"><rect class="liq" x="40" y="86" width="122" height="122" fill="url(#lq)"/><path d="M40 86q30-5 60 0t62 0v4H40z" fill="#fff" opacity=".35"/><g class="pts">${pts}</g><path class="sed" d="M42 184q58-9 116 0v22H42z" fill="#aab4bf"/></g>${[110,135,160].map(y=>`<path d="M158 ${y}h-14" stroke="#e8f3ff" stroke-opacity=".7" stroke-width="2"/>`).join('')}<path d="M30 34q12 0 12 8V188q0 14 14 14h88q14 0 14-14V40h10" fill="none" stroke="#eef6ff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 52v126" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><rect x="89" y="0" width="22" height="20" rx="8" fill="#e0313b"/><path d="M93 18h14l-4 26h-6z" fill="#eef6ff" opacity=".9"/><circle class="drop" cx="100" cy="48" r="4.2" fill="#cfe8ff"/></svg>`}
 function reveal(root,c,kd){const svg=root.querySelector('.bk');if(!svg)return;svg.classList.add('rv');const h=COL[c][1];if(kd==='sol'){const l=svg.querySelector('.liq');l.style.fill=h;l.style.opacity=c==='none'?.35:.92;svg.querySelector('.sed').style.display='none';return}svg.querySelectorAll('.pts circle').forEach(ci=>{ci.style.transitionDelay=ci.dataset.d+'s,0s';ci.style.fill=h;ci.style.transform=`translateY(${ci.dataset.dy}px)`});svg.querySelector('.sed').style.fill=h}
@@ -547,10 +612,10 @@ if(s.pr){h+=`<div class="cell${s.t==="p"?"":" ng"} s-${side(i)}" id="c${i}" data
 const lab=s.t==='ch'?'反応<br>カード':s.t==='cc'?'試薬棚':`${s.n}<br>¥${s.a}`;h+=`<div class="cell ng s-${side(i)}" id="c${i}" data-i="${i}" style="${st}"><div class="bd">${ICON[s.t]}<b class="lg" style="white-space:normal;text-align:center">${lab}</b></div></div>`});
 board.insertAdjacentHTML('afterbegin',h)}
 function renderCells(){OWN.forEach(i=>{const el=$('#c'+i),w=S&&S.own[i];el.classList.toggle('own',!!w);el.classList.toggle('mort',!!(w&&w.m));if(w)el.style.setProperty('--oc',S.players[w.o].col);const s=SPC[i],b=el.querySelector('.band');b.innerHTML=w&&w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):(s.t==='p'?bandLab(s):'');if(s.t==='p'){const fm=el.querySelector('.fm'),v=seen(i)?'1':'0';if(fm.dataset.v!==v){fm.dataset.v=v;fm.innerHTML=v==='1'?fmt(s.f):'<b class="q">?</b>'}}})}
-function renderPlayers(){if(!S)return;const mb2=sh.querySelector('.mbar');if(mb2)mb2.outerHTML=mbar();$('#pls').innerHTML=S.players.map((p,k)=>`<div role="button" tabindex="0" data-k="${k}" class="pl${k===S.cur&&!S.over?' cur':''}${p.out?' out':''}">${tokSVG(p.col)}<span class="nm">${p.name}${p.out?'<em>破産</em>':p.jail?'<em>洗浄中</em>':''}${p.goj.length?`<em>免除券×${p.goj.length}</em>`:''}</span><span class="mo">${yen(p.money)}</span><div class="ow">${mine(k).map(i=>`<i class="${S.own[i].m?'m':''}" style="background:${bandC(SPC[i])}" title="${SPC[i].f}"></i>`).join('')}</div></div>`).join('');
+function renderPlayers(){if(!S)return;const mb2=sh.querySelector('.mbar');if(mb2)mb2.outerHTML=mbar();$('#pls').innerHTML=S.players.map((p,k)=>`<div role="button" tabindex="0" data-k="${k}" class="pl${k===S.cur&&!S.over?' cur':''}${p.out?' out':''}">${tok(p)}<span class="nm">${esc(p.name)}${p.out?'<em>破産</em>':p.jail?'<em>洗浄中</em>':''}${p.goj.length?`<em>免除券×${p.goj.length}</em>`:''}</span><span class="mo">${yen(p.money)}</span><div class="ow">${mine(k).map(i=>`<i class="${S.own[i].m?'m':''}" style="background:${bandC(SPC[i])}" title="${SPC[i].f}"></i>`).join('')}</div></div>`).join('');
 $('#rd').textContent=`ラウンド ${S.round}${S.max?' / '+S.max:''} ・ 家 残り${S.houses} ・ ホテル 残り${S.hotels}`}
 function placeTokens(hopK){const t=$('#toks');if(!S){t.innerHTML='';return}
-if(t.children.length!==S.players.length)t.innerHTML=S.players.map((p,k)=>`<div class="tok" id="t${k}">${tokSVG(p.col)}</div>`).join('');
+if(t.children.length!==S.players.length)t.innerHTML=S.players.map((p,k)=>`<div class="tok" id="t${k}">${tok(p)}</div>`).join('');
 const bw=board.clientWidth,s=bw*.032*(17/(N4-1)),groups={};S.players.forEach((p,k)=>{if(!p.out)(groups[p.pos]=groups[p.pos]||[]).push(k)});
 const L1=[[.5,.58]],L=[[.3,.42],[.7,.42],[.3,.76],[.7,.76]];
 S.players.forEach((p,k)=>{const el=$('#t'+k);el.style.display=p.out?'none':'';if(p.out)return;const c=$('#c'+p.pos),g=groups[p.pos],n=g.indexOf(k);let f=(g.length===1?L1:L)[n];if(p.pos===JAIL)f=p.jail?[.62+.16*(n%2),.3+.3*(n>>1)]:[.18,.2+.2*n];el.style.left=(c.offsetLeft+c.offsetWidth*f[0]-s/2)+'px';el.style.top=(c.offsetTop+c.offsetHeight*f[1]-s*.6)+'px';el.classList.toggle('me',k===S.cur);if(k===hopK){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');follow(el)}})}
@@ -738,12 +803,68 @@ async function run(){const g=GEN;try{while(!S.over){await turn(S.cur);if(g!==GEN
 function endGame(){renderPlayers();status('ゲーム終了');mb.innerHTML='';const rk=S.players.map((p,k)=>({p,a:p.out?0:worth(k)})).sort((a,b)=>b.a-a.a);const mx=Math.max(1,rk[0].a);
 openSheet(`<p class="big">実験終了</p><p>勝者は <b>${rk[0].p.name}</b>!${alive()<=1?'最後まで破産しなかった。':'周回制限に到達、総資産で判定。'}</p><div class="rk">${rk.map((r,j)=>`<div><span>${j+1}位</span>${chip(r.p)}<span>${r.p.out?'破産':yen(r.a)}</span><span class="bar"><i style="width:${(r.a/mx*100).toFixed(1)}%;background:${r.p.col}"></i></span></div>`).join('')}</div><div class="acts">${btns([{v:'c',l:'盤面を見る'},{v:'n',l:'もう一度',pri:1}])}</div>`);
 waitClick(sh,'.acts .btn').then(v=>{closeSheet();if(v==='n')setup()})}
-async function setup(){GEN++;mb.innerHTML='';let mode='cpu',num=3,max=0,bd=0;
-const draw=()=>{sh.innerHTML=`<p class="big">無機Monopoly</p><p>公式モノポリーのルールで、沈殿の色グループを独占して家とホテルを建てよう。</p><span class="lab">盤面</span><div class="seg" data-k="bd">${BOARDS.map((b,v)=>`<button data-v="${v}" class="${bd===v?'on':''}">${b.name}<br><small>${b.sub}</small></button>`).join('')}</div><span class="lab">対戦方法</span><div class="seg" data-k="mode">${[['cpu','CPUと対戦'],['hot','みんなで交代']].map(([v,l])=>`<button data-v="${v}" class="${mode===v?'on':''}">${l}</button>`).join('')}</div><span class="lab">人数</span><div class="seg" data-k="num">${[2,3,4].map(v=>`<button data-v="${v}" class="${num===v?'on':''}">${v}人</button>`).join('')}</div><span class="lab">CPUの番の問題(あなたも解ける)</span><div class="seg" data-k="nl">${[[0,'時間制限あり'],[1,'時間制限なし']].map(([v,l])=>`<button data-v="${v}" class="${+noLimit===v?'on':''}">${l}</button>`).join('')}</div><span class="lab">終わり方</span><div class="seg" data-k="max">${[[0,'公式:最後の1人まで'],[30,'30周で総資産判定'],[15,'15周で総資産判定']].map(([v,l])=>`<button data-v="${v}" class="${max===v?'on':''}">${l}</button>`).join('')}</div><div class="acts"><button class="btn pri" id="go">ゲーム開始</button></div>`};
-ov.hidden=false;draw();
-await new Promise(r=>{sh.onclick=e=>{const b=e.target.closest('.seg button');if(b){const k=b.parentNode.dataset.k,v=b.dataset.v;if(k==='bd')bd=+v;if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}if(k==='mode')mode=v;if(k==='num')num=+v;if(k==='max')max=+v;draw();return}if(e.target.closest('#go'))r()}});
-sh.onclick=null;closeSheet();GEN++;initBoard(bd);buildBoard();$('#bdn').textContent=BOARDS[bd].name;
-S={players:Array.from({length:num},(_,k)=>({name:mode==='cpu'?(k?CPUN[k-1]:'あなた'):`プレイヤー${k+1}`,col:PCOL[k],cpu:mode==='cpu'&&k>0,pos:0,money:1500,jail:false,jt:0,goj:[],out:false})),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:Object.fromEntries(PROPS.filter(i=>SPC[i].ex).map(i=>[i,1])),ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false};
+const PREF0={bd:0,mode:'cpu',num:3,max:0,names:['あなた','プレイヤー2','プレイヤー3','プレイヤー4'],imgs:[null,null,null,null]};
+let PREF=JSON.parse(JSON.stringify(PREF0));try{PREF={...PREF0,...JSON.parse(localStorage.getItem('inMono.pref')||'{}')}}catch(e){}
+const savePref=()=>{try{localStorage.setItem('inMono.pref',JSON.stringify(PREF))}catch(e){}};
+let HT='play',STM='board',SBD=0,SQ={rng:'all',fmt:'mix',n:0,ok:0,st:0,best:0,cur:null};
+const TABS=[['play','プレイ'],['account','アカウント'],['settings','設定'],['study','予習']];
+const segH=(k,opts,cur)=>`<div class="seg" data-k="${k}">${opts.map(([v,l])=>`<button data-v="${v}" class="${String(cur)===String(v)?'on':''}">${l}</button>`).join('')}</div>`;
+function drawHome(){const P=PREF,hum=P.mode==='cpu'?1:P.num;
+$('#htabs').innerHTML=TABS.map(([v,l])=>`<button data-tab="${v}" class="${HT===v?'on':''}">${l}</button>`).join('');
+let h='';
+if(HT==='play')h=`<section class="hcard"><h3>盤面</h3>${segH('bd',BOARDS.map((b,v)=>[v,`${b.name}<br><small>${b.sub}</small>`]),P.bd)}</section>
+<section class="hcard"><h3>対戦</h3><span class="lab">対戦方法</span>${segH('mode',[['cpu','CPUと対戦'],['hot','みんなで交代']],P.mode)}<span class="lab">人数</span>${segH('num',[[2,'2人'],[3,'3人'],[4,'4人']],P.num)}<span class="lab">終わり方</span>${segH('max',[[0,'公式:最後の1人まで'],[30,'30周で総資産判定'],[15,'15周で総資産判定']],P.max)}</section>`;
+if(HT==='account')h=`<section class="hcard wide"><h3>駒とプレイヤー</h3>${Array.from({length:hum},(_,k)=>`<div class="hp"><div class="hpic" style="--pc:${PCOL[k]}">${P.imgs[k]?`<img alt="" src="${P.imgs[k]}">`:tokSVG(PCOL[k])}</div><div class="hpf"><label class="lab" for="hn${k}">${hum>1?`プレイヤー${k+1}の名前`:'名前'}</label><input id="hn${k}" data-k="${k}" class="hn" maxlength="10" value="${esc(P.names[k]||'')}"><div class="hpb"><label class="btn sm fbtn">写真から選ぶ<input type="file" accept="image/*" data-k="${k}" class="hf"></label>${P.imgs[k]?`<button class="btn sm" data-rm="${k}">フラスコに戻す</button>`:''}</div></div></div>`).join('')}<p class="hnote">${P.mode==='cpu'?'CPU は 銀・銅・鉄 のフラスコの駒で参加します。「みんなで交代」にすると人数分の駒を設定できます。':'人数分の駒と名前を設定できます。'}</p></section>`;
+if(HT==='settings')h=`<section class="hcard"><h3>クイズ</h3><span class="lab">CPUの番の問題(あなたも解ける)</span>${segH('nl',[[0,'時間制限あり'],[1,'時間制限なし']],+noLimit)}</section><section class="hcard"><h3>表示</h3><span class="lab">アニメーション</span>${segH('fast',[[0,'ふつう'],[1,'早送り']],+fast)}<span class="lab">データ</span><div class="hpb"><button class="btn sm" id="hreset">設定と写真をリセット</button></div></section>`;
+if(HT==='study'){h=`<section class="hcard wide"><div class="seg" data-k="stm">${[['board','完成した盤を見る'],['quiz','無限クイズ']].map(([v,l])=>`<button data-v="${v}" class="${STM===v?'on':''}">${l}</button>`).join('')}</div><div id="stbody"></div></section>`}
+$('#hset').innerHTML=h;$('#hcont').hidden=!(S&&!S.over);$('.hact').hidden=HT!=='play';
+if(HT==='study'){STM==='board'?drawStudyBoard():drawSQ()}}
+/* ---- study: finished board ---- */
+let SBC=[];
+function drawStudyBoard(){const prev=BID;initBoard(SBD);SBC=SPC.map(s=>({...s}));let h='';
+SPC.forEach((s,i)=>{const [r,c]=rc(i),st=`grid-row:${r};grid-column:${c}`;
+if(i%N4===0){const m={go:[ICON.go,'スタート'],jail:[ICON.jail,'器具洗浄室'],free:[ICON.free,'休憩'],gtj:[ICON.gtj,'試薬こぼし']}[s.t];h+=`<div class="cell ng corner" style="${st}">${m[0].replace(/#fff/g,"#174a31")}<span>${m[1]}</span></div>`;return}
+if(s.t==='p'){h+=`<button class="cell s-${side(i)} sbc" data-i="${i}" style="${st}"><i class="band" style="background:${GR[s.g].c};color:${GR[s.g].t}">${bandLab(s)}</i><div class="bd">${tube(s.c,s.k)}<span class="fm">${fmt(s.f)}</span><small>${cn(s.c)}</small></div></button>`;return}
+const lab=s.t==='ch'?'反応<br>カード':s.t==='cc'?'試薬棚':s.t==='tax'?`${s.n}`:s.f;h+=`<div class="cell ng s-${side(i)}" style="${st}"><div class="bd">${s.t==='rr'?ICON.rr:s.t==='ut'?ICON[s.ic]:ICON[s.t]}<b class="lg" style="white-space:normal;text-align:center">${lab}</b></div></div>`});
+const groups=Object.keys(GM).map(g=>`<span><i style="background:${GR[g].c}"></i>${gname(g)}</span>`).join('');
+const n4=N4;if(S)initBoard(S.bd);else initBoard(prev);
+$('#stbody').innerHTML=`${segH('sbd',BOARDS.map((b,v)=>[v,b.name]),SBD)}<p class="hnote">物質のマスを押すと、反応式とポイントが見られます。</p><div class="sbw"><div class="board sbrd" style="grid-template:1.6fr repeat(${n4-1},1fr) 1.6fr/1.6fr repeat(${n4-1},1fr) 1.6fr;--k:${(17/(n4-1)).toFixed(3)}">${h}<div class="sbmid" style="grid-area:2/2/${n4+1}/${n4+1}"><b>${BOARDS[SBD].name}</b><div class="sbg">${groups}</div></div></div></div>`}
+function studyInfo(i){const s=SBC[i];sh2.innerHTML=`<div class="deed"><div class="dh" style="background:${GR[s.g].c};color:${GR[s.g].t}"><small>${gname(s.g)}グループ</small><b>${s.f}</b><span>${s.n} ・ ${cn(s.c)}</span></div><div class="dbody"><div class="dvis">${tube(s.c,s.k,150)}</div><div>${s.eq?`<p class="eq">${s.eq}</p>`:''}<p class="nt">${s.nt}</p></div></div><p class="dfoot">${s.k==='sol'?'水溶液の色':'沈殿の色'}</p></div><div class="acts">${btns([{v:'c',l:'閉じる',pri:1}])}</div>`;ov2.hidden=false}
+/* ---- study: endless quiz ---- */
+const sqPool=()=>{const names=new Set((SQ.rng==='all'?BOARDS:[BOARDS[+SQ.rng]]).flatMap(b=>Object.values(b.g).flat()));return IT.filter(a=>names.has(a[1]))};
+function newSQ(){const pool=sqPool();let a;do{a=pool[rnd(pool.length)]}while(SQ.cur&&pool.length>1&&a[1]===SQ.cur.a[1]);const t=SQ.fmt==='mix'?(Math.random()<.5?'name':'color'):SQ.fmt;let op;
+if(t==='name'){const others=pool.filter(x=>FAM[x[3]]!==FAM[a[3]]);const same=shuf(others.filter(x=>x[5]===a[5])).slice(0,2);const rest=shuf(others.filter(x=>!same.includes(x))).slice(0,3-same.length);op=shuf([a,...same,...rest]).map(x=>x[1])}
+else{const kc=KC[a[4]==='sol'?'sol':'ppt'].filter(c=>c!==a[3]);const fam=shuf(kc.filter(c=>FAM[c]===FAM[a[3]])).slice(0,2);const oth=shuf(kc.filter(c=>!fam.includes(c)));op=shuf([a[3],...[...fam,...oth].slice(0,3)])}
+SQ.cur={a,t,op,ans:null}}
+function drawSQ(){if(!SQ.cur)newSQ();const {a,t,op,ans}=SQ.cur,right=t==='name'?a[1]:a[3];
+const head=t==='name'?`<p class="big"><span class="sw0" style="background:${COL[a[3]][1]}"></span>${cn(a[3])}<small>${a[4]==='sol'?'水溶液の色':'沈殿の色'}</small></p>`:`<p class="big">${a[1]}<small>${a[2]}</small></p>`;
+const lookup=f=>IT.find(x=>x[1]===f);
+$('#stbody').innerHTML=`<div class="sqtop">${segH('sqr',[['all','全部'],[0,'沈殿盤'],[1,'イオン・酸化物盤']],SQ.rng)}${segH('sqf',[['mix','ミックス'],['name','色→物質'],['color','物質→色']],SQ.fmt)}</div>
+<div class="sqst"><span>出題 <b>${SQ.n}</b></span><span>正解 <b>${SQ.ok}</b></span><span>正答率 <b>${SQ.n?Math.round(SQ.ok/SQ.n*100):0}%</b></span><span>連続 <b>${SQ.st}</b></span><span>最高連続 <b>${SQ.best}</b></span></div>
+<div class="sqbox"><div class="qc"><div class="dvis">${beaker(a[4])}</div>${head}</div><p class="say">${t==='name'?'この色に当てはまるものはどれ?':`${a[4]==='sol'?'水溶液':'沈殿'}の色はどれ?`}</p>
+${ans!=null?(ans===right?'<div class="res ok"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="6"/></svg><b>正解!</b></div>':'<div class="res ng"><svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg><b>不正解</b></div>'):''}
+<div class="opts">${op.map(v=>{const cls=ans==null?'':v===right?' ok':v===ans?' ng':'';const mine=ans===v?' mine':'';let inner,an='';if(t==='name'){inner=v;if(ans!=null){const x=lookup(v);an=`<small class="ans"><i class="sw0 sm" style="background:${COL[x[3]][1]}"></i>${cn(x[3])}</small>`}}else{inner=`<i class="sw0" style="background:${COL[v][1]}"></i>${COL[v][0]}`;if(ans!=null){const ex=v===a[3]?[a[1]]:IT.filter(x=>x[3]===v&&!x[8]).map(x=>x[1]).slice(0,2);an=`<small class="ans">${ex.join('・')||'—'}</small>`}}return `<button class="opt sqo${cls}${mine}" data-v="${esc(v)}"${ans!=null?' disabled':''}>${inner}${an}</button>`}).join('')}</div>
+${ans!=null?`<div class="fb"><b>${a[1]}</b>(${a[2]})は${cn(a[3])}。${a[7]}</div><div class="acts"><button class="btn pri" id="sqn">次の問題</button></div>`:''}</div>`;
+if(ans!=null){reveal($('#stbody'),a[3],a[4]);const svg=$('#stbody .bk');if(svg){svg.querySelectorAll('.pts circle').forEach(c=>c.style.transition='none');}}else if(t==='name')setTimeout(()=>{if(SQ.cur&&SQ.cur.a===a&&SQ.cur.ans==null)reveal($('#stbody'),a[3],a[4])},500)}
+function answerSQ(v){const c=SQ.cur;if(!c||c.ans!=null)return;c.ans=v;const right=c.t==='name'?c.a[1]:c.a[3];SQ.n++;if(v===right){SQ.ok++;SQ.st++;SQ.best=Math.max(SQ.best,SQ.st)}else SQ.st=0;drawSQ();$('#stbody .res').scrollIntoView({block:'nearest',behavior:'smooth'})}
+function pickImg(f,k){if(!f)return;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),n=160;c.width=c.height=n;const x=c.getContext('2d'),m=Math.min(im.width,im.height);x.drawImage(im,(im.width-m)/2,(im.height-m)/2,m,m,0,0,n,n);PREF.imgs[k]=c.toDataURL('image/jpeg',.85);savePref();drawHome()};im.src=fr.result};fr.readAsDataURL(f)}
+const home=$('#home');
+home.addEventListener('click',e=>{const tb=e.target.closest('[data-tab]');if(tb){HT=tb.dataset.tab;drawHome();return}
+const sbc=e.target.closest('.sbc');if(sbc){studyInfo(+sbc.dataset.i);return}
+const so=e.target.closest('.sqo');if(so){answerSQ(so.dataset.v);return}
+if(e.target.closest('#sqn')){newSQ();drawSQ();$('#stbody').scrollIntoView({block:'start',behavior:'smooth'});return}
+if(e.target.closest('#hreset')){try{localStorage.removeItem('inMono.pref')}catch(e){}PREF=JSON.parse(JSON.stringify(PREF0));drawHome();return}
+const b=e.target.closest('.seg button');if(b){const k=b.parentNode.dataset.k,v=b.dataset.v;
+if(k==='stm'){STM=v;drawHome();return}if(k==='sbd'){SBD=+v;drawStudyBoard();return}if(k==='sqr'||k==='sqf'){SQ[k==='sqr'?'rng':'fmt']=v;SQ.cur=null;drawSQ();return}
+if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}else if(k==='fast'){fast=v==='1';$('#fast').textContent='早送り:'+(fast?'オン':'オフ')}else PREF[k]=k==='mode'?v:+v;savePref();drawHome();return}
+const rm=e.target.closest('[data-rm]');if(rm){PREF.imgs[+rm.dataset.rm]=null;savePref();drawHome();return}
+if(e.target.closest('#hgo'))startGame();if(e.target.closest('#hcont')){home.hidden=true;document.body.classList.remove('athome')}});
+home.addEventListener('change',e=>{const f=e.target.closest('.hf');if(f)pickImg(f.files[0],+f.dataset.k)});
+home.addEventListener('input',e=>{const n=e.target.closest('.hn');if(n){PREF.names[+n.dataset.k]=n.value;savePref()}});
+function setup(){closeSheet();drawHome();home.hidden=false;document.body.classList.add('athome');scrollTo(0,0)}
+function startGame(){try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}const P=PREF;home.hidden=true;document.body.classList.remove('athome');GEN++;mb.innerHTML='';const bd=P.bd,mode=P.mode,num=P.num,max=P.max;
+initBoard(bd);buildBoard();$('#bdn').textContent=BOARDS[bd].name;
+S={players:Array.from({length:num},(_,k)=>{const cpu=mode==='cpu'&&k>0;return{name:cpu?CPUN[k-1]:((P.names[k]||'').trim()||(k?`プレイヤー${k+1}`:'あなた')),img:cpu?null:P.imgs[k],col:PCOL[k],cpu,pos:0,money:1500,jail:false,jt:0,goj:[],out:false}}),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:{},ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false};
 $('#toks').innerHTML='';renderAll();log('ゲーム開始!所持金 ¥1,500');run()}
 
 /* ---------- info & controls ---------- */
@@ -768,10 +889,10 @@ $('#fast').onclick=()=>{fast=!fast;$('#fast').textContent='早送り:'+(fast?'�
 $('#zka').onclick=()=>{showAll=!showAll;$('#zka').textContent=showAll?'答えを隠す':'答えを全部見る';renderZk()};
 let zw=innerWidth<700?1100:1400;const setZ=n=>{zw=Math.max(600,Math.min(2000,n));$('#bw').style.setProperty('--zw',zw+'px');if(!$('#bw').classList.contains('zm'))$('#bw').classList.add('zm'),$('#zoom').textContent='全体表示';placeTokens();if(S)follow($('#t'+S.cur))};
 $('#fs').onclick=()=>{const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('#fs').textContent=on?'全画面を終了':'全画面';try{if(on){const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}else if(document.fullscreenElement){const r=document.exitFullscreen?.();r&&r.catch(()=>{})}}catch(e){}scrollTo(0,0);setTimeout(placeTokens,300)};
-document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('#fs').textContent='全画面';setTimeout(placeTokens,300)}});
+document.addEventListener('fullscreenchange',()=>setTimeout(placeTokens,300));
 $('#zp').onclick=()=>setZ(zw+200);$('#zm1').onclick=()=>setZ(zw-200);
 $('#zoom').onclick=()=>{const w=$('#bw');w.style.setProperty('--zw',zw+'px');w.classList.toggle('zm');$('#zoom').textContent=w.classList.contains('zm')?'全体表示':'拡大表示';placeTokens();if(S&&w.classList.contains('zm'))follow($('#t'+S.cur))};
-$('#new').onclick=()=>{if(!ov.hidden&&S&&!S.over)return;setup()};
+$('#hbtn').onclick=()=>setup();
 $('.dice').onclick=()=>{const b=mb.querySelector('[data-v="roll"]');if(b)b.click()};
 const ro=new ResizeObserver(()=>placeTokens());ro.observe(board);
 
