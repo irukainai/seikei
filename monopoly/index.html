@@ -788,10 +788,10 @@ function copts(i){const s=SPC[i],pool=KC[s.k==='sol'?'sol':'ppt'].filter(c=>c!==
 let noLimit=false;try{noLimit=localStorage.getItem('inMono.nl')==='1'}catch(e){}
 function humanGuess(ms){const g=GEN;return new Promise(r=>{let done=false;const fin=v=>{if(done)return;done=true;sh.removeEventListener('click',h);const sk=sh.querySelector('.skipq');if(sk)sk.remove();r(v)};const h=e=>{if(e.target.closest('.skipq')){fin(null);return}const b=e.target.closest('.opt');if(!b||b.disabled||done)return;b.classList.add('mine');fin(b.dataset.v)};sh.addEventListener('click',h);
 if(noLimit){sh.querySelector('.after').insertAdjacentHTML('beforebegin','<div class="acts skipq"><button class="btn">答えずにCPUの答えを見る</button></div>')}else setTimeout(()=>fin(null),ms*(fast?.35:1))})}
-async function quiz(k,i,mode){const p=S.players[k],s=SPC[i],byName=mode==='name',op=byName?qopts(i):copts(i);
+async function quiz(k,i,mode){const p=S.players[k],s=SPC[i],byName=mode==='name',rev=mode==='rev',op=byName?qopts(i):copts(i);
 const head=byName?`<p class="big"><span class="sw0" style="background:${COL[s.c][1]}"></span>${cn(s.c)}<small>${gname(s.g)}グループ ・ ${s.k==='sol'?'水溶液の色':'沈殿の色'} ・ 価格 ${yen(s.pr)}</small></p>`:`<p class="big">${s.f}<small>${s.n} ・ ${gname(s.g)}グループ ・ 価格 ${yen(s.pr)}</small></p>`;
-const ask=byName?'この色に当てはまるものはどれ?':`${s.k==='sol'?'水溶液':'沈殿'}の色はどれ?`;
-openSheet(`<div class="qtop">${chip(p)}<span class="tagq">${byName?'名前を当てる':'色を当てる'}</span></div><div class="qc"><div class="dvis">${beaker(s.k)}</div>${head}</div><p class="say">${ask}${p.cpu?`<span class="sub"> ${p.name}の問題。あなたも解ける(結果には影響しません${noLimit?'・時間制限なし':''})</span>`:' 正解すると買える。'}</p><div class="opts">${op.map(j=>byName?`<button class="opt" data-v="${j}">${SPC[j].f}</button>`:`<button class="opt" data-v="${j}"><i class="sw0" style="background:${COL[j][1]}"></i>${COL[j][0]}</button>`).join('')}</div><div class="after"></div>`);
+const ask=byName?'この色に当てはまるものはどれ?':`${rev?'もう一度止まった!':''}${s.k==='sol'?'水溶液':'沈殿'}の色はどれ?`;
+openSheet(`<div class="qtop">${chip(p)}<span class="tagq">${byName?'名前を当てる':rev?'復習・色を当てる':'色を当てる'}</span></div><div class="qc"><div class="dvis">${beaker(s.k)}</div>${head}</div><p class="say">${ask}${p.cpu?`<span class="sub"> ${p.name}の問題。あなたも解ける(結果には影響しません${noLimit?'・時間制限なし':''})</span>`:rev?' 復習問題(家賃などには影響しません)。':' 正解すると買える。'}</p><div class="opts">${op.map(j=>byName?`<button class="opt" data-v="${j}">${SPC[j].f}</button>`:`<button class="opt" data-v="${j}"><i class="sw0" style="background:${COL[j][1]}"></i>${COL[j][0]}</button>`).join('')}</div><div class="after"></div>`);
 if(byName)setTimeout(()=>reveal(sh,s.c,s.k),600);
 const right=byName?i:s.c,nv=x=>byName?+x:x;let v,hv=null;
 if(p.cpu){hv=await humanGuess(4200);await D(hv==null?300:900);const good=Math.random()<.7;v=good?right:shuf(op.filter(j=>j!==right))[0];sh.querySelector(`.opt[data-v="${v}"]`).classList.add('cpu');await D(700)}else v=nv(await waitClick(sh,'.opt'));
@@ -811,7 +811,9 @@ let cv='auc';if(p.cpu&&p.money-s.pr>=120)cv='buy';
 const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,2000);closeSheet();
 if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${s.f} を ${yen(s.pr)} で購入`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}}
 async function land(k,sum,o={}){const p=S.players[k],i=p.pos,s=SPC[i];
-if(s.pr){const w=S.own[i];if(!w)return buyOrAuction(k,i);if(w.o===k){status(`${p.name}:自分の ${s.f}`);return}if(w.m){log(`${s.f} は抵当中なので家賃なし`);status(`${s.f} は抵当中で家賃なし`);return}
+if(s.pr){const w=S.own[i];if(!w)return buyOrAuction(k,i);
+if(s.t==='p'&&S.seen[i]&&!p.cpu){const ok=await quiz(k,i,'rev');log(`${p.name} 復習:${s.f} の色 ${ok?'正解':'不正解'}`);await acts(p,[{v:'ok',l:'次へ',pri:1}],'ok');closeSheet()}
+if(w.o===k){status(`${p.name}:自分の ${s.f}`);return}if(w.m){log(`${s.f} は抵当中なので家賃なし`);status(`${s.f} は抵当中で家賃なし`);return}
 let dice=sum;if(s.t==='ut'&&o.ten){status(`${p.name}:サイコロを振って家賃を決める`);await D(400);const d=await rollDice();dice=d[0]+d[1]}
 const r=rentOf(i,dice,o),q=S.players[w.o];
 if(!p.cpu){openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}<p class="say">${q.name}の${s.f}。家賃 ${yen(r)} を払う。${s.t==='ut'?`(出目 ${dice})`:''}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:`${yen(r)} を払う`,pri:1}],'ok');closeSheet()}
