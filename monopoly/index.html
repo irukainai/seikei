@@ -437,6 +437,7 @@ body.athome{overflow:hidden}
 .sbw{margin-top:8px;max-width:900px;margin-inline:auto}
 .sbrd{display:grid;gap:1px;padding:2px;aspect-ratio:1;width:100%;container-type:inline-size;background:#1b1b1b;border-radius:3px}
 .board.sbrd{box-shadow:none!important}
+.deed.mint{background:#d3ead5}.deed.mint .dvis{background:#bfe0c6}.deed.mint .rt td{border-color:#17321f26}.mc.mt{background:#d3ead5}
 .slab{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:14px 18px;border-radius:18px;background:radial-gradient(ellipse at 15% 0%,#4a2a1e,#2a1812 70%);color:#fbf1e7;text-decoration:none;box-shadow:0 0 0 2px var(--dk);font-family:var(--maru)}
 .slab svg{width:58px;height:58px;flex:none;background:#00000040;border-radius:14px;padding:4px}
 .slab span{display:grid;gap:2px;flex:1}.slab b{font:400 22px/1.15 var(--dela)}.slab em{font-style:normal;color:#ff6f91}.slab small{font-weight:700;font-size:13px;color:#d2b9a8}
@@ -493,7 +494,9 @@ body.fs .wrap{height:calc(100dvh - 46px)}
 .bank i{display:inline-block;width:12px;height:12px;background:#fff;border:1.5px solid #1b1b1b;border-radius:2px;margin-right:5px;vertical-align:-1px}.bank i.H{width:20px;background:var(--car)}
 .plog{list-style:none;margin:0;padding:0;display:grid;gap:5px;font-size:13px;line-height:1.45}
 .plog li{padding:6px 9px;border-radius:9px;background:#f2f8f3;box-shadow:0 0 0 1px #17321f1a}
-.plog li:first-child{background:var(--dk);color:#fff;font-weight:700}
+.plog li{display:grid;gap:4px}.plog li.now{background:#fff;color:var(--ink);font-weight:900;font-size:15px;box-shadow:0 0 0 2.5px var(--dk);padding:9px 11px}
+.plog .mv{display:flex;flex-wrap:wrap;gap:4px}.plog em{white-space:nowrap;font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:1px 9px 1px 8px}.plog em b{font-weight:900;font-variant-numeric:tabular-nums}
+.plog em.pl{background:#dff3e2;color:#1d6b33}.plog em.mi{background:#fde3e5;color:#b3202c}.plog li.now em{font-size:13px}
 #stg~.zk,.sheet .zk{grid-template-columns:repeat(auto-fill,minmax(100px,1fr))}
 .sheet ul{padding-left:20px}.sheet ul li{margin:6px 0}
 body.fs .pls{padding:4px 4px 6px;scrollbar-width:none}body.fs .pls::-webkit-scrollbar{display:none}
@@ -648,7 +651,7 @@ const full=(g,o)=>GM[g].every(i=>owner(i)===o);
 const gh=g=>GM[g].map(i=>S.own[i]?S.own[i].h:0);
 const cnt=(t,o)=>OWN.filter(i=>SPC[i].t===t&&owner(i)===o).length;
 const hc=i=>GR[SPC[i].g].hc;
-const bandC=s=>s.t==='p'?GR[s.g].c:s.t==='rr'?'#174a31':'#8a99ad';
+const MINT='#d3ead5';const bandC=s=>s.t==='p'?GR[s.g].c:MINT;
 const seen=i=>!!(S&&(S.seen[i]||S.own[i]));
 const fmt=f=>`<b class="${f.length>7?'lg':''}" style="${f.length>9?`font-size:${(8.2/f.length).toFixed(2)}cqw`:''}">${f}</b>`;
 function rentOf(i,dice,o={}){const s=SPC[i],w=S.own[i];if(!w||w.m)return 0;
@@ -666,9 +669,9 @@ return `<svg class="bk" viewBox="0 0 200 222"><defs><linearGradient id="lq" x1="
 function reveal(root,c,kd){const svg=root.querySelector('.bk');if(!svg)return;svg.classList.add('rv');const h=COL[c][1];if(kd==='sol'){const l=svg.querySelector('.liq');l.style.fill=h;l.style.opacity=c==='none'?.35:.92;svg.querySelector('.sed').style.display='none';return}svg.querySelectorAll('.pts circle').forEach(ci=>{ci.style.transitionDelay=ci.dataset.d+'s,0s';ci.style.fill=h;ci.style.transform=`translateY(${ci.dataset.dy}px)`});svg.querySelector('.sed').style.fill=h}
 function deed(i,anim,hide){const s=SPC[i],w=S&&S.own[i];let h;
 if(s.t==='p'){const G=GR[s.g];h=`<div class="dh" style="background:${G.c};color:${G.t}"><small>権利書 ・ ${gname(s.g)}グループ</small><b>${hide?'?':s.f}</b><span>${hide?'まだ同定されていない':s.n} ・ ${cn(s.c)}</span></div><div class="dbody"><div class="dvis">${anim?beaker(s.k):tube(s.c,s.k,110)}</div><div>${hide?'<p class="nt">止まって、この色に当てはまる物質を選ぶと正体がわかる。</p>':`${s.eq?`<p class="eq">${s.eq}</p>`:''}<p class="nt">${s.nt}</p>`}</div></div><table class="rt"><tr><td>家賃(更地)</td><td>${yen(s.r[0])}</td></tr><tr><td>色グループ独占</td><td>${yen(s.r[0]*2)}</td></tr>${[1,2,3,4].map(n=>`<tr><td>家 ${n}軒</td><td>${yen(s.r[n])}</td></tr>`).join('')}<tr><td>ホテル</td><td>${yen(s.r[5])}</td></tr></table><p class="dfoot">価格 ${yen(s.pr)} ・ 家とホテルの建設費 各${yen(G.hc)} ・ 抵当 ${yen(s.pr/2)}</p>`}
-else if(s.t==='rr'){h=`<div class="dh" style="background:#174a31;color:#fff"><small>権利書 ・ 分析試薬</small><b>${s.f}</b><span>${s.n} ・ ${s.sub}</span></div><div class="dbody"><div class="dvis">${ICON.rr.replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt">${[1,2,3,4].map(n=>`<tr><td>分析試薬を${n}つ所有</td><td>${yen(25*2**(n-1))}</td></tr>`).join('')}</table><p class="dfoot">価格 ¥200 ・ 抵当 ¥100</p>`}
-else{h=`<div class="dh" style="background:#8a99ad;color:#fff"><small>権利書 ・ 装置</small><b>${s.f}</b><span>${s.n}</span></div><div class="dbody"><div class="dvis">${ICON[s.ic].replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt"><tr><td>装置を1つ所有</td><td>出目×4</td></tr><tr><td>装置を2つ所有</td><td>出目×10</td></tr></table><p class="dfoot">価格 ¥150 ・ 抵当 ¥75</p>`}
-return `<div class="deed">${h}</div>`}
+else if(s.t==='rr'){h=`<div class="dh" style="background:${MINT};color:#17321f"><small>権利書 ・ 分析試薬</small><b>${s.f}</b><span>${s.n} ・ ${s.sub}</span></div><div class="dbody"><div class="dvis">${ICON.rr.replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt">${[1,2,3,4].map(n=>`<tr><td>分析試薬を${n}つ所有</td><td>${yen(25*2**(n-1))}</td></tr>`).join('')}</table><p class="dfoot">価格 ¥200 ・ 抵当 ¥100</p>`}
+else{h=`<div class="dh" style="background:${MINT};color:#17321f"><small>権利書 ・ 装置</small><b>${s.f}</b><span>${s.n}</span></div><div class="dbody"><div class="dvis">${ICON[s.ic].replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt"><tr><td>装置を1つ所有</td><td>出目×4</td></tr><tr><td>装置を2つ所有</td><td>出目×10</td></tr></table><p class="dfoot">価格 ¥150 ・ 抵当 ¥75</p>`}
+return `<div class="deed${s.t!=='p'?' mint':''}">${h}</div>`}
 
 /* ---------- board ---------- */
 function rc(i){const n=N4;if(i<=n)return[n+1,n+1-i];if(i<=2*n)return[n+1-(i-n),1];if(i<=3*n)return[1,1+(i-2*n)];return[1+(i-3*n),n+1]}
@@ -679,7 +682,7 @@ if(s.pr){h+=`<div class="cell${s.t==="p"?"":" ng"} s-${side(i)}" id="c${i}" data
 const lab=s.t==='ch'?'反応<br>カード':s.t==='cc'?'試薬棚':`${s.n}<br>¥${s.a}`;h+=`<div class="cell ng s-${side(i)}" id="c${i}" data-i="${i}" style="${st}"><div class="bd">${ICON[s.t]}<b class="lg" style="white-space:normal;text-align:center">${lab}</b></div></div>`});
 board.insertAdjacentHTML('afterbegin',h)}
 function renderCells(){OWN.forEach(i=>{const el=$('#c'+i),w=S&&S.own[i];el.classList.toggle('own',!!w);el.classList.toggle('mort',!!(w&&w.m));if(w)el.style.setProperty('--oc',S.players[w.o].col);const s=SPC[i],b=el.querySelector('.band');b.innerHTML=w&&w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):(s.t==='p'?bandLab(s):'');if(s.t==='p'){const fm=el.querySelector('.fm'),v=seen(i)?'1':'0';if(fm.dataset.v!==v){fm.dataset.v=v;fm.innerHTML=v==='1'?fmt(s.f):'<b class="q">?</b>'}}})}
-function renderPlayers(){if(!S)return;const mb2=sh.querySelector('.mbar');if(mb2)mb2.outerHTML=mbar();$('#pls').innerHTML=S.players.map((p,k)=>`<div role="button" tabindex="0" data-k="${k}" class="pl${k===S.cur&&!S.over?' cur':''}${p.out?' out':''}">${tok(p)}<span class="nm">${esc(p.name)}${p.out?'<em>破産</em>':p.jail?'<em>洗浄中</em>':''}${p.goj.length?`<em>免除券×${p.goj.length}</em>`:''}</span><span class="mo">${yen(p.money)}</span><div class="ow">${mine(k).map(i=>`<i class="${S.own[i].m?'m':''}" style="background:${bandC(SPC[i])}" title="${SPC[i].f}"></i>`).join('')}</div></div>`).join('');
+function renderPlayers(){try{if(S&&!rp.hidden)setTimeout(renderRP,0)}catch(e){}if(!S)return;const mb2=sh.querySelector('.mbar');if(mb2)mb2.outerHTML=mbar();$('#pls').innerHTML=S.players.map((p,k)=>`<div role="button" tabindex="0" data-k="${k}" class="pl${k===S.cur&&!S.over?' cur':''}${p.out?' out':''}">${tok(p)}<span class="nm">${esc(p.name)}${p.out?'<em>破産</em>':p.jail?'<em>洗浄中</em>':''}${p.goj.length?`<em>免除券×${p.goj.length}</em>`:''}</span><span class="mo">${yen(p.money)}</span><div class="ow">${mine(k).map(i=>`<i class="${S.own[i].m?'m':''}" style="background:${bandC(SPC[i])}" title="${SPC[i].f}"></i>`).join('')}</div></div>`).join('');
 $('#rd').textContent=`ラウンド ${S.round}${S.max?' / '+S.max:''} ・ 家 残り${S.houses} ・ ホテル 残り${S.hotels}`}
 function placeTokens(hopK){const t=$('#toks');if(!S){t.innerHTML='';return}
 if(t.children.length!==S.players.length)t.innerHTML=S.players.map((p,k)=>`<div class="tok" id="t${k}">${tok(p)}</div>`).join('');
@@ -689,8 +692,13 @@ S.players.forEach((p,k)=>{const el=$('#t'+k);el.style.display=p.out?'none':'';if
 function follow(el){const w=$('#bw');if(!w.classList.contains('zm'))return;w.scrollTo({left:el.offsetLeft-w.clientWidth/2,top:el.offsetTop-w.clientHeight/2,behavior:fast?'auto':'smooth'})}
 let showAll=false;
 function renderZk(){let n=0;$('#zk').innerHTML=OWN.map(i=>{const s=SPC[i],w=S&&S.own[i],v=s.t!=='p'||showAll||seen(i);if(s.t==='p'&&seen(i))n++;return `<button class="zc" data-i="${i}" style="--gc:${bandC(s)}">${w?`<span class="o" style="background:${S.players[w.o].col}"></span>`:''}${icon(s).replace('class="tu"','class="tu" style="height:58px"').replace('class="ic"','style="height:58px"')}<b>${v?s.f:'?'}</b><span>${s.t==='p'?cn(s.c)+' ・ '+gname(s.g):s.n}</span></button>`}).join('');$('#zkc').textContent=showAll?'復習モード:すべて表示中(盤面は隠れたまま)':`同定した物質 ${n} / ${PROPS.length} ・ タップで家賃表とポイント`}
-function log(t){S.log.unshift(t);S.log.length=Math.min(S.log.length,60);drawLog();if(!rp.hidden)renderRP()}
-function drawLog(){$('#log').innerHTML='';S.log.slice(0,16).forEach(x=>{const li=document.createElement('li');li.textContent=x;$('#log').appendChild(li)})}
+function mdiff(){const cur=S.players.map(q=>q.money),o=S.lm||cur,d=[];cur.forEach((m,j)=>{if(m!==o[j])d.push([j,m-o[j]])});S.lm=cur;return d}
+function addM(e,d){d.forEach(([j,v])=>{const x=e.m.find(y=>y[0]===j);if(x)x[1]+=v;else e.m.push([j,v])});e.m=e.m.filter(y=>y[1])}
+function flushLog(){if(!S||!S.log.length)return;const d=mdiff();if(d.length){const e=S.log.find(x=>typeof x==='object'&&x.open)||S.log[0];if(typeof e==='object')addM(e,d)}}
+function log(t,post){const d=mdiff(),op=S.log.find(x=>typeof x==='object'&&x.open);const e={t,m:[],open:!!post};if(op){addM(op,d);op.open=false}else addM(e,d);S.log.unshift(e);S.log.length=Math.min(S.log.length,60);drawLog();if(!rp.hidden)renderRP()}
+function logEnd(){if(!S)return;const op=S.log.find(x=>typeof x==='object'&&x.open);const d=mdiff();if(op){addM(op,d);op.open=false}if(!rp.hidden)renderRP()}
+const ltx=x=>typeof x==='object'?x.t:x;
+function drawLog(){$('#log').innerHTML='';S.log.slice(0,16).forEach(x=>{const li=document.createElement('li');li.textContent=ltx(x);$('#log').appendChild(li)})}
 const status=t=>{$('#st').textContent=t};
 function renderAll(){renderCells();renderPlayers();placeTokens();renderZk();if(S)drawLog();panels()}
 
@@ -779,11 +787,11 @@ outer:for(;;){for(const k of order){if(!live.has(k)||k===who)continue;if(live.si
 if(p.cpu){draw(k,false);await D(650);const v=cpuVal(k,i);if(hi+10<=v)inc=v-hi>150?50:10}else{draw(k,true);note='';inc=+(await waitClick(sh,'.acts .btn'))}
 if(inc){hi+=inc;who=k;note=`${p.name} が ${yen(hi)} を入札`}else{live.delete(k);note=`${p.name} は降りた`}
 if(live.size===0)break outer;if(live.size===1&&who>=0&&live.has(who))break outer}}
-if(who>=0){S.players[who].money-=hi;S.own[i]={o:who,h:0,m:false};log(`競売:${S.players[who].name} が ${s.f} を ${yen(hi)} で落札`);draw(-1,false);sh.querySelector('.say').textContent=`${S.players[who].name} が落札!`;await D(1100)}else log(`競売:${s.f} は落札者なし`);
+if(who>=0){S.players[who].money-=hi;S.own[i]={o:who,h:0,m:false};log(`競売:${S.players[who].name} が ${s.f} を落札`);draw(-1,false);sh.querySelector('.say').textContent=`${S.players[who].name} が落札!`;await D(1100)}else log(`競売:${s.f} は落札者なし`);
 closeSheet();renderAll()}
 
 /* ---------- landing ---------- */
-async function moveBy(k,n){const p=S.players[k],step=Math.min(150,2600/n);for(let j=0;j<n;j++){p.pos=(p.pos+1)%NS;if(p.pos===0){p.money+=200;log(`${p.name} スタート通過 +¥200`);renderPlayers()}placeTokens(k);await D(step)}const c=$('#c'+p.pos);c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
+async function moveBy(k,n){const p=S.players[k],step=Math.min(150,2600/n);for(let j=0;j<n;j++){p.pos=(p.pos+1)%NS;if(p.pos===0){p.money+=200;log(`${p.name} スタート通過`);renderPlayers()}placeTokens(k);await D(step)}const c=$('#c'+p.pos);c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
 async function moveBack(k,n){const p=S.players[k];for(let j=0;j<n;j++){p.pos=(p.pos+NS-1)%NS;placeTokens(k);await D(180)}}
 async function toJail(k,why){const p=S.players[k];p.pos=JAIL;p.jail=true;p.jt=0;S.dbl=0;placeTokens(k);renderPlayers();log(`${p.name} ${why||''}器具洗浄室へ`);await D(400)}
 function qopts(i){const s=SPC[i],fam=FAM[s.c];const pool=PROPS.filter(j=>FAM[SPC[j].c]!==fam);const same=shuf(pool.filter(j=>SPC[j].cat===s.cat)).slice(0,2);const rest=shuf(pool.filter(j=>!same.includes(j))).slice(0,3-same.length);return shuf([i,...same,...rest])}
@@ -809,11 +817,11 @@ const money=`<p class="say money">所持金 <b>${yen(p.money)}</b> → 買うと
 if(s.t==='p'){const mode=S.seen[i]?'color':'name';const ok=await quiz(k,i,mode);if(!ok){await acts(p,[{v:'a',l:'買えないので競売へ',pri:1}],'a',1800);closeSheet();log(`${p.name} ${s.f} の${mode==='color'?'色':'物質'}を外した→ 競売へ`);return auction(i)}
 sh.querySelector('.after').insertAdjacentHTML('beforebegin',money);
 const cv=p.money-s.pr>=(GM[s.g].filter(j=>j!==i).every(j=>owner(j)===k)?0:120)?'buy':'auc';const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,1600);closeSheet();
-if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} 正解!${s.f}(${cn(s.c)})を ${yen(s.pr)} で購入${full(s.g,k)?`(${gname(s.g)}グループ独占!)`:''}`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}return}
+if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} 正解!${s.f}(${cn(s.c)})を購入${full(s.g,k)?`(${gname(s.g)}グループ独占!)`:''}`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}return}
 openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}${money}<div class="after"></div>`);
 let cv='auc';if(p.cpu&&p.money-s.pr>=120)cv='buy';
 const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,2000);closeSheet();
-if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${s.f} を ${yen(s.pr)} で購入`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}}
+if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${s.f} を購入`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}}
 async function land(k,sum,o={}){const p=S.players[k],i=p.pos,s=SPC[i];
 if(s.pr){const w=S.own[i];if(!w)return buyOrAuction(k,i);
 if(s.t==='p'&&S.seen[i]&&!p.cpu){const ok=await quiz(k,i,'rev');log(`${p.name} 復習:${s.f} の色 ${ok?'正解':'不正解'}`);await acts(p,[{v:'ok',l:'次へ',pri:1}],'ok');closeSheet()}
@@ -821,13 +829,13 @@ if(w.o===k){status(`${p.name}:自分の ${s.f}`);return}if(w.m){log(`${s.f} は�
 let dice=sum;if(s.t==='ut'&&o.ten){status(`${p.name}:サイコロを振って家賃を決める`);await D(400);const d=await rollDice();dice=d[0]+d[1]}
 const r=rentOf(i,dice,o),q=S.players[w.o];
 if(!p.cpu){openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}<p class="say">${q.name}の${s.f}。家賃 ${yen(r)} を払う。${s.t==='ut'?`(出目 ${dice})`:''}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:`${yen(r)} を払う`,pri:1}],'ok');closeSheet()}
-status(`${p.name} → ${q.name} 家賃 ${yen(r)}`);log(`${p.name} → ${q.name}:${s.f} の家賃 ${yen(r)}`);await payDebt(k,r,w.o);await D(500);return}
-if(s.t==='tax'){status(`${p.name}:${s.n} ${yen(s.a)}`);log(`${p.name} ${s.n} ${yen(s.a)}`);await D(500);await payDebt(k,s.a,null);return}
-if(s.t==='ch'||s.t==='cc')return drawCard(k,s.t);
+status(`${p.name} → ${q.name} 家賃 ${yen(r)}`);log(`${p.name} → ${q.name}:${s.f} の家賃`,1);await payDebt(k,r,w.o);logEnd();await D(500);return}
+if(s.t==='tax'){status(`${p.name}:${s.n} ${yen(s.a)}`);log(`${p.name} ${s.n}`,1);await D(500);await payDebt(k,s.a,null);logEnd();return}
+if(s.t==='ch'||s.t==='cc'){await drawCard(k,s.t);logEnd();return}
 if(s.t==='gtj'){await notice(p,'試薬をこぼした!','器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。');await toJail(k);return}
 if(s.t==='go')status(`${p.name}:スタートにぴったり`);if(s.t==='free')status(`${p.name}:休憩中`);if(s.t==='jail')status(`${p.name}:器具洗浄室を見学`)}
 async function drawCard(k,d){const p=S.players[k],id=S.deck[d].shift(),c=(d==='ch'?CH:CC)[id];if(!c.goj)S.deck[d].push(id);S.lastCard={d,x:c.x,who:p.name,t:Date.now()};
-openSheet(`<div class="qtop">${chip(p)}</div><div class="card ${d}"><div class="ch-h">${ICON[d].replace('class="ic"','')}${d==='ch'?'反応カード':'試薬棚'}</div><p class="cq">${c.x}</p></div><div class="after"></div>`);await acts(p,[{v:'ok',l:'OK',pri:1}],'ok',1700);closeSheet();log(`${p.name} ${d==='ch'?'反応カード':'試薬棚'}:${c.x}`);
+openSheet(`<div class="qtop">${chip(p)}</div><div class="card ${d}"><div class="ch-h">${ICON[d].replace('class="ic"','')}${d==='ch'?'反応カード':'試薬棚'}</div><p class="cq">${c.x}</p></div><div class="after"></div>`);await acts(p,[{v:'ok',l:'OK',pri:1}],'ok',1700);closeSheet();log(`${p.name} ${d==='ch'?'反応カード':'試薬棚'}:${c.x}`,1);
 if(c.goj){p.goj.push(d);renderPlayers();return}
 if(c.m){if(c.m>0){p.money+=c.m;renderPlayers()}else await payDebt(k,-c.m,null);return}
 if(c.jail)return toJail(k);
@@ -846,9 +854,9 @@ async function jailTurn(k){const p=S.players[k];p.jt=(p.jt||0);let v;
 if(p.cpu){const left=OWN.filter(i=>!S.own[i]).length;v=p.goj.length?'card':(p.money>=50&&(left>8||p.money>900))?'pay':'roll';await D(600)}
 else for(;;){v=await choose([{v:'roll',l:'ゾロ目に挑戦',pri:1},{v:'pay',l:'¥50 払って出る',dis:p.money<50},...(p.goj.length?[{v:'card',l:'免除券を使う'}]:[]),{v:'mg',l:'建設・抵当'},{v:'tr',l:'交渉'}]);if(v==='mg'){await manage(k);continue}if(v==='tr'){await trade(k);continue}break}
 if(v==='card'){const d=p.goj.shift();S.deck[d].push(d==='ch'?8:4);p.jail=false;p.jt=0;log(`${p.name} 免除券で器具洗浄室を出た`);renderAll();return{free:1}}
-if(v==='pay'){if(!await payDebt(k,50,null))return null;p.jail=false;p.jt=0;log(`${p.name} ¥50 払って器具洗浄室を出た`);renderAll();return{free:1}}
+if(v==='pay'){if(!await payDebt(k,50,null))return null;p.jail=false;p.jt=0;log(`${p.name} 払って器具洗浄室を出た`);renderAll();return{free:1}}
 const d=await rollDice();if(d[0]===d[1]){p.jail=false;p.jt=0;log(`${p.name} ゾロ目!器具洗浄室を出た`);renderPlayers();return{d}}
-p.jt++;if(p.jt>=3){log(`${p.name} 3回目も失敗、¥50 払って出る`);if(!await payDebt(k,50,null))return null;p.jail=false;p.jt=0;renderPlayers();return{d}}
+p.jt++;if(p.jt>=3){log(`${p.name} 3回目も失敗、払って出る`,1);if(!await payDebt(k,50,null))return null;logEnd();p.jail=false;p.jt=0;renderPlayers();return{d}}
 log(`${p.name} ゾロ目ならず(${p.jt}回目)`);status(`${p.name}:ゾロ目ならず`);await D(700);return null}
 async function cpuTrade(k){const p=S.players[k];S.asked=S.asked||{};
 for(const g in GM){const m=GM[g],miss=m.filter(j=>owner(j)!==k);if(miss.length!==1||m.length-miss.length<1)continue;const j=miss[0],o=owner(j);if(o<0||S.players[o].out||!tradeable(j)||GM[g].some(x=>S.own[x]&&S.own[x].h))continue;
@@ -978,13 +986,13 @@ settings();setTimeout(panels,60)});
 sh2.addEventListener('click',e=>{const z=e.target.closest('.zc');if(z)info(+z.dataset.i)});
 function mcard(i,nw,d){const s=SPC[i],w=S.own[i];let hd,ic,sub;
 if(s.t==='p'){const G=GR[s.g];hd=`<span class="mh" style="background:${G.c};color:${G.t}">${w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):bandLab(s)}</span>`;ic=tube(s.c,s.k);sub=w.m?'家賃なし':yen(rentOf(i,0))}
-else{hd=`<span class="mh" style="background:${bandC(s)};color:#fff">${s.t==='rr'?'分析試薬':'装置'}</span>`;ic=s.t==='rr'?ICON.rr:ICON[s.ic];sub=w.m?'家賃なし':s.t==='ut'?(cnt('ut',w.o)===2?'出目×10':'出目×4'):yen(rentOf(i,0))}
-return `<button class="mc${w.m?' m':''}${nw?' nw':''}" data-i="${i}" style="${nw?`animation-delay:${d*40}ms`:''}">${hd}${ic}<b>${s.f}</b><small>${sub}</small></button>`}
+else{hd=`<span class="mh" style="background:${bandC(s)};color:#17321f">${s.t==='rr'?'分析試薬':'装置'}</span>`;ic=s.t==='rr'?ICON.rr:ICON[s.ic];sub=w.m?'家賃なし':s.t==='ut'?(cnt('ut',w.o)===2?'出目×10':'出目×4'):yen(rentOf(i,0))}
+return `<button class="mc${s.t!=='p'?' mt':''}${w.m?' m':''}${nw?' nw':''}" data-i="${i}" style="${nw?`animation-delay:${d*40}ms`:''}">${hd}${ic}<b>${s.f}</b><small>${sub}</small></button>`}
 function renderLP(){const hum=S.players.filter(p=>!p.cpu).length;const k=PV!=null&&S.players[PV]?PV:(hum===1?S.players.findIndex(p=>!p.cpu):S.cur);const p=S.players[k],list=mine(k).sort((a,b)=>a-b);
 const prev=HS[k]||new Set(),now=new Set(list);let d=0;
 lp.innerHTML=`<h4>持ち札</h4><div class="ptabs">${S.players.map((q,j)=>`<button data-pv="${j}" class="${j===k?'on':''}"${q.out?' style="opacity:.4"':''}>${tok(q)}${esc(q.name)}</button>`).join('')}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span></div>${list.length||p.goj.length?`<div class="hand">${list.map(i=>mcard(i,!prev.has(i),prev.size?d++:d++)).join('')}${p.goj.map(g=>`<div class="mc gj ${g}"><span class="mh" style="background:${g==='ch'?'#f7941d':'#a8dcf2'};color:${g==='ch'?'#fff':'#1b1b1b'}">${g==='ch'?'反応カード':'試薬棚'}</span>${ICON[g]}<b>免除券</b><small>洗浄室から出る</small></div>`).join('')}</div>`:'<p class="pnone">まだ土地を持っていない。止まったマスの物質を当てて手に入れよう。</p>'}`;HS[k]=now}
-function renderRP(){const c=S.lastCard,nw=c&&c.t!==LC;if(c)LC=c.t;
-rp.innerHTML=`<h4>カード置き場</h4><div class="decks"><div class="dk2 cc">試薬棚</div><div class="dk2 ch">反応カード</div></div>${c?`<div class="lastc ${c.d}${nw?' nw':''}"><div class="lh">${ICON[c.d].replace('class="ic"','')}${c.d==='ch'?'反応カード':'試薬棚'}</div><p>${c.x}</p><small>${esc(c.who)} が引いた</small></div>`:'<p class="pnone">まだカードは引かれていない。</p>'}<div class="bank"><span><i></i>家 残り${S.houses}</span><span><i class="H"></i>ホテル 残り${S.hotels}</span></div><h4>実験ノート</h4><ol class="plog">${S.log.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}
+function renderRP(){flushLog();const sg=v=>`${v>0?'+':'−'}¥${Math.abs(v).toLocaleString()}`;
+rp.innerHTML=`<h4>実験ノート</h4><ol class="plog">${S.log.map((x,n)=>{const t=ltx(x),m=typeof x==='object'?x.m:[];return `<li class="${n?'':'now'}"><span>${esc(t)}</span>${m.length?`<span class="mv">${m.map(([j,v])=>`<em class="${v>0?'pl':'mi'}">${S.players[j]?esc(S.players[j].name)+' ':''}<b>${sg(v)}</b></em>`).join('')}</span>`:''}</li>`}).join('')}</ol>`}
 function panels(){fitB();if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=board.getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190||innerHeight<560){lp.hidden=rp.hidden=true;return}
 document.documentElement.style.setProperty('--pw',Math.min(sp,400)+'px');document.documentElement.style.setProperty('--pt',Math.max(8,r.top)+'px');lp.hidden=rp.hidden=false;renderLP();renderRP()}
 lp.addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(t){PV=+t.dataset.pv;renderLP();return}const m=e.target.closest('.mc[data-i]');if(m)info(+m.dataset.i)});
