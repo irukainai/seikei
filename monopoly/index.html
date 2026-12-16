@@ -489,6 +489,11 @@ body.fs .pls{padding:4px 4px 6px;scrollbar-width:none}body.fs .pls::-webkit-scro
 .bwrap{margin:0 auto;border-radius:3px}#board{margin:0 auto;box-shadow:0 0 0 1px #1b1b1b,0 10px 28px #17321f40}
 .bwrap.zm{box-shadow:none}
 .top>*{white-space:nowrap;flex-shrink:0}
+body.fs .pls{background:none!important;position:static!important}
+.board .rd{font-size:clamp(8px,2cqw,16px)!important}
+@media(max-height:560px){body.fs .top{padding-top:2px}body.fs .top b{font-size:15px}.top .btn.sm{min-height:30px;font-size:13px}
+body.fs .pl{padding:3px 10px!important;min-width:120px}body.fs .pl .mo{font-size:16px}body.fs .pl>svg{width:20px;height:22px}
+.die{width:34px;padding:4px}.dock .st{font-size:13px}.mbtns .btn{min-height:36px;font-size:14px;padding:0 12px}.mbtns{flex:1 1 auto}body.fs .dock{flex-wrap:nowrap}}
 @media(max-width:600px){body.fs .top b{font-size:16px}body.fs .top{gap:6px}.top .btn.sm{padding:0 10px}}
 </style>
 <script>
@@ -964,12 +969,12 @@ const prev=HS[k]||new Set(),now=new Set(list);let d=0;
 lp.innerHTML=`<h4>持ち札</h4><div class="ptabs">${S.players.map((q,j)=>`<button data-pv="${j}" class="${j===k?'on':''}"${q.out?' style="opacity:.4"':''}>${tok(q)}${esc(q.name)}</button>`).join('')}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span></div>${list.length||p.goj.length?`<div class="hand">${list.map(i=>mcard(i,!prev.has(i),prev.size?d++:d++)).join('')}${p.goj.map(g=>`<div class="mc gj ${g}"><span class="mh" style="background:${g==='ch'?'#f7941d':'#a8dcf2'};color:${g==='ch'?'#fff':'#1b1b1b'}">${g==='ch'?'反応カード':'試薬棚'}</span>${ICON[g]}<b>免除券</b><small>洗浄室から出る</small></div>`).join('')}</div>`:'<p class="pnone">まだ土地を持っていない。止まったマスの物質を当てて手に入れよう。</p>'}`;HS[k]=now}
 function renderRP(){const c=S.lastCard,nw=c&&c.t!==LC;if(c)LC=c.t;
 rp.innerHTML=`<h4>カード置き場</h4><div class="decks"><div class="dk2 cc">試薬棚</div><div class="dk2 ch">反応カード</div></div>${c?`<div class="lastc ${c.d}${nw?' nw':''}"><div class="lh">${ICON[c.d].replace('class="ic"','')}${c.d==='ch'?'反応カード':'試薬棚'}</div><p>${c.x}</p><small>${esc(c.who)} が引いた</small></div>`:'<p class="pnone">まだカードは引かれていない。</p>'}<div class="bank"><span><i></i>家 残り${S.houses}</span><span><i class="H"></i>ホテル 残り${S.hotels}</span></div><h4>実験ノート</h4><ol class="plog">${S.log.slice(0,12).map(x=>`<li>${esc(x)}</li>`).join('')}</ol>`}
-function panels(){fitB();if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=$('#bw').getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190){lp.hidden=rp.hidden=true;return}
+function panels(){fitB();if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=$('#bw').getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190||innerHeight<560){lp.hidden=rp.hidden=true;return}
 document.documentElement.style.setProperty('--pw',Math.min(sp,400)+'px');document.documentElement.style.setProperty('--pt',Math.max(8,r.top)+'px');lp.hidden=rp.hidden=false;renderLP();renderRP()}
 lp.addEventListener('click',e=>{const t=e.target.closest('[data-pv]');if(t){PV=+t.dataset.pv;renderLP();return}const m=e.target.closest('.mc[data-i]');if(m)info(+m.dataset.i)});
 $('#sbtn').onclick=()=>settings();
 function fitB(){const bw=$('#bw'),d=$('.dock');if(!d)return;const av=Math.floor(d.getBoundingClientRect().top-bw.getBoundingClientRect().top-12),zm=bw.classList.contains('zm');
-if(zm){bw.style.width='';bw.style.maxHeight=Math.max(200,av)+'px'}else{bw.style.maxHeight='';bw.style.width=Math.max(240,Math.min(bw.parentNode.clientWidth,av))+'px'}
+if(zm){bw.style.width='';bw.style.maxHeight=Math.max(200,av)+'px'}else{bw.style.maxHeight='';bw.style.width=Math.max(160,Math.min(bw.parentNode.clientWidth,av))+'px'}
 const n=N4-1,G=getComputedStyle(board),fx=(n+1)*(parseFloat(G.columnGap)||0)+2*(parseFloat(G.paddingLeft)||0),T=zm?zw:bw.clientWidth,U=Math.max(6,Math.floor((T-fx)/(n+3.2))),C=Math.floor((T-fx-n*U)/2),g=`${C}px repeat(${n},${U}px) ${C}px`;
 board.style.gridTemplate=g+'/'+g;board.style.width=(2*C+n*U+fx)+'px'}
 addEventListener('resize',()=>panels());
