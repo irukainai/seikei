@@ -1,0 +1,700 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>無機Monopoly</title>
+<meta name="claude:search" content="無機Monopoly。入試化学の無機化合物の色をテーマにしたモノポリー型ボードゲーム。沈殿盤とイオン・酸化物盤の2種類(48マス、物質27種ずつ)から選び、色グループを独占して家とホテルを建てる。初めて止まるマスは物質名を、2回目以降は色を答える。競売・抵当・交渉・器具洗浄室など公式ルール準拠、CPU対戦と交代プレイ、拡大表示に対応。紺青色の盤面。">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=Zen+Maru+Gothic:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--pr:#0b2f57;--ink:#0f1a2a;--car:#e0313b;--mut:#a9bed6;--dela:'Dela Gothic One','Hiragino Sans','Yu Gothic',sans-serif;--maru:'Zen Maru Gothic','Hiragino Maru Gothic ProN','Yu Gothic',system-ui,sans-serif}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{padding-bottom:150px;background:var(--pr) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='52' height='90'%3E%3Cpath d='M26 0l22 13v26L26 52 4 39V13zM26 52v38' fill='none' stroke='%23ffffff' stroke-opacity='.05' stroke-width='1.4'/%3E%3C/svg%3E");color:#fff;font:16px/1.55 var(--maru);overflow-x:clip}
+button{font-family:inherit}
+.btn{font:700 16px/1.1 var(--maru);min-height:44px;padding:0 18px;border-radius:999px;border:0;background:#ffffff1f;color:#fff;cursor:pointer;box-shadow:inset 0 0 0 1px #ffffff30}
+.btn.pri{background:var(--car);box-shadow:0 4px 0 #8c1420}
+.btn:active:not(:disabled){transform:translateY(2px)}
+.btn:disabled{opacity:.4;cursor:default}
+button:focus-visible{outline:3px solid #fff;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.wrap{max-width:1700px;margin:0 auto;padding:8px max(8px,env(safe-area-inset-left)) 24px;display:grid;gap:12px}
+@media(min-width:1000px){.wrap{grid-template-columns:minmax(0,1fr) 340px;align-items:start}.rcol{display:grid;gap:12px;align-content:start;position:sticky;top:8px;max-height:calc(100dvh - 16px);overflow:auto}}
+@media(max-width:999px){.rcol{display:contents}.pls{order:-1}}
+.board{position:relative;display:grid;grid-template:1.6fr repeat(17,1fr) 1.6fr/1.6fr repeat(17,1fr) 1.6fr;gap:1.5px;padding:3px;aspect-ratio:1;width:100%;container-type:inline-size;background:linear-gradient(160deg,#164675,#05152b);border-radius:16px;box-shadow:0 24px 60px #000a,inset 0 0 0 1px #ffffff2a}
+.cell{position:relative;display:flex;background:linear-gradient(#fff,#e2eaf4);color:var(--ink);border-radius:calc(.45cqw*var(--k,1));overflow:hidden;cursor:pointer}
+.s-b{flex-direction:column}.s-t{flex-direction:column-reverse}.s-l{flex-direction:row-reverse}.s-r{flex-direction:row}
+.band{flex:0 0 22%;display:flex;align-items:center;justify-content:center;gap:calc(.15cqw*var(--k,1));box-shadow:inset 0 0 0 1px #0002;font:900 calc(.62cqw*var(--k,1))/1 var(--maru);font-style:normal;white-space:nowrap;overflow:hidden}
+.s-l .band,.s-r .band{writing-mode:vertical-rl}
+.s-l .band,.s-r .band{flex-direction:column}
+.band .h{width:calc(.8cqw*var(--k,1));height:calc(.8cqw*var(--k,1));border-radius:calc(.12cqw*var(--k,1));background:#fff;box-shadow:0 0 0 calc(.12cqw*var(--k,1)) #0b2f57}
+.band .H{width:calc(1.7cqw*var(--k,1));height:calc(.9cqw*var(--k,1));border-radius:calc(.2cqw*var(--k,1));background:var(--car);box-shadow:0 0 0 calc(.12cqw*var(--k,1)) #fff}
+.s-l .band .H,.s-r .band .H{width:calc(.9cqw*var(--k,1));height:calc(1.7cqw*var(--k,1))}
+.bd{position:relative;flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:calc(.12cqw*var(--k,1));padding:calc(.12cqw*var(--k,1));min-height:0}
+.tu{height:calc(2.4cqw*var(--k,1));width:auto;display:block}
+.s-l .tu,.s-r .tu{height:calc(1.75cqw*var(--k,1))}
+.bd b{font:900 calc(1.02cqw*var(--k,1))/1.05 var(--maru);letter-spacing:-.05em;white-space:nowrap}
+.bd b.lg{font-size:calc(.82cqw*var(--k,1))}
+.bd b.q{font-size:calc(1.2cqw*var(--k,1));color:#7d8ea3}
+.bd small{font:700 calc(.78cqw*var(--k,1))/1 var(--maru);color:#5b6c82}
+.bd svg.ic{height:calc(2.2cqw*var(--k,1));width:auto}
+.s-l .bd svg.ic,.s-r .bd svg.ic{height:calc(1.7cqw*var(--k,1))}
+.cell.own{box-shadow:inset 0 0 0 calc(.34cqw*var(--k,1)) var(--oc)}
+.cell.mort .bd{opacity:.35}
+.cell .mk{display:none;position:absolute;inset:auto 0 38% 0;text-align:center;font:900 calc(.9cqw*var(--k,1))/1 var(--maru);color:var(--car);transform:rotate(-20deg)}
+.cell.mort .mk{display:block}
+.corner{flex-direction:column;align-items:center;justify-content:center;text-align:center;gap:calc(.2cqw*var(--k,1));font:900 calc(1.2cqw*var(--k,1))/1.05 var(--maru);padding:calc(.3cqw*var(--k,1))}
+.corner svg{height:calc(3.4cqw*var(--k,1));width:auto}
+.corner em{font-style:normal;font-size:calc(.85cqw*var(--k,1));color:#5b6c82}
+.k-go{background:linear-gradient(150deg,#ff4b53,#b71a26);color:#fff}.k-go em{color:#ffe2e4}
+.k-free{background:linear-gradient(#e9f6ff,#bfdcf4)}
+.k-gtj{background:linear-gradient(#fff0f1,#f5c9cd)}
+.cell.ng{background:linear-gradient(#d3d8de,#aeb6c0)}
+.cell.ng.k-go,.cell.ng.k-gtj{background:linear-gradient(#d3d8de,#aeb6c0);color:var(--ink)}
+.cell.ng.k-go em,.cell.ng.k-gtj em{color:#5b6c82}
+.cell.ng .band{background:#8a99ad!important}
+.cell.hit{animation:hit .7s ease-out}
+@keyframes hit{0%{filter:brightness(1.35)}100%{filter:none}}
+</style>
+<main class="wrap">
+<section>
+<div class="vt"><button class="btn" id="fs">全画面</button><button class="btn" id="zm1">縮小 −</button><button class="btn" id="zp">拡大 ＋</button><button class="btn" id="zoom">拡大表示</button></div>
+<div class="bwrap" id="bw">
+<div class="board" id="board">
+  <div class="mid" id="mid">
+    <svg class="deck d1" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="104" height="64" rx="8" fill="#0a2240"/><rect x="6" y="7" width="104" height="64" rx="8" fill="#e9eef5"/><rect x="2" y="2" width="104" height="64" rx="8" fill="#fff"/><rect x="8" y="8" width="92" height="52" rx="5" fill="none" stroke="#3a8fe0" stroke-width="2"/><text x="54" y="42" font-size="17" font-weight="900" text-anchor="middle" fill="#0b2f57" font-family="sans-serif">試薬棚</text></svg>
+    <svg class="deck d2" viewBox="0 0 120 80" aria-hidden="true"><rect x="10" y="12" width="104" height="64" rx="8" fill="#0a2240"/><rect x="6" y="7" width="104" height="64" rx="8" fill="#f6c9cd"/><rect x="2" y="2" width="104" height="64" rx="8" fill="#e0313b"/><rect x="8" y="8" width="92" height="52" rx="5" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="2"/><text x="54" y="42" font-size="15" font-weight="900" text-anchor="middle" fill="#fff" font-family="sans-serif">反応カード</text></svg>
+    <div class="logo">無機Monopoly</div>
+    <p class="rd" id="rd"></p>
+  </div>
+  <div class="toks" id="toks"></div>
+</div>
+</div>
+<div class="dock"><div class="dice"><div class="die" id="d1"></div><div class="die" id="d2"></div></div><p class="st" id="st">準備中…</p><div class="mbtns" id="mb"></div></div>
+</section>
+<style>
+.mid{grid-area:2/2/19/19;position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.4cqw;padding:3cqw;text-align:center;border-radius:1.6cqw;background:radial-gradient(circle at 50% 45%,#1d5a92,#0a2747 72%);overflow:hidden}
+.deck{position:absolute;width:17cqw;height:auto;opacity:.92;pointer-events:none}
+.d1{left:4cqw;top:8cqw;transform:rotate(-45deg)}
+.d2{right:4cqw;bottom:8cqw;transform:rotate(-45deg)}
+.mid>*:not(.deck){position:relative}
+.logo{font:400 5.2cqw/1 var(--dela);color:#fff;text-shadow:0 .6cqw 0 #061a33}
+.st{margin:0;font-size:15px;font-weight:900;line-height:1.3;flex:1 1 180px}
+.dice{display:flex;gap:10px}
+.dice{cursor:pointer}
+.die{width:50px;aspect-ratio:1;background:linear-gradient(145deg,#fff,#d9e2ec);border-radius:10px;display:grid;grid-template:repeat(3,1fr)/repeat(3,1fr);padding:6px;box-shadow:0 4px 0 #8ea2ba,0 8px 12px #0007}
+.die i{border-radius:50%;margin:14%}
+.die i.on{background:radial-gradient(circle at 35% 30%,#5a6576,#0b0f16)}
+.die.one i.on{background:radial-gradient(circle at 35% 30%,#ff7a80,#b4121d);margin:4%}
+.die.roll{animation:tum .35s linear infinite}
+@keyframes tum{50%{transform:rotate(180deg) translateY(-8px)}100%{transform:rotate(360deg)}}
+.mbtns{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end;flex:1 1 260px}
+.dock{position:fixed;left:50%;transform:translateX(-50%);width:min(1208px,calc(100% - 16px));bottom:max(8px,env(safe-area-inset-bottom));z-index:15;display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0;padding:10px 14px;border-radius:20px;background:linear-gradient(170deg,#14467af2,#0a2546f2);box-shadow:0 10px 30px #0008,inset 0 0 0 1px #ffffff28}
+.bwrap{border-radius:16px;width:min(100%,calc(100dvh - 110px));margin:0 auto}
+.bwrap.zm{width:100%;overflow:auto;max-height:calc(100dvh - 175px);box-shadow:inset 0 0 0 1px #ffffff22}
+.bwrap.zm .board{width:var(--zw,1000px)}
+.vt{display:flex;justify-content:flex-end;gap:8px;margin-bottom:6px}
+.vt .btn{min-height:40px;padding:0 14px}
+.vt #fs{margin-right:auto;background:#fff;color:var(--pr)}
+body.fs{padding-bottom:0;overflow:hidden;height:100dvh}
+body.fs .zkw,body.fs .side{display:none}
+body.fs .wrap{grid-template-columns:minmax(0,1fr)!important;padding:4px max(4px,env(safe-area-inset-left)) 0;gap:4px;height:100dvh;align-content:start}
+body.fs .rcol{display:contents}
+body.fs .pls{order:-1;position:static;display:flex;gap:6px;overflow-x:auto;padding:0;background:none}
+body.fs .pl{flex:1 0 auto;min-width:130px;padding:6px 10px!important}.body.fs .pl .ow{display:none}
+body.fs .pl .ow{display:none}body.fs .pl .mo{font-size:20px}body.fs .pl>svg{width:26px;height:30px}
+body.fs .vt{margin:0}
+body.fs .bwrap{width:min(100%,calc(100dvh - 160px))}
+body.fs .vt .btn{min-height:36px;padding:0 10px;font-size:14px;white-space:nowrap}
+.vt{flex-wrap:nowrap;overflow-x:auto}.vt .btn{white-space:nowrap}
+body.fs .bwrap.zm{width:100%;max-height:calc(100dvh - 190px)}
+body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
+.rd{margin:0;font-size:max(11px,1.8cqw);color:var(--mut);font-weight:700}
+.toks{position:absolute;inset:0;pointer-events:none}
+.tok{position:absolute;width:calc(3.2cqw*var(--k,1));height:calc(3.7cqw*var(--k,1));transition:left .14s ease,top .14s ease;filter:drop-shadow(0 .5cqw .4cqw #0008)}
+.tok svg{width:100%;height:100%;display:block}
+.tok.hop svg{animation:hop .15s ease-out}
+@keyframes hop{50%{transform:translateY(-1.4cqw)}}
+.tok.me{z-index:2}
+</style>
+
+<div class="rcol"><div class="pls" id="pls"></div>
+<aside class="side">
+  <div class="ctrl">
+    <button class="btn" id="fast">早送り:オフ</button>
+    <button class="btn" id="nl">CPUの問題:時間制限あり</button>
+    <button class="btn" id="new">新しいゲーム</button>
+  </div>
+  <h2>実験ノート</h2>
+  <ol class="log" id="log"></ol>
+</aside></div>
+<style>
+.side{display:grid;gap:14px;align-content:start}
+.side h2,.zkh h2{font:400 22px/1.1 var(--dela);margin:8px 0 0}
+.pls{display:grid;gap:10px}
+@media(max-width:999px){.pls{position:sticky;top:0;z-index:12;display:flex;gap:8px;overflow-x:auto;padding:6px 2px;background:linear-gradient(var(--pr) 85%,transparent)}.pl{flex:0 0 auto;min-width:158px;padding:8px 12px!important}.pl .ow{display:none!important}}
+.pl{display:grid;grid-template-columns:34px 1fr;gap:2px 10px;align-items:center;padding:12px 14px;border-radius:18px;background:#ffffff12;box-shadow:inset 0 0 0 1px #ffffff1c}
+.pl{cursor:pointer}.pl:focus-visible{outline:3px solid #fff}
+.pl.cur{background:#ffffff22;box-shadow:inset 0 0 0 2px #fff}
+.pl.out{opacity:.35}
+.pl>svg{grid-row:span 2;width:34px;height:38px}
+.pl .nm{font-weight:900;font-size:15px}
+.pl .nm em{font-style:normal;font-size:13px;color:#ffd0d3;margin-left:6px}
+.pl .mo{font:400 28px/1.1 var(--dela)}
+@media(max-width:999px){.pl .mo{font-size:22px}}
+.pl .ow{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px;min-height:10px;margin-top:6px}
+.pl .ow i{width:13px;height:13px;border-radius:3px;box-shadow:inset 0 0 0 1px #0004}
+.pl .ow i.m{opacity:.3}
+.ctrl{display:flex;gap:10px;flex-wrap:wrap}
+.log{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:14px;color:#dbe7f5;max-height:340px;overflow:auto}
+.log li{padding:8px 12px;border-radius:12px;background:#ffffff0d}
+.log li:first-child{background:#ffffff1f;color:#fff;font-weight:700}
+</style>
+</main>
+
+<section class="zkw">
+  <div class="zkh"><h2>権利書一覧</h2><p id="zkc">タップで家賃表とポイントを確認</p><button class="btn" id="zka">答えを全部見る</button></div>
+  <div class="zk" id="zk"></div>
+  <details class="rules">
+    <summary>ルール(公式モノポリー準拠)</summary>
+    <ul>
+      <li>所持金 ¥1500 でスタート。スタートに止まるか通過するたびに ¥200。</li>
+      <li>ゾロ目なら続けてもう一度振る。3回連続ゾロ目は器具洗浄室(刑務所)へ。</li>
+      <li>マスの色ははじめから見えているが、物質名は「?」。初めて止まる持ち主のいない土地では、その色に当てはまる物質を4択で選ぶ。2回目以降(名前が開いたマス)では、逆にその物質の色を4択で選ぶ。正解なら定価で買える。不正解か、買わない場合は全員参加の競売になる。</li><li>CPUの手番のクイズは、あなたも同じ問題に答えられる(結果には影響しない)。</li>
+      <li>他人の土地に止まったら家賃を払う。同じ色グループをすべて持つと更地の家賃は2倍。抵当中の土地は家賃なし。</li>
+      <li>分析試薬(鉄道)は所有数に応じて ¥25・¥50・¥100・¥200。装置(公共会社)は1つなら出目×4、2つなら出目×10。</li>
+      <li>色グループをそろえると家を建てられる。均等建設のルールあり。家4軒のあとホテル。家は32軒、ホテルは12軒まで。</li>
+      <li>建物は建設費の半額で売却できる。土地は抵当に入れると価格の半額。解除は抵当額+10%。</li>
+      <li>器具洗浄室では ¥50 を払う、洗浄免除券を使う、ゾロ目を狙う(3回まで。3回目に失敗したら ¥50 払って出る)。中にいても家賃は受け取れる。</li>
+      <li>盤は2種類から選ぶ。沈殿盤(塩・水酸化物の沈殿27種)とイオン・酸化物盤(水溶液・錯イオン・酸化物27種)。どちらも48マス(土地27・分析試薬4・装置2)。家の建設費は辺ごとに ¥50・¥100・¥150・¥200。</li><li>反応カード(チャンス)と試薬棚(共同基金)は公式と同じ効果。試薬代 ¥200、廃液処理費 ¥100。休憩(フリーパーキング)は何も起きない。</li>
+      <li>支払えないときは建物売却と抵当で資金をつくる。それでも足りなければ破産。最後の1人が勝ち。</li>
+    </ul>
+  </details>
+</section>
+<style>
+.zkw{max-width:1240px;margin:0 auto;padding:8px max(16px,env(safe-area-inset-left)) 56px}
+.zkh{display:flex;flex-wrap:wrap;align-items:center;gap:6px 16px;margin-bottom:14px}
+.zkh p{margin:0;color:var(--mut);font-weight:700}
+.zk{display:grid;grid-template-columns:repeat(auto-fill,minmax(108px,1fr));gap:10px}
+.zc{display:grid;justify-items:center;gap:4px;padding:16px 6px 10px;border-radius:16px;background:linear-gradient(#fff,#e3ebf5);color:var(--ink);text-align:center;position:relative;overflow:hidden;border:0;cursor:pointer;font-family:var(--maru)}
+.zc::before{content:'';position:absolute;inset:0 0 auto;height:9px;background:var(--gc);box-shadow:inset 0 -1px 0 #0002}
+.zc svg{height:58px;width:auto}
+.zc b{font-size:16px;line-height:1.1}
+.zc span{font-size:13px;color:#4c5d72;font-weight:700}
+.zc .o{position:absolute;top:14px;right:8px;width:12px;height:12px;border-radius:50%;box-shadow:0 0 0 2px #fff,0 0 0 3px #0003}
+.rules{margin-top:24px;background:#ffffff10;border-radius:18px;padding:14px 18px}
+.rules summary{font:400 20px/1.3 var(--dela);cursor:pointer}
+.rules li{margin:6px 0;color:#dbe7f5}
+</style>
+
+<div class="ov" id="ov" hidden><div class="sheet" id="sh"></div></div>
+<div class="ov ov2" id="ov2" hidden><div class="sheet" id="sh2"></div></div>
+<style>
+.ov{position:fixed;inset:0;background:#020b18cc;display:grid;align-items:end;justify-items:center;z-index:20;padding:10px}
+.ov[hidden]{display:none}
+.ov2{z-index:30}
+@media(min-width:700px){.ov{align-items:center}}
+.sheet{width:min(780px,100%);max-height:calc(100% - 8px);overflow:auto;background:linear-gradient(170deg,#14467a,#0a2546);border-radius:24px;padding:16px;box-shadow:0 -10px 50px #000a,inset 0 0 0 1px #ffffff28;animation:up .24s ease-out}
+@keyframes up{from{transform:translateY(30px);opacity:0}}
+.qtop{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-weight:900;font-size:15px}
+.chip svg{width:22px;height:26px}
+.big{font:400 26px/1.15 var(--dela);margin:4px 0 8px}
+.deed{background:#fff;color:var(--ink);border-radius:18px;overflow:hidden;box-shadow:0 10px 0 #0003}
+.dh{padding:12px 16px 10px;text-align:center;box-shadow:inset 0 -1px 0 #0002}
+.dh small{display:block;font-size:13px;font-weight:900;opacity:.85}
+.dh b{display:block;font:400 38px/1.1 var(--dela);margin:2px 0}
+.dh span{font-size:14px;font-weight:700}
+.dbody{display:grid;grid-template-columns:minmax(0,40%) minmax(0,1fr);gap:12px;align-items:center;padding:12px 14px 0}
+.dvis{display:grid;place-items:center;background:linear-gradient(#0f3b68,#0a2546);border-radius:14px;padding:6px}
+.dvis>svg.tu{height:150px}
+.mbar{display:flex;gap:6px;overflow-x:auto;margin:0 0 10px;padding:2px 0}
+.mbar span{flex:0 0 auto;display:flex;align-items:center;gap:6px;padding:6px 10px;border-radius:12px;background:#ffffff12;font-weight:700;font-size:13px}
+.mbar span{cursor:pointer}
+.hrow{width:100%;background:none;border:0;border-bottom:1px solid #ffffff1a;color:#fff;text-align:left;font-family:var(--maru);cursor:pointer}
+.hr{font:400 17px var(--dela)}
+#nl.on{background:#fff;color:var(--pr)}
+.mbar span.cur{background:#ffffff30;box-shadow:inset 0 0 0 2px #fff}
+.mbar b{font:400 17px var(--dela)}
+.mbar i{width:12px;height:12px;border-radius:50%}
+.mbar .out{opacity:.35}
+.say.money{font-size:18px}.say.money b{font:400 22px var(--dela)}
+.tagq{margin-left:auto;font-size:13px;font-weight:900;padding:3px 10px;border-radius:99px;background:#ffffff26}
+.opt.mine{border-style:dashed;border-color:#fff}.opt.cpu{border-color:#6fd0ff;background:#6fd0ff22}
+.opt.mine::after{content:'あなた';margin-left:6px;font-size:11px;opacity:.85}.opt.cpu::after{content:'CPU';margin-left:6px;font-size:11px;opacity:.85}
+.sub{font-size:13px;color:#ffd0d3}
+.eq{margin:0 0 6px;padding:8px 10px;border-radius:10px;background:#eef3f9;font-weight:900;font-size:14px;line-height:1.4}
+.nt{margin:0;font-size:14px;line-height:1.55}
+.rt{width:calc(100% - 28px);margin:10px 14px 0;border-collapse:collapse;font-size:14px}
+.rt td{padding:4px 2px;border-bottom:1px dashed #c9d6e6}
+.rt td:last-child{text-align:right;font-weight:900}
+.dfoot{margin:8px 14px 12px;font-size:13px;color:#4c5d72;font-weight:700;text-align:center}
+.say{margin:12px 2px 0;font-size:16px;font-weight:700}
+.acts{display:flex;flex-wrap:wrap;gap:10px;margin-top:12px;justify-content:flex-end}
+.acts .btn{flex:1 1 140px}
+.card{margin-top:4px;padding:18px;border-radius:20px;background:linear-gradient(160deg,#fff,#e5edf7);color:var(--ink);box-shadow:0 10px 0 #0003}
+.card.ch{background:linear-gradient(160deg,#ffeef0,#f8cdd2)}
+.ch-h{display:flex;align-items:center;gap:10px;font:400 22px/1 var(--dela);color:var(--pr)}
+.card.ch .ch-h{color:var(--car)}
+.ch-h svg{width:38px;height:38px}
+.cq{font-size:18px;font-weight:900;margin:14px 0 4px;line-height:1.5}
+.seg{display:flex;flex-wrap:wrap;gap:8px;margin:6px 0 14px}
+.seg button small{font-size:12px;font-weight:700;opacity:.8}
+.seg button{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid #ffffff40;background:transparent;color:#fff;font:700 15px var(--maru);cursor:pointer}
+.seg button.on{background:#fff;color:var(--pr);border-color:#fff}
+.lab{font-weight:900;font-size:14px;color:var(--mut)}
+.mrow{display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid #ffffff1a}
+.mrow svg{height:34px;width:auto}
+.mrow b{display:block;font-size:15px}
+.mrow small{color:var(--mut);font-size:13px;font-weight:700}
+.mrow .gb{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;box-shadow:0 0 0 1px #fff6}
+.mb2{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.sm{min-height:40px;padding:0 10px;font-size:13px;border-radius:12px}
+.inf{display:flex;flex-wrap:wrap;gap:6px 16px;font-weight:700;font-size:14px;color:#dbe7f5;margin-bottom:6px}
+.inf b{color:#fff}
+.tcols{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.tcol{background:#ffffff0f;border-radius:14px;padding:10px}
+.tcol h4{margin:0 0 6px;font-size:14px}
+.tg{display:flex;align-items:center;gap:6px;width:100%;min-height:40px;margin:4px 0;padding:4px 8px;border-radius:10px;border:2px solid #ffffff26;background:transparent;color:#fff;font:700 14px var(--maru);cursor:pointer;text-align:left}
+.tg.on{background:#fff;color:var(--pr);border-color:#fff}
+.tg i{width:12px;height:12px;border-radius:3px;flex:none;box-shadow:0 0 0 1px #0004}
+.cash{display:flex;align-items:center;gap:6px;margin-top:8px;font-weight:900;font-size:14px}
+.cash button{width:40px;min-height:40px;border-radius:10px;border:0;background:#ffffff26;color:#fff;font:900 18px var(--maru);cursor:pointer}
+.cash span{flex:1;text-align:center}
+.bidl{display:grid;gap:6px;margin:10px 0}
+.bidl div{display:flex;justify-content:space-between;align-items:center;padding:6px 10px;border-radius:10px;background:#ffffff10;font-weight:700}
+.bidl .x{opacity:.4;text-decoration:line-through}
+.hi{font:400 34px/1 var(--dela);text-align:center;margin:8px 0 2px}
+.rk{display:grid;gap:10px;margin:12px 0}
+.rk div{display:grid;grid-template-columns:34px 1fr auto;gap:8px;align-items:center;font-weight:900}
+.rk .bar{grid-column:2/-1;height:12px;border-radius:99px;background:#ffffff1a;overflow:hidden}
+.rk .bar i{display:block;height:100%;border-radius:99px}
+.pts circle{fill:#d5dde6;opacity:.9;transition:transform 1.3s cubic-bezier(.55,0,.6,1),fill .5s}
+.sw{animation:ap .5s both,sw 2.4s ease-in-out infinite alternate}
+@keyframes ap{from{opacity:0}}
+@keyframes sw{50%{transform:translate(4px,-3px)}100%{transform:translate(-3px,3px)}}
+.rv .sw{animation:none;opacity:1}
+.sed{transform-box:fill-box;transform-origin:50% 100%;transform:scaleY(0);transition:transform 1s 1s ease-out,fill .5s}
+.rv .sed{transform:scaleY(1)}
+.drop{animation:drop .5s .05s ease-in both}
+@keyframes drop{to{transform:translateY(44px);opacity:0}}
+.bk{width:100%;height:auto;display:block}
+.liq{transition:fill 1.2s .5s}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.opt{min-height:64px;padding:8px 12px;border-radius:14px;background:#ffffff10;border:2px solid #ffffff26;color:#fff;font:900 22px/1.2 var(--maru);cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.opt.pick{border-style:dashed;border-color:#fff}
+.opt.ok{border-color:#fff;background:#ffffff30}
+.opt.ng{border-color:var(--car);background:#e0313b2a}
+.qc{display:grid;grid-template-columns:minmax(0,38%) minmax(0,1fr);gap:12px;align-items:center}
+.qc .big small{display:block;font:700 14px/1.4 var(--maru);color:var(--mut);margin-top:6px}
+.sw0{display:inline-block;flex:none;width:26px;height:26px;border-radius:50%;vertical-align:-4px;margin-right:6px;box-shadow:inset 0 -3px 5px #0003,0 0 0 2px #fff8}
+.fb{margin-top:12px;padding:12px 14px;border-radius:16px;background:#ffffff12;font-size:15px;line-height:1.6}
+.fb b.okb{background:#fff;color:var(--pr);padding:1px 8px;border-radius:8px;margin-right:4px}
+.fb b.ngb{background:var(--car);padding:1px 8px;border-radius:8px;margin-right:4px}
+</style>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const COL={white:['白','#f6f6f1'],none:['無色','#e4f2ff'],pale:['淡黄','#f1e29a'],yellow:['黄','#f3c316'],ybrown:['黄褐','#c4892c'],brown:['褐','#5a3a22'],rbrown:['赤褐','#9a3a1a'],black:['黒','#1c1c1f'],blue:['青','#2f7fe0'],dpblue:['深青','#1d3fb8'],bwhite:['青白','#93bde8'],dblue:['濃青','#18399a'],lgreen:['淡緑','#b9e0a4'],green:['緑','#3f9a4a'],gwhite:['緑白','#c3ddb0'],ggreen:['灰緑','#6d8b6b'],pink:['淡桃','#f3b3bf'],red:['赤','#c8281b'],ored:['橙赤','#f0602a'],bred:['血赤','#9e0f1c'],rpurple:['赤紫','#9c1d7a'],ygreen:['黄緑','#9acd32'],bpurple:['青紫','#6a4fc4']};
+const FAM={white:'w',none:'n',pale:'y1',yellow:'y2',ybrown:'br',brown:'br',rbrown:'br',black:'k',blue:'bl',dpblue:'bl',bwhite:'bl',dblue:'bl',lgreen:'gr',green:'gr',gwhite:'gr',ggreen:'gr',pink:'rd',red:'rd',ored:'rd',bred:'rd',rpurple:'pu',ygreen:'gr',bpurple:'pu'};
+const GR={a1:{n:'淡色(淡黄・淡桃・青白)',k:'淡',c:'#f0e08a',t:'#4a3d00'},a2:{n:'白(ハロゲン化物)',k:'ハロ',c:'#ffffff',t:'#33445a'},a3:{n:'白(硫酸塩)',k:'SO₄',c:'#ffffff',t:'#33445a'},a4:{n:'白(硫酸鉛・炭酸塩)',k:'CO₃',c:'#ffffff',t:'#33445a'},a5:{n:'白(水酸化物・硫化物)',k:'OH・S',c:'#ffffff',t:'#33445a'},a6:{n:'緑(水酸化物)',k:'緑',c:'#3f9a4a',t:'#fff'},a7:{n:'黄(沈殿)',k:'黄',c:'#f2c014',t:'#3b2c00'},a8:{n:'褐(沈殿)',k:'褐',c:'#7b3a1c',t:'#fff'},a9:{n:'黒(硫化物)',k:'黒',c:'#18191c',t:'#fff'},
+b1:{n:'淡色(白・淡黄)',k:'淡',c:'#efe7b0',t:'#4a3d00'},b2:{n:'無色(アンミン錯イオン)',k:'無色',c:'#cfe3f7',t:'#1d3a5c'},b3:{n:'緑(イオン)',k:'緑',c:'#3f9a4a',t:'#fff'},b4:{n:'黄(淡黄を含む)',k:'黄',c:'#f2c014',t:'#3b2c00'},b5:{n:'青',k:'青',c:'#2f63c4',t:'#fff'},b6:{n:'紫(イオン)',k:'紫',c:'#7a3fb0',t:'#fff'},b7:{n:'褐(黄褐・赤褐を含む)',k:'褐',c:'#7b3a1c',t:'#fff'},b8:{n:'赤',k:'赤',c:'#d63a3f',t:'#fff'},b9:{n:'黒(酸化物)',k:'黒',c:'#18191c',t:'#fff'}};
+Object.assign(GR,{a10:{n:'白(Mg・Pb・Sn の水酸化物)',k:'OH',c:'#ffffff',t:'#33445a'},a12:{n:'黄(クロム酸塩・硫化物)',k:'黄2',c:'#f2c014',t:'#3b2c00'},a13:{n:'黒(硫化物 その2)',k:'黒2',c:'#18191c',t:'#fff'},b1:{n:'桃(淡桃・桃)',k:'桃',c:'#e88aa0',t:'#fff'},b14:{n:'無色・白(ヒドロキシド錯イオン・ZnO)',k:'無色2',c:'#cfe3f7',t:'#1d3a5c'},b17:{n:'褐(酸化物)',k:'褐2',c:'#7b3a1c',t:'#fff'},b15:{n:'緑(酸化物・黄緑のイオン)',k:'緑2',c:'#3f9a4a',t:'#fff'},b16:{n:'黄緑・黄褐(錯イオン)',k:'黄緑',c:'#b5b94a',t:'#2b3000'},b8:{n:'赤(橙赤を含む)',k:'赤',c:'#d63a3f',t:'#fff'}});
+const BOARDS=[{name:'沈殿盤',sub:'塩・水酸化物の沈殿 27種',g:{a1:['AgBr','MnS','Cu(OH)₂'],a2:['AgCl','PbCl₂','Hg₂Cl₂'],a3:['CaSO₄','SrSO₄','BaSO₄'],a4:['PbSO₄','CaCO₃','BaCO₃'],a5:['Al(OH)₃','Zn(OH)₂','ZnS'],a6:['Fe(OH)₂','Cr(OH)₃','Ni(OH)₂'],a7:['AgI','BaCrO₄','PbCrO₄','CdS'],a8:['Fe(OH)₃','Ag₂CrO₄'],a9:['CuS','PbS','Ag₂S']}},
+{name:'イオン・酸化物盤',sub:'水溶液・錯イオン・酸化物 27種',g:{b6:['MnO₄⁻','[Ni(NH₃)₆]²⁺'],b2:['[Ag(NH₃)₂]⁺','[Zn(NH₃)₄]²⁺'],b14:['[Al(OH)₄]⁻','[Zn(OH)₄]²⁻','ZnO'],b7:['Fe³⁺','Ag₂O','Fe₂O₃'],b9:['CuO','MnO₂','FeO','Fe₃O₄'],b8:['Cu₂O','Cr₂O₇²⁻','[Fe(SCN)]²⁺'],b4:['[Fe(CN)₆]⁴⁻','CrO₄²⁻','[Fe(CN)₆]³⁻'],b3:['Fe²⁺','Cr³⁺','Ni²⁺','[Cr(OH)₄]⁻'],b5:['Cu²⁺','[Cu(NH₃)₄]²⁺','KFe[Fe(CN)₆]']}}];
+const IT=[
+['cl','[Ag(NH₃)₂]⁺','ジアンミン銀(I)イオン','none','sol','cpx','Ag₂O + 4NH₃ + H₂O → 2[Ag(NH₃)₂]⁺ + 2OH⁻','Ag₂O や AgCl が NH₃水に溶けて生じる。直線形。'],
+['cl','[Zn(NH₃)₄]²⁺','テトラアンミン亜鉛(II)イオン','none','sol','cpx','','Zn(OH)₂ が NH₃水の過剰で溶けて生じる。正四面体形。'],
+['cl','[Al(OH)₄]⁻','テトラヒドロキシドアルミン酸イオン','none','sol','cpx','Al(OH)₃ + OH⁻ → [Al(OH)₄]⁻','Al(OH)₃ は NaOH の過剰で溶けるが、NH₃水の過剰では溶けない。'],
+['cl','[Zn(OH)₄]²⁻','テトラヒドロキシド亜鉛(II)酸イオン','none','sol','cpx','Zn(OH)₂ + 2OH⁻ → [Zn(OH)₄]²⁻','Zn(OH)₂ は NaOH・NH₃水のどちらの過剰でも溶ける。'],
+['py','AgBr','臭化銀','pale','ppt','hal','Ag⁺ + Br⁻ → AgBr↓','NH₃水に溶けにくい。写真の感光剤。'],
+['py','[Fe(CN)₆]⁴⁻','ヘキサシアニド鉄(II)酸イオン','pale','sol','cpx','','K₄[Fe(CN)₆] の水溶液。Fe³⁺ と濃青色沈殿をつくる。'],
+['wh','AgCl','塩化銀','white','ppt','hal','Ag⁺ + Cl⁻ → AgCl↓','NH₃水に溶ける。光で分解して黒ずむ。'],
+['wh','PbCl₂','塩化鉛(II)','white','ppt','hal','Pb²⁺ + 2Cl⁻ → PbCl₂↓','熱水に溶ける。これで AgCl と分離できる。'],
+['wh','Hg₂Cl₂','塩化水銀(I)','white','ppt','hal','Hg₂²⁺ + 2Cl⁻ → Hg₂Cl₂↓','塩酸で白色沈殿をつくる第1属の仲間。'],
+['ws','CaSO₄','硫酸カルシウム','white','ppt','so4','Ca²⁺ + SO₄²⁻ → CaSO₄↓','セッコウの主成分。水にわずかに溶ける。'],
+['ws','SrSO₄','硫酸ストロンチウム','white','ppt','so4','Sr²⁺ + SO₄²⁻ → SrSO₄↓','Sr の炎色反応は紅色。'],
+['ws','BaSO₄','硫酸バリウム','white','ppt','so4','Ba²⁺ + SO₄²⁻ → BaSO₄↓','強酸にも溶けない。X線造影剤。'],
+['ws','PbSO₄','硫酸鉛(II)','white','ppt','so4','Pb²⁺ + SO₄²⁻ → PbSO₄↓','鉛蓄電池の放電で両極に生じる。'],
+['wc','CaCO₃','炭酸カルシウム','white','ppt','co3','Ca²⁺ + CO₃²⁻ → CaCO₃↓','炭酸塩は一般に白。CO₂ 過剰で Ca(HCO₃)₂ となり溶ける。'],
+['wc','BaCO₃','炭酸バリウム','white','ppt','co3','Ba²⁺ + CO₃²⁻ → BaCO₃↓','塩酸には CO₂ を出して溶ける。'],
+['wc','ZnO','酸化亜鉛','white','ppt','ox','','亜鉛華。両性酸化物。'],
+['wo','Al(OH)₃','水酸化アルミニウム','white','ppt','oh','Al³⁺ + 3OH⁻ → Al(OH)₃↓','水酸化物は一般に白。両性水酸化物。'],
+['wo','Zn(OH)₂','水酸化亜鉛','white','ppt','oh','Zn²⁺ + 2OH⁻ → Zn(OH)₂↓','NaOH・NH₃水のどちらの過剰でも溶ける。'],
+['wo','ZnS','硫化亜鉛','white','ppt','s','Zn²⁺ + S²⁻ → ZnS↓(中性〜塩基性)','硫化物で唯一の白。酸性では沈殿しない。'],
+['gi','Fe²⁺','鉄(II)イオン','lgreen','sol','ion','','FeSO₄ 水溶液の色。K₃[Fe(CN)₆] で濃青色沈殿。'],
+['gi','Cr³⁺','クロム(III)イオン','green','sol','ion','','Cr₂O₇²⁻ が還元されると生じる。'],
+['gi','Ni²⁺','ニッケル(II)イオン','green','sol','ion','','NiSO₄ などの水溶液の色。'],
+['gi','[Cr(OH)₄]⁻','テトラヒドロキシドクロム(III)酸イオン','green','sol','cpx','Cr(OH)₃ + OH⁻ → [Cr(OH)₄]⁻','Cr(OH)₃ が NaOH の過剰で溶けて生じる。'],
+['gp','Fe(OH)₂','水酸化鉄(II)','gwhite','ppt','oh','Fe²⁺ + 2OH⁻ → Fe(OH)₂↓','空気中で酸化され、しだいに赤褐色に。'],
+['gp','Cr(OH)₃','水酸化クロム(III)','ggreen','ppt','oh','Cr³⁺ + 3OH⁻ → Cr(OH)₃↓','両性水酸化物。'],
+['gp','Ni(OH)₂','水酸化ニッケル(II)','green','ppt','oh','Ni²⁺ + 2OH⁻ → Ni(OH)₂↓','NH₃水の過剰で [Ni(NH₃)₆]²⁺(青紫)となり溶ける。'],
+['yi','CrO₄²⁻','クロム酸イオン','yellow','sol','ion','2CrO₄²⁻ + 2H⁺ ⇄ Cr₂O₇²⁻ + H₂O','酸性にすると Cr₂O₇²⁻(橙赤)に変わる。'],
+['yi','[Fe(CN)₆]³⁻','ヘキサシアニド鉄(III)酸イオン','yellow','sol','cpx','','K₃[Fe(CN)₆] の水溶液。Fe²⁺ と濃青色沈殿をつくる。'],
+['yp','AgI','ヨウ化銀','yellow','ppt','hal','Ag⁺ + I⁻ → AgI↓','NH₃水にほぼ溶けない。'],
+['yp','BaCrO₄','クロム酸バリウム','yellow','ppt','cro4','Ba²⁺ + CrO₄²⁻ → BaCrO₄↓','クロム酸塩:Ba・Pb は黄、Ag は赤褐。'],
+['yp','PbCrO₄','クロム酸鉛(II)','yellow','ppt','cro4','Pb²⁺ + CrO₄²⁻ → PbCrO₄↓','Pb²⁺ の確認反応。'],
+['yp','CdS','硫化カドミウム','yellow','ppt','s','Cd²⁺ + S²⁻ → CdS↓(酸性でも)','顔料カドミウムイエロー。'],
+['bl','Cu²⁺','銅(II)イオン','blue','sol','ion','','CuSO₄ 水溶液の色。'],
+['bl','[Cu(NH₃)₄]²⁺','テトラアンミン銅(II)イオン','dpblue','sol','cpx','Cu(OH)₂ + 4NH₃ → [Cu(NH₃)₄]²⁺ + 2OH⁻','Cu(OH)₂ が NH₃水の過剰で溶けて生じる。正方形。'],
+['bl','Cu(OH)₂','水酸化銅(II)','bwhite','ppt','oh','Cu²⁺ + 2OH⁻ → Cu(OH)₂↓','加熱すると黒色の CuO に。'],
+['bl','KFe[Fe(CN)₆]','紺青(ベルリンブルー)','dblue','ppt','cpx','Fe³⁺ + [Fe(CN)₆]⁴⁻ など','Fe²⁺ + [Fe(CN)₆]³⁻ でも同じ濃青色沈殿。'],
+['pu','MnO₄⁻','過マンガン酸イオン','rpurple','sol','ion','MnO₄⁻ + 8H⁺ + 5e⁻ → Mn²⁺ + 4H₂O','強い酸化剤。酸性では Mn²⁺(ほぼ無色)に。'],
+['pu','[Ni(NH₃)₆]²⁺','ヘキサアンミンニッケル(II)イオン','bpurple','sol','cpx','','Ni(OH)₂ が NH₃水の過剰で溶けて生じる。'],
+['b1','Fe³⁺','鉄(III)イオン','ybrown','sol','ion','','FeCl₃ 水溶液の色。KSCN で血赤色。'],
+['b1','Ag₂O','酸化銀','brown','ppt','ox','2Ag⁺ + 2OH⁻ → Ag₂O↓ + H₂O','NH₃水の過剰で [Ag(NH₃)₂]⁺ となり溶ける。'],
+['b1','Fe₂O₃','酸化鉄(III)','rbrown','ppt','ox','','赤さび・ベンガラ。'],
+['b2','Fe(OH)₃','水酸化鉄(III)','rbrown','ppt','oh','Fe³⁺ + 3OH⁻ → 水酸化鉄(III)↓','組成は一定でなく FeO(OH) などを含む。'],
+['b2','Ag₂CrO₄','クロム酸銀','rbrown','ppt','cro4','2Ag⁺ + CrO₄²⁻ → Ag₂CrO₄↓','赤褐色(暗赤色とも)。モール法の終点の目印。'],
+['rd','MnS','硫化マンガン(II)','pink','ppt','s','Mn²⁺ + S²⁻ → MnS↓(中性〜塩基性)','硫化物で珍しい淡桃(淡赤)色。'],
+['rd','Cr₂O₇²⁻','二クロム酸イオン','ored','sol','ion','Cr₂O₇²⁻ + 14H⁺ + 6e⁻ → 2Cr³⁺ + 7H₂O','酸性で強い酸化剤。塩基性にすると CrO₄²⁻(黄)に。'],
+['rd','[Fe(SCN)]²⁺','チオシアン酸鉄(III)イオン','bred','sol','cpx','Fe³⁺ + SCN⁻ → [Fe(SCN)]²⁺','Fe³⁺ の検出。KSCN で血赤色溶液。'],
+['rd','Cu₂O','酸化銅(I)','red','ppt','ox','','フェーリング液の還元で生じる赤色沈殿。'],
+['ko','CuO','酸化銅(II)','black','ppt','ox','Cu(OH)₂ → CuO + H₂O(加熱)','銅を空気中で加熱しても生じる。'],
+['ko','MnO₂','酸化マンガン(IV)','black','ppt','ox','','H₂O₂ 分解の触媒。Cl₂ 発生にも使う。'],
+['ko','FeO','酸化鉄(II)','black','ppt','ox','',' 酸化鉄は Fe₂O₃ だけが赤褐で、FeO・Fe₃O₄ は黒。'],
+['ko','Fe₃O₄','四酸化三鉄','black','ppt','ox','','黒さび・磁鉄鉱。'],
+['ks','CuS','硫化銅(II)','black','ppt','s','Cu²⁺ + S²⁻ → CuS↓(酸性でも)','硫化物は一般に黒。'],
+['ks','PbS','硫化鉛(II)','black','ppt','s','Pb²⁺ + S²⁻ → PbS↓(酸性でも)','酢酸鉛(II)紙が H₂S で黒くなる。'],
+['ks','Ag₂S','硫化銀','black','ppt','s','2Ag⁺ + S²⁻ → Ag₂S↓','銀製品が黒ずむのもこれ。'],
+['wh','PbBr₂','臭化鉛(II)','white','ppt','hal','Pb²⁺ + 2Br⁻ → PbBr₂↓','白色。PbCl₂ と同様に熱水に溶ける。',1],
+['py','Ag₂CO₃','炭酸銀','pale','ppt','co3','2Ag⁺ + CO₃²⁻ → Ag₂CO₃↓','淡黄色(黄白色)。光や熱で分解して Ag₂O や Ag になる。',1],
+['wo','Mg(OH)₂','水酸化マグネシウム','white','ppt','oh','Mg²⁺ + 2OH⁻ → Mg(OH)₂↓','白色。NaOH でも NH₃水でも溶けない。海水から Mg をとる原料。',1],
+['wo','Pb(OH)₂','水酸化鉛(II)','white','ppt','oh','Pb²⁺ + 2OH⁻ → Pb(OH)₂↓','白色の両性水酸化物。過剰の NaOH で [Pb(OH)₄]²⁻ となって溶ける。',1],
+['wo','Sn(OH)₂','水酸化スズ(II)','white','ppt','oh','Sn²⁺ + 2OH⁻ → Sn(OH)₂↓','白色の両性水酸化物。過剰の NaOH で溶ける。',1],
+['yp','Ag₃PO₄','リン酸銀','yellow','ppt','po4','3Ag⁺ + PO₄³⁻ → Ag₃PO₄↓','黄色。AgCl(白)・AgBr(淡黄)・AgI(黄)と色で区別できる。',1],
+['yp','SrCrO₄','クロム酸ストロンチウム','yellow','ppt','cro4','Sr²⁺ + CrO₄²⁻ → SrCrO₄↓','黄色。Ba²⁺・Sr²⁺・Pb²⁺ は CrO₄²⁻ で黄色沈殿。',1],
+['yp','SnS₂','硫化スズ(IV)','yellow','ppt','s','Sn⁴⁺ + 2S²⁻ → SnS₂↓','黄色。As₂S₃・CdS とともに黄色の硫化物。',1],
+['b2','SnS','硫化スズ(II)','brown','ppt','s','Sn²⁺ + S²⁻ → SnS↓','褐色(暗褐色)。',1],
+['ks','FeS','硫化鉄(II)','black','ppt','s','Fe²⁺ + S²⁻ → FeS↓(中性〜塩基性)','黒色。希硫酸を加えると H₂S が発生する。',1],
+['ks','CoS','硫化コバルト(II)','black','ppt','s','Co²⁺ + S²⁻ → CoS↓(中性〜塩基性)','黒色。',1],
+['ks','NiS','硫化ニッケル(II)','black','ppt','s','Ni²⁺ + S²⁻ → NiS↓(中性〜塩基性)','黒色。',1],
+['gp','Cr₂O₃','酸化クロム(III)','green','ppt','ox','','緑色。顔料(クロムグリーン)。',1],
+['b1','PbO₂','酸化鉛(IV)','brown','ppt','ox','','暗褐色。鉛蓄電池の正極活物質。',1],
+['yp','PbO','酸化鉛(II)','yellow','ppt','ox','','黄色(密陀僧)。',1],
+['rd','Pb₃O₄','四酸化三鉛(鉛丹)','ored','ppt','ox','','赤橙色。さび止め塗料に使われる。',1],
+['rd','Mn²⁺','マンガン(II)イオン','pink','sol','ion','','ごく淡い桃色(ほぼ無色)。',1],
+['rd','[Co(H₂O)₆]²⁺','ヘキサアクアコバルト(II)イオン','pink','sol','cpx','','桃(赤)色。濃塩酸を加えると [CoCl₄]²⁻(青)になる。',1],
+['bl','[CoCl₄]²⁻','テトラクロリドコバルト(II)酸イオン','blue','sol','cpx','[Co(H₂O)₆]²⁺ + 4Cl⁻ ⇄ [CoCl₄]²⁻ + 6H₂O','青色。塩化コバルト紙は乾燥で青、湿ると桃色。',1],
+['yi','[CuCl₄]²⁻','テトラクロリド銅(II)酸イオン','ygreen','sol','cpx','[Cu(H₂O)₄]²⁺ + 4Cl⁻ ⇄ [CuCl₄]²⁻ + 4H₂O','黄緑色。濃塩酸を加えた Cu²⁺ 水溶液。',1],
+['gi','MnO₄²⁻','マンガン酸イオン','green','sol','ion','','緑色。MnO₄⁻ が塩基性で還元されると生じる。',1],
+['b1','[Co(NH₃)₆]³⁺','ヘキサアンミンコバルト(III)イオン','ybrown','sol','cpx','','黄褐色(橙黄色)。',1],
+['cl','[Ag(CN)₂]⁻','ジシアニド銀(I)酸イオン','none','sol','cpx','AgCl + 2CN⁻ → [Ag(CN)₂]⁻ + Cl⁻','無色。CN⁻ では AgBr・AgI も溶ける。',1],
+['cl','[Ag(S₂O₃)₂]³⁻','ビス(チオスルファト)銀(I)酸イオン','none','sol','cpx','AgBr + 2S₂O₃²⁻ → [Ag(S₂O₃)₂]³⁻ + Br⁻','無色。写真の定着(ハイポ)で未反応の AgBr を溶かす。',1]];
+const TIERS=[[60,[2,10,30,90,160,250]],[60,[4,20,60,180,320,450]],[100,[6,30,90,270,400,550]],[120,[8,40,100,300,450,600]],[140,[10,50,150,450,625,750]],[160,[12,60,180,500,700,900]],[180,[14,70,200,550,750,950]],[200,[16,80,220,600,800,1000]],[220,[18,90,250,700,875,1050]],[240,[20,100,300,750,925,1100]],[260,[22,110,330,800,975,1150]],[280,[24,120,360,850,1025,1200]],[300,[26,130,390,900,1100,1275]],[320,[28,150,450,1000,1200,1400]],[350,[35,175,500,1100,1300,1500]],[400,[50,200,600,1400,1700,2000]]];
+const SPEC0={0:{t:'go'},2:{t:'cc'},4:{t:'tax',n:'試薬代',a:200},6:{t:'rr',f:'HCl',n:'塩酸',sub:'第1属の分属試薬',nt:'Ag⁺・Pb²⁺(・Hg₂²⁺)を塩化物(いずれも白)として沈殿させる。'},9:{t:'ch'},12:{t:'jail'},14:{t:'ch'},16:{t:'ut',f:'バーナー',n:'ガスバーナー',ic:'burner',nt:'炎色反応にも使う。Na 黄、K 赤紫、Li 赤、Ca 橙赤、Sr 紅、Ba 黄緑、Cu 青緑。'},18:{t:'rr',f:'H₂S',n:'硫化水素',sub:'第2属の分属試薬',nt:'酸性条件で Cu²⁺・Pb²⁺・Cd²⁺・Hg²⁺ などを硫化物として沈殿させる。'},20:{t:'cc'},24:{t:'free'},28:{t:'cc'},30:{t:'rr',f:'NH₃水',n:'アンモニア水',sub:'第3属の分属試薬',nt:'Fe³⁺・Al³⁺・Cr³⁺ を水酸化物として沈殿させる。'},32:{t:'ch'},34:{t:'tax',n:'廃液処理費',a:100},36:{t:'gtj'},38:{t:'cc'},40:{t:'ut',f:'純水装置',n:'純水製造装置',ic:'water',nt:'イオン交換樹脂で陽イオン・陰イオンを除き、純水をつくる。'},42:{t:'rr',f:'(NH₄)₂CO₃',n:'炭酸アンモニウム',sub:'第5属の分属試薬',nt:'Ca²⁺・Ba²⁺・Sr²⁺ を炭酸塩(いずれも白)として沈殿させる。'},45:{t:'ch'},47:{t:'tax',n:'器具破損費',a:150}};
+const SPEC1={0:{t:'go'},2:{t:'cc'},4:{t:'tax',n:'試薬代',a:200},6:{t:'rr',f:'HCl',n:'塩酸',sub:'第1属の分属試薬',nt:'Ag⁺・Pb²⁺(・Hg₂²⁺)を塩化物(いずれも白)として沈殿させる。'},9:{t:'ch'},12:{t:'jail'},14:{t:'ch'},16:{t:'ut',f:'バーナー',n:'ガスバーナー',ic:'burner',nt:'炎色反応にも使う。Na 黄、K 赤紫、Li 赤、Ca 橙赤、Sr 紅、Ba 黄緑、Cu 青緑。'},18:{t:'rr',f:'H₂S',n:'硫化水素',sub:'第2属の分属試薬',nt:'酸性条件で Cu²⁺・Pb²⁺・Cd²⁺・Hg²⁺ などを硫化物として沈殿させる。'},20:{t:'cc'},24:{t:'free'},28:{t:'cc'},30:{t:'rr',f:'NH₃水',n:'アンモニア水',sub:'第3属の分属試薬',nt:'Fe³⁺・Al³⁺・Cr³⁺ を水酸化物として沈殿させる。'},32:{t:'ch'},34:{t:'tax',n:'廃液処理費',a:100},36:{t:'gtj'},38:{t:'cc'},40:{t:'ut',f:'純水装置',n:'純水製造装置',ic:'water',nt:'イオン交換樹脂で陽イオン・陰イオンを除き、純水をつくる。'},42:{t:'rr',f:'(NH₄)₂CO₃',n:'炭酸アンモニウム',sub:'第5属の分属試薬',nt:'Ca²⁺・Ba²⁺・Sr²⁺ を炭酸塩(いずれも白)として沈殿させる。'},26:{t:'ch'},47:{t:'tax',n:'器具破損費',a:150}};
+let NS=48,N4=12,JAIL=12,GTJ=36,RRS=[6,18,30,42],UTS=[16,40],SPC=[],OWN=[],PROPS=[],GM={},CH=[],BID=0;
+function initBoard(b){BID=b;const SPEC=b?SPEC1:SPEC0;RRS=[6,18,30,42];UTS=[16,40];const B=BOARDS[b];SPC=[];GM={};const order=[];for(const g in B.g)B.g[g].forEach(f=>{const a=IT.find(x=>x[1]===f);order.push([g,a])});
+let j=0;for(let i=0;i<NS;i++){if(SPEC[i]){SPC.push({...SPEC[i]});continue}const [g,a]=order[j],T=TIERS[Math.floor(j*16/order.length)];SPC.push({t:'p',g,f:a[1],n:a[2],c:a[3],k:a[4],cat:a[5],eq:a[6],nt:a[7],ex:a[8]||0,pr:T[0],r:T[1]});j++}
+SPC.forEach((s,i)=>{s.i=i;if(s.t==='rr')s.pr=200;if(s.t==='ut')s.pr=150});
+OWN=SPC.filter(s=>s.pr).map(s=>s.i);PROPS=SPC.filter(s=>s.t==='p').map(s=>s.i);
+SPC.forEach(s=>{if(s.t==='p')(GM[s.g]=GM[s.g]||[]).push(s.i)});
+for(const g in GM)GR[g].hc=[50,100,150,200][Math.floor(GM[g][0]/N4)];
+const A_TOP=PROPS[PROPS.length-1],A_L=PROPS.find(i=>i>JAIL),A_RD=GM[Object.keys(GM).pop()][0];
+CH=[{x:'いちばん高い土地(最後のマス)へ進む。',adv:A_TOP},{x:'スタートへ進む(¥200を受け取る)。',adv:0},{x:'いちばん高い色グループの最初の土地へ進む。スタートを通過したら ¥200 を受け取る。',adv:A_RD},{x:'器具洗浄室の先の最初の土地へ進む。スタートを通過したら ¥200 を受け取る。',adv:A_L},{x:'いちばん近い分析試薬へ進む。持ち主がいれば通常の2倍の家賃を払う。いなければ買える。',rr:1},{x:'いちばん近い分析試薬へ進む。持ち主がいれば通常の2倍の家賃を払う。いなければ買える。',rr:1},{x:'いちばん近い装置へ進む。持ち主がいればサイコロを振り、出目×10を払う。いなければ買える。',ut:1},{x:'論文が引用された。配当 ¥50 を受け取る。',m:50},{x:'洗浄免除券。器具洗浄室から無料で出られる。使うまで持っておける。',goj:1},{x:'3マス戻る。',back:3},{x:'試薬をこぼした!器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。',jail:1},{x:'器具の総点検。家1軒につき ¥25、ホテル1軒につき ¥100 を払う。',rep:[25,100]},{x:'ドラフトの消し忘れで罰金 ¥15。',m:-15},{x:'「塩酸」へ進む。スタートを通過したら ¥200 を受け取る。',adv:RRS[0]},{x:'学会の座長に選ばれた。ほかの全員に ¥50 ずつ払う。',each:-50},{x:'研究費の貸付が満期になった。¥150 を受け取る。',m:150}]}
+initBoard(0);
+const cn=c=>c==='none'?'無色':COL[c][0]+'色';
+const gname=g=>GR[g].n+(GR[g].sub?'・'+GR[g].sub:'');
+const CC=[{x:'スタートへ進む(¥200を受け取る)。',adv:0},{x:'試薬会社の請求ミスで返金。¥200 を受け取る。',m:200},{x:'実験中のやけどで保健室へ。¥50 を払う。',m:-50},{x:'余った試薬を譲った。¥50 を受け取る。',m:50},{x:'洗浄免除券。器具洗浄室から無料で出られる。使うまで持っておける。',goj:1},{x:'試薬をこぼした!器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。',jail:1},{x:'研究基金が満期。¥100 を受け取る。',m:100},{x:'試薬代の払い戻し。¥20 を受け取る。',m:20},{x:'誕生日!ほかの全員から ¥10 ずつ受け取る。',each:10},{x:'保険の満期。¥100 を受け取る。',m:100},{x:'病院代 ¥100 を払う。',m:-100},{x:'模試の受験料 ¥50 を払う。',m:-50},{x:'実験指導の謝礼。¥25 を受け取る。',m:25},{x:'実験室の修繕費。家1軒につき ¥40、ホテル1軒につき ¥115 を払う。',rep:[40,115]},{x:'ポスター発表で2位。¥10 を受け取る。',m:10},{x:'恩師から試薬セットを相続。¥100 を受け取る。',m:100}];
+const ICON={
+cc:'<svg class="ic" viewBox="0 0 32 32"><rect x="4" y="4" width="24" height="24" rx="2" fill="#0b2f57"/><path d="M5 15h22M5 26h22" stroke="#8a5426" stroke-width="2"/><rect x="7" y="8" width="5" height="7" rx="1" fill="#3a8fe0"/><rect x="13.5" y="6" width="5" height="9" rx="1" fill="#f3c316"/><rect x="20" y="9" width="5" height="6" rx="1" fill="#e0313b"/><rect x="8" y="19" width="6" height="7" rx="1" fill="#fff"/><rect x="17" y="18" width="7" height="8" rx="1" fill="#4f9a4f"/></svg>',
+ch:'<svg class="ic" viewBox="0 0 32 32"><rect x="6" y="3" width="20" height="26" rx="3.5" fill="#e0313b"/><rect x="9" y="6" width="14" height="20" rx="2" fill="none" stroke="#fff" stroke-opacity=".55"/><text x="16" y="22.5" font-size="15" text-anchor="middle" fill="#fff" font-weight="900" font-family="sans-serif">?</text></svg>',
+tax:'<svg class="ic" viewBox="0 0 32 32"><rect x="12" y="2" width="8" height="5" rx="1" fill="#0b2f57"/><path d="M10 8h12l2.5 4.5V27a2 2 0 0 1-2 2h-13a2 2 0 0 1-2-2V12.5z" fill="#8a5426"/><rect x="9.5" y="14" width="13" height="9" rx="1" fill="#fff"/><text x="16" y="21.4" font-size="7.5" text-anchor="middle" fill="#0b2f57" font-weight="900" font-family="sans-serif">¥</text></svg>',
+rr:'<svg class="ic" viewBox="0 0 32 32"><rect x="12" y="2" width="8" height="4" rx="1" fill="#e0313b"/><path d="M13 6h6v4l5 4v13a3 3 0 0 1-3 3H11a3 3 0 0 1-3-3V14l5-4z" fill="#dbe9f7" stroke="#0b2f57" stroke-width="1.5"/><rect x="9.5" y="16" width="13" height="8" fill="#fff" stroke="#0b2f57" stroke-width=".8"/><path d="M11 19h10M11 21.5h7" stroke="#0b2f57" stroke-width="1"/></svg>',
+burner:'<svg class="ic" viewBox="0 0 32 32"><path d="M16 3c3 4 6 7 6 11a6 6 0 0 1-12 0c0-4 3-7 6-11z" fill="#3a8fe0"/><path d="M16 9c2 2 3 4 3 6a3 3 0 0 1-6 0c0-2 1-4 3-6z" fill="#bfe1ff"/><rect x="13" y="20" width="6" height="7" fill="#9aa6b4" stroke="#0b2f57"/><rect x="8" y="27" width="16" height="3" rx="1" fill="#0b2f57"/></svg>',
+water:'<svg class="ic" viewBox="0 0 32 32"><rect x="6" y="4" width="20" height="18" rx="3" fill="#0b2f57"/><rect x="9" y="7" width="14" height="8" rx="1.5" fill="#bfe1ff"/><circle cx="12" cy="18.5" r="1.5" fill="#e0313b"/><path d="M20 22v3" stroke="#0b2f57" stroke-width="2.5"/><path d="M20 26c-1.6 2-1.6 3.5 0 3.8 1.6-.3 1.6-1.8 0-3.8z" fill="#3a8fe0"/></svg>',
+go:'<svg viewBox="0 0 40 30"><path d="M36 15H8m9-10L6 15l11 10" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+jail:'<svg viewBox="0 0 40 40"><path d="M10 6h7v24a3.5 3.5 0 0 1-7 0z" fill="#e3f1ff" stroke="#0b2f57" stroke-width="1.5"/><path d="M21 6h7v24a3.5 3.5 0 0 1-7 0z" fill="#e3f1ff" stroke="#0b2f57" stroke-width="1.5"/><path d="M4 18h32v4H4zM6 22v14M34 22v14" stroke="#8a5426" stroke-width="2.4" fill="#b87a3e"/><path d="M33 3v15" stroke="#0b2f57" stroke-width="1.6"/><path d="M30.5 3h5v8h-5z" fill="#d7dde5" stroke="#0b2f57" stroke-width="1"/></svg>',
+free:'<svg viewBox="0 0 40 40"><rect x="5" y="4" width="30" height="32" rx="3" fill="#0b2f57"/><rect x="8" y="8" width="24" height="16" rx="1.5" fill="#bfe1ff"/><path d="M8 18h24" stroke="#fff" stroke-width="1.5"/><path d="M12 14c3-3 6 3 9 0s6 3 9 0" fill="none" stroke="#3a8fe0" stroke-width="1.6"/><rect x="8" y="27" width="24" height="6" rx="1" fill="#e0313b"/></svg>',
+gtj:'<svg viewBox="0 0 40 40"><g transform="rotate(-35 18 18)"><path d="M10 6v20q0 5 5 5h8q5 0 5-5V6" fill="#e3f1ff" stroke="#0b2f57" stroke-width="1.6"/><path d="M10 18h18v8q0 5-5 5h-8q-5 0-5-5z" fill="#f3c316"/></g><path d="M18 34q8-4 20 0q-10 4-20 0z" fill="#f3c316"/></svg>'};
+const PCOL=['#e0313b','#3aa0ff','#ff7eb6','#f4f6f8'];
+const CPUN=['CPU 銀','CPU 銅','CPU 鉄'];
+let S=null,GEN=0,fast=false;
+const sh=$('#sh'),ov=$('#ov'),sh2=$('#sh2'),ov2=$('#ov2'),board=$('#board'),mb=$('#mb');
+
+/* ---------- helpers ---------- */
+const rnd=n=>Math.floor(Math.random()*n);
+const shuf=a=>{for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]]}return a};
+function D(ms){const g=GEN;return new Promise((r,j)=>setTimeout(()=>g===GEN?r():j('stop'),ms*(fast?.3:1)))}
+function waitClick(root,sel){const g=GEN;return new Promise(r=>{const h=e=>{if(g!==GEN){root.removeEventListener('click',h);return}const b=e.target.closest(sel);if(!b||b.disabled)return;root.removeEventListener('click',h);r(b.dataset.v)};root.addEventListener('click',h)})}
+const yen=n=>'¥'+n.toLocaleString('ja-JP');
+const owner=i=>S.own[i]?S.own[i].o:-1;
+const mine=k=>OWN.filter(i=>owner(i)===k);
+const full=(g,o)=>GM[g].every(i=>owner(i)===o);
+const gh=g=>GM[g].map(i=>S.own[i]?S.own[i].h:0);
+const cnt=(t,o)=>OWN.filter(i=>SPC[i].t===t&&owner(i)===o).length;
+const hc=i=>GR[SPC[i].g].hc;
+const bandC=s=>s.t==='p'?GR[s.g].c:s.t==='rr'?'#0b2f57':'#8a99ad';
+const seen=i=>!!(S&&(S.seen[i]||S.own[i]));
+const fmt=f=>`<b class="${f.length>7?'lg':''}" style="${f.length>9?`font-size:${(8.2/f.length).toFixed(2)}cqw`:''}">${f}</b>`;
+function rentOf(i,dice,o={}){const s=SPC[i],w=S.own[i];if(!w||w.m)return 0;
+if(s.t==='p')return w.h?s.r[w.h]:s.r[0]*(full(s.g,w.o)?2:1);
+if(s.t==='rr')return 25*2**(cnt('rr',w.o)-1)*(o.x2?2:1);
+return dice*((o.ten||cnt('ut',w.o)===2)?10:4)}
+function tube(c,kd,h){const k=COL[c][1],sol=kd==='sol';return `<svg class="tu" viewBox="0 0 20 40"${h?` style="height:${h}px"`:''}><path d="M5 2h10v28a5 5 0 0 1-10 0z" fill="#eaf4ff" stroke="#6f86a0" stroke-width="1.3"/>${sol?`<path d="M5.7 13h8.6v17a4.3 4.3 0 0 1-8.6 0z" fill="${k}" opacity="${c==='none'?.5:.92}"/>`:`<path d="M5.7 15h8.6v15a4.3 4.3 0 0 1-8.6 0z" fill="#b9dcff" opacity=".7"/><path d="M5.7 24.5h8.6v5.5a4.3 4.3 0 0 1-8.6 0z" fill="${k}" stroke="#0004" stroke-width=".6"/>`}<path d="M7.2 4v18" stroke="#fff" stroke-width="1.4" opacity=".85" stroke-linecap="round"/><path d="M3.5 2h13" stroke="#6f86a0" stroke-width="1.6" stroke-linecap="round"/></svg>`}
+const icon=s=>s.t==='p'?tube(s.c,s.k):s.t==='rr'?ICON.rr:s.t==='ut'?ICON[s.ic]:'';
+function tokSVG(col){return `<svg viewBox="0 0 30 34"><path d="M12 2v9L4 27a3.5 3.5 0 0 0 3 5h16a3.5 3.5 0 0 0 3-5l-8-16V2z" fill="${col}" stroke="#061a33" stroke-width="2" stroke-linejoin="round"/><path d="M10 2h10" stroke="#061a33" stroke-width="2.4" stroke-linecap="round"/><path d="M6.4 26.5 10 19" stroke="#fff" stroke-opacity=".75" stroke-width="2.2" stroke-linecap="round"/></svg>`}
+const chip=p=>`<span class="chip">${tokSVG(p.col)}${p.name}</span>`;
+function beaker(kd){let pts='';if(kd!=='sol')for(let k=0;k<56;k++){const x=50+Math.random()*100,y=96+Math.random()*80,r=2+Math.random()*2.6;pts+=`<g class="sw" style="animation-delay:.45s,${(Math.random()*2).toFixed(2)}s"><circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${r.toFixed(1)}" data-dy="${(190-y-Math.random()*9).toFixed(1)}" data-d="${(Math.random()*.6).toFixed(2)}"/></g>`}
+return `<svg class="bk" viewBox="0 0 200 222"><defs><linearGradient id="lq" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#d6ecff" stop-opacity=".5"/><stop offset="1" stop-color="#8fc3f2" stop-opacity=".75"/></linearGradient><clipPath id="bc"><path d="M42 40V188q0 14 14 14h88q14 0 14-14V40z"/></clipPath></defs><ellipse cx="100" cy="212" rx="76" ry="7" fill="#000" opacity=".3"/><path d="M42 40V188q0 14 14 14h88q14 0 14-14V40z" fill="#ffffff10"/><g clip-path="url(#bc)"><rect class="liq" x="40" y="86" width="122" height="122" fill="url(#lq)"/><path d="M40 86q30-5 60 0t62 0v4H40z" fill="#fff" opacity=".35"/><g class="pts">${pts}</g><path class="sed" d="M42 184q58-9 116 0v22H42z" fill="#aab4bf"/></g>${[110,135,160].map(y=>`<path d="M158 ${y}h-14" stroke="#e8f3ff" stroke-opacity=".7" stroke-width="2"/>`).join('')}<path d="M30 34q12 0 12 8V188q0 14 14 14h88q14 0 14-14V40h10" fill="none" stroke="#eef6ff" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><path d="M54 52v126" stroke="#fff" stroke-opacity=".45" stroke-width="5" stroke-linecap="round"/><rect x="89" y="0" width="22" height="20" rx="8" fill="#e0313b"/><path d="M93 18h14l-4 26h-6z" fill="#eef6ff" opacity=".9"/><circle class="drop" cx="100" cy="48" r="4.2" fill="#cfe8ff"/></svg>`}
+function reveal(root,c,kd){const svg=root.querySelector('.bk');if(!svg)return;svg.classList.add('rv');const h=COL[c][1];if(kd==='sol'){const l=svg.querySelector('.liq');l.style.fill=h;l.style.opacity=c==='none'?.35:.92;svg.querySelector('.sed').style.display='none';return}svg.querySelectorAll('.pts circle').forEach(ci=>{ci.style.transitionDelay=ci.dataset.d+'s,0s';ci.style.fill=h;ci.style.transform=`translateY(${ci.dataset.dy}px)`});svg.querySelector('.sed').style.fill=h}
+function deed(i,anim,hide){const s=SPC[i],w=S&&S.own[i];let h;
+if(s.t==='p'){const G=GR[s.g];h=`<div class="dh" style="background:${G.c};color:${G.t}"><small>権利書 ・ ${gname(s.g)}グループ</small><b>${hide?'?':s.f}</b><span>${hide?'まだ同定されていない':s.n} ・ ${cn(s.c)}</span></div><div class="dbody"><div class="dvis">${anim?beaker(s.k):tube(s.c,s.k,110)}</div><div>${hide?'<p class="nt">止まって、この色に当てはまる物質を選ぶと正体がわかる。</p>':`${s.eq?`<p class="eq">${s.eq}</p>`:''}<p class="nt">${s.nt}</p>`}</div></div><table class="rt"><tr><td>家賃(更地)</td><td>${yen(s.r[0])}</td></tr><tr><td>色グループ独占</td><td>${yen(s.r[0]*2)}</td></tr>${[1,2,3,4].map(n=>`<tr><td>家 ${n}軒</td><td>${yen(s.r[n])}</td></tr>`).join('')}<tr><td>ホテル</td><td>${yen(s.r[5])}</td></tr></table><p class="dfoot">価格 ${yen(s.pr)} ・ 家とホテルの建設費 各${yen(G.hc)} ・ 抵当 ${yen(s.pr/2)}</p>`}
+else if(s.t==='rr'){h=`<div class="dh" style="background:#0b2f57;color:#fff"><small>権利書 ・ 分析試薬</small><b>${s.f}</b><span>${s.n} ・ ${s.sub}</span></div><div class="dbody"><div class="dvis">${ICON.rr.replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt">${[1,2,3,4].map(n=>`<tr><td>分析試薬を${n}つ所有</td><td>${yen(25*2**(n-1))}</td></tr>`).join('')}</table><p class="dfoot">価格 ¥200 ・ 抵当 ¥100</p>`}
+else{h=`<div class="dh" style="background:#8a99ad;color:#fff"><small>権利書 ・ 装置</small><b>${s.f}</b><span>${s.n}</span></div><div class="dbody"><div class="dvis">${ICON[s.ic].replace('class="ic"','style="height:96px"')}</div><div><p class="nt">${s.nt}</p></div></div><table class="rt"><tr><td>装置を1つ所有</td><td>出目×4</td></tr><tr><td>装置を2つ所有</td><td>出目×10</td></tr></table><p class="dfoot">価格 ¥150 ・ 抵当 ¥75</p>`}
+return `<div class="deed">${h}</div>`}
+
+/* ---------- board ---------- */
+function rc(i){const n=N4;if(i<=n)return[n+1,n+1-i];if(i<=2*n)return[n+1-(i-n),1];if(i<=3*n)return[1,1+(i-2*n)];return[1+(i-3*n),n+1]}
+const side=i=>i<N4?'b':i<2*N4?'l':i<3*N4?'t':'r';
+function buildBoard(){board.querySelectorAll('.cell').forEach(e=>e.remove());board.style.gridTemplate=`1.6fr repeat(${N4-1},1fr) 1.6fr/1.6fr repeat(${N4-1},1fr) 1.6fr`;board.style.setProperty('--k',(17/(N4-1)).toFixed(3));$('#mid').style.gridArea=`2/2/${N4+1}/${N4+1}`;let h='';SPC.forEach((s,i)=>{const [r,c]=rc(i),st=`grid-row:${r};grid-column:${c}`;
+if(i%N4===0){const m={go:['k-go',ICON.go,'スタート','通過で +¥200'],jail:['k-jail',ICON.jail,'器具洗浄室','見学のみ'],free:['k-free',ICON.free,'休憩','何も起きない'],gtj:['k-gtj',ICON.gtj,'試薬こぼし','器具洗浄室へ']}[s.t];h+=`<div class="cell ng corner ${m[0]}" id="c${i}" data-i="${i}" style="${st}">${m[1].replace(/#fff/g,"#0b2f57")}<span>${m[2]}</span><em>${m[3]}</em></div>`;return}
+if(s.pr){h+=`<div class="cell${s.t==="p"?"":" ng"} s-${side(i)}" id="c${i}" data-i="${i}" style="${st}"><i class="band" style="background:${bandC(s)};color:${s.t==='p'?GR[s.g].t:'#fff'}"></i><div class="bd">${icon(s)}<span class="fm">${s.t==='p'?'<b class="q">?</b>':fmt(s.f)}</span><small>¥${s.pr}</small></div><span class="mk">抵当</span></div>`;return}
+const lab=s.t==='ch'?'反応<br>カード':s.t==='cc'?'試薬棚':`${s.n}<br>¥${s.a}`;h+=`<div class="cell ng s-${side(i)}" id="c${i}" data-i="${i}" style="${st}"><div class="bd">${ICON[s.t]}<b class="lg" style="white-space:normal;text-align:center">${lab}</b></div></div>`});
+board.insertAdjacentHTML('afterbegin',h)}
+function renderCells(){OWN.forEach(i=>{const el=$('#c'+i),w=S&&S.own[i];el.classList.toggle('own',!!w);el.classList.toggle('mort',!!(w&&w.m));if(w)el.style.setProperty('--oc',S.players[w.o].col);const s=SPC[i],b=el.querySelector('.band');b.innerHTML=w&&w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):(s.t==='p'?GR[s.g].k:'');if(s.t==='p'){const fm=el.querySelector('.fm'),v=seen(i)?'1':'0';if(fm.dataset.v!==v){fm.dataset.v=v;fm.innerHTML=v==='1'?fmt(s.f):'<b class="q">?</b>'}}})}
+function renderPlayers(){if(!S)return;const mb2=sh.querySelector('.mbar');if(mb2)mb2.outerHTML=mbar();$('#pls').innerHTML=S.players.map((p,k)=>`<div role="button" tabindex="0" data-k="${k}" class="pl${k===S.cur&&!S.over?' cur':''}${p.out?' out':''}">${tokSVG(p.col)}<span class="nm">${p.name}${p.out?'<em>破産</em>':p.jail?'<em>洗浄中</em>':''}${p.goj.length?`<em>免除券×${p.goj.length}</em>`:''}</span><span class="mo">${yen(p.money)}</span><div class="ow">${mine(k).map(i=>`<i class="${S.own[i].m?'m':''}" style="background:${bandC(SPC[i])}" title="${SPC[i].f}"></i>`).join('')}</div></div>`).join('');
+$('#rd').textContent=`ラウンド ${S.round}${S.max?' / '+S.max:''} ・ 家 残り${S.houses} ・ ホテル 残り${S.hotels}`}
+function placeTokens(hopK){const t=$('#toks');if(!S){t.innerHTML='';return}
+if(t.children.length!==S.players.length)t.innerHTML=S.players.map((p,k)=>`<div class="tok" id="t${k}">${tokSVG(p.col)}</div>`).join('');
+const bw=board.clientWidth,s=bw*.032*(17/(N4-1)),groups={};S.players.forEach((p,k)=>{if(!p.out)(groups[p.pos]=groups[p.pos]||[]).push(k)});
+const L1=[[.5,.58]],L=[[.3,.42],[.7,.42],[.3,.76],[.7,.76]];
+S.players.forEach((p,k)=>{const el=$('#t'+k);el.style.display=p.out?'none':'';if(p.out)return;const c=$('#c'+p.pos),g=groups[p.pos],n=g.indexOf(k);let f=(g.length===1?L1:L)[n];if(p.pos===JAIL)f=p.jail?[.62+.16*(n%2),.3+.3*(n>>1)]:[.18,.2+.2*n];el.style.left=(c.offsetLeft+c.offsetWidth*f[0]-s/2)+'px';el.style.top=(c.offsetTop+c.offsetHeight*f[1]-s*.6)+'px';el.classList.toggle('me',k===S.cur);if(k===hopK){el.classList.remove('hop');void el.offsetWidth;el.classList.add('hop');follow(el)}})}
+function follow(el){const w=$('#bw');if(!w.classList.contains('zm'))return;w.scrollTo({left:el.offsetLeft-w.clientWidth/2,top:el.offsetTop-w.clientHeight/2,behavior:fast?'auto':'smooth'})}
+let showAll=false;
+function renderZk(){let n=0;$('#zk').innerHTML=OWN.map(i=>{const s=SPC[i],w=S&&S.own[i],v=s.t!=='p'||showAll||seen(i);if(s.t==='p'&&seen(i))n++;return `<button class="zc" data-i="${i}" style="--gc:${bandC(s)}">${w?`<span class="o" style="background:${S.players[w.o].col}"></span>`:''}${icon(s).replace('class="tu"','class="tu" style="height:58px"').replace('class="ic"','style="height:58px"')}<b>${v?s.f:'?'}</b><span>${s.t==='p'?cn(s.c)+' ・ '+gname(s.g):s.n}</span></button>`}).join('');$('#zkc').textContent=showAll?'復習モード:すべて表示中(盤面は隠れたまま)':`同定した物質 ${n} / ${PROPS.length} ・ タップで家賃表とポイント`}
+function log(t){S.log.unshift(t);S.log.length=Math.min(S.log.length,60);drawLog()}
+function drawLog(){$('#log').innerHTML='';S.log.slice(0,16).forEach(x=>{const li=document.createElement('li');li.textContent=x;$('#log').appendChild(li)})}
+const status=t=>{$('#st').textContent=t};
+function renderAll(){renderCells();renderPlayers();placeTokens();renderZk();if(S)drawLog()}
+
+/* ---------- dice ---------- */
+const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
+function setDie(el,n){el.classList.toggle('one',n===1);el.innerHTML=Array.from({length:9},(_,j)=>`<i class="${PIPS[n].includes(j)?'on':''}"></i>`).join('')}
+async function rollDice(){const a=$('#d1'),b=$('#d2');a.classList.add('roll');b.classList.add('roll');for(let k=0;k<7;k++){setDie(a,1+rnd(6));setDie(b,1+rnd(6));await D(65)}a.classList.remove('roll');b.classList.remove('roll');const r=[1+rnd(6),1+rnd(6)];setDie(a,r[0]);setDie(b,r[1]);return r}
+
+/* ---------- sheets & center buttons ---------- */
+const mbar=()=>S?`<div class="mbar">${S.players.map((p,k)=>`<span data-k="${k}" class="${k===S.cur?'cur':''}${p.out?' out':''}"><i style="background:${p.col}"></i>${p.name}<b>${yen(p.money)}</b></span>`).join('')}</div>`:'';
+function openSheet(h){sh.innerHTML=mbar()+h;ov.hidden=false;sh.scrollTop=0}
+function closeSheet(){ov.hidden=true;sh.innerHTML=''}
+const btns=a=>a.map(x=>`<button class="btn${x.pri?' pri':''}${x.sm?' sm':''}" data-v="${x.v}"${x.dis?' disabled':''}>${x.l}</button>`).join('');
+async function acts(p,list,cpuV,wait=1500){const a=sh.querySelector('.after');a.innerHTML=`<div class="acts">${btns(list)}</div>`;if(p&&p.cpu){await D(wait);return cpuV}return waitClick(sh,'.acts .btn')}
+function choose(list){mb.innerHTML=btns(list);return waitClick(mb,'.btn').then(v=>{mb.innerHTML='';return v})}
+async function notice(p,title,body){openSheet(`<div class="qtop">${chip(p)}</div><p class="big">${title}</p><p>${body}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:'OK',pri:1}],'ok',1300);closeSheet()}
+
+/* ---------- money ---------- */
+function raisable(k){return mine(k).reduce((s,i)=>{const w=S.own[i];return s+(w.h?(w.h*hc(i))/2:0)+(w.m?0:SPC[i].pr/2)},0)}
+function worth(k){return S.players[k].money+mine(k).reduce((s,i)=>{const w=S.own[i];return s+(w.m?SPC[i].pr/2:SPC[i].pr)+(w.h?w.h*hc(i):0)},0)}
+function canBuild(i,k){const s=SPC[i],w=S.own[i];if(s.t!=='p'||!w||w.o!==k||!full(s.g,k)||GM[s.g].some(j=>S.own[j].m)||w.h>=5)return false;if(w.h!==Math.min(...gh(s.g)))return false;if(S.players[k].money<hc(i))return false;return w.h<4?S.houses>0:S.hotels>0}
+function build(i){const w=S.own[i],p=S.players[w.o];p.money-=hc(i);if(w.h<4)S.houses--;else{S.hotels--;S.houses+=4}w.h++}
+const canSell=i=>{const s=SPC[i],w=S.own[i];return s.t==='p'&&w&&w.h>0&&w.h===Math.max(...gh(s.g))};
+function sell(i){const w=S.own[i],p=S.players[w.o],c=hc(i);if(w.h===5){S.hotels++;if(S.houses>=4){S.houses-=4;w.h=4;p.money+=c/2}else{w.h=0;p.money+=5*c/2}}else{w.h--;S.houses++;p.money+=c/2}}
+const canMort=i=>{const s=SPC[i],w=S.own[i];return w&&!w.m&&(s.t!=='p'||GM[s.g].every(j=>!S.own[j]||!S.own[j].h))};
+const unCost=i=>Math.ceil(SPC[i].pr/2*1.1);
+function autoRaise(k,amt){const p=S.players[k];let guard=200;while(p.money<amt&&guard--){const b=mine(k).filter(canSell).sort((a,b)=>SPC[a].pr-SPC[b].pr)[0];if(b!=null){sell(b);continue}const m=mine(k).filter(canMort).sort((a,b)=>SPC[a].pr-SPC[b].pr)[0];if(m!=null){S.own[m].m=true;p.money+=SPC[m].pr/2;log(`${p.name} ${SPC[m].f} を抵当に入れた`);continue}break}}
+async function payDebt(k,amt,cr){const p=S.players[k];if(p.money<amt&&p.money+raisable(k)>=amt){if(p.cpu)autoRaise(k,amt);else await manage(k,{debt:amt,cr})}
+if(p.money>=amt){p.money-=amt;if(cr!=null)S.players[cr].money+=amt;renderAll();return true}
+await bankrupt(k,cr);return false}
+async function bankrupt(k,cr){const p=S.players[k];mine(k).forEach(i=>{while(S.own[i].h)sell(i)});const to=cr!=null?S.players[cr]:null;
+if(to){to.money+=p.money;mine(k).forEach(i=>{S.own[i].o=cr});to.goj.push(...p.goj)}else{mine(k).forEach(i=>delete S.own[i]);p.goj.forEach(d=>S.deck[d].push(d==='ch'?8:4))}
+p.goj=[];p.money=0;p.out=true;p.jail=false;log(`${p.name} 破産${to?`(資産は ${to.name} へ)`:'(土地は銀行へ)'}`);renderAll();await notice(p,'破産…',to?`支払いきれず破産。残りの資産と土地はすべて ${to.name} のものになる。`:'支払いきれず破産。土地はすべて銀行に戻る。')}
+
+/* ---------- manage: build, sell, mortgage ---------- */
+async function manage(k,o={}){const p=S.players[k];for(;;){const list=mine(k).sort((a,b)=>a-b);
+const row=i=>{const s=SPC[i],w=S.own[i];const st=w.m?'抵当中':s.t==='p'?(w.h===5?'ホテル':w.h?`家 ${w.h}軒`:full(s.g,k)?'独占・更地':'更地'):'';const b=[];
+if(s.t==='p'){b.push({v:'b'+i,l:`建てる ${yen(hc(i))}`,dis:!canBuild(i,k),sm:1});b.push({v:'s'+i,l:`売る +${yen(hc(i)/2)}`,dis:!canSell(i),sm:1})}
+b.push(w.m?{v:'u'+i,l:`解除 −${yen(unCost(i))}`,dis:p.money<unCost(i),sm:1}:{v:'m'+i,l:`抵当 +${yen(s.pr/2)}`,dis:!canMort(i),sm:1});
+return `<div class="mrow">${icon(s).replace('class="ic"','')}<div><b><span class="gb" style="background:${bandC(s)}"></span>${s.f}</b><small>${st}</small></div><div class="mb2">${btns(b)}</div></div>`};
+openSheet(`<div class="qtop">${chip(p)}</div><p class="big">${o.debt?'支払いのための資金づくり':'建設・売却・抵当'}</p><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span>${o.debt?`<span>支払額 <b>${yen(o.debt)}</b></span>`:''}<span>銀行の家 ${S.houses}・ホテル ${S.hotels}</span></div>${list.length?list.map(row).join(''):'<p>土地を持っていない。</p>'}<div class="acts">${o.debt?btns([{v:'bk',l:'破産を宣言する'},{v:'x',l:`${yen(o.debt)} を支払う`,pri:1,dis:p.money<o.debt}]):btns([{v:'x',l:'閉じる',pri:1}])}</div>`);
+const v=await waitClick(sh,'.btn');if(v==='x'||v==='bk'){closeSheet();return v}const i=+v.slice(1),s=SPC[i];
+if(v[0]==='b'){build(i);log(`${p.name} ${s.f} に${S.own[i].h===5?'ホテル':'家'}を建てた`)}
+if(v[0]==='s'){sell(i);log(`${p.name} ${s.f} の建物を売却`)}
+if(v[0]==='m'){S.own[i].m=true;p.money+=s.pr/2;log(`${p.name} ${s.f} を抵当に入れた`)}
+if(v[0]==='u'){p.money-=unCost(i);S.own[i].m=false;log(`${p.name} ${s.f} の抵当を解除`)}
+renderAll()}}
+
+/* ---------- trade ---------- */
+const tradeable=i=>{const s=SPC[i];return s.t!=='p'||GM[s.g].every(j=>!S.own[j]||!S.own[j].h)};
+function cpuAccepts(c,h,give,get,cg,cr){const val=(i,k,set)=>{const s=SPC[i];let v=S.own[i].m?s.pr*.45:s.pr;if(s.t==='p'&&GM[s.g].every(j=>set.has(j)||owner(j)===k&&!get.includes(j)&&!give.includes(j)))v*=2.2;return v};
+const cAfter=new Set([...mine(c).filter(i=>!get.includes(i)),...give]),hAfter=new Set([...mine(h).filter(i=>!give.includes(i)),...get]);
+let gain=give.reduce((s,i)=>s+val(i,c,cAfter),0)+cg,loss=get.reduce((s,i)=>s+SPC[i].pr*(S.own[i].m?.45:1),0)+cr;
+for(const g in GM)if(GM[g].every(j=>hAfter.has(j))&&!GM[g].every(j=>owner(j)===h))loss+=600+SPC[GM[g][0]].pr*2;
+return gain>=loss*1.15+20}
+async function trade(k){const p=S.players[k];const others=S.players.map((q,j)=>j).filter(j=>j!==k&&!S.players[j].out);if(!others.length)return;
+let pt=others[0],give=new Set(),get=new Set(),cg=0,cr=0,msg='';
+for(;;){const q=S.players[pt];
+const tg=(i,pre,set)=>`<button class="tg${set.has(i)?' on':''}" data-v="${pre}${i}"><i style="background:${bandC(SPC[i])}"></i>${SPC[i].f}${S.own[i].m?'(抵当)':''}</button>`;
+const mineT=mine(k).filter(tradeable),theirT=mine(pt).filter(tradeable);
+openSheet(`<div class="qtop">${chip(p)}</div><p class="big">交渉</p><span class="lab">相手</span><div class="seg">${others.map(j=>`<button data-v="pt${j}" class="${j===pt?'on':''}">${S.players[j].name}</button>`).join('')}</div>
+<div class="tcols"><div class="tcol"><h4>あなたが渡す</h4>${mineT.map(i=>tg(i,'g',give)).join('')||'<small>渡せる土地なし</small>'}<div class="cash"><button data-v="cg-">−</button><span>現金 ${yen(cg)}</span><button data-v="cg+">+</button></div></div>
+<div class="tcol"><h4>${q.name}から受け取る</h4>${theirT.map(i=>tg(i,'r',get)).join('')||'<small>受け取れる土地なし</small>'}<div class="cash"><button data-v="cr-">−</button><span>現金 ${yen(cr)}</span><button data-v="cr+">+</button></div></div></div>
+<p class="say">${msg||'建物のある色グループの土地は交渉に出せない。抵当中の土地を受け取ると、抵当額の10%を利息として払う。'}</p><div class="acts">${btns([{v:'x',l:'やめる'},{v:'ok',l:'提案する',pri:1,dis:!(give.size||get.size||cg||cr)}])}</div>`);
+const v=await waitClick(sh,'button');
+if(v==='x'){closeSheet();return}
+if(v.startsWith('pt')){pt=+v.slice(2);give=new Set();get=new Set();cg=0;cr=0;msg='';continue}
+if(v[0]==='g'&&v!=='cg+'&&v!=='cg-'){const i=+v.slice(1);give.has(i)?give.delete(i):give.add(i);continue}
+if(v[0]==='r'){const i=+v.slice(1);get.has(i)?get.delete(i):get.add(i);continue}
+if(v==='cg+')cg=Math.min(p.money,cg+50);if(v==='cg-')cg=Math.max(0,cg-50);if(v==='cr+')cr=Math.min(q.money,cr+50);if(v==='cr-')cr=Math.max(0,cr-50);
+if(v!=='ok')continue;
+const G=[...give],T=[...get];const intK=T.filter(i=>S.own[i].m).reduce((s,i)=>s+Math.ceil(SPC[i].pr/20),0),intQ=G.filter(i=>S.own[i].m).reduce((s,i)=>s+Math.ceil(SPC[i].pr/20),0);
+if(p.money-cg+cr<intK||q.money-cr+cg<intQ){msg='利息を払えなくなるので、この条件は成立しない。';continue}
+let ok;if(q.cpu){ok=cpuAccepts(pt,k,G,T,cg,cr);msg=ok?'':`${q.name}:「その条件では受けられないな。」`}
+else{openSheet(`<div class="qtop">${chip(q)}</div><p class="big">${q.name}、交渉を受けますか?</p><p>受け取る:${G.map(i=>SPC[i].f).join('・')||'なし'}${cg?` + ${yen(cg)}`:''}</p><p>渡す:${T.map(i=>SPC[i].f).join('・')||'なし'}${cr?` + ${yen(cr)}`:''}</p><div class="acts">${btns([{v:'n',l:'断る'},{v:'y',l:'承諾する',pri:1}])}</div>`);ok=(await waitClick(sh,'.btn'))==='y';msg=ok?'':`${q.name} は断った。`}
+if(!ok)continue;
+G.forEach(i=>S.own[i].o=pt);T.forEach(i=>S.own[i].o=k);p.money+=cr-cg-intK;q.money+=cg-cr-intQ;
+log(`交渉成立:${p.name}⇄${q.name}(${[...G.map(i=>SPC[i].f),cg?yen(cg):''].filter(Boolean).join('・')||'なし'} ⇄ ${[...T.map(i=>SPC[i].f),cr?yen(cr):''].filter(Boolean).join('・')||'なし'})`);renderAll();closeSheet();return}}
+
+/* ---------- auction ---------- */
+function cpuVal(k,i){const s=SPC[i];let v=s.pr*(.9+Math.random()*.25);if(s.t==='p'){const o=GM[s.g].filter(j=>j!==i);if(o.every(j=>owner(j)===k))v=s.pr*2;else{const ow=o.map(owner).filter(x=>x>=0);if(ow.length===o.length&&ow.every(x=>x===ow[0]&&x!==k))v=s.pr*1.5}}if(s.t==='rr')v*=1+.15*cnt('rr',k);return Math.min(v,S.players[k].money-60)}
+async function auction(i){const s=SPC[i];const order=[];for(let j=0;j<S.players.length;j++){const k=(S.cur+j)%S.players.length;if(!S.players[k].out)order.push(k)}
+const live=new Set(order);let hi=0,who=-1,note='';
+const draw=(k,human)=>{openSheet(`<p class="big">競売:${s.f}</p><div class="hi">${who<0?'入札なし':yen(hi)}</div><p style="text-align:center;margin:0;font-weight:700">${who<0?`定価 ${yen(s.pr)} ・ ¥10から`:`最高額:${S.players[who].name}`}</p><div class="bidl">${order.map(j=>`<div class="${live.has(j)?'':'x'}">${chip(S.players[j])}<span>${j===who?'最高額':live.has(j)?yen(S.players[j].money):'降りた'}</span></div>`).join('')}</div><p class="say">${note}</p><div class="after">${human?`<div class="acts">${btns([{v:'0',l:'降りる'},...[10,50,100].map(n=>({v:''+n,l:`+${n} → ${yen(hi+n)}`,pri:n===10,dis:S.players[k].money<hi+n}))])}</div>`:''}</div>`)};
+outer:for(;;){for(const k of order){if(!live.has(k)||k===who)continue;if(live.size===1&&who>=0)break outer;const p=S.players[k];let inc=0;
+if(p.cpu){draw(k,false);await D(650);const v=cpuVal(k,i);if(hi+10<=v)inc=v-hi>150?50:10}else{draw(k,true);note='';inc=+(await waitClick(sh,'.acts .btn'))}
+if(inc){hi+=inc;who=k;note=`${p.name} が ${yen(hi)} を入札`}else{live.delete(k);note=`${p.name} は降りた`}
+if(live.size===0)break outer;if(live.size===1&&who>=0&&live.has(who))break outer}}
+if(who>=0){S.players[who].money-=hi;S.own[i]={o:who,h:0,m:false};log(`競売:${S.players[who].name} が ${s.f} を ${yen(hi)} で落札`);draw(-1,false);sh.querySelector('.say').textContent=`${S.players[who].name} が落札!`;await D(1100)}else log(`競売:${s.f} は落札者なし`);
+closeSheet();renderAll()}
+
+/* ---------- landing ---------- */
+async function moveBy(k,n){const p=S.players[k],step=Math.min(150,2600/n);for(let j=0;j<n;j++){p.pos=(p.pos+1)%NS;if(p.pos===0){p.money+=200;log(`${p.name} スタート通過 +¥200`);renderPlayers()}placeTokens(k);await D(step)}const c=$('#c'+p.pos);c.classList.remove('hit');void c.offsetWidth;c.classList.add('hit')}
+async function moveBack(k,n){const p=S.players[k];for(let j=0;j<n;j++){p.pos=(p.pos+NS-1)%NS;placeTokens(k);await D(180)}}
+async function toJail(k,why){const p=S.players[k];p.pos=JAIL;p.jail=true;p.jt=0;S.dbl=0;placeTokens(k);renderPlayers();log(`${p.name} ${why||''}器具洗浄室へ`);await D(400)}
+function qopts(i){const s=SPC[i],fam=FAM[s.c];const pool=PROPS.filter(j=>FAM[SPC[j].c]!==fam);const same=shuf(pool.filter(j=>SPC[j].cat===s.cat)).slice(0,2);const rest=shuf(pool.filter(j=>!same.includes(j))).slice(0,3-same.length);return shuf([i,...same,...rest])}
+const KC={sol:[...new Set(IT.filter(a=>a[4]==='sol').map(a=>a[3]))],ppt:[...new Set(IT.filter(a=>a[4]!=='sol').map(a=>a[3]))]};
+function copts(i){const s=SPC[i],pool=KC[s.k==='sol'?'sol':'ppt'].filter(c=>c!==s.c),fam=shuf(pool.filter(c=>FAM[c]===FAM[s.c])).slice(0,2),oth=shuf(pool.filter(c=>!fam.includes(c)));return shuf([s.c,...[...fam,...oth].slice(0,3)])}
+let noLimit=false;try{noLimit=localStorage.getItem('inMono.nl')==='1'}catch(e){}
+function humanGuess(ms){const g=GEN;return new Promise(r=>{let done=false;const fin=v=>{if(done)return;done=true;sh.removeEventListener('click',h);const sk=sh.querySelector('.skipq');if(sk)sk.remove();r(v)};const h=e=>{if(e.target.closest('.skipq')){fin(null);return}const b=e.target.closest('.opt');if(!b||b.disabled||done)return;b.classList.add('mine');fin(b.dataset.v)};sh.addEventListener('click',h);
+if(noLimit){sh.querySelector('.after').insertAdjacentHTML('beforebegin','<div class="acts skipq"><button class="btn">答えずにCPUの答えを見る</button></div>')}else setTimeout(()=>fin(null),ms*(fast?.35:1))})}
+async function quiz(k,i,mode){const p=S.players[k],s=SPC[i],byName=mode==='name',op=byName?qopts(i):copts(i);
+const head=byName?`<p class="big"><span class="sw0" style="background:${COL[s.c][1]}"></span>${cn(s.c)}<small>${gname(s.g)}グループ ・ ${s.k==='sol'?'水溶液の色':'沈殿の色'} ・ 価格 ${yen(s.pr)}</small></p>`:`<p class="big">${s.f}<small>${s.n} ・ ${gname(s.g)}グループ ・ 価格 ${yen(s.pr)}</small></p>`;
+const ask=byName?'この色に当てはまるものはどれ?':`${s.k==='sol'?'水溶液':'沈殿'}の色はどれ?`;
+openSheet(`<div class="qtop">${chip(p)}<span class="tagq">${byName?'名前を当てる':'色を当てる'}</span></div><div class="qc"><div class="dvis">${beaker(s.k)}</div>${head}</div><p class="say">${ask}${p.cpu?`<span class="sub"> ${p.name}の問題。あなたも解ける(結果には影響しません${noLimit?'・時間制限なし':''})</span>`:' 正解すると買える。'}</p><div class="opts">${op.map(j=>byName?`<button class="opt" data-v="${j}">${SPC[j].f}</button>`:`<button class="opt" data-v="${j}"><i class="sw0" style="background:${COL[j][1]}"></i>${COL[j][0]}</button>`).join('')}</div><div class="after"></div>`);
+if(byName)setTimeout(()=>reveal(sh,s.c,s.k),600);
+const right=byName?i:s.c,nv=x=>byName?+x:x;let v,hv=null;
+if(p.cpu){hv=await humanGuess(4200);await D(hv==null?300:900);const good=Math.random()<.7;v=good?right:shuf(op.filter(j=>j!==right))[0];sh.querySelector(`.opt[data-v="${v}"]`).classList.add('cpu');await D(700)}else v=nv(await waitClick(sh,'.opt'));
+const ok=v===right;sh.querySelectorAll('.opt').forEach(b=>{b.disabled=true;b.classList.remove('pick');const bv=nv(b.dataset.v);if(bv===right)b.classList.add('ok');else if(bv===v)b.classList.add('ng')});
+reveal(sh,s.c,s.k);S.seen[i]=1;renderCells();renderZk();
+const wrong=byName?`${SPC[v].f} は${cn(SPC[v].c)}。`:`${COL[v][0]}ではない。`;
+sh.querySelector('.after').insertAdjacentHTML('beforebegin',`<div class="fb">${ok?'<b class="okb">正解</b>':`<b class="ngb">不正解</b>${wrong}`}<b>${s.f}</b>(${s.n})は${cn(s.c)}。${s.nt}${hv!=null?`<br><b class="${nv(hv)===right?'okb':'ngb'}">あなたの答え:${nv(hv)===right?'正解':'不正解'}</b>`:''}</div>`);return ok}
+async function buyOrAuction(k,i){const p=S.players[k],s=SPC[i];
+const money=`<p class="say money">所持金 <b>${yen(p.money)}</b> → 買うと <b>${yen(p.money-s.pr)}</b>(価格 ${yen(s.pr)})</p>`;
+if(s.t==='p'){const mode=S.seen[i]?'color':'name';const ok=await quiz(k,i,mode);if(!ok){await acts(p,[{v:'a',l:'買えないので競売へ',pri:1}],'a',1800);closeSheet();log(`${p.name} ${s.f} の${mode==='color'?'色':'物質'}を外した→ 競売へ`);return auction(i)}
+sh.querySelector('.after').insertAdjacentHTML('beforebegin',money);
+const cv=p.money-s.pr>=(GM[s.g].filter(j=>j!==i).every(j=>owner(j)===k)?0:120)?'buy':'auc';const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,1600);closeSheet();
+if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} 正解!${s.f}(${cn(s.c)})を ${yen(s.pr)} で購入${full(s.g,k)?`(${gname(s.g)}グループ独占!)`:''}`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}return}
+openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}${money}<div class="after"></div>`);
+let cv='auc';if(p.cpu&&p.money-s.pr>=120)cv='buy';
+const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,2000);closeSheet();
+if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${s.f} を ${yen(s.pr)} で購入`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}}
+async function land(k,sum,o={}){const p=S.players[k],i=p.pos,s=SPC[i];
+if(s.pr){const w=S.own[i];if(!w)return buyOrAuction(k,i);if(w.o===k){status(`${p.name}:自分の ${s.f}`);return}if(w.m){log(`${s.f} は抵当中なので家賃なし`);status(`${s.f} は抵当中で家賃なし`);return}
+let dice=sum;if(s.t==='ut'&&o.ten){status(`${p.name}:サイコロを振って家賃を決める`);await D(400);const d=await rollDice();dice=d[0]+d[1]}
+const r=rentOf(i,dice,o),q=S.players[w.o];
+if(!p.cpu){openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}<p class="say">${q.name}の${s.f}。家賃 ${yen(r)} を払う。${s.t==='ut'?`(出目 ${dice})`:''}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:`${yen(r)} を払う`,pri:1}],'ok');closeSheet()}
+status(`${p.name} → ${q.name} 家賃 ${yen(r)}`);log(`${p.name} → ${q.name}:${s.f} の家賃 ${yen(r)}`);await payDebt(k,r,w.o);await D(500);return}
+if(s.t==='tax'){status(`${p.name}:${s.n} ${yen(s.a)}`);log(`${p.name} ${s.n} ${yen(s.a)}`);await D(500);await payDebt(k,s.a,null);return}
+if(s.t==='ch'||s.t==='cc')return drawCard(k,s.t);
+if(s.t==='gtj'){await notice(p,'試薬をこぼした!','器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。');await toJail(k);return}
+if(s.t==='go')status(`${p.name}:スタートにぴったり`);if(s.t==='free')status(`${p.name}:休憩中`);if(s.t==='jail')status(`${p.name}:器具洗浄室を見学`)}
+async function drawCard(k,d){const p=S.players[k],id=S.deck[d].shift(),c=(d==='ch'?CH:CC)[id];if(!c.goj)S.deck[d].push(id);
+openSheet(`<div class="qtop">${chip(p)}</div><div class="card ${d}"><div class="ch-h">${ICON[d].replace('class="ic"','')}${d==='ch'?'反応カード':'試薬棚'}</div><p class="cq">${c.x}</p></div><div class="after"></div>`);await acts(p,[{v:'ok',l:'OK',pri:1}],'ok',1700);closeSheet();log(`${p.name} ${d==='ch'?'反応カード':'試薬棚'}:${c.x}`);
+if(c.goj){p.goj.push(d);renderPlayers();return}
+if(c.m){if(c.m>0){p.money+=c.m;renderPlayers()}else await payDebt(k,-c.m,null);return}
+if(c.jail)return toJail(k);
+if(c.adv!=null){await moveBy(k,(c.adv-p.pos+NS)%NS||NS);return land(k,0)}
+if(c.back){await moveBack(k,c.back);return land(k,0)}
+if(c.rr){const t=RRS.find(x=>x>p.pos)??RRS[0];await moveBy(k,(t-p.pos+NS)%NS);return land(k,0,{x2:1})}
+if(c.ut){const t=UTS.find(x=>x>p.pos)??UTS[0];await moveBy(k,(t-p.pos+NS)%NS);return land(k,0,{ten:1})}
+if(c.rep){let h=0,H=0;mine(k).forEach(i=>{const w=S.own[i];if(w.h===5)H++;else h+=w.h});const amt=h*c.rep[0]+H*c.rep[1];if(amt)await payDebt(k,amt,null);else log(`${p.name} 建物がないので支払いなし`);return}
+if(c.each){for(let j=0;j<S.players.length;j++){if(j===k||S.players[j].out)continue;if(c.each<0){if(!await payDebt(k,-c.each,j))return}else await payDebt(j,c.each,k)}}}
+
+/* ---------- turns ---------- */
+function cpuBuild(k){const p=S.players[k];mine(k).filter(i=>S.own[i].m).forEach(i=>{if(p.money>=unCost(i)+450){p.money-=unCost(i);S.own[i].m=false;log(`${p.name} ${SPC[i].f} の抵当を解除`)}});
+let g=60;for(;g--;){const c=mine(k).filter(i=>canBuild(i,k)&&p.money>=hc(i)+220).sort((a,b)=>S.own[a].h-S.own[b].h||SPC[b].pr-SPC[a].pr)[0];if(c==null)break;build(c);log(`${p.name} ${SPC[c].f} に${S.own[c].h===5?'ホテル':'家'}を建てた`)}renderAll()}
+async function humanLoop(k,first){for(;;){const v=await choose([first,{v:'mg',l:'建設・抵当'},{v:'tr',l:'交渉'}]);if(v==='mg'){await manage(k);continue}if(v==='tr'){await trade(k);continue}return v}}
+async function jailTurn(k){const p=S.players[k];p.jt=(p.jt||0);let v;
+if(p.cpu){const left=OWN.filter(i=>!S.own[i]).length;v=p.goj.length?'card':(p.money>=50&&(left>8||p.money>900))?'pay':'roll';await D(600)}
+else for(;;){v=await choose([{v:'roll',l:'ゾロ目に挑戦',pri:1},{v:'pay',l:'¥50 払って出る',dis:p.money<50},...(p.goj.length?[{v:'card',l:'免除券を使う'}]:[]),{v:'mg',l:'建設・抵当'},{v:'tr',l:'交渉'}]);if(v==='mg'){await manage(k);continue}if(v==='tr'){await trade(k);continue}break}
+if(v==='card'){const d=p.goj.shift();S.deck[d].push(d==='ch'?8:4);p.jail=false;p.jt=0;log(`${p.name} 免除券で器具洗浄室を出た`);renderAll();return{free:1}}
+if(v==='pay'){if(!await payDebt(k,50,null))return null;p.jail=false;p.jt=0;log(`${p.name} ¥50 払って器具洗浄室を出た`);renderAll();return{free:1}}
+const d=await rollDice();if(d[0]===d[1]){p.jail=false;p.jt=0;log(`${p.name} ゾロ目!器具洗浄室を出た`);renderPlayers();return{d}}
+p.jt++;if(p.jt>=3){log(`${p.name} 3回目も失敗、¥50 払って出る`);if(!await payDebt(k,50,null))return null;p.jail=false;p.jt=0;renderPlayers();return{d}}
+log(`${p.name} ゾロ目ならず(${p.jt}回目)`);status(`${p.name}:ゾロ目ならず`);await D(700);return null}
+async function cpuTrade(k){const p=S.players[k];S.asked=S.asked||{};
+for(const g in GM){const m=GM[g],miss=m.filter(j=>owner(j)!==k);if(miss.length!==1||m.length-miss.length<1)continue;const j=miss[0],o=owner(j);if(o<0||S.players[o].out||!tradeable(j)||GM[g].some(x=>S.own[x]&&S.own[x].h))continue;
+const key=k+'-'+j;if(S.asked[key]&&S.round-S.asked[key]<5)continue;S.asked[key]=S.round;
+const pr=SPC[j].pr,offer=Math.floor(Math.min(p.money-150,pr*2.5)/10)*10;if(offer<pr*1.3)continue;const q=S.players[o];let ok;
+if(q.cpu)ok=offer>=pr*2.2&&!m.some(x=>x!==j&&owner(x)===o);
+else{openSheet(`<div class="qtop">${chip(p)}</div><p class="big">${p.name}から交渉</p>${deed(j,false)}<p class="say">「${SPC[j].f} を ${yen(offer)} で譲ってくれないか?」${S.own[j].m?'(抵当中のため相手が利息を払う)':''}</p><div class="acts">${btns([{v:'n',l:'断る'},{v:'y',l:'承諾する',pri:1}])}</div>`);ok=(await waitClick(sh,'.btn'))==='y';closeSheet()}
+if(!ok){log(`${p.name} の交渉(${SPC[j].f})は不成立`);continue}
+const it=S.own[j].m?Math.ceil(pr/20):0;S.own[j].o=k;p.money-=offer+it;q.money+=offer;log(`交渉成立:${p.name} が ${q.name} から ${SPC[j].f} を ${yen(offer)} で買い取った${full(g,k)?`(${gname(g)}グループ独占!)`:''}`);renderAll();return}}
+async function turn(k){const p=S.players[k];S.dbl=0;renderPlayers();placeTokens();const te=$('#t'+k);if(te)follow(te);status(`${p.name}のターン${p.jail?'(器具洗浄室)':''}`);
+if(p.cpu)await cpuTrade(k);let again=true;while(again&&!p.out){again=false;if(p.cpu)cpuBuild(k);
+if(p.jail){const r=await jailTurn(k);if(!r||p.out)break;if(r.d){status(`${p.name}:${r.d[0]} + ${r.d[1]}`);await moveBy(k,r.d[0]+r.d[1]);await land(k,r.d[0]+r.d[1]);break}}
+if(p.cpu)await D(500);else await humanLoop(k,{v:'roll',l:S.dbl?'もう一度振る':'サイコロを振る',pri:1});
+const d=await rollDice(),sum=d[0]+d[1];status(`${p.name}:${d[0]} + ${d[1]} = ${sum}${d[0]===d[1]?'(ゾロ目)':''}`);
+if(d[0]===d[1]){S.dbl++;if(S.dbl===3){await notice(p,'3回連続ゾロ目!','器具洗浄室へ直行。');await toJail(k,'3連続ゾロ目で');break}again=true}
+await D(250);await moveBy(k,sum);await D(200);await land(k,sum);renderAll();if(p.jail)again=false}
+if(p.out)return;if(p.cpu){cpuBuild(k);await D(400)}else await humanLoop(k,{v:'end',l:'ターン終了',pri:1})}
+const alive=()=>S.players.filter(p=>!p.out).length;
+function nextIdx(){let n=S.cur;do{n=(n+1)%S.players.length}while(S.players[n].out);return n}
+async function run(){const g=GEN;try{while(!S.over){await turn(S.cur);if(g!==GEN)return;if(alive()<=1){S.over=true;break}const n=nextIdx();if(n<=S.cur){S.round++;if(S.max&&S.round>S.max){S.round--;S.over=true;break}}S.cur=n}endGame()}catch(e){if(e!=='stop')console.error(e)}}
+function endGame(){renderPlayers();status('ゲーム終了');mb.innerHTML='';const rk=S.players.map((p,k)=>({p,a:p.out?0:worth(k)})).sort((a,b)=>b.a-a.a);const mx=Math.max(1,rk[0].a);
+openSheet(`<p class="big">実験終了</p><p>勝者は <b>${rk[0].p.name}</b>!${alive()<=1?'最後まで破産しなかった。':'周回制限に到達、総資産で判定。'}</p><div class="rk">${rk.map((r,j)=>`<div><span>${j+1}位</span>${chip(r.p)}<span>${r.p.out?'破産':yen(r.a)}</span><span class="bar"><i style="width:${(r.a/mx*100).toFixed(1)}%;background:${r.p.col}"></i></span></div>`).join('')}</div><div class="acts">${btns([{v:'c',l:'盤面を見る'},{v:'n',l:'もう一度',pri:1}])}</div>`);
+waitClick(sh,'.acts .btn').then(v=>{closeSheet();if(v==='n')setup()})}
+async function setup(){GEN++;mb.innerHTML='';let mode='cpu',num=3,max=0,bd=0;
+const draw=()=>{sh.innerHTML=`<p class="big">無機Monopoly</p><p>公式モノポリーのルールで、沈殿の色グループを独占して家とホテルを建てよう。</p><span class="lab">盤面</span><div class="seg" data-k="bd">${BOARDS.map((b,v)=>`<button data-v="${v}" class="${bd===v?'on':''}">${b.name}<br><small>${b.sub}</small></button>`).join('')}</div><span class="lab">対戦方法</span><div class="seg" data-k="mode">${[['cpu','CPUと対戦'],['hot','みんなで交代']].map(([v,l])=>`<button data-v="${v}" class="${mode===v?'on':''}">${l}</button>`).join('')}</div><span class="lab">人数</span><div class="seg" data-k="num">${[2,3,4].map(v=>`<button data-v="${v}" class="${num===v?'on':''}">${v}人</button>`).join('')}</div><span class="lab">CPUの番の問題(あなたも解ける)</span><div class="seg" data-k="nl">${[[0,'時間制限あり'],[1,'時間制限なし']].map(([v,l])=>`<button data-v="${v}" class="${+noLimit===v?'on':''}">${l}</button>`).join('')}</div><span class="lab">終わり方</span><div class="seg" data-k="max">${[[0,'公式:最後の1人まで'],[30,'30周で総資産判定'],[15,'15周で総資産判定']].map(([v,l])=>`<button data-v="${v}" class="${max===v?'on':''}">${l}</button>`).join('')}</div><div class="acts"><button class="btn pri" id="go">ゲーム開始</button></div>`};
+ov.hidden=false;draw();
+await new Promise(r=>{sh.onclick=e=>{const b=e.target.closest('.seg button');if(b){const k=b.parentNode.dataset.k,v=b.dataset.v;if(k==='bd')bd=+v;if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}if(k==='mode')mode=v;if(k==='num')num=+v;if(k==='max')max=+v;draw();return}if(e.target.closest('#go'))r()}});
+sh.onclick=null;closeSheet();GEN++;initBoard(bd);buildBoard();
+S={players:Array.from({length:num},(_,k)=>({name:mode==='cpu'?(k?CPUN[k-1]:'あなた'):`プレイヤー${k+1}`,col:PCOL[k],cpu:mode==='cpu'&&k>0,pos:0,money:1500,jail:false,jt:0,goj:[],out:false})),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:Object.fromEntries(PROPS.filter(i=>SPC[i].ex).map(i=>[i,1])),ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false};
+$('#toks').innerHTML='';renderAll();log('ゲーム開始!所持金 ¥1,500');run()}
+
+/* ---------- info & controls ---------- */
+function info(i){const s=SPC[i];let h;if(s.pr){const w=S&&S.own[i];h=deed(i,false,s.t==='p'&&!seen(i)&&!showAll)+`<p class="say">${w?`持ち主:${S.players[w.o].name}${w.m?' ・ 抵当中':''}${w.h?` ・ ${w.h===5?'ホテル':'家'+w.h+'軒'}`:''} ・ 今の家賃 ${s.t==='ut'?(cnt('ut',w.o)===2?'出目×10':'出目×4'):yen(rentOf(i,0))}`:'持ち主なし'}</p>`}
+else{const d={go:'止まるか通過するたびに ¥200。',jail:'刑務所にあたる。送られた人はここで足止め。止まっただけなら見学。',free:'フリーパーキング。何も起きない。',gtj:'止まると器具洗浄室へ直行。',ch:'チャンスにあたるカード。移動・支払い・受け取りなど。',cc:'共同基金にあたるカード。',tax:`${yen(s.a)} を銀行に払う。`}[s.t];const nm={go:'スタート',jail:'器具洗浄室',free:'休憩',gtj:'試薬こぼし',ch:'反応カード',cc:'試薬棚',tax:s.n}[s.t];h=`<p class="big">${nm}</p><p>${d}</p>`}
+sh2.innerHTML=h+`<div class="acts">${btns([{v:'c',l:'閉じる',pri:1}])}</div>`;ov2.hidden=false}
+board.addEventListener('click',e=>{const c=e.target.closest('.cell');if(c)info(+c.dataset.i)});
+$('#zk').addEventListener('click',e=>{const c=e.target.closest('.zc');if(c)info(+c.dataset.i)});
+ov2.addEventListener('click',e=>{if(e.target===ov2||e.target.closest('.btn'))ov2.hidden=true});
+const nlT=()=>{$('#nl').textContent='CPUの問題:'+(noLimit?'時間制限なし':'時間制限あり');$('#nl').classList.toggle('on',noLimit)};nlT();
+$('#nl').onclick=()=>{noLimit=!noLimit;try{localStorage.setItem('inMono.nl',noLimit?'1':'0')}catch(e){}nlT()};
+function showHand(k){const p=S.players[k],list=mine(k).sort((a,b)=>a-b);
+const row=i=>{const s=SPC[i],w=S.own[i];const st=[w.m?'抵当中':'',s.t==='p'?(w.h===5?'ホテル':w.h?`家 ${w.h}軒`:full(s.g,k)?'独占・更地':'更地'):''].filter(Boolean).join(' ・ ');const r=w.m?'家賃なし':s.t==='ut'?(cnt('ut',k)===2?'出目×10':'出目×4'):yen(rentOf(i,0));
+return `<button class="mrow hrow" data-i="${i}">${icon(s).replace('class="ic"','')}<div><b><span class="gb" style="background:${bandC(s)}"></span>${s.f}</b><small>${s.t==='p'?cn(s.c)+' ・ '+gname(s.g):s.n}${st?' ・ '+st:''}</small></div><span class="hr">${r}</span></button>`};
+const H=list.reduce((a,i)=>a+(S.own[i].h===5?0:S.own[i].h),0),T=list.filter(i=>S.own[i].h===5).length;
+sh2.innerHTML=`<div class="qtop">${chip(p)}${p.out?'<span class="tagq">破産</span>':p.jail?'<span class="tagq">器具洗浄室</span>':''}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span><span>土地 <b>${list.length}</b></span><span>家 <b>${H}</b> ・ ホテル <b>${T}</b></span></div>${p.goj.length?`<div class="card ${p.goj[0]}" style="padding:12px 14px;margin:6px 0 10px"><div class="ch-h" style="font-size:17px">${ICON[p.goj[0]].replace('class="ic"','')}洗浄免除券 ×${p.goj.length}</div></div>`:''}${list.length?list.map(row).join(''):'<p>まだ土地を持っていない。</p>'}<div class="acts">${btns([{v:'c',l:'閉じる',pri:1}])}</div>`;ov2.hidden=false}
+$('#pls').addEventListener('click',e=>{const c=e.target.closest('.pl');if(c&&S)showHand(+c.dataset.k)});
+$('#pls').addEventListener('keydown',e=>{const c=e.target.closest('.pl');if(c&&S&&(e.key==='Enter'||e.key===' ')){e.preventDefault();showHand(+c.dataset.k)}});
+sh.addEventListener('click',e=>{const m=e.target.closest('.mbar span');if(m&&S)showHand(+m.dataset.k)});
+sh2.addEventListener('click',e=>{const r=e.target.closest('.hrow');if(r)info(+r.dataset.i)});
+$('#fast').onclick=()=>{fast=!fast;$('#fast').textContent='早送り:'+(fast?'オン':'オフ')};
+$('#zka').onclick=()=>{showAll=!showAll;$('#zka').textContent=showAll?'答えを隠す':'答えを全部見る';renderZk()};
+let zw=innerWidth<700?1100:1400;const setZ=n=>{zw=Math.max(600,Math.min(2000,n));$('#bw').style.setProperty('--zw',zw+'px');if(!$('#bw').classList.contains('zm'))$('#bw').classList.add('zm'),$('#zoom').textContent='全体表示';placeTokens();if(S)follow($('#t'+S.cur))};
+$('#fs').onclick=()=>{const on=!document.body.classList.contains('fs');document.body.classList.toggle('fs',on);$('#fs').textContent=on?'全画面を終了':'全画面';try{if(on){const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}else if(document.fullscreenElement){const r=document.exitFullscreen?.();r&&r.catch(()=>{})}}catch(e){}scrollTo(0,0);setTimeout(placeTokens,300)};
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement&&document.body.classList.contains('fs')){document.body.classList.remove('fs');$('#fs').textContent='全画面';setTimeout(placeTokens,300)}});
+$('#zp').onclick=()=>setZ(zw+200);$('#zm1').onclick=()=>setZ(zw-200);
+$('#zoom').onclick=()=>{const w=$('#bw');w.style.setProperty('--zw',zw+'px');w.classList.toggle('zm');$('#zoom').textContent=w.classList.contains('zm')?'全体表示':'拡大表示';placeTokens();if(S&&w.classList.contains('zm'))follow($('#t'+S.cur))};
+$('#new').onclick=()=>{if(!ov.hidden&&S&&!S.over)return;setup()};
+$('.dice').onclick=()=>{const b=mb.querySelector('[data-v="roll"]');if(b)b.click()};
+const ro=new ResizeObserver(()=>placeTokens());ro.observe(board);
+
+$('#bw').style.setProperty('--zw',zw+'px');if(innerWidth<700){$('#bw').classList.add('zm');$('#zoom').textContent='全体表示'}
+buildBoard();setDie($('#d1'),5);setDie($('#d2'),2);renderZk();
+window.claude?.hot?.snapshot?.(()=>S);
+const start=d=>{if(d&&d.players&&d.ns===NS&&d.bd!=null){initBoard(d.bd);buildBoard();S=d;S.over=false;GEN++;renderAll();closeSheet();run()}else setup()};
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+}
+</script>
+</body>
+</html>
