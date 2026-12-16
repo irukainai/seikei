@@ -412,6 +412,12 @@ body.pen .psg .en .w:hover{background:rgba(244,207,122,.2)}
 .segs{display:inline-flex;padding:4px;border-radius:14px;background:var(--card2);border:1px solid var(--line);margin-bottom:12px}
 .segs button{padding:8px 16px;border-radius:10px;font:800 13px var(--jp);color:var(--dim)}
 .segs button.on{background:rgba(244,207,122,.14);color:var(--gold)}
+/* tight paragraphs, no numbers */
+.para{display:block;margin:0;padding:0}
+.para+.para{margin-top:.3em}
+.para .en{text-indent:1.3em;line-height:1.62}
+.para .ja{text-indent:0}
+.body{padding-top:16px}
 </style>
 </head>
 <body>
@@ -550,10 +556,10 @@ paragraphs:[
 glossary:[{form:"universally",meaning:"普遍的に・誰からも"},{form:"eliminating",meaning:"取り除くこと"},{form:"stimulation",meaning:"刺激"},{form:"engage",meaning:"（興味を）引きつける"},{form:"notifications",meaning:"通知"},{form:"trigger",meaning:"引き起こす"},{form:"deliberately",meaning:"意図的に"},{form:"directory",meaning:"名簿・電話帳"},{form:"wander",meaning:"さまよう"},{form:"Chronic",meaning:"慢性的な"},{form:"tolerated",meaning:"我慢される・受け入れられる"},{form:"reflection",meaning:"内省・熟考"},{form:"endured",meaning:"耐え忍ばれる"},{form:"despair",meaning:"絶望"}],
 tasks:[{quote:"When the signal is constantly silenced by a stream of short videos and notifications, the search it is meant to trigger never begins.",answer:"短い動画や通知の流れによってその合図がたえず黙らされると、本来それが引き起こすはずの探求は決して始まらない。",points:["the search (which) it is meant to trigger：関係代名詞の省略。「それ（合図）が引き起こすことになっている探求」","be meant to do「〜することになっている・〜するためのものだ」","silence は動詞「黙らせる」。受動態で訳す"]},
 {quote:"What matters, it seems, is not whether we feel bored but what we do with the feeling.",answer:"どうやら重要なのは、退屈を感じるかどうかではなく、その感情をどう扱うかであるようだ。",points:["What matters「重要なこと」が主語","not A but B「AではなくB」","it seems は挿入句「どうやら〜らしい」","what we do with 〜「〜をどうするか」"]}],
-questions:[{q:"第2段落で筆者が退屈を空腹や痛みにたとえているのはなぜか。",choices:["退屈にも身体的な苦痛がともなうから","退屈は、今の活動が自分を引きつけていないことを知らせる合図だから","空腹と同じく、退屈はできるだけ早く解消すべきものだから","退屈も空腹も短い時間で自然に消えるから"],answer:1,why:"第2段落 It is a signal, much like hunger or pain, that tells us our current activity fails to engage us. に対応。"},
-{q:"第3段落の実験の結果として最も適当なものはどれか。",choices:["退屈な作業を先にした人は、アイデアの数は増えたが独創性は下がった","退屈な作業を先にした人は、より多くの、より独創的なアイデアを出した","両グループのアイデアの数に差はなかった","退屈な作業を省いた人のほうが独創的だった"],answer:1,why:"they produced more ideas, and more original ones とある。"},
-{q:"本文の主張に最も近いものはどれか。",choices:["退屈は現代人にとって完全に有害なので避けるべきだ","退屈を感じない人ほど創造的である","退屈はしばらく受け入れることで内省につながりうる","スマートフォンを持たないことが幸福の唯一の条件だ"],answer:2,why:"第4段落 Boredom that is tolerated for a while can turn into reflection と、第5段落 learn to sit with it に対応。"}],
-summary_choices:{choices:["退屈は不安や過食の原因となる有害な感情なので、スマートフォンなどを上手に使って、できるだけ早く解消するのがよい。","退屈な作業を先にすると創造性が高まることが実験で示されたので、学校や職場では意図的に退屈な作業を増やすべきである。","退屈は今の活動が自分を引きつけていないと知らせる合図であり、すぐに消さずにしばらく向き合えば創造性や内省につながりうる。慢性的な退屈は害になるので、大切なのはその扱い方である。","現代人は空白の時間を失ったが、心理学者たちは、退屈と空腹が脳内の同じ仕組みによって生じることを突き止めた。"],answer:2,why:"正解Cは、退屈＝合図（第2段落）、創造性の実験（第3段落）、慢性的な退屈は有害で扱い方が重要（第4段落）、退屈と向き合う（第5段落）という流れを押さえている。Aは筆者の主張と逆。Bは実験結果を言い過ぎた一般化で、本文は「増やすべき」とは言っていない。Dの「同じ脳の仕組み」は本文になく、空腹はたとえとして出てくるだけ。"},
+questions:[{q:"第2段落で筆者が退屈を空腹や痛みにたとえているのはなぜか。",choices:["退屈にも空腹や痛みと同じように身体的な苦痛がともなうから", "退屈は、今の活動が自分を引きつけていないと知らせる合図だから", "空腹と同じく、退屈も生きるためにできるだけ早く解消すべきものだから", "退屈も空腹も、しばらく待てば短い時間で自然に消えていくものだから"],answer:1,why:"第2段落 It is a signal, much like hunger or pain, that tells us our current activity fails to engage us. に対応。"},
+{q:"第3段落の実験の結果として最も適当なものはどれか。",choices:["退屈な作業を先にした人は、アイデアの数は増えたものの独創性は下がった", "退屈な作業を先にした人は、より多くの、より独創的なアイデアを出した", "二つのグループの間で、出されたアイデアの数や独創性に差は見られなかった", "退屈な作業を省いた人のほうが、数は少ないがより独創的なアイデアを出した"],answer:1,why:"they produced more ideas, and more original ones とある。"},
+{q:"本文の主張に最も近いものはどれか。",choices:["退屈は現代人にとって有害なだけなので、できる限り避けて暮らすべきだ", "退屈を一度も感じたことのない人ほど、創造的な仕事に向いている", "退屈はしばらく受け入れることで内省につながりうる", "スマートフォンを手放すことこそが、心の平穏を得る唯一の条件である"],answer:2,why:"第4段落 Boredom that is tolerated for a while can turn into reflection と、第5段落 learn to sit with it に対応。"}],
+summary_choices:{choices:["退屈は不安や過食、危険な行動の原因となる有害な感情であり、スマートフォンなどの道具を上手に使って、退屈を感じた瞬間にできるだけ早く解消することが、心の健康を保つうえで大切である。", "退屈な作業を先に行うと創造性が高まることが実験で示されたので、学校や職場では意図的に退屈な作業の時間を増やし、人々が空白の時間に慣れるよう訓練していくべきだと筆者は主張している。", "退屈は今の活動が自分を引きつけていないと知らせる合図であり、すぐに消さずにしばらく向き合えば創造性や内省につながりうる。慢性的な退屈は害になるため、大切なのは退屈の扱い方である。", "現代人はスマートフォンによって空白の時間を失ったが、心理学者たちは研究を重ねた結果、退屈と空腹が脳内のまったく同じ仕組みによって生じていることを突き止め、その対処法を明らかにした。"],answer:2,why:"正解Cは、退屈＝合図（第2段落）、創造性の実験（第3段落）、慢性的な退屈は有害で扱い方が重要（第4段落）、退屈と向き合う（第5段落）という流れを押さえている。Aは筆者の主張と逆。Bは実験結果を言い過ぎた一般化で、本文は「増やすべき」とは言っていない。Dの「同じ脳の仕組み」は本文になく、空腹はたとえとして出てくるだけ。"},
 summary_ja:"現代人は空白の時間をスマホで埋め、退屈を消そうとしている。しかし退屈は、今の活動が自分を引きつけていないことを知らせる合図であり、意味の探求を促す。退屈な作業の後に創造性が高まるという実験もある。慢性的な退屈は有害だが、重要なのは退屈をどう扱うかであり、しばらく退屈と向き合うことが内省や自分の時間につながる。"},
 {id:"s-maps",src:"sample",theme:"地理・情報",level:"handai",title:"Why Every Map Is an Argument",title_ja:"地図はすべて主張である",
 paragraphs:[
@@ -570,10 +576,10 @@ paragraphs:[
 glossary:[{form:"distortion",meaning:"ゆがみ"},{form:"projection",meaning:"図法・投影法"},{form:"exaggerates",meaning:"誇張する"},{form:"preserve",meaning:"保つ・維持する"},{form:"enormously",meaning:"非常に"},{form:"steer",meaning:"（船などを）操縦する"},{form:"neutral",meaning:"中立的な"},{form:"residents",meaning:"住民"},{form:"omission",meaning:"省略"},{form:"rotated",meaning:"回転される"},{form:"algorithms",meaning:"アルゴリズム（計算手順）"},{form:"priorities",meaning:"優先順位"},{form:"admits",meaning:"認める"},{form:"pretends",meaning:"ふりをする"}],
 tasks:[{quote:"The problem arises when a tool designed for one purpose is quietly accepted as a neutral picture of the world.",answer:"問題が生じるのは、ある目的のために作られた道具が、世界の中立的な姿としていつの間にか受け入れられてしまうときである。",points:["The problem arises when 〜「問題が生じるのは〜するときだ」と後ろから訳すと自然","designed for one purpose は過去分詞の後置修飾で a tool にかかる","be accepted as 〜「〜として受け入れられる」","quietly は「静かに」より「いつの間にか・知らぬ間に」が文脈に合う"]},
 {quote:"A map that admits its own point of view is not less accurate than one that pretends to have none.",answer:"自らの視点を認める地図は、視点などないふりをする地図より不正確なわけではない。",points:["not less 〜 than …「…より〜でないわけではない」＝同じくらい正確だ","one＝a map、none＝no point of view を正しく訳出","pretend to do「〜するふりをする」"]}],
-questions:[{q:"第2段落で筆者が述べている内容として最も適当なものはどれか。",choices:["地図のゆがみはすべて作り手の誤りである","極付近を誇張する図法は、角度を保つので航海に役立った","船乗りは中立的な世界地図を必要としていた","角度を保つ図法では面積も正確になる"],answer:1,why:"第2段落 may preserve the angles between directions, which made it enormously useful to sailors に対応。"},
-{q:"第3段落の「省略」について、筆者の考えに合うものはどれか。",choices:["省略は小さいので無視してよい","観光地図は住民の暮らしを正確に描いている","省略が積み重なると、何が重要で何が存在するかという認識まで形づくる","道路地図は土地の歴史を詳しく示している"],answer:2,why:"together they shape what we consider important, and even what we consider to exist とある。"},
-{q:"筆者が最終段落で勧めている地図との付き合い方はどれか。",choices:["地図をまったく信用しないこと","デジタル地図だけを使うこと","作り手・目的・省かれているものを問いながら読むこと","視点のない完全に客観的な地図を探すこと"],answer:2,why:"by asking who made it, for what purpose, and what it might be leaving out に対応。"}],
-summary_choices:{choices:["地図にはゆがみがあり信用できないので、紙の地図は使わず、リアルタイムで更新される正確なデジタル地図に切り替えるべきである。","球体を平面に表す地図はゆがみを避けられず、何を省くかによっても私たちの認識を形づくる。デジタル地図も見えない選択をしているので、作り手・目的・省略を問いながら読むべきだ。","教室の世界地図はグリーンランドを大きく描く誤った図法なので、面積が正しい図法の地図に取り替える必要がある。","観光地図や道路地図は住民の生活や土地の歴史を描かないため、地域について学ぶ資料としては役に立たない。"],answer:1,why:"正解Bは、ゆがみは不可避（第1・2段落）、省略による影響（第3段落）、デジタル地図の見えない選択（第4段落）、批判的に読む（第5段落）を網羅している。Aは「信用しない」「切り替えるべき」が本文と逆（第4・5段落）。Cは第2段落「ゆがみは必ずしも誤りではない」に反する。Dは第3段落の一部だけを誇張している。"},
+questions:[{q:"第2段落で筆者が述べている内容として最も適当なものはどれか。",choices:["地図に見られるゆがみは、すべて作り手の不注意による誤りである", "極付近を誇張する図法は、角度を保つので航海に役立った", "船乗りたちは、面積も角度も正確な中立的な世界地図を必要としていた", "角度を正しく保つ図法を使えば、各地域の面積も同時に正確になる"],answer:1,why:"第2段落 may preserve the angles between directions, which made it enormously useful to sailors に対応。"},
+{q:"第3段落の「省略」について、筆者の考えに合うものはどれか。",choices:["一つひとつの省略は小さいので、地図を読むうえでは無視してかまわない", "観光地図は、住民が実際に暮らす地区の様子まで正確に描き出している", "省略が積み重なると、何が重要で何が存在するかの認識まで形づくる", "道路地図は、道路ができる前にその土地に住んでいた人々の歴史を示している"],answer:2,why:"together they shape what we consider important, and even what we consider to exist とある。"},
+{q:"筆者が最終段落で勧めている地図との付き合い方はどれか。",choices:["地図はゆがみを含むので、今後はいっさい信用しないようにすること", "リアルタイムで更新されるデジタル地図だけを使うようにすること", "作り手・目的・省略を問いながら読むこと", "視点を一切含まない、完全に客観的な地図を探し出して使うこと"],answer:2,why:"by asking who made it, for what purpose, and what it might be leaving out に対応。"}],
+summary_choices:{choices:["地図にはどうしてもゆがみが含まれるため信用することはできず、紙の地図は使うのをやめて、リアルタイムで更新される正確なデジタル地図にすべて切り替えていくべきだと筆者は主張している。", "球体を平面に表す地図はゆがみを避けられず、何を省くかによっても私たちの認識を形づくる。デジタル地図も見えない選択をしているので、作り手・目的・省略を問いながら読むべきだ。", "教室に掛けられている世界地図はグリーンランドを実際より大きく描く誤った図法なので、すべての学校で面積が正しく表される図法の地図に取り替え、子どもたちの誤解を防ぐ必要がある。", "観光地図や道路地図は、住民の実際の生活や道路ができる前の土地の歴史を描いていないため、地域について学ぶための資料としてはほとんど役に立たず、使うべきではないと筆者は述べている。"],answer:1,why:"正解Bは、ゆがみは不可避（第1・2段落）、省略による影響（第3段落）、デジタル地図の見えない選択（第4段落）、批判的に読む（第5段落）を網羅している。Aは「信用しない」「切り替えるべき」が本文と逆（第4・5段落）。Cは第2段落「ゆがみは必ずしも誤りではない」に反する。Dは第3段落の一部だけを誇張している。"},
 summary_ja:"球体の地球を平面に表す以上、地図には必ずゆがみがある。それは用途に応じた選択であり誤りではないが、特定の目的の道具が中立的な世界像として受け入れられると問題になる。地図は何を省くかによっても私たちの認識を形づくり、デジタル地図の選択は見えないアルゴリズムが決めている。地図は他の文章と同じく、作り手・目的・省略を問いながら読むべきであり、視点を認める地図のほうが誠実である。"},
 {id:"s-things",src:"sample",theme:"環境と暮らし",level:"std",title:"A Library of Things",title_ja:"物の図書館",
 paragraphs:[
@@ -584,10 +590,10 @@ paragraphs:[
 {en:"Still, the number of these libraries is growing. They show that a library is not just a building full of books but a place where a community shares what it has. Perhaps in the future, borrowing will become as natural as buying.",ja:"それでも、こうした図書館の数は増えている。それらは、図書館が単に本でいっぱいの建物ではなく、地域の人々が持っているものを分かち合う場所であることを示している。将来は、借りることが買うことと同じくらい当たり前になるかもしれない。"}],
 glossary:[{form:"ordinary",meaning:"普通の・日常の"},{form:"drill",meaning:"電動ドリル"},{form:"drawer",meaning:"引き出し"},{form:"Supporters",meaning:"支持者"},{form:"materials",meaning:"材料"},{form:"landfills",meaning:"埋め立て地"},{form:"workshops",meaning:"講習会"},{form:"volunteers",meaning:"ボランティア"},{form:"repair",meaning:"修理する"},{form:"equipment",meaning:"用品・装備"},{form:"fee",meaning:"料金"},{form:"community",meaning:"地域社会"}],
 tasks:[{quote:"They show that a library is not just a building full of books but a place where a community shares what it has.",answer:"それらは、図書館が単に本でいっぱいの建物ではなく、地域の人々が持っているものを分かち合う場所であることを示している。",points:["not just A but B「単にAではなくB」","full of books は a building を後ろから修飾","where は関係副詞で a place を説明","what it has「それ（地域社会）が持っているもの」"]}],
-questions:[{q:"第2段落によると、物の図書館の利点として正しいものはどれか。",choices:["新しい道具を安く買えること","一つの品物を多くの人で共有でき、お金や場所の節約になること","道具の使い方を毎回教えてもらえること","引き出しの整理を手伝ってもらえること"],answer:1,why:"第2段落 allows many people to share one item. This saves money, and it also saves space に対応。"},
-{q:"物の図書館が抱える課題として本文で述べられているものはどれか。",choices:["会員が集まらないこと","本の貸し出しが減ってしまうこと","品物が傷んで返ってくることや、人気の品が借りにくいこと","ボランティアが不足していること"],answer:2,why:"第4段落 Borrowed items sometimes come back damaged or dirty, and popular items ... can be hard to get に対応。"},
-{q:"筆者の考えに最も近いものはどれか。",choices:["図書館は本だけを扱うべきだ","物を借りることが将来もっと当たり前になるかもしれない","物の図書館はすぐになくなるだろう","買うことは環境に良い"],answer:1,why:"第5段落 Perhaps in the future, borrowing will become as natural as buying. に対応。"}],
-summary_choices:{choices:["物の図書館は本の代わりに工具だけを扱うようになり、従来の本の図書館は世界中で減りつつある。","物の図書館は無料で何でも借りられるので誰でも気軽に使え、運営上の問題はほとんどない。","家庭の道具はすぐに壊れるので、物の図書館ではボランティアが新しい道具を作って会員に配っている。","日用品を貸し出す物の図書館は、お金や場所の節約だけでなく資源やごみの削減にも役立つ。課題はあるが数は増えており、図書館が地域で物を分かち合う場であることを示している。"],answer:3,why:"正解Dは、利点（第2・3段落）、課題（第4段落）、広がりと意義（第5段落）をまとめている。Aは「本の図書館が減っている」が本文にない。Bは第4段落の課題や年会費の記述に反する。Cは「新しい道具を作って配る」が本文にない（講習会は修理の仕方を教えるもの）。"},
+questions:[{q:"第2段落によると、物の図書館の利点として正しいものはどれか。",choices:["新しい道具を、お店よりも安い値段で買うことができること", "一つの品物を多くの人で共有でき、お金や場所の節約になる", "借りた道具の正しい使い方を、毎回ていねいに教えてもらえること", "家の引き出しの整理や片付けを、ボランティアに手伝ってもらえること"],answer:1,why:"第2段落 allows many people to share one item. This saves money, and it also saves space に対応。"},
+{q:"物の図書館が抱える課題として本文で述べられているものはどれか。",choices:["図書館の会員がなかなか集まらず、運営が難しくなっていること", "物の貸し出しが増えたせいで、本の貸し出しが大きく減ってしまうこと", "品物が傷んで返ってきたり、人気の品が借りにくかったりすること", "講習会を開くためのボランティアが、どの地域でもひどく不足していること"],answer:2,why:"第4段落 Borrowed items sometimes come back damaged or dirty, and popular items ... can be hard to get に対応。"},
+{q:"筆者の考えに最も近いものはどれか。",choices:["図書館は本を貸し出すことだけに専念し、物は扱うべきではない", "将来は物を借りることがもっと当たり前になるかもしれない", "物の図書館は課題が多いので、近いうちになくなってしまうだろう", "新しい物を買うことのほうが、借りるよりも環境にとって良い"],answer:1,why:"第5段落 Perhaps in the future, borrowing will become as natural as buying. に対応。"}],
+summary_choices:{choices:["物の図書館では本の代わりに工具などの道具だけを扱うようになってきており、その影響で、従来の本を貸し出す図書館は世界中で利用者が減り、少しずつ数を減らしつつあると筆者は述べている。", "物の図書館は会費も不要で誰でも無料で何でも借りられるため、子どもから高齢者まで気軽に利用することができ、品物の破損や不足といった運営上の問題もほとんど起きていない。", "家庭にある道具はすぐに壊れてしまうことが多いため、物の図書館ではボランティアが中心となって新しい道具を作り、それを会員に無料で配ることで、地域の人々の暮らしを支えている。", "日用品を貸し出す物の図書館は、お金や場所の節約だけでなく資源やごみの削減にも役立つ。課題はあるが数は増えており、図書館が地域で物を分かち合う場であることを示している。"],answer:3,why:"正解Dは、利点（第2・3段落）、課題（第4段落）、広がりと意義（第5段落）をまとめている。Aは「本の図書館が減っている」が本文にない。Bは第4段落の課題や年会費の記述に反する。Cは「新しい道具を作って配る」が本文にない（講習会は修理の仕方を教えるもの）。"},
 summary_ja:"日用品を貸し出す「物の図書館」が広がっている。年に数回しか使わない道具を共有すれば、お金や場所の節約になり、資源やごみの削減にもつながる。破損や人気品の不足といった課題はあるが、年会費や点検で対応している。物の図書館は、図書館が地域で物を分かち合う場所であることを示している。"}
 ];
 const THEMES=["言語と思考","科学と偶然の発見","記憶のあいまいさ","動物の知性","都市と孤独","注意力とテクノロジー","医療とAI","睡眠の科学","食と気候変動","翻訳の不可能性","贈与と交換","好奇心と教育","失敗から学ぶ","芸術と脳","数学の美しさ","時間の感じ方","進化と協力","プラセボ効果","博物館の役割","多言語社会","腸内細菌と健康","宇宙開発の倫理","SNSと民主主義","遊びの意味","笑いの科学","嘘と信頼","歩くことの哲学","音楽と感情","植物のコミュニケーション","専門家と市民","幸福の測り方","手書きと学習","料理と文化","感染症と社会","ロボットと倫理","伝統と創造","深海の謎","群衆の知恵","名前と自己","ことばの消滅","色の知覚","科学における反証","習慣の形成","共感の限界","匿名性","スポーツと公平性","読書と想像力","睡眠と夢","自然の再生","災害と記憶"];
@@ -637,14 +643,13 @@ function renderStart(){
   const cur=S.curP&&!S.hist.some(h=>h.id===S.curP.id)?S.curP:null;
   $("goLabel").innerHTML=cur?`続きを読む<small>${esc(cur.title)}</small>`:"読みはじめる";
 }
-function renderAiStat(){const a=$("aiStat");const n=S.queue.filter(p=>lvOf(p)===SET.level).length;
+function renderAiStat(){const a=$("aiStat");const n=S.queue.filter(qMatch).length;
   a.className="aistat"+(gen?" busy":aiReady()?" ok":"");
-  a.querySelector("span").textContent=gen?"次の長文を作成中…":aiReady()?`AI準備OK・ストック ${n} 本`:"サンプルで体験中（⚙でAIをON）"}
+  a.querySelector("span").textContent=aiReady()?`ストック ${n}/${STOCK} 本`+(gen?`・${gen}本作成中…`:n>=STOCK?"・準備OK":""):"サンプルで体験中（⚙でAIをON）"}
 function renderThemes(){const t=["おまかせ",...THEMES];
   $("themes").innerHTML=t.map(x=>`<button class="tchip ${(SET.theme||"おまかせ")===x?"on":""}" data-th="${esc(x)}">${x==="おまかせ"?"🎲 おまかせ":esc(x)}</button>`).join("")}
 $("themes").addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;
   SET.theme=b.dataset.th==="おまかせ"?"":b.dataset.th;saveSet();renderThemes();
-  if(SET.theme){S.queue=S.queue.filter(p=>p.theme===SET.theme);save()}
   toast(SET.theme?`「${SET.theme}」の長文を作ります`:"テーマはおまかせにしました");ensureQueue()});
 $("lvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.v===SET.level)return;
   SET.level=b.dataset.v;saveSet();renderStart();genErr=null;ensureQueue();renderAiStat();toast(`${LEVELS[SET.level].n}レベルにしました`)});
@@ -674,11 +679,17 @@ glossary: 受験生が知らない可能性の高い語を10〜16個。form は�
 tasks（下線部和訳）: 2問。quote は本文のどれか1つの段落から、1〜2文をそのまま一字一句コピーした連続した部分（記号やダッシュも本文と完全に同じに）。構文的に訳しにくい箇所を選ぶ。answer は模範訳。points は採点ポイント3〜4個（構文・語法・訳し方の注意を日本語で簡潔に）。
 questions（内容理解）: 3問。q と choices は日本語。choices は4つで、紛らわしい誤答を含める。answer は正解の番号（0〜3、位置はばらつかせる）。why は根拠となる本文の箇所を示す日本語の解説。
 summary_ja: 本文全体の要約（日本語150〜220字）。
+
+選択肢の作り方（最重要・必ず守る）:
+- 正解の選択肢がいちばん長くならないようにする。4つの選択肢の文字数はほぼそろえ（差は1割程度まで）、少なくとも1つの誤答は正解より長くする。
+- 正解だけが詳しい・慎重な言い回し（「〜かもしれない」「一部の」など）になる、正解だけが本文の言葉をそのまま使う、といった見た目の手がかりで当てられないようにする。誤答にも本文の語句を使い、もっともらしく書く。
+- why では選択肢を記号や番号（A・B・1・2など）で呼ばず、「『〜』とする選択肢は…」のように内容で指して説明する（表示のときに選択肢の順番を入れ替えるため）。
+title は英語の題、title_ja はその日本語訳。
 title は英語の題、title_ja はその日本語訳。`;
-async function callClaude(user){
-  const useFb=!/haiku/.test(SET.model);
-  const make=fb=>{const body={model:SET.model,max_tokens:16000,system:SYS,messages:[{role:"user",content:user}],
-      output_config:{effort:"low",format:{type:"json_schema",schema:SCHEMA}}};
+async function callClaude(user,o={}){
+  const model=o.model||SET.model;const useFb=!/haiku/.test(model);
+  const make=fb=>{const body={model,max_tokens:16000,system:o.system||SYS,messages:[{role:"user",content:user}],
+      output_config:{effort:"low",format:{type:"json_schema",schema:o.schema||SCHEMA}}};
     const headers={"content-type":"application/json","x-api-key":SET.key,"anthropic-version":"2026-10-21","anthropic-dangerous-direct-browser-access":"true"};
     if(fb){body.fallbacks="default";headers["anthropic-beta"]="server-side-fallback-2026-07-01"}
     return{body,headers}};
@@ -697,11 +708,11 @@ async function callClaude(user){
   return JSON.parse(tb.text);
 }
 function pickTheme(){if(SET.theme)return SET.theme;
-  const recent=new Set([...S.hist.slice(0,12).map(h=>h.theme),...S.queue.map(q=>q.theme)]);
+  const recent=new Set([...S.hist.slice(0,12).map(h=>h.theme),...S.queue.map(q=>q.theme),...(typeof busyThemes!=="undefined"?busyThemes:[])]);
   const pool=THEMES.filter(t=>!recent.has(t));const a=pool.length?pool:THEMES;return a[Math.random()*a.length|0]}
 const clampI=(n,len)=>Math.max(0,Math.min(len-1,n|0));
-async function generate(level){
-  const theme=pickTheme(),angle=ANGLES[Math.random()*ANGLES.length|0],lv=LEVELS[level];
+async function generate(level,th){
+  const theme=th||pickTheme(),angle=ANGLES[Math.random()*ANGLES.length|0],lv=LEVELS[level];
   const avoid=[...S.hist.slice(0,20).map(h=>h.title),...S.queue.map(q=>q.title)].filter(Boolean);
   const len=level==="std"?Math.min(+SET.len,650):+SET.len;
   const user=`テーマ: ${theme}
@@ -721,22 +732,42 @@ ${avoid.length?"次の題とは内容・切り口が重ならないようにす�
     questions:(r.questions||[]).filter(q=>q.q&&Array.isArray(q.choices)&&q.choices.length>=2).slice(0,5).map(q=>({...q,answer:clampI(q.answer,q.choices.length)})),
     summary_choices:sc,summary_ja:r.summary_ja||"",ul:[]};
 }
+const BSCHEMA={type:"object",additionalProperties:false,required:["items"],properties:{items:{type:"array",items:{type:"object",additionalProperties:false,required:["id","choices"],properties:{id:{type:"integer"},choices:{type:"array",items:{type:"string"}}}}}}};
+function shuf(q){if(!q||!Array.isArray(q.choices))return q;const idx=q.choices.map((_,i)=>i);
+  for(let i=idx.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[idx[i],idx[j]]=[idx[j],idx[i]]}
+  return{...q,choices:idx.map(i=>q.choices[i]),answer:idx.indexOf(q.answer)}}
+const longestIsAns=q=>q&&q.choices&&q.choices.length>1&&(()=>{const L=q.choices.map(c=>String(c).length),a=L[q.answer];return L.filter((x,i)=>i!==q.answer).every(x=>x<a*0.97)})();
+async function balance(p){
+  const items=[];if(longestIsAns(p.summary_choices))items.push({k:"s",q:p.summary_choices});
+  (p.questions||[]).forEach((q,i)=>{if(longestIsAns(q))items.push({k:i,q})});
+  if(!items.length||!aiReady())return p;
+  const body=items.map((x,n)=>({id:n,correct:x.q.answer,choices:x.q.choices}));
+  try{const r=await callClaude(`次の選択式問題（日本の大学入試の英語長文の設問）の選択肢を書き直してください。
+問題点: 正解（correct の番号）の選択肢だけが長いので、長さで答えがわかってしまう。
+直し方: 各選択肢の内容・正誤・誤りの種類は変えない。正解は少し簡潔にし、誤答はもっともらしい説明を足して長くする。4つの文字数をほぼそろえ、少なくとも1つの誤答を正解より長くする。順番は変えない。
+出力は {"items":[{"id":0,"choices":["…","…","…","…"]}]} の形のJSONだけ。
+
+${JSON.stringify(body)}`,{model:"claude-haiku-5-5",system:"あなたは日本の大学入試の作問者です。指定のJSONだけを返します。",schema:BSCHEMA});
+    (r&&r.items||[]).forEach(o=>{const x=items[o.id];if(!x||!Array.isArray(o.choices)||o.choices.length!==x.q.choices.length)return;
+      const nq={...x.q,choices:o.choices.map(String)};if(x.k==="s")p.summary_choices=nq;else p.questions[x.k]=nq})}catch(e){}
+  return p}
 
 /* ================= queue / infinite feed ================= */
-let gen=null,genErr=null,waiting=false;
-const AHEAD=1;
+let gen=0,genErr=null,waiting=false;const busyThemes=[];
+const STOCK=3,PAR=2;
 const qMatch=p=>lvOf(p)===SET.level&&(!SET.theme||p.theme===SET.theme);
+function trimQueue(){while(S.queue.length>15){const k=S.queue.findIndex(p=>!qMatch(p));S.queue.splice(k>=0?k:0,1)}}
 function ensureQueue(){
-  if(!aiReady()||gen||genErr)return renderAiStat();
-  if(S.queue.filter(qMatch).length>=AHEAD)return renderAiStat();
-  const lv=SET.level;
-  gen=generate(lv).then(p=>{S.queue.push(p);S.queue=S.queue.slice(-6);save()}).catch(e=>{genErr=e}).finally(()=>{gen=null;renderAiStat();
-    if(waiting)fillTail();else if(!genErr)ensureQueue()});
+  if(!aiReady()||genErr)return renderAiStat();
+  while(gen<PAR&&S.queue.filter(qMatch).length+gen<STOCK){
+    const lv=SET.level,th=SET.theme||pickTheme();gen++;busyThemes.push(th);
+    generate(lv,th).then(balance).then(p=>{p.summary_choices=shuf(p.summary_choices);p.questions=(p.questions||[]).map(shuf);S.queue.push(p);trimQueue();save()})
+      .catch(e=>{genErr=e}).finally(()=>{gen--;busyThemes.splice(busyThemes.indexOf(th),1);renderAiStat();if(waiting)fillTail();if(!genErr)ensureQueue()})}
   renderAiStat();
 }
 function takeNext(){
   const i=S.queue.findIndex(qMatch);
-  if(i>=0){const p=S.queue.splice(i,1)[0];save();return p}
+  if(i>=0){const p=S.queue.splice(i,1)[0];save();setTimeout(ensureQueue,0);return p}
   const s=SAMPLES.find(x=>lvOf(x)===(SET.level==="plus"?"handai":SET.level)&&!S.doneS.includes(x.id)&&!document.querySelector(`.psg[data-id="${x.id}"]`));
   if(s)return JSON.parse(JSON.stringify(s));
   return null;
@@ -810,7 +841,7 @@ function buildCard(p){
     <div class="meta"><span class="tag no">№ ${p.no||"—"}</span><span class="tag">${esc(p.theme||"")}</span><span class="tag lv">${esc(LEVELS[lvOf(p)].n)}</span><span class="tag">${words} words</span>${p.src==="sample"?'<span class="tag smp">サンプル</span>':""}${p._re?'<span class="tag smp">再読</span>':""}</div>
     <h2 class="ttl">${esc(p.title)}</h2><p class="ttlja">${esc(p.title_ja)}</p>
     ${r.timer?`<div class="startbig"><button class="btn" data-act="start">▶ 読み始める</button><p>目標 ${fmtT(words/TARGET_WPM*60)}（${TARGET_WPM}語/分）。押すと時間を計り始めます。</p></div>`:""}</div>
-  <div class="body">${p.paragraphs.map((x,i)=>`<div class="para" data-i="${i}"><div class="pn">${i+1}</div><div class="pc"><p class="en">${paraHTML(p,i,T,gl,saved)}</p><div class="ja hidden">${esc(x.ja)}</div></div></div>`).join("")}</div>
+  <div class="body">${p.paragraphs.map((x,i)=>`<div class="para" data-i="${i}"><div class="pc"><p class="en">${paraHTML(p,i,T,gl,saved)}</p><div class="ja hidden">${esc(x.ja)}</div></div></div>`).join("")}</div>
   <div class="finish"><button class="btn big" data-act="done">読了 ✓</button><p class="hint">読み終えたら押してください。${r.timer?"その時点のタイムで読む速さを記録し、":""}理解度チェックと訳・単語の確認に進みます</p></div>
   <section class="after hidden"></section>`;
   paintUL(el);return el;
