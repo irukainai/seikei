@@ -177,7 +177,7 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
     <ul>
       <li>所持金 ¥1500 でスタート。スタートに止まるか通過するたびに ¥200。</li>
       <li>ゾロ目なら続けてもう一度振る。3回連続ゾロ目は器具洗浄室(刑務所)へ。</li>
-      <li>マスの色ははじめから見えているが、物質名は「?」。初めて止まる持ち主のいない土地では、その色に当てはまる物質を4択で選ぶ。2回目以降(名前が開いたマス)では、逆にその物質の色を4択で選ぶ。正解なら定価で買える。不正解か、買わない場合は全員参加の競売になる。</li><li>CPUの手番のクイズは、あなたも同じ問題に答えられる(結果には影響しない)。</li>
+      <li>マスの色ははじめから見えているが、物質名は「?」。初めて止まる持ち主のいない土地では、その色に当てはまる物質を4択で選ぶ。2回目以降(名前が開いたマス)では、逆にその物質の色を4択で選ぶ。正解なら定価で買える。不正解でも定価の20%増しで買える。買わない場合は全員参加の競売になる。</li><li>CPUの手番のクイズは、あなたも同じ問題に答えられる(結果には影響しない)。</li>
       <li>他人の土地に止まったら家賃を払う。同じ色グループをすべて持つと更地の家賃は2倍。抵当中の土地は家賃なし。</li>
       <li>分析試薬(鉄道)は所有数に応じて ¥25・¥50・¥100・¥200。装置(公共会社)は1つなら出目×4、2つなら出目×10。</li>
       <li>色グループをそろえると家を建てられる。均等建設のルールあり。家4軒のあとホテル。家は32軒、ホテルは12軒まで。</li>
@@ -236,7 +236,7 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
 .mbar b{font:400 17px var(--dela)}
 .mbar i{width:12px;height:12px;border-radius:50%}
 .mbar .out{opacity:.35}
-.say.money{font-size:18px}.say.money b{font:400 22px var(--dela)}
+.say.money{font-size:18px}.say.money b{font:400 22px var(--dela)}.say.money.pen{font-size:15px;line-height:1.6}.say.money.pen b{font-size:19px}
 .tagq{margin-left:auto;font-size:13px;font-weight:900;padding:3px 10px;border-radius:99px;background:#ffffff26}
 .opt.mine{border-style:dashed;border-color:#fff}.opt.cpu{border-color:#6fd0ff;background:#6fd0ff22}
 .opt.mine::after{content:'あなた';margin-left:6px;font-size:11px;opacity:.85}.opt.cpu::after{content:'CPU';margin-left:6px;font-size:11px;opacity:.85}
@@ -829,10 +829,11 @@ const wrong=byName?`${SPC[v].f} は${cn(SPC[v].c)}。`:`${COL[v][0]}ではない
 sh.querySelector('.after').insertAdjacentHTML('beforebegin',`<div class="fb">${ok?'<b class="okb">正解</b>':`<b class="ngb">不正解</b>${wrong}`}<b>${s.f}</b>(${s.n})は${cn(s.c)}。${s.nt}</div>`);const my=p.cpu?(hv==null?null:nv(hv)===right):ok;if(!p.cpu)sh.querySelector(`.opt[data-v="${v}"]`).classList.add('mine');sh.querySelector('.opts').insertAdjacentHTML('beforebegin',my==null?'<div class="res na"><b>あなたは未回答</b></div>':`<div class="res ${my?'ok':'ng'}">${my?'<svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="14" fill="none" stroke="currentColor" stroke-width="6"/></svg>':'<svg viewBox="0 0 40 40"><path d="M8 8l24 24M32 8L8 32" stroke="currentColor" stroke-width="6" stroke-linecap="round"/></svg>'}<b>${p.cpu?'あなたは':''}${my?'正解!':'不正解'}</b>${p.cpu?`<span>${p.name}は${ok?'正解':'不正解'}</span>`:''}</div>`);sh.querySelector('.res').scrollIntoView({block:'nearest'});return ok}
 async function buyOrAuction(k,i){const p=S.players[k],s=SPC[i];
 const money=`<p class="say money">所持金 <b>${yen(p.money)}</b> → 買うと <b>${yen(p.money-s.pr)}</b>(価格 ${yen(s.pr)})</p>`;
-if(s.t==='p'){const mode=S.seen[i]?'color':'name';const ok=await quiz(k,i,mode);if(!ok){await acts(p,[{v:'a',l:'買えないので競売へ',pri:1}],'a',1800);closeSheet();log(`${p.name} ${s.f} の${mode==='color'?'色':'物質'}を外した→ 競売へ`);return auction(i)}
-sh.querySelector('.after').insertAdjacentHTML('beforebegin',money);
-const cv=p.money-s.pr>=(GM[s.g].filter(j=>j!==i).every(j=>owner(j)===k)?0:120)?'buy':'auc';const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,1600);closeSheet();
-if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} 正解!${s.f}(${cn(s.c)})を購入${full(s.g,k)?`(${gname(s.g)}グループ独占!)`:''}`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}return}
+if(s.t==='p'){const mode=S.seen[i]?'color':'name';const ok=await quiz(k,i,mode);
+/* 不正解なら代金が20%増し */const pr=ok?s.pr:Math.round(s.pr*1.2);
+sh.querySelector('.after').insertAdjacentHTML('beforebegin',ok?money:`<p class="say money pen">不正解なので代金は <b>20%増し</b>:${yen(s.pr)} → <b>${yen(pr)}</b><br>所持金 <b>${yen(p.money)}</b> → 買うと <b>${yen(p.money-pr)}</b></p>`);
+const cv=p.money-pr>=(GM[s.g].filter(j=>j!==i).every(j=>owner(j)===k)?0:ok?120:220)?'buy':'auc';const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(pr)}${ok?'':'(20%増)'}`,pri:1,dis:p.money<pr}],cv,1600);closeSheet();
+if(v==='buy'){p.money-=pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${ok?'正解!':`不正解…20%増しの ${yen(pr)} で`}${s.f}(${cn(s.c)})を購入${full(s.g,k)?`(${gname(s.g)}グループ独占!)`:''}`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}return}
 openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}${money}<div class="after"></div>`);
 let cv='auc';if(p.cpu&&p.money-s.pr>=120)cv='buy';
 const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(s.pr)}`,pri:1,dis:p.money<s.pr}],cv,2000);closeSheet();
@@ -1042,6 +1043,6 @@ const start=d=>{if(d&&d.players&&d.ns===NS&&d.bd!=null){initBoard(d.bd);buildBoa
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script src="tut.js?v=1" defer></script>
+<script src="tut.js?v=2" defer></script>
 </body>
 </html>
