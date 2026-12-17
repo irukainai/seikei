@@ -474,7 +474,13 @@ body.fs .wrap{height:calc(100dvh - 46px)}
 .ptabs button{display:flex;align-items:center;gap:4px;min-height:34px;padding:0 10px 0 6px;border-radius:99px;border:2px solid #17321f26;background:#fff;font:900 12px var(--maru);color:var(--ink);cursor:pointer}
 .ptabs button.on{border-color:var(--dk);background:#e4f2e6}
 .ptabs svg,.ptabs .tki{width:18px;height:20px}
-.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:10px 8px}
+.hand{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:12px 8px;align-items:start}
+.stk{display:grid;position:relative}.stk>.mc{grid-area:1/1;margin-top:calc(var(--n,0)*21px);z-index:var(--n,0)}
+.stk>.mc:not(:last-child){box-shadow:0 0 0 1.5px #1b1b1b,0 -1px 0 1.5px #1b1b1b,0 2px 3px #0003}
+.stk>.mc:hover{transform:translateY(-6px);z-index:20}
+.mc .mh{position:relative;padding:0 22px 0 4px}
+.mc .fr{position:absolute;right:2px;top:3px;font:900 9.5px/1 var(--maru);font-style:normal;padding:2px 3px;border-radius:4px;background:#fffffff0;color:#17321f;box-shadow:0 0 0 1px #1b1b1b}
+.stk.full .fr{background:#f6c34a;color:#3a2a00}
 .mc{position:relative;display:flex;flex-direction:column;border:0;padding:0;background:#fff;border-radius:6px;box-shadow:0 0 0 1.5px #1b1b1b,0 3px 0 #17321f55;overflow:hidden;cursor:pointer;font-family:var(--maru);color:var(--ink);text-align:center;transition:transform .15s}
 .mc:hover{transform:translateY(-3px) rotate(-1.5deg)}
 .mc.nw{animation:deal .45s ease-out both}
@@ -993,13 +999,16 @@ if(k==='fast'){fast=v==='1';$('#fast').textContent='早送り:'+(fast?'オン':'
 if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}
 settings();setTimeout(panels,60)});
 sh2.addEventListener('click',e=>{const z=e.target.closest('.zc');if(z)info(+z.dataset.i)});
-function mcard(i,nw,d){const s=SPC[i],w=S.own[i];let hd,ic,sub;
-if(s.t==='p'){const G=GR[s.g];hd=`<span class="mh" style="background:${G.c};color:${G.t}">${w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):bandLab(s)}</span>`;ic=tube(s.c,s.k);sub=w.m?'家賃なし':yen(rentOf(i,0))}
-else{hd=`<span class="mh" style="background:${bandC(s)};color:#17321f">${s.t==='rr'?'分析試薬':'装置'}</span>`;ic=s.t==='rr'?ICON.rr:ICON[s.ic];sub=w.m?'家賃なし':s.t==='ut'?(cnt('ut',w.o)===2?'出目×10':'出目×4'):yen(rentOf(i,0))}
+function mcard(i,nw,d,fr){const s=SPC[i],w=S.own[i];let hd,ic,sub;
+if(s.t==='p'){const G=GR[s.g];hd=`<span class="mh" style="background:${G.c};color:${G.t}">${w.h?(w.h===5?'<i class="H"></i>':'<i class="h"></i>'.repeat(w.h)):bandLab(s)}${fr||''}</span>`;ic=tube(s.c,s.k);sub=w.m?'家賃なし':yen(rentOf(i,0))}
+else{hd=`<span class="mh" style="background:${bandC(s)};color:#17321f">${s.t==='rr'?'分析試薬':'装置'}${fr||''}</span>`;ic=s.t==='rr'?ICON.rr:ICON[s.ic];sub=w.m?'家賃なし':s.t==='ut'?(cnt('ut',w.o)===2?'出目×10':'出目×4'):yen(rentOf(i,0))}
 return `<button class="mc${s.t!=='p'?' mt':''}${w.m?' m':''}${nw?' nw':''}" data-i="${i}" style="${nw?`animation-delay:${d*40}ms`:''}">${hd}${ic}<b>${s.f}</b><small>${sub}</small></button>`}
+/* 手札を色グループごとに束ねる（分析試薬・装置も1束） */
+function handStacks(k,list){const key=i=>SPC[i].t==='p'?'p'+SPC[i].g:SPC[i].t,M=new Map();list.forEach(i=>{const g=key(i);if(!M.has(g))M.set(g,[]);M.get(g).push(i)});
+  return[...M].map(([g,ids])=>{const tot=g==='rr'?RRS.length:g==='ut'?UTS.length:GM[g.slice(1)].length;return{ids,tot,full:ids.length===tot}})}
 function renderLP(){const hum=S.players.filter(p=>!p.cpu).length;const k=PV!=null&&S.players[PV]?PV:(hum===1?S.players.findIndex(p=>!p.cpu):S.cur);const p=S.players[k],list=mine(k).sort((a,b)=>a-b);
 const prev=HS[k]||new Set(),now=new Set(list);let d=0;
-lp.innerHTML=`<h4>持ち札</h4><div class="ptabs">${S.players.map((q,j)=>`<button data-pv="${j}" class="${j===k?'on':''}"${q.out?' style="opacity:.4"':''}>${tok(q)}${esc(q.name)}</button>`).join('')}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span></div>${list.length||p.goj.length?`<div class="hand">${list.map(i=>mcard(i,!prev.has(i),prev.size?d++:d++)).join('')}${p.goj.map(g=>`<div class="mc gj ${g}"><span class="mh" style="background:${g==='ch'?'#f7941d':'#a8dcf2'};color:${g==='ch'?'#fff':'#1b1b1b'}">${g==='ch'?'反応カード':'試薬棚'}</span>${ICON[g]}<b>免除券</b><small>洗浄室から出る</small></div>`).join('')}</div>`:'<p class="pnone">まだ土地を持っていない。止まったマスの物質を当てて手に入れよう。</p>'}`;HS[k]=now}
+lp.innerHTML=`<h4>持ち札</h4><div class="ptabs">${S.players.map((q,j)=>`<button data-pv="${j}" class="${j===k?'on':''}"${q.out?' style="opacity:.4"':''}>${tok(q)}${esc(q.name)}</button>`).join('')}</div><div class="inf"><span>所持金 <b>${yen(p.money)}</b></span><span>総資産 <b>${yen(p.out?0:worth(k))}</b></span></div>${list.length||p.goj.length?`<div class="hand">${handStacks(k,list).map(g=>`<div class="stk${g.full?' full':''}">${g.ids.map((i,n)=>mcard(i,!prev.has(i),d++,`<em class="fr">${g.ids.length}/${g.tot}</em>`).replace('<button class="mc','<button style="--n:'+n+'" class="mc')).join('')}</div>`).join('')}${p.goj.map(g=>`<div class="mc gj ${g}"><span class="mh" style="background:${g==='ch'?'#f7941d':'#a8dcf2'};color:${g==='ch'?'#fff':'#1b1b1b'}">${g==='ch'?'反応カード':'試薬棚'}</span>${ICON[g]}<b>免除券</b><small>洗浄室から出る</small></div>`).join('')}</div>`:'<p class="pnone">まだ土地を持っていない。止まったマスの物質を当てて手に入れよう。</p>'}`;HS[k]=now}
 function renderRP(){flushLog();const sg=v=>`${v>0?'+':'−'}¥${Math.abs(v).toLocaleString()}`;
 rp.innerHTML=`<h4>実験ノート</h4><ol class="plog">${S.log.map((x,n)=>{const t=ltx(x),m=typeof x==='object'?x.m:[];return `<li class="${n?'':'now'}"><span>${esc(t)}</span>${m.length?`<span class="mv">${m.map(([j,v])=>`<em class="${v>0?'pl':'mi'}">${S.players[j]?esc(S.players[j].name)+' ':''}<b>${sg(v)}</b></em>`).join('')}</span>`:''}</li>`}).join('')}</ol>`}
 function panels(){fitB();if(!S||PREF.lay==='simple'||!home.hidden){lp.hidden=rp.hidden=true;return}const r=board.getBoundingClientRect(),sp=Math.min(r.left,innerWidth-r.right)-24;if(sp<190||innerHeight<560){lp.hidden=rp.hidden=true;return}
