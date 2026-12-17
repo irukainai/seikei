@@ -195,3 +195,7 @@ language sql security definer set search_path = public as $$
   from x join ishin_users u on u.id = x.uid
   where not u.hidden or u.k = ishin_board.k $$;
 grant execute on function ishin_board(int, text), ishin_set_weights(text, jsonb) to anon, authenticated;
+
+-- 模試をパック名に（本番前に入れた点数は代ゼミパックとして残す）
+update ishin_exams set title = '代ゼミパック', sort = 100 where id = 1;
+update ishin_exams set title = '青パック', sort = 90 where id = 2;
