@@ -640,6 +640,7 @@ function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classL
 
 // ================= データ =================
 async function loadExams(){S.exams=(await sb("ishin_exams?select=id,title,sort&order=sort.desc,id.desc"))||[];
+ const ALIAS={"2027 共通テスト本番":"代ゼミパック","共通テスト模試":"青パック"};S.exams.forEach(e=>{if(ALIAS[e.title])e.title=ALIAS[e.title]});
  const saved=LS("ishin-eid",null);S.eid=S.exams.some(e=>e.id===saved)?saved:(S.exams[0]&&S.exams[0].id);paintExam()}
 // パック（模試）切り替え
 function packCol(t){return/青/.test(t)?"#4da3ff":/代ゼミ/.test(t)?"#3ef0d0":/黒/.test(t)?"#b9c2d8":/緑/.test(t)?"#5ef08a":/本番/.test(t)?"#ffd166":"#b07bff"}
