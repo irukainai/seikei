@@ -177,7 +177,7 @@ body.fs .dock{padding:6px 10px;bottom:max(4px,env(safe-area-inset-bottom))}
     <ul>
       <li>所持金 ¥1500 でスタート。スタートに止まるか通過するたびに ¥200。</li>
       <li>ゾロ目なら続けてもう一度振る。3回連続ゾロ目は器具洗浄室(刑務所)へ。</li>
-      <li>マスの色ははじめから見えているが、物質名は「?」。初めて止まる持ち主のいない土地では、その色に当てはまる物質を4択で選ぶ。2回目以降(名前が開いたマス)では、逆にその物質の色を4択で選ぶ。正解なら定価で買える。不正解でも定価の20%増しで買える。買わない場合は全員参加の競売になる。</li><li>CPUの手番のクイズは、あなたも同じ問題に答えられる(結果には影響しない)。</li>
+      <li>マスの色ははじめから見えているが、物質名は「?」。初めて止まる持ち主のいない土地では、その色に当てはまる物質を4択で選ぶ。2回目以降(名前が開いたマス)では、逆にその物質の色を4択で選ぶ。正解なら定価で買える。不正解でも定価の20%増しで買える。人の土地に止まったときもその物質の色を答え、外すと家賃が20%増しになる。買わない場合は全員参加の競売になる。</li><li>CPUの手番のクイズは、あなたも同じ問題に答えられる(結果には影響しない)。</li>
       <li>他人の土地に止まったら家賃を払う。同じ色グループをすべて持つと更地の家賃は2倍。抵当中の土地は家賃なし。</li>
       <li>分析試薬(鉄道)は所有数に応じて ¥25・¥50・¥100・¥200。装置(公共会社)は1つなら出目×4、2つなら出目×10。</li>
       <li>色グループをそろえると家を建てられる。均等建設のルールあり。家4軒のあとホテル。家は32軒、ホテルは12軒まで。</li>
@@ -815,10 +815,10 @@ function copts(i){const s=SPC[i],pool=KC[s.k==='sol'?'sol':'ppt'].filter(c=>c!==
 let noLimit=false;try{noLimit=localStorage.getItem('inMono.nl')==='1'}catch(e){}
 function humanGuess(ms){const g=GEN;return new Promise(r=>{let done=false;const fin=v=>{if(done)return;done=true;sh.removeEventListener('click',h);const sk=sh.querySelector('.skipq');if(sk)sk.remove();r(v)};const h=e=>{if(e.target.closest('.skipq')){fin(null);return}const b=e.target.closest('.opt');if(!b||b.disabled||done)return;b.classList.add('mine');fin(b.dataset.v)};sh.addEventListener('click',h);
 if(noLimit){sh.querySelector('.after').insertAdjacentHTML('beforebegin','<div class="acts skipq"><button class="btn">答えずにCPUの答えを見る</button></div>')}else setTimeout(()=>fin(null),ms*(fast?.35:1))})}
-async function quiz(k,i,mode){const p=S.players[k],s=SPC[i],byName=mode==='name',rev=mode==='rev',op=byName?qopts(i):copts(i);
+async function quiz(k,i,mode,pay){const p=S.players[k],s=SPC[i],byName=mode==='name',rev=mode==='rev',op=byName?qopts(i):copts(i);
 const head=byName?`<p class="big"><span class="sw0" style="background:${COL[s.c][1]}"></span>${cn(s.c)}<small>${gname(s.g)}グループ ・ ${s.k==='sol'?'水溶液の色':'沈殿の色'} ・ 価格 ${yen(s.pr)}</small></p>`:`<p class="big">${s.f}<small>${s.n} ・ ${gname(s.g)}グループ ・ 価格 ${yen(s.pr)}</small></p>`;
 const ask=byName?'この色に当てはまるものはどれ?':`${rev?'もう一度止まった!':''}${s.k==='sol'?'水溶液':'沈殿'}の色はどれ?`;
-openSheet(`<div class="qtop">${chip(p)}<span class="tagq">${byName?'名前を当てる':rev?'復習・色を当てる':'色を当てる'}</span></div><div class="qc"><div class="dvis">${beaker(s.k)}</div>${head}</div><p class="say">${ask}${p.cpu?`<span class="sub"> ${p.name}の問題。あなたも解ける(結果には影響しません${noLimit?'・時間制限なし':''})</span>`:rev?' 復習問題(家賃などには影響しません)。':' 正解すると買える。'}</p><div class="opts">${op.map(j=>byName?`<button class="opt" data-v="${j}">${SPC[j].f}</button>`:`<button class="opt" data-v="${j}"><i class="sw0" style="background:${COL[j][1]}"></i>${COL[j][0]}</button>`).join('')}</div><div class="after"></div>`);
+openSheet(`<div class="qtop">${chip(p)}<span class="tagq">${byName?'名前を当てる':rev?(pay?'色を当てる・家賃':'復習・色を当てる'):'色を当てる'}</span></div><div class="qc"><div class="dvis">${beaker(s.k)}</div>${head}</div><p class="say">${ask}${p.cpu?`<span class="sub"> ${p.name}の問題。あなたも解ける(結果には影響しません${noLimit?'・時間制限なし':''})</span>`:rev?(pay?' <b>外すと家賃が20%増し!</b>':' 復習問題(家賃などには影響しません)。'):' 正解すると買える。'}</p><div class="opts">${op.map(j=>byName?`<button class="opt" data-v="${j}">${SPC[j].f}</button>`:`<button class="opt" data-v="${j}"><i class="sw0" style="background:${COL[j][1]}"></i>${COL[j][0]}</button>`).join('')}</div><div class="after"></div>`);
 if(byName)setTimeout(()=>reveal(sh,s.c,s.k),600);
 const right=byName?i:s.c,nv=x=>byName?+x:x;let v,hv=null;
 if(p.cpu){hv=await humanGuess(4200);await D(hv==null?300:900);const good=Math.random()<.7;v=good?right:shuf(op.filter(j=>j!==right))[0];sh.querySelector(`.opt[data-v="${v}"]`).classList.add('cpu');await D(700)}else v=nv(await waitClick(sh,'.opt'));
@@ -830,7 +830,7 @@ sh.querySelector('.after').insertAdjacentHTML('beforebegin',`<div class="fb">${o
 async function buyOrAuction(k,i){const p=S.players[k],s=SPC[i];
 const money=`<p class="say money">所持金 <b>${yen(p.money)}</b> → 買うと <b>${yen(p.money-s.pr)}</b>(価格 ${yen(s.pr)})</p>`;
 if(s.t==='p'){const mode=S.seen[i]?'color':'name';const ok=await quiz(k,i,mode);
-/* 不正解なら代金が20%増し */const pr=ok?s.pr:Math.round(s.pr*1.2);
+/* 不正解なら代金が20%増し */const pr=ok?s.pr:Math.ceil(s.pr*1.2);
 sh.querySelector('.after').insertAdjacentHTML('beforebegin',ok?money:`<p class="say money pen">不正解なので代金は <b>20%増し</b>:${yen(s.pr)} → <b>${yen(pr)}</b><br>所持金 <b>${yen(p.money)}</b> → 買うと <b>${yen(p.money-pr)}</b></p>`);
 const cv=p.money-pr>=(GM[s.g].filter(j=>j!==i).every(j=>owner(j)===k)?0:ok?120:220)?'buy':'auc';const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う ${yen(pr)}${ok?'':'(20%増)'}`,pri:1,dis:p.money<pr}],cv,1600);closeSheet();
 if(v==='buy'){p.money-=pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${ok?'正解!':`不正解…20%増しの ${yen(pr)} で`}${s.f}(${cn(s.c)})を購入${full(s.g,k)?`(${gname(s.g)}グループ独占!)`:''}`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}return}
@@ -840,12 +840,14 @@ const v=await acts(p,[{v:'auc',l:'買わない(競売へ)'},{v:'buy',l:`買う $
 if(v==='buy'){p.money-=s.pr;S.own[i]={o:k,h:0,m:false};log(`${p.name} ${s.f} を購入`);renderAll()}else{log(`${p.name} は ${s.f} を買わず競売へ`);await auction(i)}}
 async function land(k,sum,o={}){const p=S.players[k],i=p.pos,s=SPC[i];
 if(s.pr){const w=S.own[i];if(!w)return buyOrAuction(k,i);
-if(s.t==='p'&&S.seen[i]&&!p.cpu){const ok=await quiz(k,i,'rev');log(`${p.name} 復習:${s.f} の色 ${ok?'正解':'不正解'}`);await acts(p,[{v:'ok',l:'次へ',pri:1}],'ok');closeSheet()}
+/* 人の土地では色を答える。外すと家賃20%増し */const other=w.o!==k&&!w.m;let pen=false;
+if(s.t==='p'&&S.seen[i]&&(!p.cpu||other)){const ok=await quiz(k,i,'rev',other);pen=other&&!ok;log(`${p.name} ${other?'':'復習:'}${s.f} の色 ${ok?'正解':'不正解'}${pen?'→ 家賃20%増し':''}`);
+  if(pen)sh.querySelector('.after')?.insertAdjacentHTML('beforebegin','<p class="say money pen">不正解なので家賃は <b>20%増し</b></p>');await acts(p,[{v:'ok',l:'次へ',pri:1}],'ok');closeSheet()}
 if(w.o===k){status(`${p.name}:自分の ${s.f}`);return}if(w.m){log(`${s.f} は抵当中なので家賃なし`);status(`${s.f} は抵当中で家賃なし`);return}
 let dice=sum;if(s.t==='ut'&&o.ten){status(`${p.name}:サイコロを振って家賃を決める`);await D(400);const d=await rollDice();dice=d[0]+d[1]}
-const r=rentOf(i,dice,o),q=S.players[w.o];
-if(!p.cpu){openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}<p class="say">${q.name}の${s.f}。家賃 ${yen(r)} を払う。${s.t==='ut'?`(出目 ${dice})`:''}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:`${yen(r)} を払う`,pri:1}],'ok');closeSheet()}
-status(`${p.name} → ${q.name} 家賃 ${yen(r)}`);log(`${p.name} → ${q.name}:${s.f} の家賃`,1);await payDebt(k,r,w.o);logEnd();await D(500);return}
+const r0=rentOf(i,dice,o),r=pen?Math.ceil(r0*1.2):r0,q=S.players[w.o];
+if(!p.cpu){openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}<p class="say">${q.name}の${s.f}。家賃 ${pen?`${yen(r0)} の20%増しで `:''}${yen(r)} を払う。${s.t==='ut'?`(出目 ${dice})`:''}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:`${yen(r)} を払う`,pri:1}],'ok');closeSheet()}
+status(`${p.name} → ${q.name} 家賃 ${yen(r)}`);log(`${p.name} → ${q.name}:${s.f} の家賃${pen?'(20%増し)':''}`,1);await payDebt(k,r,w.o);logEnd();await D(500);return}
 if(s.t==='tax'){status(`${p.name}:${s.n} ${yen(s.a)}`);log(`${p.name} ${s.n}`,1);await D(500);await payDebt(k,s.a,null);logEnd();return}
 if(s.t==='ch'||s.t==='cc'){await drawCard(k,s.t);logEnd();return}
 if(s.t==='gtj'){await notice(p,'試薬をこぼした!','器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。');await toJail(k);return}
@@ -1043,6 +1045,6 @@ const start=d=>{if(d&&d.players&&d.ns===NS&&d.bd!=null){initBoard(d.bd);buildBoa
 window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
 }
 </script>
-<script src="tut.js?v=2" defer></script>
+<script src="tut.js?v=3" defer></script>
 </body>
 </html>
