@@ -726,13 +726,18 @@ function setDie(el,n){el.classList.toggle('one',n===1);el.innerHTML=Array.from({
 /* ---------- 優遇モード：指定プレイヤーだけ運が良くなる ---------- */
 const FAV=()=>S&&S.fav!=null&&S.fav>=0&&S.players[S.fav]&&!S.players[S.fav].out?S.fav:-1;
 function spotVal(k,t,sum){const f=FAV(),s=SPC[t],w=S.own[t];
-  if(s.pr){if(!w)return s.t==='p'&&GM[s.g].filter(j=>j!==t).every(j=>owner(j)===k)?90:50;if(w.o===k)return 5;if(w.m)return 0;return-(rentOf(t,sum||7)+20)*(w.o===f?3:1)}
+  if(s.pr){if(!w&&k===f&&S.players[k].money<s.pr)return-70;/* 優遇者はお金が足りない売地を避ける */if(!w)return s.t==='p'&&GM[s.g].filter(j=>j!==t).every(j=>owner(j)===k)?90:50;if(w.o===k)return 5;if(w.m)return 0;return-(rentOf(t,sum||7)+20)*(w.o===f?3:1)}
   if(s.t==='gtj')return-90;if(s.t==='tax')return-45;if(s.t==='ch'||s.t==='cc')return k===f?30:-15;return 0}
 /* 指定プレイヤーは一番おいしい目、ほかの人は一番まずい目（とくに優遇プレイヤーの土地）に */
-function rig(k){const f=FAV();if(f<0)return null;const p=S.players[k],me=k===f;if(!me&&Math.random()<.1)return null;let best=[],bv=-1e9;
+/* ほかの人どうしで動きがそろわないよう、悪い目の中から人ごとにばらけて選ぶ */
+const wpick=(L,w)=>{let s=L.reduce((a,x,i)=>a+w(x,i),0),r=Math.random()*s;for(let i=0;i<L.length;i++){r-=w(L[i],i);if(r<=0)return L[i]}return L[L.length-1]};
+function rig(k){const f=FAV();if(f<0)return null;const p=S.players[k],me=k===f;if(!me&&Math.random()<.25)return null;const C=[];
   for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const sum=a+b,tt=(p.pos+sum)%NS;let v=spotVal(k,tt,sum)+(p.pos+sum>=NS?25:0)+(a===b?(S.dbl===2?-300:12):0);if(!me)v=-v;
-    if(v>bv+1e-6){bv=v;best=[[a,b]]}else if(Math.abs(v-bv)<1e-6)best.push([a,b])}
-  return best[rnd(best.length)]}
+    if(!me&&S.lastBad&&S.lastBad.k!==k&&tt===S.lastBad.t)v-=60;C.push({d:[a,b],v,tt})}
+  C.sort((x,y)=>y.v-x.v);let ch;
+  if(me){const top=C.filter(x=>x.v>=C[0].v-1e-6);ch=top[rnd(top.length)]}
+  else{const L=C.slice(0,6);ch=wpick(L,(x,i)=>[6,4,3,2,1.5,1][i]+Math.random())}
+  if(!me)S.lastBad={k,t:ch.tt};return ch.d}
 function rigJail(k){const f=FAV();if(f<0)return null;const p=S.players[k];
   if(k===f){let b=1,bv=-1e9;for(let d=1;d<=6;d++){const v=spotVal(k,(p.pos+2*d)%NS,2*d);if(v>bv){bv=v;b=d}}return[b,b]}
   const a=1+rnd(6);let c=1+rnd(6);if(c===a)c=a%6+1;return[a,c]}
@@ -743,8 +748,11 @@ function cardVal(k,c){const p=S.players[k],al=S.players.filter(q=>!q.out).length
   if(c.adv!=null)return c.adv===0?200:spotVal(k,c.adv,7)+(c.adv<p.pos?200:0);
   if(c.back)return spotVal(k,(p.pos-c.back+NS)%NS,7);
   if(c.rr||c.ut){const L=c.rr?RRS:UTS;let j=L.find(x=>x>p.pos);if(j==null)j=L[0];return spotVal(k,j,7)*(c.rr?2:1.5)+(j<p.pos?200:0)}return 0}
-function pickCard(k,d){const f=FAV(),dk=S.deck[d];if(f<0||!dk.length)return 0;const L=d==='ch'?CH:CC,sg=k===f?1:-1;let bj=0,bv=-1e9;
-  dk.forEach((id,j)=>{const v=sg*cardVal(k,L[id])+Math.random()*.01;if(v>bv){bv=v;bj=j}});return bj}
+function pickCard(k,d){const f=FAV(),dk=S.deck[d];if(f<0||!dk.length)return 0;const L=d==='ch'?CH:CC;
+  if(k===f){let bj=0,bv=-1e9;dk.forEach((id,j)=>{const v=cardVal(k,L[id])+Math.random()*.01;if(v>bv){bv=v;bj=j}});return bj}
+  /* ほかの人：悪いカードの中から人ごとにばらけて。直前にほかの人が引いたカードは避ける */
+  if(Math.random()<.2)return 0;S.badCard=S.badCard||{};const C=dk.map((id,j)=>({j,id,v:cardVal(k,L[id])-(Object.entries(S.badCard).some(([kk,x])=>+kk!==k&&x===d+id)?150:0)})).sort((a,b)=>a.v-b.v);
+  const ch=wpick(C.slice(0,4),(x,i)=>[5,3,2,1][i]+Math.random());S.badCard[k]=d+ch.id;return ch.j}
 async function rollDice(pre){const a=$('#d1'),b=$('#d2');a.classList.add('roll');b.classList.add('roll');for(let k=0;k<7;k++){setDie(a,1+rnd(6));setDie(b,1+rnd(6));await D(65)}a.classList.remove('roll');b.classList.remove('roll');const r=pre||[1+rnd(6),1+rnd(6)];setDie(a,r[0]);setDie(b,r[1]);return r}
 
 /* ---------- sheets & center buttons ---------- */
