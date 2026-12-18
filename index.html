@@ -3379,7 +3379,7 @@ function mergeKW(a,b){return [...new Set([...kwArr(a),...kwArr(b)])].filter(Bool
 function mkall(on){document.querySelectorAll('#dm .mk').forEach(s=>s.classList.toggle('on',on))}
 
 function dchips(txt){
- const h=DICT.map((e,i)=>[e,i]).filter(([e])=>inSubU(e.u)&&e.k.some(w=>txt.includes(w)));
+ const h=DICT.map((e,i)=>[e,i]).filter(([e])=>dVis(e)&&e.k.some(w=>txt.includes(w)));
  return h.length?`<p class="lab" style="margin:12px 0 6px">語句を調べる</p><div class="chips">${h.map(([e,i])=>`<button class="chip" style="--cc:var(--acc)" onclick="dopen(${i})">${e.t}</button>`).join('')}</div>`:'';
 }
 function dclose(){const m=document.getElementById('dm');if(m)m.remove()}
@@ -3396,15 +3396,15 @@ const dhira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(
 function dhit(e){if(!dq)return true;const q=dhira(dq);return e.t.includes(dq)||dhira(e.t).includes(q)||e.y.includes(q)||e.k.some(w=>w.includes(dq)||dhira(w).includes(q))}
 function dlist(){
  const el=document.getElementById('dl');if(!el)return;
- const all=DICT.map((e,i)=>[e,i]).filter(([e])=>inSubU(e.u)),inU=([e])=>!dun||e.u===dun;
+ const all=DICT.map((e,i)=>[e,i]).filter(([e])=>dVis(e)),inU=([e])=>!dun||e.u===dun;
  const L=all.filter(x=>inU(x)&&(dst==='all'||dsOf(x[1])===dst)&&dhit(x[0])).sort((a,b)=>a[0].y.localeCompare(b[0].y,'ja'));
  dseq=L.map(x=>x[1]);
  const cn=k=>all.filter(x=>inU(x)&&dsOf(x[1])===k).length;
- el.innerHTML=`<div class="chips" style="margin:12px 0">${[['all','すべて','#b9c7da'],...DST].map(([k,t,c])=>`<button class="chip ${dst===k?'on':''}" style="--cc:${c}" onclick="dst='${k}';dlist()">${t}${k==='all'?'':' '+cn(k)}</button>`).join('')}</div><p class="sub" style="font-size:13px;margin:0">${L.length}語</p>`+(L.map(([e,i])=>{const s=DST.find(x=>x[0]===dsOf(i));return `<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i},1)"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span><span style="font-size:12px;font-weight:900;color:${s[2]}">${s[1]}</span></button>`}).join('')||'<p class="sub">該当なし。</p>')+(()=>{if(!dq)return'';const O=DICT.map((e,i)=>[e,i]).filter(([e])=>!inSubU(e.u)&&dhit(e));return O.length?`<p class="lab" style="margin:16px 0 6px">他の科目の語句（${O.length}語）</p>`+O.map(([e,i])=>`<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i})"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span></button>`).join(''):''})();
+ el.innerHTML=`<div class="chips" style="margin:12px 0">${[['all','すべて','#b9c7da'],...DST].map(([k,t,c])=>`<button class="chip ${dst===k?'on':''}" style="--cc:${c}" onclick="dst='${k}';dlist()">${t}${k==='all'?'':' '+cn(k)}</button>`).join('')}</div><p class="sub" style="font-size:13px;margin:0">${L.length}語</p>`+(L.map(([e,i])=>{const s=DST.find(x=>x[0]===dsOf(i));return `<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i},1)"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span><span style="font-size:12px;font-weight:900;color:${s[2]}">${s[1]}</span></button>`}).join('')||'<p class="sub">該当なし。</p>')+(()=>{if(!dq)return'';const O=DICT.map((e,i)=>[e,i]).filter(([e])=>!dVis(e)&&dhit(e));return O.length?`<p class="lab" style="margin:16px 0 6px">他の科目の語句（${O.length}語）</p>`+O.map(([e,i])=>`<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i})"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span></button>`).join(''):''})();
 }
 function dict(){
  tab='dc';nav(true);
- $('#app').innerHTML=`<h1 class="ttl">辞書</h1><input class="in" id="dqi" placeholder="語句・読みで検索" value="${hesc(dq)}" oninput="dq=this.value.trim();dlist()" autocomplete="off"><select class="in" aria-label="単元で絞り込む" onchange="dun=+this.value;dlist()"><option value="0">全単元（${DICT.filter(e=>inSubU(e.u)).length}語）</option>${[...new Set(DICT.filter(e=>inSubU(e.u)).map(e=>e.u))].sort((a,b)=>a-b).map(u=>`<option value="${u}"${dun===u?' selected':''}>${u} ${UN[u-1]}（${DICT.filter(e=>e.u===u).length}語）</option>`).join('')}</select><div id="dl"></div>`;
+ $('#app').innerHTML=`<h1 class="ttl">辞書</h1><input class="in" id="dqi" placeholder="語句・読みで検索" value="${hesc(dq)}" oninput="dq=this.value.trim();dlist()" autocomplete="off"><select class="in" aria-label="単元で絞り込む" onchange="dun=+this.value;dlist()"><option value="0">全単元（${DICT.filter(e=>dVis(e)).length}語）</option>${[...new Set(DICT.filter(e=>dVis(e)).map(e=>e.u))].sort((a,b)=>a-b).map(u=>`<option value="${u}"${dun===u?' selected':''}>${u} ${UN[u-1]}（${DICT.filter(e=>e.u===u).length}語）</option>`).join('')}</select><div id="dl"></div>`;
  dlist();
 }
 const tick=()=>{if($('#sv'))draw()};
@@ -5046,6 +5046,11 @@ const DICT7=[
 DICT7.forEach(([t,y,u,b,dd])=>{const k=[t];
  const r=Q.filter(q=>q.u===u&&(q.q+q.a+q.n).includes(t)).slice(0,4).map(q=>q.id);
  DICT.push({t,y,k,u,b,d:dd,r});KW[t]=mergeKW(KW[t],k)});
+
+// 公共でも学ぶ思想・倫理の語句は、政経（公共）の辞書にも表示する
+const KOU_T=new Set(["青年期", "モラトリアム", "アイデンティティ", "心理的離乳", "発達課題", "欲求不満と葛藤", "適応と防衛機制の種類", "パーソナリティ", "欲求の分類", "ソクラテス", "プラトン", "アリストテレス", "中庸（アリストテレス）", "正義（アリストテレス）", "友愛（フィリア）", "世界宗教と民族宗教", "ユダヤ教", "イエス", "イスラーム", "ブッダ", "孔子", "仁と礼", "老子", "ベーコン", "帰納法と演繹法", "デカルト", "大陸合理論", "イギリス経験論", "啓蒙思想", "カントの批判哲学", "道徳法則と自律", "人格と目的の王国", "ヘーゲル", "功利主義の展開", "実存主義", "キルケゴール", "ニーチェ", "サルトル", "プラグマティズム", "デューイ", "ハーバーマス", "ロールズの正義論", "センの潜在能力", "正義をめぐる論争", "ボーヴォワールとフェミニズム", "オリエンタリズム", "ガンディーの非暴力", "福沢諭吉", "西田幾多郎", "和辻哲郎", "生命倫理", "インフォームド・コンセント", "脳死と臓器移植", "安楽死と尊厳死", "再生医療と遺伝子技術", "生殖医療と出生前診断", "QOLとSOL", "環境倫理", "責任の倫理（ヨナス）", "情報社会の倫理", "文化の多様性", "ジェンダーと性の多様性", "家族と地域社会の変容"]);
+DICT.forEach(e=>{if(KOU_T.has(e.t))e.kou=1});
+const dVis=e=>inSubU(e.u)||(!!e.kou&&subj()==='seikei');
 
 // ===== 他ユーザーの忘却曲線 =====
 let VW=null;
