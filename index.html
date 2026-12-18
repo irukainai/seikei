@@ -3391,13 +3391,16 @@ function dopen(i,lst){
  m.innerHTML=`<div class="ds" onclick="event.stopPropagation()"><div class="gh"><h2 class="dt">${e.t}</h2><button class="mini" onclick="dclose()">閉じる</button></div><p class="db"><b>${mask(e.b,e.t)}</b></p><p class="dd">${mask(e.d,e.t)}</p><div class="mkb"><button class="mini" onclick="mkall(true)">重要語をすべて表示</button><button class="mini" onclick="mkall(false)">すべて隠す</button></div><p class="lab">理解度</p><div class="stt">${DST.map(([k,t,c])=>`<button class="${cur===k?'on':''}" style="--sc:${c}" onclick="dset(${i},'${k}',${lst?1:0})">${t}</button>`).join('')}</div>${e.r.length?`<p class="lab">関連する問題（図鑑番号）</p><div class="chips">${e.r.map(id=>`<button class="chip" onclick="dclose();zjump(${id})">#${String(ZN[id]).padStart(3,'0')}${seen(id)?' '+Q[id].n:''}</button>`).join('')}</div>`:''}${pos>=0?`<div class="dnav"><button class="ghost" ${pos>0?`onclick="dopen(${sq[pos-1]},1)"`:'disabled'}>← 前</button><span>${pos+1}/${sq.length}</span><button class="ghost" ${pos<sq.length-1?`onclick="dopen(${sq[pos+1]},1)"`:'disabled'}>次 →</button></div>`:''}</div>`;
  document.body.appendChild(m);m.firstChild.scrollTop=keep;
 }
+// 検索：見出し・読み（カタカナでも可）・キーワードのどれかに当たれば表示
+const dhira=s=>s.replace(/[\u30a1-\u30f6]/g,c=>String.fromCharCode(c.charCodeAt(0)-0x60));
+function dhit(e){if(!dq)return true;const q=dhira(dq);return e.t.includes(dq)||dhira(e.t).includes(q)||e.y.includes(q)||e.k.some(w=>w.includes(dq)||dhira(w).includes(q))}
 function dlist(){
  const el=document.getElementById('dl');if(!el)return;
  const all=DICT.map((e,i)=>[e,i]).filter(([e])=>inSubU(e.u)),inU=([e])=>!dun||e.u===dun;
- const L=all.filter(x=>inU(x)&&(dst==='all'||dsOf(x[1])===dst)&&(!dq||x[0].t.includes(dq)||x[0].y.includes(dq))).sort((a,b)=>a[0].y.localeCompare(b[0].y,'ja'));
+ const L=all.filter(x=>inU(x)&&(dst==='all'||dsOf(x[1])===dst)&&dhit(x[0])).sort((a,b)=>a[0].y.localeCompare(b[0].y,'ja'));
  dseq=L.map(x=>x[1]);
  const cn=k=>all.filter(x=>inU(x)&&dsOf(x[1])===k).length;
- el.innerHTML=`<div class="chips" style="margin:12px 0">${[['all','すべて','#b9c7da'],...DST].map(([k,t,c])=>`<button class="chip ${dst===k?'on':''}" style="--cc:${c}" onclick="dst='${k}';dlist()">${t}${k==='all'?'':' '+cn(k)}</button>`).join('')}</div><p class="sub" style="font-size:13px;margin:0">${L.length}語</p>`+(L.map(([e,i])=>{const s=DST.find(x=>x[0]===dsOf(i));return `<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i},1)"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span><span style="font-size:12px;font-weight:900;color:${s[2]}">${s[1]}</span></button>`}).join('')||'<p class="sub">該当なし。</p>');
+ el.innerHTML=`<div class="chips" style="margin:12px 0">${[['all','すべて','#b9c7da'],...DST].map(([k,t,c])=>`<button class="chip ${dst===k?'on':''}" style="--cc:${c}" onclick="dst='${k}';dlist()">${t}${k==='all'?'':' '+cn(k)}</button>`).join('')}</div><p class="sub" style="font-size:13px;margin:0">${L.length}語</p>`+(L.map(([e,i])=>{const s=DST.find(x=>x[0]===dsOf(i));return `<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i},1)"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span><span style="font-size:12px;font-weight:900;color:${s[2]}">${s[1]}</span></button>`}).join('')||'<p class="sub">該当なし。</p>')+(()=>{if(!dq)return'';const O=DICT.map((e,i)=>[e,i]).filter(([e])=>!inSubU(e.u)&&dhit(e));return O.length?`<p class="lab" style="margin:16px 0 6px">他の科目の語句（${O.length}語）</p>`+O.map(([e,i])=>`<button class="zc" style="--cc:${COL[FLD(e.u)]}" onclick="dopen(${i})"><span class="zt"><b>${e.t}</b><small>${e.u} ${UN[e.u-1]}</small></span></button>`).join(''):''})();
 }
 function dict(){
  tab='dc';nav(true);
@@ -5038,6 +5041,8 @@ const DICT7=[
 ["食料自給率", "しょくりょうじきゅうりつ", 8, "国内で消費される食料のうち、国内で生産された割合。", "日本は先進国の中で低い水準にある。"],
 ["フードマイレージ", "ふーどまいれーじ", 8, "食料の輸送量と距離を掛け合わせた指標。", "環境負荷を示す指標として使われる。"],
 ];
+// 公共（思想と倫理）：ベーコンのイドラ
+{const t='イドラ',k=['イドラ','種族のイドラ','洞窟のイドラ','市場のイドラ','劇場のイドラ'];if(!DICT.some(e=>e.t===t)){const u=23,r=Q.filter(q=>k.some(w=>(q.q+q.a+q.n).includes(w))).slice(0,4).map(q=>q.id);DICT.push({t,y:'いどら',k,u,b:'ベーコンが説いた、正しい認識を妨げる偏見や思い込み。',d:'ベーコンは、経験と観察から一般法則を導く帰納法を重んじ、その妨げとなる4つのイドラを挙げた。種族のイドラは人間という種族に共通する感覚や本性による誤り、洞窟のイドラは個人の性格・教育・経験による偏見、市場のイドラは言葉の不適切な使用から生じる誤り、劇場のイドラは伝統や権威ある学説をうのみにすることから生じる誤りである。「知は力なり」とセットで覚える。',r});KW[t]=mergeKW(KW[t],k)}}
 DICT7.forEach(([t,y,u,b,dd])=>{const k=[t];
  const r=Q.filter(q=>q.u===u&&(q.q+q.a+q.n).includes(t)).slice(0,4).map(q=>q.id);
  DICT.push({t,y,k,u,b,d:dd,r});KW[t]=mergeKW(KW[t],k)});
