@@ -346,6 +346,19 @@ button{cursor:pointer;border:0;background:none}
 .ds{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:11.5px;color:var(--mute);font-family:var(--num)}
 .ds span:first-child{color:var(--ink);font-weight:700}
 .ds b{color:var(--ink)}
+.packs{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px;margin:0 0 14px}
+.pk{position:relative;display:flex;align-items:center;gap:10px;padding:13px 12px;border-radius:18px;text-align:left;background:linear-gradient(160deg,rgba(30,42,94,.5),rgba(12,18,46,.5));border:1px solid var(--line);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);overflow:hidden;transition:transform .2s,border-color .3s,box-shadow .3s;animation:pop .5s both}
+.pk::after{content:"";position:absolute;right:-30%;top:-80%;width:90%;height:200%;background:radial-gradient(circle,color-mix(in srgb,var(--c) 28%,transparent),transparent 60%);opacity:.35;transition:opacity .3s;pointer-events:none}
+.pk:active{transform:scale(.98)}
+.pk.on{border-color:color-mix(in srgb,var(--c) 70%,transparent);box-shadow:0 0 0 1px color-mix(in srgb,var(--c) 40%,transparent) inset,0 10px 30px -12px var(--c)}
+.pk.on::after{opacity:1}
+.pki{width:38px;height:38px;border-radius:12px;display:grid;place-items:center;flex:none;color:#04101e;background:color-mix(in srgb,var(--c) 30%,rgba(255,255,255,.08));color:var(--c);transition:all .3s}
+.pk.on .pki{background:var(--c);color:#04101e;box-shadow:0 0 18px -2px var(--c)}
+.pki svg{width:21px;height:21px}
+.pkt{min-width:0;position:relative;z-index:1}
+.pkt b{display:block;font-size:14.5px;font-weight:900;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pkt small{font-size:10.5px;color:var(--mute);font-family:var(--num);white-space:nowrap}
+.pkc{position:absolute;top:7px;right:9px;font-size:9.5px;font-weight:800;color:var(--c);letter-spacing:.06em;z-index:1}
 .wtag{display:inline-block;font-size:10px;font-weight:800;padding:2px 7px;border-radius:6px;background:rgba(139,123,255,.25);color:#d6ceff;margin-left:6px;vertical-align:2px;letter-spacing:.04em}
 .wg{display:grid;grid-template-columns:1fr auto auto;gap:7px 10px;align-items:center;margin:4px 0 10px}
 .wg .wl{display:flex;align-items:center;gap:8px;font-size:13.5px;font-weight:800;min-width:0}
@@ -423,11 +436,13 @@ button{cursor:pointer;border:0;background:none}
   <!-- dashboard -->
   <div class="view" id="v-dash">
    <div class="hello"><div><h2><em id="hName">匿名</em> さんの成績</h2><p id="hSub">—</p></div><button class="ref" id="refBtn" aria-label="更新"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M20 12a8 8 0 1 1-2.3-5.6M20 4v5h-5"/></svg></button></div>
+   <div id="dPacks"></div>
    <div id="dashBody"></div>
   </div>
   <!-- input -->
   <div class="view" id="v-input">
-   <div class="hello"><div><h2>点数を<em>入力</em></h2><p>空欄の科目は未入力のまま。入れた科目からクラス順位が出ます</p></div></div>
+   <div class="hello"><div><h2><em id="inPack">—</em> の点数を入力</h2><p>どのパックの点数か選んでから入力してください。空欄の科目は未入力のままでOK</p></div></div>
+   <div id="iPacks"></div>
    <div id="inRows"></div>
    <div class="savebar glass"><div class="sum"><small>合計<span id="dirty"></span></small><b id="inSum">0<em> /1000</em></b></div><button class="btn" id="saveBtn">保存して順位を見る</button></div>
   </div>
@@ -490,7 +505,7 @@ const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const LS=(k,d)=>{try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}};
 const SS=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}};
-const S={k:null,me:null,exams:[],eid:null,board:[],view:"dash",rsub:"total",draft:null,dirty:false};
+const S={k:null,me:null,exams:[],eid:null,board:[],boards:{},view:"dash",rsub:"total",draft:null,dirty:false};
 const slots=()=>S.me?["kok","m1","m2","er","el",S.me.sci1,S.me.sci2,S.me.soc,"inf"]:[];
 
 // ================= 通信 =================
@@ -625,10 +640,21 @@ function showScreen(id){document.querySelectorAll(".screen").forEach(s=>s.classL
 
 // ================= データ =================
 async function loadExams(){S.exams=(await sb("ishin_exams?select=id,title,sort&order=sort.desc,id.desc"))||[];
+ const ALIAS={"2027 共通テスト本番":"代ゼミパック","共通テスト模試":"青パック"};S.exams.forEach(e=>{if(ALIAS[e.title])e.title=ALIAS[e.title]});
  const saved=LS("ishin-eid",null);S.eid=S.exams.some(e=>e.id===saved)?saved:(S.exams[0]&&S.exams[0].id);paintExam()}
+// パック（模試）切り替え
+function packCol(t){return/青/.test(t)?"#4da3ff":/代ゼミ/.test(t)?"#3ef0d0":/黒/.test(t)?"#b9c2d8":/緑/.test(t)?"#5ef08a":/本番/.test(t)?"#ffd166":"#b07bff"}
+function packBar(){if(!S.exams.length)return"";return`<div class="packs">${S.exams.map((e,i)=>{const b=(S.boards[e.id]||[]).find(x=>x.u===S.me.id),n=b?Object.keys(b.s).length:0,c=packCol(e.title);
+ return`<button class="pk ${e.id===S.eid?"on":""}" data-id="${e.id}" style="--c:${c};animation-delay:${i*60}ms"><span class="pki"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7l8-4 8 4-8 4z"/><path d="M4 7v10l8 4 8-4V7"/><path d="M12 11v10"/></svg></span>
+ <span class="pkt"><b>${esc(e.title)}</b><small>${n?(b.p!=null?`9科目 · ${f1(+b.p)}%`:`${n}/9科目 入力済み`):"未入力"}</small></span>${e.id===S.eid?'<span class="pkc">選択中</span>':""}</button>`}).join("")}</div>`}
+function bindPacks(root){root.querySelectorAll(".pk").forEach(b=>b.onclick=()=>switchExam(+b.dataset.id))}
+function switchExam(id){if(id===S.eid)return;if(S.dirty&&!confirm("保存していない点数があります。切り替えますか？"))return;
+ S.eid=id;SS("ishin-eid",id);S.board=S.boards[id]||[];S.draft=null;S.dirty=false;paintExam();render();loadBoard()}
+function paintPacks(){["dPacks","iPacks"].forEach(i=>{const el=$(i);if(el){el.innerHTML=packBar();bindPacks(el)}});const e=S.exams.find(e=>e.id===S.eid);if($("inPack"))$("inPack").textContent=e?e.title:""}
 function paintExam(){const e=S.exams.find(e=>e.id===S.eid);$("exName").textContent=e?e.title:"—";$("liExSub").textContent=e?"いま："+e.title:"—"}
 async function loadBoard(){if(!S.eid)return;const r=$("refBtn");r.classList.add("spin");
- try{S.board=(await rpc("board",{e:S.eid,k:S.k}))||[];S.draft=null;S.dirty=false}catch(e){console.warn(e);toast("成績を読み込めませんでした",1)}finally{r.classList.remove("spin")}
+ try{const ids=S.exams.map(e=>e.id),res=await Promise.all(ids.map(id=>rpc("board",{e:id,k:S.k}).catch(()=>S.boards[id]||[])));
+  ids.forEach((id,i)=>S.boards[id]=res[i]||[]);S.board=S.boards[S.eid]||[];S.draft=null;S.dirty=false}catch(e){console.warn(e);toast("成績を読み込めませんでした",1)}finally{r.classList.remove("spin")}
  render()}
 function paintMe(){const n=S.me.name;["avaBtn","meAva"].forEach(i=>$(i).textContent=initial(n));$("hName").textContent=n;$("meName").textContent=n;}
 
@@ -640,7 +666,7 @@ function go(v){if(S.view==="input"&&v!=="input"&&S.dirty){if(!confirm("保存し
 function moveInd(){const tb=$("tabs"),b=tb.querySelector("button.on"),ind=tb.querySelector(".ind");if(!b)return;ind.style.width=b.offsetWidth+"px";ind.style.transform=`translateX(${b.offsetLeft-6}px)`}
 addEventListener("resize",moveInd);
 document.querySelectorAll("#tabs button").forEach(b=>b.onclick=()=>go(b.dataset.v));
-function render(){if(!S.me)return;paintMe();if(S.view==="dash")renderDash();if(S.view==="input")renderInput();if(S.view==="rank")renderRank();if(S.view==="me")renderMe()}
+function render(){if(!S.me)return;paintMe();paintPacks();if(S.view==="dash")renderDash();if(S.view==="input")renderInput();if(S.view==="rank")renderRank();if(S.view==="me")renderMe()}
 
 // ================= 成績ダッシュボード =================
 function ringSVG(dev){const R=62,C=2*Math.PI*R,arc=.75,p=dev==null?0:Math.max(0,Math.min(1,(dev-25)/50));
@@ -819,7 +845,7 @@ $("liName").onclick=nameSheet;$("avaBtn").onclick=()=>go("me");
 function examSheet(){openSheet(`<h3>テストを選ぶ</h3><p class="lead">模試ごとに別々に順位が出ます。見たいテストを選んでください。</p>
  <div class="exl">${S.exams.map(e=>`<button data-id="${e.id}" class="${e.id===S.eid?"on":""}">${e.id===S.eid?"●":"○"} ${esc(e.title)}</button>`).join("")}</div>
  <div class="fld"><label>新しいテストを追加</label><div class="row2"><div class="inp"><input id="exIn" maxlength="24" placeholder="例：第2回 共通テスト模試"></div><button class="btn" id="exAdd">追加</button></div></div>`,p=>{
-  p.querySelectorAll(".exl button").forEach(b=>b.onclick=async()=>{if(S.dirty&&!confirm("保存していない点数があります。切り替えますか？"))return;S.eid=+b.dataset.id;SS("ishin-eid",S.eid);paintExam();closeSheet();S.draft=null;S.dirty=false;await loadBoard()});
+  p.querySelectorAll(".exl button").forEach(b=>b.onclick=async()=>{if(+b.dataset.id===S.eid)return closeSheet();if(S.dirty&&!confirm("保存していない点数があります。切り替えますか？"))return;S.dirty=false;closeSheet();switchExam(+b.dataset.id);return;S.eid=+b.dataset.id;SS("ishin-eid",S.eid);paintExam();S.draft=null;S.dirty=false;await loadBoard()});
   p.querySelector("#exAdd").onclick=async()=>{const t=p.querySelector("#exIn").value.trim();if(!t)return;
    try{const id=await rpc("add_exam",{k:S.k,t});if(!id)return toast("追加できませんでした",1);await loadExams();S.eid=id;SS("ishin-eid",id);paintExam();closeSheet();S.draft=null;await loadBoard();toast("「"+t+"」を追加しました")}catch(e){toast("通信できませんでした",1)}}})}
 function weightSheet(){const cur=S.W||{on:false,p:"handai",w:{...WPRE.handai.w}};let on=!!cur.on,pre=cur.p||"",w={...WPRE.handai.w,...cur.w};
