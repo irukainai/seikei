@@ -734,9 +734,11 @@ function spotVal(k,t,sum){const s=SPC[t],w=S.own[t],me=isF(k);
 /* ほかの人どうしで動きがそろわないよう、悪い目の中から人ごとにばらけて選ぶ */
 const wpick=(L,w)=>{let s=L.reduce((a,x,i)=>a+w(x,i),0),r=Math.random()*s;for(let i=0;i<L.length;i++){r-=w(L[i],i);if(r<=0)return L[i]}return L[L.length-1]};
 function rig(k){if(!anyF())return null;const p=S.players[k],me=isF(k);if(!me&&Math.random()<.25)return null;const C=[];
-  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const sum=a+b,tt=(p.pos+sum)%NS;let v=spotVal(k,tt,sum)+(p.pos+sum>=NS?25:0)+(a===b?(S.dbl===2?-300:12):0);if(!me)v=-v;
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const sum=a+b,tt=(p.pos+sum)%NS;let v=spotVal(k,tt,sum)+(p.pos+sum>=NS?25:0)+(a===b&&S.dbl===2?-300:0);if(!me)v=-v;
     if(!me&&S.lastBad&&S.lastBad.k!==k&&tt===S.lastBad.t)v-=60;C.push({d:[a,b],v,tt})}
   C.sort((x,y)=>y.v-x.v);let ch;
+  /* ゾロ目は普通のサイコロと同じくらい（だいたい6回に1回）しか出さない */
+  {const dz=!(me&&S.dbl===2)&&Math.random()<1/6,nd=C.filter(x=>(x.d[0]===x.d[1])===dz);if(nd.length){C.length=0;C.push(...nd)}}
   if(me){const top=C.filter(x=>x.v>=C[0].v-1e-6);ch=top[rnd(top.length)]}
   else{const L=C.slice(0,6);ch=wpick(L,(x,i)=>[6,4,3,2,1.5,1][i]+Math.random())}
   if(!me)S.lastBad={k,t:ch.tt};return ch.d}
