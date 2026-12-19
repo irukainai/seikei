@@ -76,9 +76,8 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 #wires .lab{font:700 13px var(--f);fill:var(--blue);paint-order:stroke;stroke:var(--bg);stroke-width:5px;stroke-linejoin:round}
 @keyframes flow{to{stroke-dashoffset:-16}}
 
-#plus .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin-top:16px}
-.chip{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:44px;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
-.chip:hover,.chip:focus-visible{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--blue);outline:none;border-color:var(--blue)}
+#plus .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
+.chip{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
 .chip b{display:block;font-weight:900}
 .chip span{font-size:14px;color:var(--blue);font-weight:700}
 
@@ -111,7 +110,7 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 <body>
 <header class="band"><div class="wrap">
  <h1>力学 掌握チャート</h1>
- <p class="lead">問題を読んだら、上から順にたどる。迷ったら「いまどの段にいるか」を確かめる。カードに触れると、つながる線が光ります。</p>
+ <p class="lead">問題を読んだら、上から順にたどる。</p>
 </div></header>
 
 <main class="band"><div class="wrap" id="chart">
@@ -124,7 +123,7 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
   <div class="node full step" data-id="n0">
    <div class="num">0</div>
    <div><h3>誰から見るかを決める</h3>
-   <p>地面から見るか、加速している物体（電車・エレベーターなど）から見るか。加速している物体から見るなら、慣性力が加わる。</p></div>
+   <p>加速している物体から見るなら、慣性力が加わる</p></div>
   </div>
  </div>
 
@@ -133,11 +132,11 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
    <div class="step"><div class="num">1</div>
     <div><h3>軸の＋の向きを決め、物体ごとに力を書き出す</h3>
      <ul class="forces">
-      <li><b>①</b><span>重力 <small>— 離れていても働く</small></span></li>
+      <li><b>①</b><span>重力</span></li>
       <li><b>②</b><span>触れている物体から受ける力 <small>— 垂直抗力・張力・摩擦力・ばねの力</small></span></li>
-      <li><b>③</b><span>慣性力 <small>— 加速している物体から見るときだけ</small></span></li>
+      <li><b>③</b><span>慣性力 <small>— 加速している物体から見るとき</small></span></li>
      </ul>
-     <div class="trap"><b>罠</b>「相手に与えた力の反作用」は「相手から受けた力」と同じもの。2回数えない。触れているものを1つずつ指さして、1つにつき1本。</div>
+     <div class="trap"><b>罠</b>「与えた力の反作用」＝「受けた力」。2回数えない</div>
     </div>
    </div>
    <figure class="illus" style="margin:0">
@@ -168,69 +167,55 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
  <div class="row">
   <div class="node two kind" data-id="m">
    <svg viewBox="0 0 46 34" aria-hidden="true"><circle cx="23" cy="17" r="7" style="fill:var(--ink)"/></svg>
-   <div><h3>質点として扱う</h3><p>大きさを無視できる物体</p></div>
+   <div><h3>質点</h3></div>
   </div>
   <div class="node kind" data-id="r">
    <svg viewBox="0 0 46 34" aria-hidden="true"><rect x="3" y="13" width="40" height="8" rx="2" style="fill:var(--card);stroke:var(--ink)" stroke-width="2"/><path d="M23 21L17 31H29Z" style="fill:var(--ink)"/></svg>
-   <div><h3>剛体として扱う</h3><p>大きさがあり、回転を考える</p></div>
+   <div><h3>剛体</h3></div>
   </div>
  </div>
 
  <div class="row">
-  <div class="node mini" data-id="a"><h3>力がつり合う</h3><p>静止している / 等速で動いている</p></div>
-  <div class="node mini" data-id="b"><h3>力がつり合わない</h3><p>加速している</p></div>
-  <div class="node mini" data-id="c"><h3>力も、モーメントもつり合う</h3><p>静止している</p><p class="note">高校範囲では剛体は静止のみ</p></div>
+  <div class="node mini" data-id="a"><h3>力がつり合う</h3><p>静止 / 等速</p></div>
+  <div class="node mini" data-id="b"><h3>力がつり合わない</h3><p>加速</p></div>
+  <div class="node mini" data-id="c"><h3>力のつり合い</h3><p>＋ モーメントのつり合い</p></div>
  </div>
 
  <div class="zone now">
-  <div class="tag">ある瞬間についての式<small>その瞬間の力と加速度の関係</small></div>
+  <div class="tag">ある瞬間についての式</div>
   <div class="row">
-   <div class="node" data-id="e1"><h3>つり合いの式</h3><div class="eq">ΣF = 0</div><p>x, y の向きごとに立てる</p></div>
-   <div class="node" data-id="e2"><h3>運動方程式</h3><div class="eq">ma = F</div><p>加速度の向きを＋にして立てる</p></div>
-   <div class="node" data-id="e3"><h3>モーメントの式</h3><div class="eq">ΣM = 0</div><p>未知の力が集まる点を回転軸にすると楽</p></div>
+   <div class="node" data-id="e1"><h3>つり合いの式</h3></div>
+   <div class="node" data-id="e2"><h3>運動方程式</h3></div>
+   <div class="node" data-id="e3"><h3>モーメントの式</h3></div>
   </div>
  </div>
 
  <div class="zone span">
-  <div class="tag">初めと終わりの状態を結ぶ式<small>途中を飛ばして、前後をつなぐ</small></div>
+  <div class="tag">初めと終わりの状態を結ぶ式</div>
   <div class="row">
    <div class="node" data-id="f1">
     <h3>運動量の式</h3>
-    <div class="dl"><div><span class="k">場面</span><span>合体・衝突・分裂、物体どうしが力を及ぼし合う</span></div>
-    <div><span class="k">道具</span><span>運動量保存則 / 反発係数の式 / 力積＝運動量の変化</span></div></div>
-    <div class="eqs">m₁v₁ + m₂v₂ = m₁v₁′ + m₂v₂′<br>e = −(v₁′ − v₂′) / (v₁ − v₂)</div>
-    <div class="trap"><b>罠</b>保存するのは、外力の力積が 0 の向きだけ（水平方向だけ、など）</div>
-    <p class="from">運動方程式 × 時間 → 力積</p>
+    <div class="dl"><div><span class="k">場面</span><span>合体・衝突、相互作用</span></div>
+    <div><span class="k">道具</span><span>運動量保存（外力の力積が 0 の向きだけ）/ 反発係数の式 / 力積</span></div></div>
    </div>
    <div class="node" data-id="f2">
     <h3>運動の式</h3>
-    <div class="dl"><div><span class="k">場面</span><span>速さ・時間を求める、位置を知る</span></div>
-    <div><span class="k">道具</span><span>等速運動の式 / 等加速度運動の3式 / v-t グラフの面積＝変位</span></div></div>
-    <div class="eqs">v = v₀ + at<br>x = v₀t + ½at²<br>v² − v₀² = 2ax</div>
-    <p class="from">運動方程式で求めた加速度 a を使う</p>
+    <div class="dl"><div><span class="k">場面</span><span>v, t を求める、x, y の位置を知る</span></div>
+    <div><span class="k">道具</span><span>等速運動の式 / 等加速度の3式 / v-t グラフの面積</span></div></div>
    </div>
    <div class="node" data-id="f3">
     <h3>エネルギーと仕事の関係</h3>
-    <div class="dl"><div><span class="k">場面</span><span>摩擦がある場合も含め、ほぼ全ての場合</span></div>
-    <div><span class="k">道具</span><span>運動エネルギー / 位置エネルギー（重力・ばね）/ 非保存力がした仕事</span></div></div>
-    <div class="eqs">½mv² + mgh + ½kx²<br>（後） − （前） = 非保存力の仕事</div>
-    <p style="font-size:14px">非保存力の仕事が 0 のときだけ「力学的エネルギー保存則」</p>
-    <div class="trap"><b>罠</b>弾性衝突（e = 1）以外では、衝突の前後で力学的エネルギーは保存しない</div>
-    <p class="from">運動方程式 × 距離 → 仕事</p>
+    <div class="dl"><div><span class="k">場面</span><span>摩擦による仕事など、ほぼ全ての場合</span></div>
+    <div><span class="k">道具</span><span>位置 / ばね / 運動エネルギー、非保存力による仕事</span></div></div>
    </div>
   </div>
  </div>
 </div></main>
 
 <section class="band" id="plus"><div class="wrap">
- <h2>+α は、チャートにはめ込む部品</h2>
- <p class="lead">どれも独立した解き方ではなく、上のチャートのどこかで使う。押すと、使う場所が光ります。</p>
+ <h2>+α</h2>
+ <p class="lead">状況によって立式は変わるが、いずれも個別ではなく、上のチャートにあてはめる過程で使う。</p>
  <div class="grid" id="chips"></div>
-</div></section>
-
-<section class="band" id="fix"><div class="wrap">
- <h2>手書き版から直したところ</h2>
- <ol id="fixes"></ol>
 </div></section>
 
 <footer class="band"><div class="wrap">高校物理の範囲を前提にしています。</div></footer>
@@ -238,7 +223,7 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 <script>
 {
 const chart=document.getElementById('chart'),svg=document.getElementById('wires'),G=document.getElementById('edges');
-const E=[['n0','n1'],['n1','m'],['n1','r'],['m','a'],['m','b'],['r','c'],['a','e1'],['b','e2'],['c','e1'],['c','e3'],['e2','f1','×時間 → 力積'],['e2','f2','a → v, x'],['e2','f3','×距離 → 仕事']];
+const E=[['n0','n1'],['n1','m'],['n1','r'],['m','a'],['m','b'],['r','c'],['a','e1'],['b','e2'],['c','e1'],['c','e3'],['e2','f1'],['e2','f2'],['e2','f3']];
 const node=id=>chart.querySelector(`[data-id="${id}"]`);
 const draw=()=>{
  const c=chart.getBoundingClientRect();
@@ -261,22 +246,8 @@ chart.querySelectorAll('.node').forEach(n=>{
  n.addEventListener('pointerleave',()=>{hl=null;n.classList.remove('hot');mark()});
 });
 
-const P=[['慣性力','0・1 観測者と力の書き出し',['n0','n1']],['単振動の諸式','運動方程式 ma = −Kx',['e2']],['円運動の諸式','運動方程式（中心向きを＋）',['e2']],['相対運動','運動の式',['f2']],['二体問題','運動量の式＋エネルギー',['f1','f3']],['空気抵抗','1 力の書き出し',['n1']],['束縛条件','運動方程式を連立するとき',['e2']],['万有引力','1 力の書き出し・エネルギー',['n1','f3']],['他分野との融合','1 電気力・ローレンツ力・浮力',['n1']]];
-const chips=document.getElementById('chips');
-chips.innerHTML=P.map(([t,w],i)=>`<button class="chip" id="chip${i}" type="button"><b>${t}</b><span>→ ${w}</span></button>`).join('');
-let held=null;
-const glow=ids=>chart.querySelectorAll('.node').forEach(n=>n.classList.toggle('glow',!!ids&&ids.includes(n.dataset.id)));
-P.forEach(([,,ids],i)=>{
- const b=document.getElementById('chip'+i);
- b.addEventListener('pointerenter',()=>glow(ids));
- b.addEventListener('pointerleave',()=>glow(held));
- b.addEventListener('focus',()=>glow(ids));
- b.addEventListener('blur',()=>glow(held));
- b.addEventListener('click',()=>{held=ids;glow(ids);node(ids[0]).scrollIntoView({behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth',block:'center'})});
-});
-
-const F=[['重力 / 他の物体から受ける力 / 他の物体に与える力の反作用','重力 / 触れている物体から受ける力（二重に数えない）'],['いきなり軸と力の分析から','最初に「誰から見るか」を決める'],['運動量保存：合体・衝突・相互作用','外力の力積が 0 の向きだけで保存'],['エネルギー保存則','エネルギーと仕事の関係（保存は非保存力の仕事が 0 のときだけ）'],['剛体：つり合いのみ','高校範囲では剛体は静止のみ、と明記']];
-document.getElementById('fixes').innerHTML=F.map(([o,n])=>`<li><span class="old">${o}</span><span class="ar">→</span><span class="new">${n}</span></li>`).join('');
+const P=['慣性力','単振動の諸式','円運動の諸式','相対運動','二体問題','空気抵抗','束縛条件','万有引力','他分野との融合'];
+document.getElementById('chips').innerHTML=P.map(t=>`<div class="chip"><b>${t}</b></div>`).join('');
 
 const ro=new ResizeObserver(draw);ro.observe(chart);
 document.fonts&&document.fonts.ready.then(draw);
