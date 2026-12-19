@@ -39,14 +39,12 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 .step{display:flex;gap:12px;align-items:flex-start}
 .num{flex:none;width:34px;height:34px;border-radius:50%;background:var(--ink);color:var(--bg);display:grid;place-items:center;font-weight:900;font-size:18px}
 .node p{color:var(--sub);font-size:15px;margin-top:4px}
-.n1{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:18px;align-items:center}
 .forces{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:6px}
 .forces li{display:flex;gap:10px;align-items:baseline}
 .forces b{flex:none;font-weight:900;min-width:1.6em}
 .forces span small{color:var(--sub);font-size:14px}
 .trap{margin-top:10px;background:var(--redT);border-left:4px solid var(--red);border-radius:0 8px 8px 0;padding:8px 12px;font-size:14.5px;color:var(--ink)}
 .trap b{color:var(--red);font-weight:900;margin-right:6px}
-.illus svg{width:100%;height:auto;display:block}
 .kind{display:flex;gap:12px;align-items:center}
 .kind svg{flex:none;width:46px;height:34px}
 .mini h3{font-size:16px}
@@ -89,8 +87,6 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 footer{color:var(--sub);font-size:13.5px;padding-top:0}
 
 @media(max-width:760px){
- .n1{grid-template-columns:minmax(0,1fr)}
- .illus{max-width:300px}
  .span .row{grid-template-columns:minmax(0,1fr)}
  #wires .lab{display:none}
  .node{padding:12px}
@@ -139,28 +135,6 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
      <div class="trap"><b>罠</b>「与えた力の反作用」＝「受けた力」。2回数えない</div>
     </div>
    </div>
-   <figure class="illus" style="margin:0">
-    <svg viewBox="0 0 230 150" role="img" aria-label="斜面上の物体に働く重力・垂直抗力・摩擦力">
-     <defs>
-      <marker id="fa" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--ink)"/></marker>
-      <marker id="fb" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--blue)"/></marker>
-      <marker id="fr" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5" markerHeight="5" orient="auto"><path d="M0,0L10,5L0,10z" style="fill:var(--red)"/></marker>
-     </defs>
-     <path d="M14 136H206V52Z" style="fill:var(--blueT);stroke:var(--ink)" stroke-width="2" stroke-linejoin="round"/>
-     <path d="M40 136A26 26 0 0 0 38 125" style="stroke:var(--ink)" fill="none" stroke-width="1.5"/>
-     <text x="46" y="131" style="fill:var(--sub);font:italic 13px var(--m)">θ</text>
-     <g transform="translate(104.4 81.2) rotate(-23.6)">
-      <rect x="-20" y="-14" width="40" height="28" rx="3" style="fill:var(--card);stroke:var(--ink)" stroke-width="2"/>
-      <line x1="0" y1="0" x2="0" y2="-50" style="stroke:var(--blue)" stroke-width="3" marker-end="url(#fb)"/>
-      <line x1="0" y1="0" x2="46" y2="0" style="stroke:var(--red)" stroke-width="3" marker-end="url(#fr)"/>
-     </g>
-     <line x1="104.4" y1="81.2" x2="104.4" y2="134" style="stroke:var(--ink)" stroke-width="3" marker-end="url(#fa)"/>
-     <circle cx="104.4" cy="81.2" r="3" style="fill:var(--ink)"/>
-     <text x="34" y="30" style="fill:var(--blue);font:900 13px var(--f)">垂直抗力 <tspan style="font:italic 14px var(--m)">N</tspan></text>
-     <text x="148" y="54" style="fill:var(--red);font:900 13px var(--f)">摩擦力 <tspan style="font:italic 14px var(--m)">f</tspan></text>
-     <text x="110" y="128" style="fill:var(--ink);font:900 13px var(--f)">重力 <tspan style="font:italic 14px var(--m)">mg</tspan></text>
-    </svg>
-   </figure>
   </div>
  </div>
 
