@@ -31,9 +31,9 @@ p{margin:0}
 i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 
 #chart{position:relative;display:grid;gap:clamp(34px,5vw,56px)}
-#wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:0}
-.row{display:grid;gap:clamp(10px,2vw,22px);grid-template-columns:repeat(3,minmax(0,1fr));position:relative;z-index:1}
-.node{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;position:relative;transition:transform .15s,box-shadow .15s;cursor:default}
+#wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
+.row{display:grid;gap:clamp(10px,2vw,22px);grid-template-columns:repeat(3,minmax(0,1fr))}
+.node{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;position:relative;z-index:2;transition:transform .15s,box-shadow .15s;cursor:default}
 .node.hot,.node.glow{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
 .full{grid-column:1/-1}.two{grid-column:span 2}
 .step{display:flex;gap:12px;align-items:flex-start}
@@ -49,14 +49,13 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 .mini .to{display:inline-block;margin-top:6px;font-weight:900;font-size:14px;color:var(--blue)}
 .note{font-size:13px!important;color:var(--sub)}
 
-.zone{border-radius:16px;padding:42px clamp(10px,2vw,18px) clamp(12px,2vw,18px);position:relative;z-index:1}
-.zone>.tag{position:absolute;top:10px;left:16px;font-weight:900;font-size:15px}
+.zone{border-radius:16px;padding:clamp(12px,2vw,18px) clamp(10px,2vw,18px) 44px;position:relative}
+.zone>.tag{position:absolute;bottom:10px;left:16px;font-weight:900;font-size:15px}
 .zone>.tag small{font-weight:500;color:var(--sub);margin-left:8px;font-size:13.5px}
 .now{background:var(--blueT);border:2px dashed var(--blue)}
 .now>.tag{color:var(--blue)}
 .span{background:var(--yel);border:2px dashed var(--yelD)}
 .span>.tag{color:light-dark(#7a5b00,#ffd84a)}
-.zone .row{z-index:1}
 .eq{font-family:var(--m);font-style:italic;font-size:22px;margin:6px 0 2px;color:var(--ink)}
 .eqs{font-family:var(--m);font-size:15.5px;line-height:1.75;margin:8px 0;padding:8px 10px;background:light-dark(#f6f7fb,#0f1724);border-radius:8px;overflow-x:auto;white-space:nowrap}
 .dl{display:grid;gap:4px;margin-top:8px;font-size:14.5px}
@@ -85,8 +84,7 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 footer{color:var(--sub);font-size:13.5px;padding-top:0}
 
 @media(max-width:760px){
- .span .row{grid-template-columns:minmax(0,1fr)}
- #wires .lab{display:none}
+ .dl{font-size:13px}.dl div{grid-template-columns:minmax(0,1fr);gap:0}
  .node{padding:12px}
  .mini h3{font-size:15px}
 }
@@ -136,28 +134,28 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
  </div>
 
  <div class="row">
-  <div class="node two kind" data-id="m">
-   <svg viewBox="0 0 46 34" aria-hidden="true"><circle cx="23" cy="17" r="7" style="fill:var(--ink)"/></svg>
-   <div><h3>質点</h3></div>
-  </div>
   <div class="node kind" data-id="r">
    <svg viewBox="0 0 46 34" aria-hidden="true"><rect x="3" y="13" width="40" height="8" rx="2" style="fill:var(--card);stroke:var(--ink)" stroke-width="2"/><path d="M23 21L17 31H29Z" style="fill:var(--ink)"/></svg>
    <div><h3>剛体</h3></div>
   </div>
+  <div class="node two kind" data-id="m">
+   <svg viewBox="0 0 46 34" aria-hidden="true"><circle cx="23" cy="17" r="7" style="fill:var(--ink)"/></svg>
+   <div><h3>質点</h3></div>
+  </div>
  </div>
 
  <div class="row">
-  <div class="node mini" data-id="a"><h3>力がつり合う</h3><p>静止 / 等速</p></div>
-  <div class="node mini" data-id="b"><h3>力がつり合わない</h3><p>加速</p></div>
-  <div class="node mini" data-id="c"><h3>力のつり合い</h3><p>＋ モーメントのつり合い</p></div>
+  <div class="node mini" data-id="c"><h3>モーメントのつり合い</h3></div>
+  <div class="node mini" data-id="a"><h3>力がつり合う</h3></div>
+  <div class="node mini" data-id="b"><h3>力がつり合わない</h3></div>
  </div>
 
  <div class="zone now">
   <div class="tag">ある瞬間についての式</div>
   <div class="row">
+   <div class="node" data-id="e3"><h3>モーメントの式</h3></div>
    <div class="node" data-id="e1"><h3>つり合いの式</h3></div>
    <div class="node" data-id="e2"><h3>運動方程式</h3></div>
-   <div class="node" data-id="e3"><h3>モーメントの式</h3></div>
   </div>
  </div>
 
@@ -194,15 +192,22 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 <script>
 {
 const chart=document.getElementById('chart'),svg=document.getElementById('wires'),G=document.getElementById('edges');
-const E=[['n0','n1'],['n1','m'],['n1','r'],['m','a'],['m','b'],['r','c'],['a','e1'],['b','e2'],['c','e1'],['c','e3'],['e2','f1'],['e2','f2'],['e2','f3']];
+const E=[['n0','n1'],['n1','r'],['n1','m'],['r','c'],['r','a'],['r','b'],['m','a'],['m','b'],['c','e3'],['a','e1','静止 / 等速'],['b','e2','加速'],['e1','f1'],['e1','f2'],['e1','f3'],['e2','f1'],['e2','f2'],['e2','f3']];
 const node=id=>chart.querySelector(`[data-id="${id}"]`);
+const out={},inn={};
+E.forEach(e=>{(out[e[0]]??=[]).push(e);(inn[e[1]]??=[]).push(e)});
+const spot=(R,list,i,w)=>{const n=list.length,cx=R.left+R.width/2;if(n<2)return cx;const sp=Math.min(R.width*.5,34*(n-1));return cx-sp/2+sp*i/(n-1)};
 const draw=()=>{
- const c=chart.getBoundingClientRect();
- G.innerHTML=E.map(([a,b,l])=>{
-  const A=node(a).getBoundingClientRect(),B=node(b).getBoundingClientRect();
-  const sx=A.left+A.width/2-c.left,sy=A.bottom-c.top+4,tx=B.left+B.width/2-c.left,ty=B.top-c.top-6;
+ const c=chart.getBoundingClientRect(),R={};
+ chart.querySelectorAll('.node').forEach(n=>R[n.dataset.id]=n.getBoundingClientRect());
+ const cx=id=>R[id].left+R[id].width/2;
+ for(const k in out)out[k].sort((x,y)=>cx(x[1])-cx(y[1]));
+ for(const k in inn)inn[k].sort((x,y)=>cx(x[0])-cx(y[0]));
+ G.innerHTML=E.map(e=>{
+  const [a,b,l]=e,A=R[a],B=R[b];
+  const sx=spot(A,out[a],out[a].indexOf(e))-c.left,sy=A.bottom-c.top+4,tx=spot(B,inn[b],inn[b].indexOf(e))-c.left,ty=B.top-c.top-6;
   const dy=Math.max(28,(ty-sy)/2),d=`M${sx},${sy}C${sx},${sy+dy} ${tx},${ty-dy} ${tx},${ty}`;
-  const lab=l?`<text class="lab" x="${(sx+tx)/2+(tx===sx?8:0)}" y="${(sy+ty)/2-6}" text-anchor="${tx===sx?'start':'middle'}">${l}</text>`:'';
+  const lab=l?`<text class="lab" x="${(sx+tx)/2+10}" y="${(sy+ty)/2+5}">${l}</text>`:'';
   return `<g data-a="${a}" data-b="${b}"><path class="w" d="${d}" marker-end="url(#ah)"/><path class="d" d="${d}"/>${lab}</g>`;
  }).join('');
  mark();
