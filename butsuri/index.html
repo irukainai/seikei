@@ -4,9 +4,10 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>力学 掌握チャート</title>
-<meta name="claude:search" content="高校物理の力学の問題をどう解き始めるかを、上から順にたどれるフローチャートにしたページ。観測者の決め方、力の書き出し、質点と剛体の分岐から、つり合いの式・運動方程式・運動量・エネルギーのどれを使うかまでを線でつなぐ。方眼ノート風のデザインで、カードに触れるとつながる線が光る。解法チャート、力学の地図とも言える。">
+<meta name="claude:search" content="高校物理の力学の問題をどう解き始めるかを、上から順にたどれるフローチャートと、各カードの解説ページ。観測者の決め方、力の書き出し、質点と剛体、つり合いの式・運動方程式・運動量・エネルギーの使い分けと、慣性力や単振動などの部品を、考え方・式・罠・例題で説明する。方眼ノート風のデザインで、カードを押すと解説が開く。解法チャート、力学の参考書とも言える。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
 <style>
 :root{color-scheme:light;
 --bg:light-dark(#fbfbf7,#0f141d);--grid:light-dark(rgba(36,83,179,.09),rgba(140,170,255,.065));
@@ -33,7 +34,10 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 #chart{position:relative;display:grid;gap:clamp(34px,5vw,56px)}
 #wires{position:absolute;inset:0;width:100%;height:100%;overflow:visible;pointer-events:none;z-index:1}
 .row{display:grid;gap:clamp(10px,2vw,22px);grid-template-columns:repeat(3,minmax(0,1fr))}
-.node{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;position:relative;z-index:2;transition:transform .15s,box-shadow .15s;cursor:default}
+.node{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px;position:relative;z-index:2;transition:transform .15s,box-shadow .15s;cursor:pointer;outline:none}
+.node:focus-visible{border-color:var(--blue);box-shadow:6px 6px 0 var(--blue)}
+.node::after{content:"→";position:absolute;right:12px;top:10px;font-weight:900;color:var(--blue);opacity:0;transition:opacity .15s}
+.node.hot::after,.node:focus-visible::after{opacity:1}
 .node.hot,.node.glow{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--blue);border-color:var(--blue)}
 .full{grid-column:1/-1}.two{grid-column:span 2}
 .step{display:flex;gap:12px;align-items:flex-start}
@@ -72,7 +76,8 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 @keyframes flow{to{stroke-dashoffset:-16}}
 
 #plus .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-top:16px}
-.chip{background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s}
+.chip{display:block;background:var(--card);border:2px solid var(--ink);border-radius:10px;padding:10px 14px;min-height:44px;box-shadow:3px 3px 0 var(--ink);transition:transform .15s,box-shadow .15s;color:inherit;text-decoration:none}
+.chip:hover,.chip:focus-visible{transform:translate(-2px,-2px);box-shadow:5px 5px 0 var(--blue);border-color:var(--blue);outline:none}
 .chip b{display:block;font-weight:900}
 .chip span{font-size:14px;color:var(--blue);font-weight:700}
 
@@ -83,6 +88,71 @@ i.v{font-family:var(--m);font-style:italic;font-size:1.08em}
 #fix .new{font-weight:700}
 footer{color:var(--sub);font-size:13.5px;padding-top:0}
 
+
+#topic{min-height:100%}
+.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:8px}
+.btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:900 15px var(--f);text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
+.btn:hover,.btn:focus-visible{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);outline:none}
+.bar .crumb{font-size:14px;color:var(--sub);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
+.kicker{display:inline-block;font-weight:900;font-size:14px;color:var(--blue);background:var(--blueT);border:2px solid var(--blue);border-radius:999px;padding:2px 12px;margin-bottom:12px}
+.kicker.plus{color:light-dark(#7a5b00,#ffd84a);background:var(--yel);border-color:var(--yelD)}
+.hero h1{margin-bottom:14px}
+.hero .lead{font-size:18px;color:var(--ink);font-weight:700;max-width:30em}
+.map{background:var(--card);border:2px solid var(--ink);border-radius:14px;box-shadow:5px 5px 0 var(--ink);padding:12px}
+.map svg{width:100%;height:auto;display:block}
+.map figcaption{font-size:13px;color:var(--sub);font-weight:700;margin-top:6px}
+.mm rect{fill:var(--card);stroke:var(--ink);stroke-width:1.5}
+.mm text{font:700 11px var(--f);fill:var(--ink)}
+.mm line,.mm path{stroke:var(--ink);stroke-width:1.2;opacity:.35;fill:none}
+.mm .zn{fill:var(--blueT);stroke:var(--blue);stroke-dasharray:4 3;opacity:1}
+.mm .zs{fill:var(--yel);stroke:var(--yelD);stroke-dasharray:4 3;opacity:1}
+.mm .on rect{fill:var(--blue);stroke:var(--blue)}
+.mm .on text{fill:#fff}
+.mm .lit{stroke:var(--blue);stroke-width:3;opacity:1}
+.mm .pn{font:900 10px var(--f);fill:#fff}
+.mm .pc{fill:var(--red)}
+.sec{display:grid;grid-template-columns:minmax(0,13em) minmax(0,1fr);gap:clamp(12px,3vw,40px);padding-block:clamp(22px,3vw,36px);border-top:2px solid var(--ink)}
+.sec>h2{font-size:22px;margin:0}
+.sec>h2 small{display:block;font-size:13.5px;color:var(--sub);font-weight:700;margin-top:4px}
+.when{display:flex;flex-wrap:wrap;gap:10px;list-style:none;margin:0;padding:0}
+.when li{background:var(--blueT);border:2px solid var(--blue);border-radius:10px;padding:8px 14px;font-weight:700}
+.idea{list-style:none;margin:0;padding:0;display:grid;gap:14px}
+.idea li{position:relative;padding-left:30px;font-size:17px;max-width:40em}
+.idea li::before{content:"";position:absolute;left:4px;top:.45em;width:14px;height:14px;border-radius:50%;border:4px solid var(--blue)}
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:14px}
+.fcard{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:14px 16px}
+.fcard .tex{font-size:19px;overflow-x:auto;overflow-y:hidden;padding:6px 0 10px}
+.fcard p{font-size:14.5px;color:var(--sub)}
+.traps{display:grid;gap:12px}
+.trapc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);border:2px solid var(--ink);border-radius:12px;overflow:hidden;background:var(--card);box-shadow:4px 4px 0 var(--ink)}
+.trapc>div{padding:12px 16px}
+.trapc .t{background:var(--redT);border-right:2px solid var(--ink)}
+.trapc b{display:block;font-size:13px;font-weight:900;margin-bottom:2px}
+.trapc .t b{color:var(--red)}.trapc .f b{color:var(--blue)}
+.q{background:var(--card);border:2px solid var(--ink);border-radius:12px;box-shadow:4px 4px 0 var(--ink);padding:16px 18px;font-size:17px}
+.q b{display:block;color:var(--blue);font-size:13px;font-weight:900;margin-bottom:4px}
+.path{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:16px 0}
+.path span{background:var(--ink);color:var(--bg);border-radius:8px;padding:4px 10px;font-weight:900;font-size:14px}
+.path i{font-style:normal;color:var(--blue);font-weight:900}
+.exgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,320px);gap:20px;align-items:start}
+.reveal{margin-top:4px}
+.steps{list-style:none;margin:16px 0 0;padding:0;display:grid;gap:0}
+.steps li{display:grid;grid-template-columns:minmax(0,9em) minmax(0,1fr);gap:14px;padding:12px 0;border-bottom:1px dashed color-mix(in srgb,var(--ink) 30%,transparent)}
+.steps .at{font-weight:900;color:var(--blue);font-size:14px}
+.ans{margin-top:14px;background:var(--yel);border:2px solid var(--yelD);border-radius:12px;padding:12px 16px;font-weight:700}
+.ans b{display:block;font-size:13px;font-weight:900;color:light-dark(#7a5b00,#ffd84a)}
+.hide{display:none}
+.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;border-top:2px solid var(--ink);padding-top:24px}
+.pager a{display:block;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px 16px;color:inherit;text-decoration:none;box-shadow:3px 3px 0 var(--ink);min-height:44px}
+.pager a:hover,.pager a:focus-visible{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);outline:none}
+.pager small{display:block;color:var(--sub);font-weight:700;font-size:13px}
+.pager b{font-weight:900}
+.pager .nx{text-align:right;grid-column:2}
+.katex{font-size:1.05em}
+@media(max-width:860px){.hero,.exgrid{grid-template-columns:minmax(0,1fr)}.map{max-width:420px}.sec{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:560px){.trapc{grid-template-columns:minmax(0,1fr)}.trapc .t{border-right:0;border-bottom:2px solid var(--ink)}.steps li{grid-template-columns:minmax(0,1fr);gap:2px}.idea li{font-size:16px}}
 @media(max-width:760px){
  .dl{font-size:13px}.dl div{grid-template-columns:minmax(0,1fr);gap:0}
  .node{padding:12px}
@@ -100,9 +170,10 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 </style>
 </head>
 <body>
+<div id="home">
 <header class="band"><div class="wrap">
  <h1>力学 掌握チャート</h1>
- <p class="lead">問題を読んだら、上から順にたどる。</p>
+ <p class="lead">問題を読んだら、上から順にたどる。カードを押すと解説が開きます。</p>
 </div></header>
 
 <main class="band"><div class="wrap" id="chart">
@@ -188,6 +259,13 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 </div></section>
 
 <footer class="band"><div class="wrap">高校物理の範囲を前提にしています。</div></footer>
+</div>
+
+<div id="topic" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="topics.js"></script>
 
 <script>
 {
@@ -222,12 +300,93 @@ chart.querySelectorAll('.node').forEach(n=>{
  n.addEventListener('pointerleave',()=>{hl=null;n.classList.remove('hot');mark()});
 });
 
-const P=['慣性力','単振動の諸式','円運動の諸式','相対運動','二体問題','空気抵抗','束縛条件','万有引力','他分野との融合'];
-document.getElementById('chips').innerHTML=P.map(t=>`<div class="chip"><b>${t}</b></div>`).join('');
+const T=window.TOPICS||[];
+const PLUS=[['inertial','慣性力',['n0','n1']],['shm','単振動の諸式',['e2']],['circular','円運動の諸式',['e2','f3']],['relative','相対運動',['n0','f2']],['twobody','二体問題',['f1','f3']],['drag','空気抵抗',['n1']],['constraint','束縛条件',['e2']],['gravitation','万有引力',['n1','f3']],['fusion','他分野との融合',['n1']]];
+const NAME={n0:'0 誰から見るか',n1:'1 力を書き出す',r:'剛体',m:'質点',c:'モーメントのつり合い',a:'力がつり合う',b:'力がつり合わない',e3:'モーメントの式',e1:'つり合いの式',e2:'運動方程式',f1:'運動量の式',f2:'運動の式',f3:'エネルギーと仕事'};
+const byId={};T.forEach(t=>byId[t.id]=t);
+const plugOf=id=>(PLUS.find(p=>p[0]===id)||[])[2];
+const cardTopic={};T.forEach(t=>(t.cards||[]).forEach(c=>cardTopic[c]=t.id));
+document.getElementById('chips').innerHTML=PLUS.map(([id,t])=>`<a class="chip" href="#${id}"><b>${t}</b></a>`).join('');
+chart.querySelectorAll('.node').forEach(n=>{
+ const go=()=>{const t=cardTopic[n.dataset.id];if(t)location.hash=t};
+ n.tabIndex=0;n.setAttribute('role','link');
+ n.addEventListener('click',go);
+ n.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();go()}});
+});
+
+/* mini map of the chart */
+const MM={n0:[0,0,3],n1:[0,1,3],r:[0,2,1],m:[1,2,2],c:[0,3,1],a:[1,3,1],b:[2,3,1],e3:[0,4,1],e1:[1,4,1],e2:[2,4,1],f1:[0,5,1],f2:[1,5,1],f3:[2,5,1]};
+const SH={n0:'0 誰から見るか',n1:'1 力を書き出す',r:'剛体',m:'質点',c:'モーメント',a:'つり合う',b:'つり合わない',e3:'モーメントの式',e1:'つり合いの式',e2:'運動方程式',f1:'運動量',f2:'運動の式',f3:'エネルギー'};
+const CW=112,GX=12,RH=26,GY=22,X0=6,Y0=8,W=X0*2+CW*3+GX*2;
+const box=id=>{const [c,r,sp]=MM[id];const x=X0+c*(CW+GX),y=Y0+r*(RH+GY)+(r>=4?8:0)+(r>=5?14:0);return{x,y,w:sp*CW+(sp-1)*GX,h:RH}};
+const miniMap=(on,path)=>{
+ const ps=new Set();(path||[]).forEach((p,i)=>i&&ps.add(path[i-1]+'>'+p));
+ const zy=box('e3').y-6,fy=box('f1').y-6;
+ let g=`<rect class="zn" x="1" y="${zy}" width="${W-2}" height="${RH+12}" rx="8"/><rect class="zs" x="1" y="${fy}" width="${W-2}" height="${RH+12}" rx="8"/>`;
+ E.forEach(([a,b])=>{const A=box(a),B=box(b),sx=A.x+A.w/2,sy=A.y+A.h,tx=B.x+B.w/2,ty=B.y,dy=(ty-sy)/2;g+=`<path class="${ps.has(a+'>'+b)?'lit':''}" d="M${sx},${sy}C${sx},${sy+dy} ${tx},${ty-dy} ${tx},${ty}"/>`});
+ Object.keys(MM).forEach(id=>{const B=box(id),k=(on||[]).includes(id)||(path||[]).includes(id);
+  g+=`<g class="${k?'on':''}"><rect x="${B.x}" y="${B.y}" width="${B.w}" height="${B.h}" rx="6"/><text x="${B.x+B.w/2}" y="${B.y+17}" text-anchor="middle">${SH[id]}</text></g>`});
+ (path||[]).forEach((id,i)=>{const B=box(id);g+=`<circle class="pc" cx="${B.x+8}" cy="${B.y+2}" r="8"/><text class="pn" x="${B.x+8}" y="${B.y+5.5}" text-anchor="middle">${i+1}</text>`});
+ const H=box('f3').y+RH+8;
+ return `<svg class="mm" viewBox="0 -4 ${W} ${H+4}" role="img" aria-label="チャートの中での位置">${g}</svg>`;
+};
+
+const el=(tag,cls,txt)=>{const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const tex=(s,disp)=>{const e=el('div','tex');try{katex.render(s,e,{displayMode:!!disp,throwOnError:false})}catch(_){e.textContent=s}return e};
+const math=root=>{try{renderMathInElement(root,{delimiters:[{left:'$$',right:'$$',display:true},{left:'$',right:'$',display:false}],throwOnError:false})}catch(_){}};
+const order=[...T.filter(t=>t.cards&&t.cards.length),...PLUS.map(p=>byId[p[0]]).filter(Boolean)];
+const home=document.getElementById('home'),view=document.getElementById('topic');
+const sec=(title,sub,body)=>{const s=el('section','sec'),h=el('h2',null,title);if(sub)h.append(el('small',null,sub));s.append(h,body);return s};
+const render=t=>{
+ view.innerHTML='';
+ const plus=!(t.cards&&t.cards.length),hi=plus?plugOf(t.id):t.cards;
+ const bar=el('div','bar'),bw=el('div','wrap'),back=el('a','btn','← チャートに戻る');back.href='#';
+ bw.append(back,el('span','crumb',plus?'+α ／ '+t.title:t.title));bar.append(bw);
+ const main=el('main','band'),w=el('div','wrap');main.append(w);
+ const hero=el('div','hero'),hl=el('div');
+ hl.append(el('span','kicker'+(plus?' plus':''),plus?'+α：チャートにはめ込む部品':'チャートのカード'),el('h1',null,t.title),el('p','lead',t.lead||''));
+ const fig=el('figure','map');fig.style.margin='0';fig.innerHTML=miniMap(hi,null);fig.append(el('figcaption',null,plus?'青いカードの段で使う':'青いカードの解説'));
+ hero.append(hl,fig);w.append(hero);
+ const sp=el('div');sp.style.height='clamp(24px,4vw,44px)';w.append(sp);
+ if(t.when&&t.when.length){const u=el('ul','when');t.when.forEach(x=>u.append(el('li',null,x)));w.append(sec('いつ使う',null,u))}
+ if(t.idea&&t.idea.length){const u=el('ul','idea');t.idea.forEach(x=>u.append(el('li',null,x)));w.append(sec('考え方の核',null,u))}
+ if(t.formulas&&t.formulas.length){const g=el('div','fgrid');t.formulas.forEach(f=>{const c=el('div','fcard');c.append(tex(f.tex,true),el('p',null,f.note||''));g.append(c)});w.append(sec('代表的な式',null,g))}
+ if(t.traps&&t.traps.length){const g=el('div','traps');t.traps.forEach(x=>{const c=el('div','trapc'),a=el('div','t'),b=el('div','f');a.append(el('b',null,'罠'),el('span',null,x.trap));b.append(el('b',null,'こう避ける'),el('span',null,x.fix));c.append(a,b);g.append(c)});w.append(sec('罠',null,g))}
+ const ex=t.example;
+ if(ex){
+  const box=el('div'),grid=el('div','exgrid'),left=el('div'),q=el('div','q');
+  q.append(el('b',null,'問題'),el('span',null,ex.q));
+  const path=el('div','path');(ex.path||[]).forEach((id,i)=>{if(i)path.append(el('i',null,'→'));path.append(el('span',null,NAME[id]||id))});
+  const btn=el('button','btn reveal','解き方を見る');btn.type='button';btn.id='reveal';
+  const hid=el('div','hide'),ol=el('ol','steps');
+  (ex.steps||[]).forEach(s=>{const li=el('li');li.append(el('span','at',NAME[s.at]||s.at||''),el('span',null,s.text));ol.append(li)});
+  const ans=el('div','ans');ans.append(el('b',null,'答え'),el('span',null,ex.answer||''));
+  hid.append(ol,ans);
+  btn.addEventListener('click',()=>{const o=hid.classList.toggle('hide');btn.textContent=o?'解き方を見る':'解き方を隠す'});
+  left.append(q,path,btn,hid);
+  const fig2=el('figure','map');fig2.style.margin='0';fig2.innerHTML=miniMap(null,ex.path);fig2.append(el('figcaption',null,'赤い番号の順にたどる'));
+  grid.append(left,fig2);box.append(grid);
+  w.append(sec('例題','チャートでたどる',box));
+ }
+ const i=order.indexOf(t),pg=el('nav','pager');
+ const lk=(o,c,lab)=>{const a=el('a',c);a.href='#'+o.id;a.append(el('small',null,lab),el('b',null,o.title));return a};
+ if(i>0)pg.append(lk(order[i-1],'pv','← 前'));
+ if(i>=0&&i<order.length-1)pg.append(lk(order[i+1],'nx','次 →'));
+ const sp2=el('div');sp2.style.height='24px';w.append(sp2,pg);
+ view.append(bar,main);
+ math(view);
+};
+const route=()=>{
+ const id=location.hash.slice(1),t=byId[id];
+ if(t){render(t);home.hidden=true;view.hidden=false;document.title=t.title+'｜力学 掌握チャート';scrollTo(0,0)}
+ else{view.hidden=true;home.hidden=false;document.title='力学 掌握チャート';requestAnimationFrame(draw)}
+};
+addEventListener('hashchange',route);
 
 const ro=new ResizeObserver(draw);ro.observe(chart);
 document.fonts&&document.fonts.ready.then(draw);
 draw();
+route();
 }
 </script>
 </body>
