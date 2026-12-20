@@ -404,6 +404,9 @@ body.athome{overflow:hidden}
 #hset{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
 .hcard{background:#fff;border-radius:18px;padding:16px 18px;box-shadow:0 0 0 2px var(--dk),0 5px 0 2px var(--dk)}
 .hcard h3{font:400 20px/1.2 var(--dela);margin:0 0 10px;color:var(--dk)}
+.hcard.fav{background:linear-gradient(135deg,#fff6d6,#fff 60%);position:relative;overflow:hidden}
+.hcard.fav::after{content:'👑';position:absolute;right:14px;top:8px;font-size:40px;transform:rotate(14deg);opacity:.9;pointer-events:none}
+.hcard.fav h3 small{display:inline-block;margin-left:8px;padding:3px 9px;border-radius:99px;background:var(--car);color:#fff;font:900 12px var(--maru);vertical-align:3px}
 .hp{display:grid;grid-template-columns:92px minmax(0,1fr);gap:14px;align-items:center;padding:10px 0;border-bottom:1px dashed #17321f33}
 .hp:last-of-type{border-bottom:0}
 .hpic{width:92px;height:92px;border-radius:50%;display:grid;place-items:center;background:#e4f2e6;box-shadow:0 0 0 4px var(--pc),0 0 0 6px var(--dk);overflow:hidden}
@@ -720,7 +723,41 @@ function renderAll(){renderCells();renderPlayers();placeTokens();renderZk();if(S
 /* ---------- dice ---------- */
 const PIPS={1:[4],2:[0,8],3:[0,4,8],4:[0,2,6,8],5:[0,2,4,6,8],6:[0,2,3,5,6,8]};
 function setDie(el,n){el.classList.toggle('one',n===1);el.innerHTML=Array.from({length:9},(_,j)=>`<i class="${PIPS[n].includes(j)?'on':''}"></i>`).join('')}
-async function rollDice(){const a=$('#d1'),b=$('#d2');a.classList.add('roll');b.classList.add('roll');for(let k=0;k<7;k++){setDie(a,1+rnd(6));setDie(b,1+rnd(6));await D(65)}a.classList.remove('roll');b.classList.remove('roll');const r=[1+rnd(6),1+rnd(6)];setDie(a,r[0]);setDie(b,r[1]);return r}
+/* ---------- 優遇モード：指定プレイヤーだけ運が良くなる ---------- */
+const favL=v=>Array.isArray(v)?v:(v!=null&&v>=0?[v]:[]);
+const isF=k=>!!S&&k>=0&&favL(S.fav).includes(k)&&!!S.players[k]&&!S.players[k].out;
+const anyF=()=>!!S&&favL(S.fav).some(isF);
+function spotVal(k,t,sum){const s=SPC[t],w=S.own[t],me=isF(k);
+  if(s.pr){if(!w&&me&&S.players[k].money<s.pr)return-70;/* 優遇者はお金が足りない売地を避ける */if(!w)return s.t==='p'&&GM[s.g].filter(j=>j!==t).every(j=>owner(j)===k)?90:50;if(w.o===k)return 5;if(w.m)return 0;return-(rentOf(t,sum||7)+20)*(!me&&isF(w.o)?3:1)}
+  if(s.t==='gtj')return-90;if(s.t==='tax')return-45;if(s.t==='ch'||s.t==='cc')return me?30:-15;return 0}
+/* 指定プレイヤーは一番おいしい目、ほかの人は一番まずい目（とくに優遇プレイヤーの土地）に */
+/* ほかの人どうしで動きがそろわないよう、悪い目の中から人ごとにばらけて選ぶ */
+const wpick=(L,w)=>{let s=L.reduce((a,x,i)=>a+w(x,i),0),r=Math.random()*s;for(let i=0;i<L.length;i++){r-=w(L[i],i);if(r<=0)return L[i]}return L[L.length-1]};
+function rig(k){if(!anyF())return null;const p=S.players[k],me=isF(k);if(!me&&Math.random()<.25)return null;const C=[];
+  for(let a=1;a<=6;a++)for(let b=1;b<=6;b++){const sum=a+b,tt=(p.pos+sum)%NS;let v=spotVal(k,tt,sum)+(p.pos+sum>=NS?25:0)+(a===b&&S.dbl===2?-300:0);if(!me)v=-v;
+    if(!me&&S.lastBad&&S.lastBad.k!==k&&tt===S.lastBad.t)v-=60;C.push({d:[a,b],v,tt})}
+  C.sort((x,y)=>y.v-x.v);let ch;
+  /* ゾロ目は普通のサイコロと同じくらい（だいたい6回に1回）しか出さない */
+  {const dz=!(me&&S.dbl===2)&&Math.random()<1/6,nd=C.filter(x=>(x.d[0]===x.d[1])===dz);if(nd.length){C.length=0;C.push(...nd)}}
+  if(me){const top=C.filter(x=>x.v>=C[0].v-1e-6);ch=top[rnd(top.length)]}
+  else{const L=C.slice(0,6);ch=wpick(L,(x,i)=>[6,4,3,2,1.5,1][i]+Math.random())}
+  if(!me)S.lastBad={k,t:ch.tt};return ch.d}
+function rigJail(k){if(!anyF())return null;const p=S.players[k];
+  if(isF(k)){let b=1,bv=-1e9;for(let d=1;d<=6;d++){const v=spotVal(k,(p.pos+2*d)%NS,2*d);if(v>bv){bv=v;b=d}}return[b,b]}
+  const a=1+rnd(6);let c=1+rnd(6);if(c===a)c=a%6+1;return[a,c]}
+/* カード：優遇プレイヤーは山札で一番いいカード、ほかの人は一番悪いカードを引く */
+function cardVal(k,c){const p=S.players[k],al=S.players.filter(q=>!q.out).length;
+  if(c.m)return c.m;if(c.goj)return 60;if(c.jail)return-300;if(c.each)return c.each*(al-1);
+  if(c.rep){let v=0;mine(k).forEach(i=>{const h=S.own[i].h||0;v-=h===5?c.rep[1]:h*c.rep[0]});return v}
+  if(c.adv!=null)return c.adv===0?200:spotVal(k,c.adv,7)+(c.adv<p.pos?200:0);
+  if(c.back)return spotVal(k,(p.pos-c.back+NS)%NS,7);
+  if(c.rr||c.ut){const L=c.rr?RRS:UTS;let j=L.find(x=>x>p.pos);if(j==null)j=L[0];return spotVal(k,j,7)*(c.rr?2:1.5)+(j<p.pos?200:0)}return 0}
+function pickCard(k,d){const dk=S.deck[d];if(!anyF()||!dk.length)return 0;const L=d==='ch'?CH:CC;
+  if(isF(k)){let bj=0,bv=-1e9;dk.forEach((id,j)=>{const v=cardVal(k,L[id])+Math.random()*.01;if(v>bv){bv=v;bj=j}});return bj}
+  /* ほかの人：悪いカードの中から人ごとにばらけて。直前にほかの人が引いたカードは避ける */
+  if(Math.random()<.2)return 0;S.badCard=S.badCard||{};const C=dk.map((id,j)=>({j,id,v:cardVal(k,L[id])-(Object.entries(S.badCard).some(([kk,x])=>+kk!==k&&x===d+id)?150:0)})).sort((a,b)=>a.v-b.v);
+  const ch=wpick(C.slice(0,4),(x,i)=>[5,3,2,1][i]+Math.random());S.badCard[k]=d+ch.id;return ch.j}
+async function rollDice(pre){const a=$('#d1'),b=$('#d2');a.classList.add('roll');b.classList.add('roll');for(let k=0;k<7;k++){setDie(a,1+rnd(6));setDie(b,1+rnd(6));await D(65)}a.classList.remove('roll');b.classList.remove('roll');const r=pre||[1+rnd(6),1+rnd(6)];setDie(a,r[0]);setDie(b,r[1]);return r}
 
 /* ---------- sheets & center buttons ---------- */
 const mbar=()=>S?`<div class="mbar">${S.players.map((p,k)=>`<span data-k="${k}" class="${k===S.cur?'cur':''}${p.out?' out':''}"><i style="background:${p.col}"></i>${p.name}<b>${yen(p.money)}</b></span>`).join('')}</div>`:'';
@@ -844,7 +881,7 @@ if(s.pr){const w=S.own[i];if(!w)return buyOrAuction(k,i);
 if(s.t==='p'&&S.seen[i]&&(!p.cpu||other)){const ok=await quiz(k,i,'rev',other);pen=other&&!ok;log(`${p.name} ${other?'':'復習:'}${s.f} の色 ${ok?'正解':'不正解'}${pen?'→ 家賃20%増し':''}`);
   if(pen)sh.querySelector('.after')?.insertAdjacentHTML('beforebegin','<p class="say money pen">不正解なので家賃は <b>20%増し</b></p>');await acts(p,[{v:'ok',l:'次へ',pri:1}],'ok');closeSheet()}
 if(w.o===k){status(`${p.name}:自分の ${s.f}`);return}if(w.m){log(`${s.f} は抵当中なので家賃なし`);status(`${s.f} は抵当中で家賃なし`);return}
-let dice=sum;if(s.t==='ut'&&o.ten){status(`${p.name}:サイコロを振って家賃を決める`);await D(400);const d=await rollDice();dice=d[0]+d[1]}
+let dice=sum;if(s.t==='ut'&&o.ten){status(`${p.name}:サイコロを振って家賃を決める`);await D(400);const d=await rollDice(isF(k)&&!isF(w.o)?[1,2]:!isF(k)&&isF(w.o)?[6,6]:null);dice=d[0]+d[1]}
 const r0=rentOf(i,dice,o),r=pen?Math.ceil(r0*1.2):r0,q=S.players[w.o];
 if(!p.cpu){openSheet(`<div class="qtop">${chip(p)}</div>${deed(i,false)}<p class="say">${q.name}の${s.f}。家賃 ${pen?`${yen(r0)} の20%増しで `:''}${yen(r)} を払う。${s.t==='ut'?`(出目 ${dice})`:''}</p><div class="after"></div>`);await acts(p,[{v:'ok',l:`${yen(r)} を払う`,pri:1}],'ok');closeSheet()}
 status(`${p.name} → ${q.name} 家賃 ${yen(r)}`);log(`${p.name} → ${q.name}:${s.f} の家賃${pen?'(20%増し)':''}`,1);await payDebt(k,r,w.o);logEnd();await D(500);return}
@@ -852,7 +889,7 @@ if(s.t==='tax'){status(`${p.name}:${s.n} ${yen(s.a)}`);log(`${p.name} ${s.n}`,1)
 if(s.t==='ch'||s.t==='cc'){await drawCard(k,s.t);logEnd();return}
 if(s.t==='gtj'){await notice(p,'試薬をこぼした!','器具洗浄室へ直行。スタートを通過しても ¥200 はもらえない。');await toJail(k);return}
 if(s.t==='go')status(`${p.name}:スタートにぴったり`);if(s.t==='free')status(`${p.name}:休憩中`);if(s.t==='jail')status(`${p.name}:器具洗浄室を見学`)}
-async function drawCard(k,d){const p=S.players[k],id=S.deck[d].shift(),c=(d==='ch'?CH:CC)[id];if(!c.goj)S.deck[d].push(id);S.lastCard={d,x:c.x,who:p.name,t:Date.now()};
+async function drawCard(k,d){const p=S.players[k],id=S.deck[d].splice(pickCard(k,d),1)[0],c=(d==='ch'?CH:CC)[id];if(!c.goj)S.deck[d].push(id);S.lastCard={d,x:c.x,who:p.name,t:Date.now()};
 openSheet(`<div class="qtop">${chip(p)}</div><div class="card ${d}"><div class="ch-h">${ICON[d].replace('class="ic"','')}${d==='ch'?'反応カード':'試薬棚'}</div><p class="cq">${c.x}</p></div><div class="after"></div>`);await acts(p,[{v:'ok',l:'OK',pri:1}],'ok',1700);closeSheet();log(`${p.name} ${d==='ch'?'反応カード':'試薬棚'}:${c.x}`,1);
 if(c.goj){p.goj.push(d);renderPlayers();return}
 if(c.m){if(c.m>0){p.money+=c.m;renderPlayers()}else await payDebt(k,-c.m,null);return}
@@ -873,7 +910,7 @@ if(p.cpu){const left=OWN.filter(i=>!S.own[i]).length;v=p.goj.length?'card':(p.mo
 else for(;;){v=await choose([{v:'roll',l:'ゾロ目に挑戦',pri:1},{v:'pay',l:'¥50 払って出る',dis:p.money<50},...(p.goj.length?[{v:'card',l:'免除券を使う'}]:[]),{v:'mg',l:'建設・抵当'},{v:'tr',l:'交渉'}]);if(v==='mg'){await manage(k);continue}if(v==='tr'){await trade(k);continue}break}
 if(v==='card'){const d=p.goj.shift();S.deck[d].push(d==='ch'?8:4);p.jail=false;p.jt=0;log(`${p.name} 免除券で器具洗浄室を出た`);renderAll();return{free:1}}
 if(v==='pay'){if(!await payDebt(k,50,null))return null;p.jail=false;p.jt=0;log(`${p.name} 払って器具洗浄室を出た`);renderAll();return{free:1}}
-const d=await rollDice();if(d[0]===d[1]){p.jail=false;p.jt=0;log(`${p.name} ゾロ目!器具洗浄室を出た`);renderPlayers();return{d}}
+const d=await rollDice(rigJail(k));if(d[0]===d[1]){p.jail=false;p.jt=0;log(`${p.name} ゾロ目!器具洗浄室を出た`);renderPlayers();return{d}}
 p.jt++;if(p.jt>=3){log(`${p.name} 3回目も失敗、払って出る`,1);if(!await payDebt(k,50,null))return null;logEnd();p.jail=false;p.jt=0;renderPlayers();return{d}}
 log(`${p.name} ゾロ目ならず(${p.jt}回目)`);status(`${p.name}:ゾロ目ならず`);await D(700);return null}
 async function cpuTrade(k){const p=S.players[k];S.asked=S.asked||{};
@@ -888,7 +925,7 @@ async function turn(k){const p=S.players[k];S.dbl=0;renderPlayers();placeTokens(
 if(p.cpu)await cpuTrade(k);let again=true;while(again&&!p.out){again=false;if(p.cpu)cpuBuild(k);
 if(p.jail){const r=await jailTurn(k);if(!r||p.out)break;if(r.d){status(`${p.name}:${r.d[0]} + ${r.d[1]}`);await moveBy(k,r.d[0]+r.d[1]);await land(k,r.d[0]+r.d[1]);break}}
 if(p.cpu)await D(500);else await humanLoop(k,{v:'roll',l:S.dbl?'もう一度振る':'サイコロを振る',pri:1});
-const d=await rollDice(),sum=d[0]+d[1];status(`${p.name}:${d[0]} + ${d[1]} = ${sum}${d[0]===d[1]?'(ゾロ目)':''}`);
+const d=await rollDice(rig(k)),sum=d[0]+d[1];status(`${p.name}:${d[0]} + ${d[1]} = ${sum}${d[0]===d[1]?'(ゾロ目)':''}`);
 if(d[0]===d[1]){S.dbl++;if(S.dbl===3){await notice(p,'3回連続ゾロ目!','器具洗浄室へ直行。');await toJail(k,'3連続ゾロ目で');break}again=true}
 await D(250);await moveBy(k,sum);await D(200);await land(k,sum);renderAll();if(p.jail)again=false}
 if(p.out)return;if(p.cpu){cpuBuild(k);await D(400)}else await humanLoop(k,{v:'end',l:'ターン終了',pri:1})}
@@ -898,7 +935,7 @@ async function run(){const g=GEN;try{while(!S.over){await turn(S.cur);if(g!==GEN
 function endGame(){renderPlayers();status('ゲーム終了');mb.innerHTML='';const rk=S.players.map((p,k)=>({p,a:p.out?0:worth(k)})).sort((a,b)=>b.a-a.a);const mx=Math.max(1,rk[0].a);
 openSheet(`<p class="big">実験終了</p><p>勝者は <b>${rk[0].p.name}</b>!${alive()<=1?'最後まで破産しなかった。':'周回制限に到達、総資産で判定。'}</p><div class="rk">${rk.map((r,j)=>`<div><span>${j+1}位</span>${chip(r.p)}<span>${r.p.out?'破産':yen(r.a)}</span><span class="bar"><i style="width:${(r.a/mx*100).toFixed(1)}%;background:${r.p.col}"></i></span></div>`).join('')}</div><div class="acts">${btns([{v:'c',l:'盤面を見る'},{v:'n',l:'もう一度',pri:1}])}</div>`);
 waitClick(sh,'.acts .btn').then(v=>{closeSheet();if(v==='n')setup()})}
-const PREF0={bd:0,mode:'cpu',num:3,max:0,names:['あなた','プレイヤー2','プレイヤー3','プレイヤー4'],imgs:[null,null,null,null]};
+const PREF0={bd:0,mode:'cpu',num:3,max:0,fav:[],names:['あなた','プレイヤー2','プレイヤー3','プレイヤー4'],imgs:[null,null,null,null]};
 let PREF=JSON.parse(JSON.stringify(PREF0));try{PREF={...PREF0,...JSON.parse(localStorage.getItem('inMono.pref')||'{}')}}catch(e){}
 const savePref=()=>{try{localStorage.setItem('inMono.pref',JSON.stringify(PREF))}catch(e){}};
 let HT='play',STM='board',SBD=0,SQ={rng:'all',fmt:'mix',n:0,ok:0,st:0,best:0,cur:null};
@@ -908,7 +945,9 @@ function drawHome(){const P=PREF,hum=P.mode==='cpu'?1:P.num;
 $('#htabs').innerHTML=TABS.map(([v,l])=>`<button data-tab="${v}" class="${HT===v?'on':''}">${l}</button>`).join('');
 let h='';
 if(HT==='play')h=`<section class="hcard"><h3>盤面</h3>${segH('bd',BOARDS.map((b,v)=>[v,`${b.name}<br><small>${b.sub}</small>`]),P.bd)}</section>
-<section class="hcard"><h3>対戦</h3><span class="lab">対戦方法</span>${segH('mode',[['cpu','CPUと対戦'],['hot','みんなで交代']],P.mode)}<span class="lab">人数</span>${segH('num',[[2,'2人'],[3,'3人'],[4,'4人']],P.num)}<span class="lab">終わり方</span>${segH('max',[[0,'公式:最後の1人まで'],[30,'30周で総資産判定'],[15,'15周で総資産判定']],P.max)}</section>`;
+<section class="hcard"><h3>対戦</h3><span class="lab">対戦方法</span>${segH('mode',[['cpu','CPUと対戦'],['hot','みんなで交代']],P.mode)}<span class="lab">人数</span>${segH('num',[[2,'2人'],[3,'3人'],[4,'4人']],P.num)}<span class="lab">終わり方</span>${segH('max',[[0,'公式:最後の1人まで'],[30,'30周で総資産判定'],[15,'15周で総資産判定']],P.max)}</section>
+<section class="hcard wide fav"><h3>優遇モード <small>バカ優遇</small></h3><span class="lab">えこひいきするプレイヤー(何人でも選べる・サイコロもカードも思いのまま)</span>${(()=>{const F=favL(P.fav).filter(k=>k<P.num);return `<div class="seg" data-k="favm"><button data-v="-1" class="${F.length?'':'on'}">なし</button>${Array.from({length:P.num},(_,k)=>`<button data-v="${k}" class="${F.includes(k)?'on':''}">${F.includes(k)?'👑 ':''}${P.mode==='cpu'&&k?CPUN[k-1]:((P.names[k]||'').trim()||(k?`プレイヤー${k+1}`:'あなた'))}</button>`).join('')}</div>`})()}
+<p class="hnote">選んだ人はおいしいマスに止まり、いいカードばかり引く。ほかの人は優遇された人の土地に吸い寄せられ、悪いカードを引く。</p></section>`;
 if(HT==='account')h=`<section class="hcard wide"><h3>駒とプレイヤー</h3>${Array.from({length:hum},(_,k)=>`<div class="hp"><div class="hpic" style="--pc:${PCOL[k]}">${P.imgs[k]?`<img alt="" src="${P.imgs[k]}">`:tokSVG(PCOL[k])}</div><div class="hpf"><label class="lab" for="hn${k}">${hum>1?`プレイヤー${k+1}の名前`:'名前'}</label><input id="hn${k}" data-k="${k}" class="hn" maxlength="10" value="${esc(P.names[k]||'')}"><div class="hpb"><label class="btn sm fbtn">写真から選ぶ<input type="file" accept="image/*" data-k="${k}" class="hf"></label>${P.imgs[k]?`<button class="btn sm" data-rm="${k}">フラスコに戻す</button>`:''}</div></div></div>`).join('')}<p class="hnote">${P.mode==='cpu'?'CPU は 銀・銅・鉄 のフラスコの駒で参加します。「みんなで交代」にすると人数分の駒を設定できます。':'人数分の駒と名前を設定できます。'}</p></section>`;
 if(HT==='settings')h=`<section class="hcard"><h3>クイズ</h3><span class="lab">CPUの番の問題(あなたも解ける)</span>${segH('nl',[[0,'時間制限あり'],[1,'時間制限なし']],+noLimit)}</section><section class="hcard"><h3>表示</h3><span class="lab">アニメーション</span>${segH('fast',[[0,'ふつう'],[1,'早送り']],+fast)}<span class="lab">データ</span><div class="hpb"><button class="btn sm" id="hreset">設定と写真をリセット</button></div></section>`;
 if(HT==='study'){h=`<a class="slab" href="sugar/" onclick="return openLab(event)"><svg viewBox="0 0 64 64" aria-hidden="true"><path d="M20 22L32 15l12 7v14l-12 7-12-7z" fill="none" stroke="#f2b45a" stroke-width="3"/><path d="M32 43v9M44 22l7-4M20 22l-7-4" stroke="#fbf1e7" stroke-width="3" stroke-linecap="round"/><circle cx="32" cy="15" r="5" fill="#ff6f91"/><circle cx="44" cy="22" r="4.5" fill="#fbf1e7"/><circle cx="44" cy="36" r="4.5" fill="#fbf1e7"/><circle cx="32" cy="43" r="5" fill="#ff6f91"/><circle cx="20" cy="36" r="4.5" fill="#fbf1e7"/><circle cx="20" cy="22" r="4.5" fill="#fbf1e7"/><circle cx="32" cy="53" r="3.5" fill="#f2b45a"/><circle cx="52" cy="17" r="3.5" fill="#f2b45a"/><circle cx="12" cy="17" r="3.5" fill="#f2b45a"/></svg><span><b>シュガー<em>ラボ</em></b><small>糖・ポリマー・錯イオン・色・オキソ酸を3Dの分子模型で</small></span><i>開く ▶</i></a><section class="hcard wide"><div class="seg" data-k="stm">${[['board','完成した盤を見る'],['quiz','無限クイズ']].map(([v,l])=>`<button data-v="${v}" class="${STM===v?'on':''}">${l}</button>`).join('')}</div><div id="stbody"></div></section>`}
@@ -950,6 +989,7 @@ const so=e.target.closest('.sqo');if(so){answerSQ(so.dataset.v);return}
 if(e.target.closest('#sqn')){newSQ();drawSQ();$('#stbody').scrollIntoView({block:'start',behavior:'smooth'});return}
 if(e.target.closest('#hreset')){try{localStorage.removeItem('inMono.pref')}catch(e){}PREF=JSON.parse(JSON.stringify(PREF0));drawHome();return}
 const b=e.target.closest('.seg button');if(b){const k=b.parentNode.dataset.k,v=b.dataset.v;
+if(k==='favm'){let F=favL(PREF.fav).filter(x=>x<PREF.num);const n=+v;F=n<0?[]:F.includes(n)?F.filter(x=>x!==n):[...F,n].sort();PREF.fav=F;savePref();drawHome();return}
 if(k==='stm'){STM=v;drawHome();return}if(k==='sbd'){SBD=+v;drawStudyBoard();return}if(k==='sqr'||k==='sqf'){SQ[k==='sqr'?'rng':'fmt']=v;SQ.cur=null;drawSQ();return}
 if(k==='nl'){noLimit=v==='1';try{localStorage.setItem('inMono.nl',v)}catch(e){}nlT()}else if(k==='fast'){fast=v==='1';$('#fast').textContent='早送り:'+(fast?'オン':'オフ')}else PREF[k]=k==='mode'?v:+v;savePref();drawHome();return}
 const rm=e.target.closest('[data-rm]');if(rm){PREF.imgs[+rm.dataset.rm]=null;savePref();drawHome();return}
@@ -959,7 +999,7 @@ home.addEventListener('input',e=>{const n=e.target.closest('.hn');if(n){PREF.nam
 function setup(){closeSheet();drawHome();home.hidden=false;lp.hidden=rp.hidden=true;document.body.classList.add('athome');scrollTo(0,0)}
 function startGame(){try{const r=document.documentElement.requestFullscreen?.();r&&r.catch(()=>{})}catch(e){}const P=PREF;home.hidden=true;document.body.classList.remove('athome');GEN++;mb.innerHTML='';const bd=P.bd,mode=P.mode,num=P.num,max=P.max;
 initBoard(bd);buildBoard();$('#bdn').textContent=BOARDS[bd].name;
-S={players:Array.from({length:num},(_,k)=>{const cpu=mode==='cpu'&&k>0;return{name:cpu?CPUN[k-1]:((P.names[k]||'').trim()||(k?`プレイヤー${k+1}`:'あなた')),img:cpu?null:P.imgs[k],col:PCOL[k],cpu,pos:0,money:1500,jail:false,jt:0,goj:[],out:false}}),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:{},ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false};
+S={players:Array.from({length:num},(_,k)=>{const cpu=mode==='cpu'&&k>0;return{name:cpu?CPUN[k-1]:((P.names[k]||'').trim()||(k?`プレイヤー${k+1}`:'あなた')),img:cpu?null:P.imgs[k],col:PCOL[k],cpu,pos:0,money:1500,jail:false,jt:0,goj:[],out:false}}),own:{},cur:0,round:1,max,houses:32,hotels:12,dbl:0,seen:{},ns:NS,bd,deck:{ch:shuf([...CH.keys()]),cc:shuf([...CC.keys()])},log:[],over:false,fav:favL(P.fav).filter(x=>x<num)};
 $('#toks').innerHTML='';renderAll();log('ゲーム開始!所持金 ¥1,500');run()}
 
 /* ---------- info & controls ---------- */
