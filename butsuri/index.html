@@ -49,6 +49,17 @@ body{background:#e4e7de;color:var(--ink);font:500 16px/1.6 var(--f);overflow-x:c
 #toc .x{font:inherit;font-size:22px;border:2px solid var(--ink);background:var(--card);border-radius:50%;width:44px;height:44px;cursor:pointer}
 .kicker.intro{color:var(--red);background:var(--redT);border-color:var(--red)}
 .hero.solo{grid-template-columns:minmax(0,1fr)}
+.ask{margin-top:clamp(20px,3vw,32px);background:var(--ink);color:#fff;border-radius:14px;padding:clamp(18px,3vw,28px) clamp(18px,3vw,32px);box-shadow:6px 6px 0 var(--blue);max-width:820px}
+.ask b{display:block;font-size:14px;color:#9fbaff;font-weight:900;margin-bottom:6px}
+.ask p{font-size:clamp(20px,2.6vw,26px);font-weight:900;line-height:1.45}
+.ask small{display:block;margin-top:10px;color:#c8d2e6;font-size:14px;font-weight:700}
+.story{max-width:36em;display:grid;gap:18px}
+.story p{font-size:17.5px;line-height:1.95}
+.story strong{font-weight:900;background:linear-gradient(transparent 62%,var(--yel) 62%)}
+.core{font-size:clamp(20px,2.6vw,25px);font-weight:900;line-height:1.5;border-left:6px solid var(--blue);padding:10px 0 10px 18px;color:var(--ink)}
+.checks{list-style:none;margin:0;padding:0;display:grid;gap:12px;max-width:44em}
+.checks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;font-size:16.5px;align-items:start}
+.checks li::before{content:"✓";display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:var(--blue);color:#fff;font-weight:900;font-size:16px}
 @media(max-width:600px){.sheet{border-left-width:5px;margin-inline:6px;box-shadow:3px 3px 0 -1px #fbfbf7,4px 4px 0 0 #b9bdb0,0 16px 30px rgba(19,32,58,.14)}.turn .tl{display:none}.turn{grid-template-columns:auto minmax(0,1fr) auto}.turn .pg{justify-self:center}}
 @media(prefers-reduced-motion:reduce){.sheet.in-n,.sheet.in-p{animation:none}}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
@@ -380,7 +391,11 @@ const render=t=>{
  if(intro)hero.classList.add('solo');
  else{const fig=el('figure','map');fig.style.margin='0';fig.innerHTML=miniMap(hi,null);fig.append(el('figcaption',null,plus?'青いカードの段で使う':'青いカードの解説'));hero.append(fig)}
  w.append(hero);
+ if(t.ask){const a=el('div','ask');a.append(el('b',null,'考えてみよう'),el('p',null,t.ask),el('small',null,'少し考えてから、下を読もう。'));w.append(a)}
  const sp=el('div');sp.style.height='clamp(24px,4vw,44px)';w.append(sp);
+ const rich=(tag,cls,txt)=>{const e=el(tag,cls);String(txt).split('**').forEach((part,k)=>{if(!part)return;e.append(k%2?el('strong',null,part):document.createTextNode(part))});return e};
+ if(t.story&&t.story.length){const a=el('div','story');t.story.forEach(x=>a.append(typeof x==='string'?rich('p',null,x):el('p','core',x.core)));w.append(sec('考える',null,a))}
+ if(t.check&&t.check.length){const u=el('ul','checks');t.check.forEach(x=>u.append(rich('li',null,x)));w.append(sec('確かめ方','自分の考えが正しいか',u))}
  if(t.when&&t.when.length){const u=el('ul','when');t.when.forEach(x=>u.append(el('li',null,x)));w.append(sec(intro?'位置づけ':'いつ使う',null,u))}
  if(t.idea&&t.idea.length){const u=el('ul','idea');t.idea.forEach(x=>u.append(el('li',null,x)));w.append(sec('考え方の核',null,u))}
  if(t.formulas&&t.formulas.length){const g=el('div','fgrid');t.formulas.forEach(f=>{const c=el('div','fcard');c.append(tex(f.tex,true),el('p',null,f.note||''));g.append(c)});w.append(sec('代表的な式',null,g))}
