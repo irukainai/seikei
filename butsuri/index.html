@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>力学 掌握チャート</title>
-<meta name="claude:search" content="高校物理の力学の問題をどう解き始めるかを、上から順にたどれるフローチャートと、各カードの解説ページ。観測者の決め方、力の書き出し、質点と剛体、つり合いの式・運動方程式・運動量・エネルギーの使い分けと、慣性力や単振動などの部品を、考え方・式・罠・例題で説明する。方眼ノート風のデザインで、カードを押すと解説が開く。解法チャート、力学の参考書とも言える。">
+<meta name="claude:search" content="本のようにページをめくって読む高校物理の力学の解説。「力とは何か」から始まり、問題をどう解き始めるかを上から順にたどれるフローチャートと、各カードの解説ページが続く。観測者の決め方、力の書き出し、質点と剛体、つり合いの式・運動方程式・運動量・エネルギーの使い分けと、慣性力や単振動などの部品を、考え方・式・罠・例題で説明する。方眼ノート風のデザインで、カードを押すと解説が開く。解法チャート、力学の参考書とも言える。">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
@@ -20,7 +20,37 @@
 :root[data-theme]{color-scheme:light}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;color:var(--ink);font:500 16px/1.6 var(--f);overflow-x:clip}
+body{background:#e4e7de;color:var(--ink);font:500 16px/1.6 var(--f);overflow-x:clip}
+.run{max-width:1180px;margin:0 auto;display:flex;justify-content:space-between;gap:12px;padding:14px max(2vw,12px) 8px;font-size:13.5px;font-weight:700;color:var(--sub)}
+.run span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sheet{position:relative;max-width:1180px;margin:0 auto 110px;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:22px 22px;border-radius:4px 14px 14px 4px;border-left:8px solid var(--ink);box-shadow:4px 4px 0 -1px #fbfbf7,5px 5px 0 0 #b9bdb0,8px 8px 0 -1px #fbfbf7,9px 9px 0 0 #b9bdb0,0 22px 48px rgba(19,32,58,.16);min-height:calc(100vh - 160px);overflow:hidden}
+.sheet.in-n{animation:inN .38s cubic-bezier(.2,.7,.2,1)}.sheet.in-p{animation:inP .38s cubic-bezier(.2,.7,.2,1)}
+@keyframes inN{from{transform:translateX(48px) rotate(.4deg);opacity:0}}@keyframes inP{from{transform:translateX(-48px) rotate(-.4deg);opacity:0}}
+.folio{text-align:center;font-weight:900;color:var(--sub);font-size:14px;padding:8px 0 28px;letter-spacing:.1em}
+.turn{position:fixed;left:50%;bottom:max(12px,env(safe-area-inset-bottom,0px));transform:translateX(-50%);z-index:20;width:min(760px,calc(100% - 20px));display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:8px;align-items:center;background:var(--card);border:2px solid var(--ink);border-radius:999px;box-shadow:4px 4px 0 var(--ink);padding:6px}
+.turn button{font:inherit;color:inherit;background:none;border:0;border-radius:999px;min-height:44px;padding:4px 14px;cursor:pointer;display:flex;align-items:center;gap:8px;min-width:0}
+.turn button:hover:not(:disabled),.turn button:focus-visible{background:var(--blueT);outline:none}
+.turn button:disabled{opacity:.3;cursor:default}
+.turn .pv{justify-content:flex-start}.turn .nx{justify-content:flex-end;text-align:right}
+.turn .ar{font-weight:900;font-size:20px;color:var(--blue);flex:none}
+.turn .tl{font-weight:700;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.turn .pg{font-weight:900;background:var(--ink);color:#fff;padding:4px 16px}
+.turn .pg:hover,.turn .pg:focus-visible{background:var(--blue)!important}
+#toc{position:fixed;inset:0;z-index:30;background:rgba(19,32,58,.45);display:grid;place-items:center;padding:16px}
+#toc[hidden]{display:none}
+#toc .panel{background:var(--bg);border:2px solid var(--ink);border-left:8px solid var(--ink);border-radius:4px 14px 14px 4px;box-shadow:6px 6px 0 var(--ink);width:min(560px,100%);max-height:calc(100vh - 32px);overflow:auto;padding:20px 22px}
+#toc h2{display:flex;justify-content:space-between;align-items:center}
+#toc h3{font-size:14px;color:var(--blue);margin:16px 0 4px}
+#toc ol{list-style:none;margin:0;padding:0}
+#toc a{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;padding:8px 6px;color:inherit;text-decoration:none;border-bottom:1px dashed rgba(19,32,58,.25);font-weight:700;min-height:40px;align-items:center}
+#toc a:hover,#toc a:focus-visible{background:var(--blueT);outline:none}
+#toc a.cur{color:var(--blue)}
+#toc a span:last-child{color:var(--sub);font-size:14px}
+#toc .x{font:inherit;font-size:22px;border:2px solid var(--ink);background:var(--card);border-radius:50%;width:44px;height:44px;cursor:pointer}
+.kicker.intro{color:var(--red);background:var(--redT);border-color:var(--red)}
+.hero.solo{grid-template-columns:minmax(0,1fr)}
+@media(max-width:600px){.sheet{border-left-width:5px;margin-inline:6px;box-shadow:3px 3px 0 -1px #fbfbf7,4px 4px 0 0 #b9bdb0,0 16px 30px rgba(19,32,58,.14)}.turn .tl{display:none}.turn{grid-template-columns:auto minmax(0,1fr) auto}.turn .pg{justify-self:center}}
+@media(prefers-reduced-motion:reduce){.sheet.in-n,.sheet.in-p{animation:none}}
 .band{padding-block:clamp(24px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
 .wrap{max-width:1120px;margin:0 auto}
 header.band{padding-bottom:8px}
@@ -90,11 +120,8 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 
 
 #topic{min-height:100%}
-.bar{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(6px);border-bottom:2px solid var(--ink);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
-.bar .wrap{display:flex;gap:12px;align-items:center;justify-content:space-between;padding-block:8px}
 .btn{white-space:nowrap;flex:none;display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:8px 16px;border:2px solid var(--ink);border-radius:999px;background:var(--card);color:var(--ink);font:900 15px var(--f);text-decoration:none;cursor:pointer;box-shadow:3px 3px 0 var(--ink)}
 .btn:hover,.btn:focus-visible{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);outline:none}
-.bar .crumb{font-size:14px;color:var(--sub);font-weight:700;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:center}
 .kicker{display:inline-block;font-weight:900;font-size:14px;color:var(--blue);background:var(--blueT);border:2px solid var(--blue);border-radius:999px;padding:2px 12px;margin-bottom:12px}
 .kicker.plus{color:light-dark(#7a5b00,#ffd84a);background:var(--yel);border-color:var(--yelD)}
@@ -144,12 +171,6 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 .ans{margin-top:14px;background:var(--yel);border:2px solid var(--yelD);border-radius:12px;padding:12px 16px;font-weight:700}
 .ans b{display:block;font-size:13px;font-weight:900;color:light-dark(#7a5b00,#ffd84a)}
 .hide{display:none}
-.pager{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;border-top:2px solid var(--ink);padding-top:24px}
-.pager a{display:block;background:var(--card);border:2px solid var(--ink);border-radius:12px;padding:12px 16px;color:inherit;text-decoration:none;box-shadow:3px 3px 0 var(--ink);min-height:44px}
-.pager a:hover,.pager a:focus-visible{border-color:var(--blue);box-shadow:3px 3px 0 var(--blue);outline:none}
-.pager small{display:block;color:var(--sub);font-weight:700;font-size:13px}
-.pager b{font-weight:900}
-.pager .nx{text-align:right;grid-column:2}
 .katex{font-size:1.05em}
 @media(max-width:860px){.hero,.exgrid{grid-template-columns:minmax(0,1fr)}.map{max-width:420px}.sec{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:560px){.trapc{grid-template-columns:minmax(0,1fr)}.trapc .t{border-right:0;border-bottom:2px solid var(--ink)}.steps li{grid-template-columns:minmax(0,1fr);gap:2px}.idea li{font-size:16px}}
@@ -170,10 +191,12 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 </style>
 </head>
 <body>
-<div id="home">
+<div class="run"><span>力学 掌握チャート</span><span id="chap"></span></div>
+<article class="sheet" id="sheet">
+<div id="home" hidden>
 <header class="band"><div class="wrap">
  <h1>力学 掌握チャート</h1>
- <p class="lead">問題を読んだら、上から順にたどる。カードを押すと解説が開きます。</p>
+ <p class="lead">問題を読んだら、上から順にたどる。カードを押すと、その解説のページに飛びます。</p>
 </div></header>
 
 <main class="band"><div class="wrap" id="chart">
@@ -260,8 +283,18 @@ footer{color:var(--sub);font-size:13.5px;padding-top:0}
 
 <footer class="band"><div class="wrap">高校物理の範囲を前提にしています。</div></footer>
 </div>
-
 <div id="topic" hidden></div>
+<div class="folio" id="folio"></div>
+</article>
+<nav class="turn" aria-label="ページ送り">
+ <button class="pv" id="prev" type="button"><span class="ar">←</span><span class="tl" id="prevT"></span></button>
+ <button class="pg" id="pgBtn" type="button" aria-haspopup="dialog"></button>
+ <button class="nx" id="next" type="button"><span class="tl" id="nextT"></span><span class="ar">→</span></button>
+</nav>
+<div id="toc" hidden role="dialog" aria-modal="true" aria-label="目次"><div class="panel">
+ <h2>目次 <button class="x" id="tocX" type="button" aria-label="閉じる">×</button></h2>
+ <div id="tocList"></div>
+</div></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
@@ -339,16 +372,16 @@ const home=document.getElementById('home'),view=document.getElementById('topic')
 const sec=(title,sub,body)=>{const s=el('section','sec'),h=el('h2',null,title);if(sub)h.append(el('small',null,sub));s.append(h,body);return s};
 const render=t=>{
  view.innerHTML='';
- const plus=!(t.cards&&t.cards.length),hi=plus?plugOf(t.id):t.cards;
- const bar=el('div','bar'),bw=el('div','wrap'),back=el('a','btn','← チャートに戻る');back.href='#';
- bw.append(back,el('span','crumb',plus?'+α ／ '+t.title:t.title));bar.append(bw);
+ const intro=t.kind==='intro',plus=!intro&&!(t.cards&&t.cards.length),hi=plus?plugOf(t.id):t.cards;
  const main=el('main','band'),w=el('div','wrap');main.append(w);
  const hero=el('div','hero'),hl=el('div');
- hl.append(el('span','kicker'+(plus?' plus':''),plus?'+α：チャートにはめ込む部品':'チャートのカード'),el('h1',null,t.title),el('p','lead',t.lead||''));
- const fig=el('figure','map');fig.style.margin='0';fig.innerHTML=miniMap(hi,null);fig.append(el('figcaption',null,plus?'青いカードの段で使う':'青いカードの解説'));
- hero.append(hl,fig);w.append(hero);
+ hl.append(el('span','kicker'+(intro?' intro':plus?' plus':''),intro?'はじめに':plus?'+α：チャートにはめ込む部品':'チャートのカード'),el('h1',null,t.title),el('p','lead',t.lead||''));
+ hero.append(hl);
+ if(intro)hero.classList.add('solo');
+ else{const fig=el('figure','map');fig.style.margin='0';fig.innerHTML=miniMap(hi,null);fig.append(el('figcaption',null,plus?'青いカードの段で使う':'青いカードの解説'));hero.append(fig)}
+ w.append(hero);
  const sp=el('div');sp.style.height='clamp(24px,4vw,44px)';w.append(sp);
- if(t.when&&t.when.length){const u=el('ul','when');t.when.forEach(x=>u.append(el('li',null,x)));w.append(sec('いつ使う',null,u))}
+ if(t.when&&t.when.length){const u=el('ul','when');t.when.forEach(x=>u.append(el('li',null,x)));w.append(sec(intro?'位置づけ':'いつ使う',null,u))}
  if(t.idea&&t.idea.length){const u=el('ul','idea');t.idea.forEach(x=>u.append(el('li',null,x)));w.append(sec('考え方の核',null,u))}
  if(t.formulas&&t.formulas.length){const g=el('div','fgrid');t.formulas.forEach(f=>{const c=el('div','fcard');c.append(tex(f.tex,true),el('p',null,f.note||''));g.append(c)});w.append(sec('代表的な式',null,g))}
  if(t.traps&&t.traps.length){const g=el('div','traps');t.traps.forEach(x=>{const c=el('div','trapc'),a=el('div','t'),b=el('div','f');a.append(el('b',null,'罠'),el('span',null,x.trap));b.append(el('b',null,'こう避ける'),el('span',null,x.fix));c.append(a,b);g.append(c)});w.append(sec('罠',null,g))}
@@ -368,20 +401,49 @@ const render=t=>{
   grid.append(left,fig2);box.append(grid);
   w.append(sec('例題','チャートでたどる',box));
  }
- const i=order.indexOf(t),pg=el('nav','pager');
- const lk=(o,c,lab)=>{const a=el('a',c);a.href='#'+o.id;a.append(el('small',null,lab),el('b',null,o.title));return a};
- if(i>0)pg.append(lk(order[i-1],'pv','← 前'));
- if(i>=0&&i<order.length-1)pg.append(lk(order[i+1],'nx','次 →'));
- const sp2=el('div');sp2.style.height='24px';w.append(sp2,pg);
- view.append(bar,main);
+ view.append(main);
  math(view);
 };
+/* book */
+const PAGES=[{id:'force',title:'力とは何か',ch:'はじめに'},{id:'map',title:'力学 掌握チャート',ch:'全体の地図'},
+ ...T.filter(t=>t.cards&&t.cards.length).map(t=>({id:t.id,title:t.title,ch:'第1部　チャートの各段'})),
+ ...PLUS.filter(p=>byId[p[0]]).map(p=>({id:p[0],title:p[1],ch:'第2部　+α'}))];
+const sheet=document.getElementById('sheet'),$=i=>document.getElementById(i);
+let cur=-1;
+const go=i=>{if(i>=0&&i<PAGES.length)location.hash=PAGES[i].id};
 const route=()=>{
- const id=location.hash.slice(1),t=byId[id];
- if(t){render(t);home.hidden=true;view.hidden=false;document.title=t.title+'｜力学 掌握チャート';scrollTo(0,0)}
- else{view.hidden=true;home.hidden=false;document.title='力学 掌握チャート';requestAnimationFrame(draw)}
+ let id=location.hash.slice(1),i=PAGES.findIndex(p=>p.id===id);
+ if(i<0)i=0;
+ const P=PAGES[i];
+ if(P.id==='map'){view.hidden=true;home.hidden=false;document.title='力学 掌握チャート'}
+ else{render(byId[P.id]);home.hidden=true;view.hidden=false;document.title=P.title+'｜力学 掌握チャート'}
+ if(cur>=0&&i!==cur&&!matchMedia('(prefers-reduced-motion:reduce)').matches){sheet.classList.remove('in-n','in-p');void sheet.offsetWidth;sheet.classList.add(i>cur?'in-n':'in-p')}
+ cur=i;
+ $('chap').textContent=P.ch;
+ $('folio').textContent='— '+(i+1)+' —';
+ $('pgBtn').textContent=(i+1)+' / '+PAGES.length;
+ $('prev').disabled=i===0;$('next').disabled=i===PAGES.length-1;
+ $('prevT').textContent=i>0?PAGES[i-1].title:'';$('nextT').textContent=i<PAGES.length-1?PAGES[i+1].title:'';
+ document.querySelectorAll('#tocList a').forEach((a,k)=>a.classList.toggle('cur',k===i));
+ scrollTo(0,0);
+ if(P.id==='map')requestAnimationFrame(draw);
 };
 addEventListener('hashchange',route);
+$('prev').addEventListener('click',()=>go(cur-1));
+$('next').addEventListener('click',()=>go(cur+1));
+let chs=[];PAGES.forEach((p,i)=>{let c=chs.find(x=>x.ch===p.ch);if(!c)chs.push(c={ch:p.ch,items:[]});c.items.push([p,i])});
+$('tocList').innerHTML=chs.map(c=>`<h3>${c.ch}</h3><ol>${c.items.map(([p,i])=>`<li><a href="#${p.id}"><span>${p.title}</span><span>${i+1}</span></a></li>`).join('')}</ol>`).join('');
+const toc=$('toc'),openToc=()=>{toc.hidden=false;$('tocX').focus()},closeToc=()=>{toc.hidden=true;$('pgBtn').focus()};
+$('pgBtn').addEventListener('click',openToc);$('tocX').addEventListener('click',closeToc);
+toc.addEventListener('click',e=>{if(e.target===toc||e.target.closest('a'))toc.hidden=true});
+addEventListener('keydown',e=>{
+ if(!toc.hidden){if(e.key==='Escape')closeToc();return}
+ if(e.target.closest('input,textarea,select')||e.altKey||e.ctrlKey||e.metaKey)return;
+ if(e.key==='ArrowRight')go(cur+1);else if(e.key==='ArrowLeft')go(cur-1);
+});
+let tx=null,ty=0;
+sheet.addEventListener('touchstart',e=>{const t=e.touches[0];tx=e.target.closest('.tex,.scroll,.katex-display')?null:t.clientX;ty=t.clientY},{passive:true});
+sheet.addEventListener('touchend',e=>{if(tx==null)return;const t=e.changedTouches[0],dx=t.clientX-tx,dy=t.clientY-ty;tx=null;if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.6)go(cur+(dx<0?1:-1))},{passive:true});
 
 const ro=new ResizeObserver(draw);ro.observe(chart);
 document.fonts&&document.fonts.ready.then(draw);
