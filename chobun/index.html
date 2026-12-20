@@ -594,6 +594,38 @@ body.paper .gh-chips button{background:rgba(255,255,255,.6)}
 .flash{animation:flash 1.2s ease}
 @keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(244,207,122,.45)}}
 @media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+/* ===== tiles & sheets ===== */
+.gh-chips{display:none}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+@media(min-width:720px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tile{position:relative;display:grid;grid-template-columns:auto 1fr;grid-template-rows:auto auto auto;column-gap:10px;align-items:center;text-align:left;
+  padding:14px 14px 13px;border-radius:22px;background:var(--card);border:1px solid var(--line);box-shadow:var(--shadow);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  color:var(--ink);overflow:hidden;transition:transform .2s,border-color .2s;--c:var(--gold)}
+.tile::after{content:"";position:absolute;right:-30px;top:-30px;width:110px;height:110px;border-radius:50%;background:radial-gradient(circle,var(--c),transparent 70%);opacity:.16;pointer-events:none}
+.tile:hover{transform:translateY(-2px);border-color:var(--c)}.tile:active{transform:scale(.98)}
+.tile .ti{grid-row:1;width:34px;height:34px;border-radius:11px;display:grid;place-items:center;color:var(--c);background:color-mix(in srgb,var(--c) 14%,transparent);border:1px solid color-mix(in srgb,var(--c) 35%,transparent)}
+.tile .ti svg{width:19px;height:19px}
+.tile b{grid-row:1;grid-column:2;font:800 14px var(--jp)}
+.tile .tv{grid-column:1/-1;margin-top:10px;font:800 24px/1.1 var(--num);color:var(--c)}
+.tile small{grid-column:1/-1;margin-top:3px;font:500 11px/1.4 var(--jp);color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.t-vault{--c:var(--gold)}.t-setup{--c:var(--rose)}.t-rec{--c:var(--mint)}.t-h2o{--c:var(--sky)}.t-lib{--c:var(--amber)}.t-words{--c:#c7a6ff}
+body.paper .t-words{--c:#7a4fc0}
+.sheet{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;background:rgba(3,5,12,.55);backdrop-filter:blur(5px);-webkit-backdrop-filter:blur(5px);animation:fade .2s both}
+.sheet.hidden{display:none}
+.shbox{width:min(760px,100%);max-height:88vh;display:flex;flex-direction:column;border-radius:26px 26px 0 0;background:var(--bg2);border:1px solid var(--line2);border-bottom:0;box-shadow:0 -20px 50px rgba(0,0,0,.45);animation:shup .32s cubic-bezier(.2,.8,.2,1) both}
+body.paper .shbox{background:#f8f2e6}
+@keyframes shup{from{transform:translateY(40px);opacity:0}}
+.shh{display:flex;align-items:center;justify-content:space-between;padding:14px 16px 10px 20px;position:relative}
+.shh::before{content:"";position:absolute;left:50%;top:6px;width:40px;height:4px;margin-left:-20px;border-radius:4px;background:var(--line2)}
+.shh b{font:800 17px var(--jp)}
+.shx{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;color:var(--ink2);background:var(--card2);border:1px solid var(--line)}
+.shx svg{width:16px;height:16px}
+.shb{overflow:auto;padding:0 14px calc(18px + env(safe-area-inset-bottom));overscroll-behavior:contain}
+.shb>section{margin:0 0 12px}.shb .start,.shb .vault,.shb .hero,.shb .h2o{box-shadow:none}
+@media(min-width:720px){.sheet{align-items:center}.shbox{border-radius:26px;border-bottom:1px solid var(--line2);max-height:86vh}.shh::before{display:none}}
+nav.dock button{white-space:nowrap}
+.shb .vault .vh h3{display:none}.shb .vault .vh p{margin-top:0}
 </style>
 </head>
 <body>
@@ -645,40 +677,14 @@ body.paper .gh-chips button{background:rgba(255,255,255,.6)}
       <button class="go" id="goBtn"><span id="goLabel">読みはじめる</span></button>
       <div class="gh-chips" id="ghChips"></div>
     </section>
-    <section class="vault" id="vault">
-      <div class="vh"><div><h3>貯蔵庫</h3><p id="vSub">Claudeが先に書いておいた長文。開けばすぐ読めます</p></div><span class="vcount" id="vCount">0 / 4</span></div>
-      <div class="shelf" id="shelf"></div>
-      <div id="vCta"></div>
+    <section class="tiles" id="tiles">
+      <button class="tile t-vault" data-open="vault"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h4v14H4zM10 5h4v14h-4zM16.5 5.5l3.5.9-3 12.6-3.5-.9z"/></svg></span><b>貯蔵庫</b><span class="tv" id="tv_vault">—</span><small id="ts_vault"></small></button>
+      <button class="tile t-setup" data-open="setup"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></span><b>読む設定</b><span class="tv" id="tv_setup">—</span><small id="ts_setup"></small></button>
+      <button class="tile t-rec" data-open="rec"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg></span><b>記録</b><span class="tv" id="tv_rec">—</span><small id="ts_rec"></small></button>
+      <button class="tile t-h2o" data-open="h2o"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/></svg></span><b>融解H₂O</b><span class="tv" id="tv_h2o">—</span><small id="ts_h2o"></small></button>
+      <button class="tile t-lib" data-open="lib"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h5v16H4zM10 4h5v16h-5zM16 6l3-1 2 14-3 1z"/></svg></span><b>本棚</b><span class="tv" id="tv_lib">—</span><small id="ts_lib"></small></button>
+      <button class="tile t-words" data-open="words"><span class="ti"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.3 6L12 16.5 6.6 19.4l1.3-6L3.4 9.3l6-.7z"/></svg></span><b>単語帳・下線</b><span class="tv" id="tv_words">—</span><small id="ts_words"></small></button>
     </section>
-    <section class="start" id="setup">
-      <div class="sech in"><b>読む設定</b><small>ここで選んだ内容で長文が作られます</small></div>
-      <h3>レベル</h3>
-      <div class="lvl" id="lvl">
-        <button data-v="std"><b>共テ</b><small>共通テスト<br>リーディング</small></button>
-        <button data-v="handai"><b>阪大</b><small>前期・本番<br>レベル</small></button>
-        <button data-v="plus"><b>阪大＋</b><small>外国語学部<br>・最難関</small></button>
-      </div>
-      <h3 style="margin-top:16px">問題の形式</h3>
-      <div class="seg" id="fmt">
-        <button data-v="kyote">共テ形式<small>英語の設問・マーク式</small></button>
-        <button data-v="handai">阪大形式<small>日本語の設問＋下線部和訳</small></button>
-      </div>
-      <div class="opts">
-        <label class="sw"><input type="checkbox" id="timerSw"><span class="tr"></span><span>時間を計る <small id="timerNote"></small></span></label>
-      </div>
-      <h3 style="margin-top:16px">テーマ</h3>
-      <div class="themes" id="themes"></div>
-    </section>
-    <div class="sech"><b>記録</b><small>これまでの読書</small></div>
-    <section class="hero" id="hero"></section>
-    <section class="h2o" id="h2o">
-      <div class="hz-t"><div class="lab">総融解H₂O体積</div><div class="hz-n"><b id="hzN">0</b><small id="hzU">mL</small></div>
-        <p class="hz-s">読んでいる間にグラスの氷が融けてできた水の総量</p></div>
-      <div class="hz-g" id="hzFill"><div class="hz-w"><i></i><i></i></div><span class="hz-ice"></span><span class="hz-ice b"></span></div>
-      <div class="hz-c" id="hzCmp"></div>
-      <p class="hz-x"><span id="hzNext"></span><br><span id="hzNow"></span></p>
-    </section>
-    <section class="acct" id="acct"><div class="av" id="acAv">?</div><div class="acx"><b id="acName">アカウントを確認中…</b><small id="acSub">Claudeのアカウントでログインして使います</small></div><span class="acsync" id="acSync"></span></section>
   </main>
 
   <!-- READER -->
@@ -737,6 +743,46 @@ body.paper .gh-chips button{background:rgba(255,255,255,.6)}
     <div class="mrow"><button class="btn ghost" id="setCancel">閉じる</button><button class="btn" id="setSave">保存</button></div>
   </div>
 </div>
+<div class="sheet hidden" id="sh_vault" role="dialog" aria-modal="true" aria-label="貯蔵庫"><div class="shbox"><div class="shh"><b>貯蔵庫</b><button class="shx" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shb">
+    <section class="vault" id="vault">
+      <div class="vh"><div><h3>貯蔵庫</h3><p id="vSub">Claudeが先に書いておいた長文。開けばすぐ読めます</p></div><span class="vcount" id="vCount">0 / 4</span></div>
+      <div class="shelf" id="shelf"></div>
+      <div id="vCta"></div>
+    </section>
+</div></div></div>
+<div class="sheet hidden" id="sh_setup" role="dialog" aria-modal="true" aria-label="読む設定"><div class="shbox"><div class="shh"><b>読む設定</b><button class="shx" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shb">
+    <section class="start" id="setup">
+      <h3>レベル</h3>
+      <div class="lvl" id="lvl">
+        <button data-v="std"><b>共テ</b><small>共通テスト<br>リーディング</small></button>
+        <button data-v="handai"><b>阪大</b><small>前期・本番<br>レベル</small></button>
+        <button data-v="plus"><b>阪大＋</b><small>外国語学部<br>・最難関</small></button>
+      </div>
+      <h3 style="margin-top:16px">問題の形式</h3>
+      <div class="seg" id="fmt">
+        <button data-v="kyote">共テ形式<small>英語の設問・マーク式</small></button>
+        <button data-v="handai">阪大形式<small>日本語の設問＋下線部和訳</small></button>
+      </div>
+      <div class="opts">
+        <label class="sw"><input type="checkbox" id="timerSw"><span class="tr"></span><span>時間を計る <small id="timerNote"></small></span></label>
+      </div>
+      <h3 style="margin-top:16px">テーマ</h3>
+      <div class="themes" id="themes"></div>
+    </section>
+    <section class="acct" id="acct"><div class="av" id="acAv">?</div><div class="acx"><b id="acName">アカウントを確認中…</b><small id="acSub">Claudeのアカウントでログインして使います</small></div><span class="acsync" id="acSync"></span></section>
+</div></div></div>
+<div class="sheet hidden" id="sh_rec" role="dialog" aria-modal="true" aria-label="記録"><div class="shbox"><div class="shh"><b>記録</b><button class="shx" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shb">
+    <section class="hero" id="hero"></section>
+</div></div></div>
+<div class="sheet hidden" id="sh_h2o" role="dialog" aria-modal="true" aria-label="総融解H₂O体積"><div class="shbox"><div class="shh"><b>総融解H₂O体積</b><button class="shx" data-close aria-label="閉じる"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div><div class="shb">
+    <section class="h2o" id="h2o">
+      <div class="hz-t"><div class="lab">総融解H₂O体積</div><div class="hz-n"><b id="hzN">0</b><small id="hzU">mL</small></div>
+        <p class="hz-s">読んでいる間にグラスの氷が融けてできた水の総量</p></div>
+      <div class="hz-g" id="hzFill"><div class="hz-w"><i></i><i></i></div><span class="hz-ice"></span><span class="hz-ice b"></span></div>
+      <div class="hz-c" id="hzCmp"></div>
+      <p class="hz-x"><span id="hzNext"></span><br><span id="hzNow"></span></p>
+    </section>
+</div></div></div>
 <div class="toast" id="toast"></div>
 <aside class="ice" id="ice" aria-label="氷のグラス">
   <div class="icg ich"><span class="grip"></span><button class="ictype" id="iceType" aria-haspopup="true"><span id="iceTypeN">キューブ</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M7 10l5 5 5-5"/></svg></button><span class="icrem"></span><button class="ichide" id="iceHide" aria-label="グラスを隠す"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg></button></div>
@@ -929,7 +975,20 @@ $("fmt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
 $("ghChips").addEventListener("click",e=>{const b=e.target.closest("[data-to]");if(!b)return;const t=$(b.dataset.to==="setup"?"setup":b.dataset.to);
   const box=t.closest(".start")||t;box.scrollIntoView({behavior:"smooth",block:"start"});const hl=b.dataset.to==="setup"?$("setup"):t.closest("label")||t;
   hl.classList.remove("flash");void hl.offsetWidth;hl.classList.add("flash")});
-$("timerSw").addEventListener("change",e=>{SET.timer=e.target.checked;saveSet();renderStart()});
+function openSheet(k){if(k==="lib"||k==="words"){go(k);return}const el=$("sh_"+k);if(!el)return;
+  document.querySelectorAll(".sheet").forEach(x=>x.classList.add("hidden"));el.classList.remove("hidden");el.querySelector(".shb").scrollTop=0;
+  if(k==="rec")renderHero();if(k==="h2o")renderH2O();if(k==="vault")renderVault();if(k==="setup")renderStart()}
+function closeSheets(){document.querySelectorAll(".sheet").forEach(x=>x.classList.add("hidden"))}
+$("tiles").addEventListener("click",e=>{const b=e.target.closest("[data-open]");if(b)openSheet(b.dataset.open)});
+document.querySelectorAll(".sheet").forEach(sh=>sh.addEventListener("click",e=>{if(e.target===sh||e.target.closest("[data-close]"))closeSheets()}));
+addEventListener("keydown",e=>{if(e.key==="Escape")closeSheets()});
+function renderTiles(){if(!$("tiles"))return;const set=(k,v,sm)=>{$("tv_"+k).textContent=v;$("ts_"+k).textContent=sm};
+  const n=S.queue.filter(qMatch).length;set("vault",`${n} / ${STOCK}`,n?"すぐ読める長文":gen?"Claudeが執筆中":"まだありません");
+  set("setup",LEVELS[SET.level].n,`${SET.fmt==="kyote"?"共テ形式":"阪大形式"}・${SET.theme||"おまかせ"}`);
+  set("rec",nf(totalWords())+"語",`読んだ長文 ${S.hist.length}本`);
+  const f=fmtVol(S.h2o||0);set("h2o",f.n+f.u,"読みながら融かした水");
+  set("lib",S.hist.length+"本","読んだ長文を見返す");set("words",S.words.length+"語","保存した単語と下線")}
+$("timerSw").addEventListener("change",e=>{SET.timer=e.target.checked;saveSet();renderStart();renderTiles()});
 $("goBtn").onclick=()=>{started=true;go("read");ensureQueue()};
 
 /* ================= Claude API ================= */
@@ -1363,7 +1422,7 @@ function show(v){closePop();clearPend();
   const reading=v==="read";document.body.classList.toggle("reading",reading);$("rtop").classList.toggle("hidden",!reading);
   if(!reading){document.body.classList.remove("pen");$("penBtn").classList.remove("on")}
   document.querySelectorAll("nav.dock button").forEach(x=>x.classList.toggle("on",x.dataset.v===VIEWS[v]));
-  if(v==="home"){renderHero();renderStart();renderAiStat();renderVault();renderH2O()}
+  closeSheets();if(v==="home"){renderHero();renderStart();renderAiStat();renderVault();renderH2O();renderTiles()}
   if(v==="read")ICE.enter();else ICE.leave();if(v==="home")ICE.reset();
   if(v==="lib")renderLib();if(v==="words")renderWords();
   if(reading){
@@ -1534,7 +1593,7 @@ function renderVault(){const sh=$("shelf");if(!sh)return;
   const cta=$("vCta");
   if(SAMPLE===null)cta.innerHTML=`<button class="btn" onclick="openSet()">APIキーを設定する</button><p class="vnote">APIキーを入れると、Claudeが長文を書いて貯蔵庫にためておきます</p>`;
   else if(!started&&SAMPLE)cta.innerHTML=`<button class="btn" data-act="vfill">Claudeに貯蔵庫を満たしてもらう</button><p class="vnote">一度押すと、次からは開くたびに自動で ${STOCK} 本まで補充します</p>`;
-  else cta.innerHTML=""}
+  else cta.innerHTML="";renderTiles()}
 $("vault").addEventListener("click",e=>{const b=e.target.closest("[data-vid]");if(b){readVault(b.dataset.vid);return}
   if(e.target.closest("[data-act=vfill]")){started=true;genErr=null;ensureQueue();renderVault()}});
 let vT=0;const _drawLive=drawLive;drawLive=function(){_drawLive();const n=Date.now();if(n-vT>700&&!$("vHome").classList.contains("hidden")){vT=n;renderVault()}};
