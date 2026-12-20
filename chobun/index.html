@@ -625,6 +625,8 @@ body.paper .shbox{background:#f8f2e6}
 @media(min-width:720px){.sheet{align-items:center}.shbox{border-radius:26px;border-bottom:1px solid var(--line2);max-height:86vh}.shh::before{display:none}}
 nav.dock button{white-space:nowrap}
 .shb .vault .vh h3{display:none}.shb .vault .vh p{margin-top:0}
+.gh-ring{border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%);box-shadow:0 0 22px color-mix(in srgb,var(--gold) 22%,transparent),inset 0 0 14px color-mix(in srgb,var(--gold) 10%,transparent);transform:none}
+.gh-num small{font:700 10px var(--jp);letter-spacing:.04em}
 </style>
 </head>
 <body>
@@ -668,8 +670,8 @@ nav.dock button{white-space:nowrap}
   <main id="vHome">
     <section class="gohero" id="gohero">
       <div class="gh-top">
-        <svg class="gh-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" id="ghArc" pathLength="100"/></svg>
-        <div class="gh-num"><b id="ghToday">0</b><small>/ 650語</small></div>
+        <div class="gh-ring" aria-hidden="true"></div>
+        <div class="gh-num"><b id="ghToday">0</b><small>今日の語数</small></div>
         <div class="gh-txt"><div class="gh-hi" id="ghHi">今日の1本を読もう</div><div class="gh-sub" id="ghSub"></div>
           <span class="aistat" id="aiStat"><i></i><span>…</span></span></div>
       </div>
@@ -687,7 +689,7 @@ nav.dock button{white-space:nowrap}
         <p class="hz-s">読んでいる間にグラスの氷が融けてできた水の総量</p></div>
       <div class="hz-g" id="hzFill"><div class="hz-w"><i></i><i></i></div><span class="hz-ice"></span><span class="hz-ice b"></span></div>
       <div class="hz-c" id="hzCmp"></div>
-      <p class="hz-x"><span id="hzNext"></span><br><span id="hzNow"></span></p>
+      <p class="hz-x"><span id="hzNow"></span></p>
     </section>
     <section class="acct" id="acct"><div class="av" id="acAv">?</div><div class="acx"><b id="acName">アカウントを確認中…</b><small id="acSub">Claudeのアカウントでログインして使います</small></div><span class="acsync" id="acSync"></span></section>
   </main>
@@ -937,9 +939,9 @@ function renderHero(){
     <div class="kpis"><div class="kpi"><b>${nf(today)}</b><i>今日の語数</i></div><div class="kpi"><b>${S.hist.length}</b><i>読んだ長文</i></div>
     <div class="kpi"><b>${acc==null?"—":acc+"%"}</b><i>要約の正答率（直近10本）</i></div><div class="kpi"><b>${avg||"—"}</b><i>平均WPM（直近10本）</i></div></div>`;
   countUp($("totN"),totalWords());
-  const g=$("ghArc");if(g){const pct=Math.min(100,today/650*100);g.style.strokeDasharray=`${pct} 100`;$("ghToday").textContent=nf(today);
-    const st=streak();$("ghHi").textContent=today>=650?"今日の目標クリア":today>0?"あと "+nf(650-today)+" 語で今日の目標":"今日の1本を読もう";
-    $("ghSub").textContent=(st?`${st}日連続で読んでいます`:"毎日1本で力がつきます")+"・累計 "+nf(totalWords())+" 語";$("gohero").classList.toggle("clear",today>=650)}
+  if($("ghToday")){$("ghToday").textContent=nf(today);
+    const st=streak();$("ghHi").textContent=today>0?"今日は "+nf(today)+" 語 読みました":"今日の1本を読もう";
+    $("ghSub").textContent=(st?`${st}日連続で読んでいます・`:"")+"累計 "+nf(totalWords())+" 語"}
 }
 function renderStart(){
   $("lvl").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.level));
@@ -1177,7 +1179,7 @@ function buildCard(p){
   el.innerHTML=`<div class="ph" data-no="${String(p.no||"").padStart(2,"0")}">
     <div class="meta"><span class="tag no">№ ${p.no||"—"}</span><span class="tag">${esc(p.theme||"")}</span><span class="tag lv">${esc(LEVELS[lvOf(p)].n)}</span><span class="tag">${words} words</span>${p.src==="sample"?'<span class="tag smp">サンプル</span>':""}${p._re?'<span class="tag smp">再読</span>':""}</div>
     <h2 class="ttl">${esc(p.title)}</h2><p class="ttlja">${esc(p.title_ja)}</p>
-    ${r.timer?`<div class="startbig"><button class="btn" data-act="start">▶ 読み始める</button><p>目標 ${fmtT(words/TARGET_WPM*60)}（${TARGET_WPM}語/分）。押すと時間を計り始めます。</p></div>`:""}</div>
+    ${r.timer?`<div class="startbig"><button class="btn" data-act="start">▶ 読み始める</button><p>押すと時間を計り始めます。</p></div>`:""}</div>
   <div class="body">${p.paragraphs.map((x,i)=>`<div class="para" data-i="${i}"><div class="pc"><p class="en">${paraHTML(p,i,T,gl,saved)}</p><div class="ja hidden">${esc(x.ja)}</div></div></div>`).join("")}</div>
   <div class="finish"><button class="btn big" data-act="done">読了 ✓</button><p class="hint">読み終えたら押してください。${r.timer?"その時点のタイムで読む速さを記録し、":""}理解度チェックと訳・単語の確認に進みます</p></div>
   <section class="after hidden"></section>`;
@@ -1191,7 +1193,7 @@ function updTop(){const c=activeCard()||[...document.querySelectorAll("#feed .ps
   $("rTitle").textContent=c?`№${c._p.no||""}　${c._p.title}`:"";
   const r=c&&RT[c.dataset.id],k=$("rClock");
   if(!c||!r||!r.timer||r.done){k.classList.add("hidden");return}
-  k.classList.remove("hidden");k.classList.toggle("run",r.run);k.classList.toggle("over",r.t>c._p.words/TARGET_WPM*60);
+  k.classList.remove("hidden");k.classList.toggle("run",r.run);
   k.querySelector("span").textContent=(r.run?"":r.t>0?"❚❚ ":"▶ ")+fmtT(r.t)}
 setInterval(()=>{const now=performance.now();let any=false;
   for(const id in RT){const r=RT[id];if(r.run){r.t+=(now-r.last)/1000;r.last=now;any=true}}
@@ -1260,8 +1262,7 @@ function verdict(w){
   return["精読モード","まずは正確さ優先でOK。量を重ねると自然に速くなります。"]}
 function gaugeSVG(){const a=Math.PI*(1-TARGET_WPM/220),x=85+70*Math.cos(a),y=90-70*Math.sin(a),x2=85+84*Math.cos(a),y2=90-84*Math.sin(a);
   return `<svg viewBox="0 0 170 100"><path d="M15,90 A70,70 0 0 1 155,90" fill="none" stroke="rgba(128,128,160,.18)" stroke-width="12" stroke-linecap="round"/>
-  <path class="gv" d="M15,90 A70,70 0 0 1 155,90" fill="none" stroke="url(#gGauge)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 0 6px rgba(244,207,122,.5))"/>
-  <line x1="${x}" y1="${y}" x2="${x2}" y2="${y2}" stroke="var(--rose)" stroke-width="2"/><text x="${x2}" y="${y2-4}" font-size="8" fill="var(--rose)" text-anchor="middle" font-family="Outfit" font-weight="700">目標</text></svg>`}
+  <path class="gv" d="M15,90 A70,70 0 0 1 155,90" fill="none" stroke="url(#gGauge)" stroke-width="12" stroke-linecap="round" pathLength="100" stroke-dasharray="100" stroke-dashoffset="100" style="transition:stroke-dashoffset 1.4s cubic-bezier(.2,.9,.2,1);filter:drop-shadow(0 0 6px rgba(244,207,122,.5))"/></svg>`}
 function afterHTML(p,r){
   const res=r.wpm?(()=>{const[h,m]=verdict(r.wpm);return `<div class="res"><div class="gauge">${gaugeSVG()}<div class="v"><b class="wv">0</b><i>WPM</i></div></div>
     <div class="msg"><h3>${h}</h3><p>${m}</p><div class="st"><span>⏱ <b>${fmtT(r.t)}</b></span><span>📖 <b>${p.words}</b> 語</span><span>累計 <b>${nf(totalWords())}</b> 語</span></div></div></div>`})()
@@ -1932,9 +1933,8 @@ function renderH2O(){const box=$("h2o");if(!box)return;const v=S.h2o||0,f=fmtVol
   const step=t=>{const k=Math.min(1,(t-t0)/1200),e=1-Math.pow(1-k,3),x=fmtVol(from+(v-from)*e);el.textContent=x.n;$("hzU").textContent=x.u;if(k<1)requestAnimationFrame(step)};requestAnimationFrame(step);
   $("hzCmp").innerHTML=[["コップ",(v/200).toFixed(1),"杯分","200mL"],["ペットボトル",(v/500).toFixed(2),"本分","500mL"],["氷のグラス",(v/ICE_ML).toFixed(1),"杯ぶん融かした","1杯120mL"]]
     .map(([a,b,c,d])=>`<div class="hzc"><b>${b}</b><span>${a}${c}</span><small>${d}</small></div>`).join("");
-  $("hzNext").textContent=`次の目標 ${nf2.n}${nf2.u} まで あと ${fmtVol(nx-v).n}${fmtVol(nx-v).u}`;
   $("hzNow").textContent="氷の種類（キューブ・猫・城・龍）は読む画面のグラスで選べます";
-  $("hzFill").style.setProperty("--p",pct+"%")}
+  $("hzFill").style.setProperty("--p","72%")}
 
 /* ================= boot ================= */
 for(const f of [applyDisp,renderThemes,updBadge,()=>show(location.hash.slice(1)||"home"),renderAiStat]){try{f()}catch(e){console.error(e)}}
