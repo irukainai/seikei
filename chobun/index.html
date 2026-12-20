@@ -561,6 +561,39 @@ body.reading .psg{scroll-margin-top:90px}
 .ich .ichide{margin-left:auto}
 .icmenu{gap:2px;padding:4px;top:38px}.icmenu button{padding:5px 6px;gap:6px}.icmenu svg{width:18px;height:18px}.icmenu b{font-size:11.5px}.icmenu small{font-size:9px}
 @media(min-width:700px){.icmenu{gap:4px;padding:6px}.icmenu button{padding:7px 8px;gap:8px}.icmenu svg{width:22px;height:22px}.icmenu small{font-size:9.5px}}
+
+/* ===== home layout ===== */
+.gohero{position:relative;margin-top:4px;padding:18px 18px 16px;border-radius:28px;overflow:hidden;
+  background:radial-gradient(120% 90% at 0% 0%,rgba(244,207,122,.2),transparent 55%),radial-gradient(90% 80% at 100% 100%,rgba(255,154,184,.14),transparent 60%),var(--card);
+  border:1px solid rgba(244,207,122,.28);box-shadow:var(--shadow);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px)}
+.gh-top{display:grid;grid-template-columns:96px minmax(0,1fr);gap:14px;align-items:center;position:relative}
+.gh-ring{grid-row:1;grid-column:1;width:96px;height:96px;transform:rotate(-90deg)}
+.gh-ring circle{fill:none;stroke-width:10;stroke-linecap:round}.gh-ring .trk{stroke:rgba(255,255,255,.08)}
+.gh-ring .val{stroke:var(--gold);stroke-dasharray:0 100;transition:stroke-dasharray 1.2s cubic-bezier(.2,.8,.2,1);filter:drop-shadow(0 0 6px rgba(244,207,122,.6))}
+.gohero.clear .gh-ring .val{stroke:var(--mint);filter:drop-shadow(0 0 8px rgba(142,240,198,.7))}
+body.paper .gh-ring .trk{stroke:rgba(60,40,10,.1)}
+.gh-num{grid-row:1;grid-column:1;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1}
+.gh-num b{font:800 24px var(--num)}.gh-num small{font:600 10px var(--num);color:var(--dim);margin-top:3px}
+.gh-txt{min-width:0}.gh-hi{font:800 19px/1.3 var(--jp)}.gh-sub{font:500 12px/1.5 var(--jp);color:var(--dim);margin:3px 0 8px}
+.gohero .go{margin-top:14px}
+.gh-chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:12px}
+.gh-chips button{padding:6px 11px;border-radius:999px;font:700 12px var(--jp);color:var(--ink2);background:rgba(255,255,255,.05);border:1px solid var(--line2)}
+.gh-chips button.more{color:var(--gold);border-color:rgba(244,207,122,.45);background:transparent}
+body.paper .gh-chips button{background:rgba(255,255,255,.6)}
+.sech{display:flex;align-items:baseline;gap:10px;margin:28px 4px 10px}
+.sech b{font:800 17px var(--jp);letter-spacing:.04em}.sech small{font:500 11.5px var(--jp);color:var(--dim)}
+.sech.in{margin:0 0 14px}
+.start{margin-top:16px}.start h3{font-size:12px;margin-bottom:8px}
+.vault{margin-top:16px}
+.book{min-height:128px}
+.hero{padding:16px 16px 14px}.hero .tot{font-size:38px;margin-top:6px}.spark{height:44px}.kpis{margin-top:20px;gap:6px}
+.kpi{padding:9px 9px 8px;border-radius:14px}.kpi b{font-size:19px}.kpi i{font-size:10.5px}
+.h2o{grid-template-columns:minmax(0,1fr) 70px;padding:16px}.hz-n b{font-size:40px}.hz-g{width:64px;height:92px}
+.hzc{padding:8px 9px}.hzc b{font-size:17px}
+.acct{margin:16px 0 0;padding:10px 12px}.acct .av{width:32px;height:32px;font-size:14px}.acct .acx b{font-size:13px}
+.flash{animation:flash 1.2s ease}
+@keyframes flash{0%,100%{box-shadow:none}30%{box-shadow:0 0 0 2px var(--gold),0 0 26px rgba(244,207,122,.45)}}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 </style>
 </head>
 <body>
@@ -602,22 +635,24 @@ body.reading .psg{scroll-margin-top:90px}
 
   <!-- HOME -->
   <main id="vHome">
-    <section class="acct" id="acct"><div class="av" id="acAv">?</div><div class="acx"><b id="acName">アカウントを確認中…</b><small id="acSub">Claudeのアカウントでログインして使います</small></div><span class="acsync" id="acSync"></span></section>
-    <section class="hero" id="hero"></section>
-    <section class="h2o" id="h2o">
-      <div class="hz-t"><div class="lab">総融解H₂O体積</div><div class="hz-n"><b id="hzN">0</b><small id="hzU">mL</small></div>
-        <p class="hz-s">読んでいる間にグラスの氷が融けてできた水の総量</p></div>
-      <div class="hz-g" id="hzFill"><div class="hz-w"><i></i><i></i></div><span class="hz-ice"></span><span class="hz-ice b"></span></div>
-      <div class="hz-c" id="hzCmp"></div>
-      <p class="hz-x"><span id="hzNext"></span><br><span id="hzNow"></span></p>
+    <section class="gohero" id="gohero">
+      <div class="gh-top">
+        <svg class="gh-ring" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="50" class="trk"/><circle cx="60" cy="60" r="50" class="val" id="ghArc" pathLength="100"/></svg>
+        <div class="gh-num"><b id="ghToday">0</b><small>/ 650語</small></div>
+        <div class="gh-txt"><div class="gh-hi" id="ghHi">今日の1本を読もう</div><div class="gh-sub" id="ghSub"></div>
+          <span class="aistat" id="aiStat"><i></i><span>…</span></span></div>
+      </div>
+      <button class="go" id="goBtn"><span id="goLabel">読みはじめる</span></button>
+      <div class="gh-chips" id="ghChips"></div>
     </section>
     <section class="vault" id="vault">
       <div class="vh"><div><h3>貯蔵庫</h3><p id="vSub">Claudeが先に書いておいた長文。開けばすぐ読めます</p></div><span class="vcount" id="vCount">0 / 4</span></div>
       <div class="shelf" id="shelf"></div>
       <div id="vCta"></div>
     </section>
-    <section class="start">
-      <h3>レベルを選ぶ</h3>
+    <section class="start" id="setup">
+      <div class="sech in"><b>読む設定</b><small>ここで選んだ内容で長文が作られます</small></div>
+      <h3>レベル</h3>
       <div class="lvl" id="lvl">
         <button data-v="std"><b>共テ</b><small>共通テスト<br>リーディング</small></button>
         <button data-v="handai"><b>阪大</b><small>前期・本番<br>レベル</small></button>
@@ -630,12 +665,20 @@ body.reading .psg{scroll-margin-top:90px}
       </div>
       <div class="opts">
         <label class="sw"><input type="checkbox" id="timerSw"><span class="tr"></span><span>時間を計る <small id="timerNote"></small></span></label>
-        <span class="aistat" id="aiStat"><i></i><span>…</span></span>
       </div>
       <h3 style="margin-top:16px">テーマ</h3>
       <div class="themes" id="themes"></div>
-      <button class="go" id="goBtn"><span id="goLabel">読みはじめる</span></button>
     </section>
+    <div class="sech"><b>記録</b><small>これまでの読書</small></div>
+    <section class="hero" id="hero"></section>
+    <section class="h2o" id="h2o">
+      <div class="hz-t"><div class="lab">総融解H₂O体積</div><div class="hz-n"><b id="hzN">0</b><small id="hzU">mL</small></div>
+        <p class="hz-s">読んでいる間にグラスの氷が融けてできた水の総量</p></div>
+      <div class="hz-g" id="hzFill"><div class="hz-w"><i></i><i></i></div><span class="hz-ice"></span><span class="hz-ice b"></span></div>
+      <div class="hz-c" id="hzCmp"></div>
+      <p class="hz-x"><span id="hzNext"></span><br><span id="hzNow"></span></p>
+    </section>
+    <section class="acct" id="acct"><div class="av" id="acAv">?</div><div class="acx"><b id="acName">アカウントを確認中…</b><small id="acSub">Claudeのアカウントでログインして使います</small></div><span class="acsync" id="acSync"></span></section>
   </main>
 
   <!-- READER -->
@@ -856,12 +899,17 @@ function renderHero(){
     <div class="kpis"><div class="kpi"><b>${nf(today)}</b><i>今日の語数</i></div><div class="kpi"><b>${S.hist.length}</b><i>読んだ長文</i></div>
     <div class="kpi"><b>${acc==null?"—":acc+"%"}</b><i>要約の正答率（直近10本）</i></div><div class="kpi"><b>${avg||"—"}</b><i>平均WPM（直近10本）</i></div></div>`;
   countUp($("totN"),totalWords());
+  const g=$("ghArc");if(g){const pct=Math.min(100,today/650*100);g.style.strokeDasharray=`${pct} 100`;$("ghToday").textContent=nf(today);
+    const st=streak();$("ghHi").textContent=today>=650?"今日の目標クリア":today>0?"あと "+nf(650-today)+" 語で今日の目標":"今日の1本を読もう";
+    $("ghSub").textContent=(st?`${st}日連続で読んでいます`:"毎日1本で力がつきます")+"・累計 "+nf(totalWords())+" 語";$("gohero").classList.toggle("clear",today>=650)}
 }
 function renderStart(){
   $("lvl").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.level));
   $("fmt").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.fmt));
   $("timerSw").checked=!!SET.timer;$("timerNote").textContent=SET.timer?"読む速さ（WPM）を記録":"時間を気にせずじっくり読む";
   const cur=S.curP&&!S.hist.some(h=>h.id===S.curP.id)?S.curP:null;
+  const ch=[["lvl",LEVELS[SET.level].n+"レベル"],["fmt",SET.fmt==="kyote"?"共テ形式":"阪大形式"],["themes",SET.theme||"テーマおまかせ"],["timerSw",SET.timer?"タイマーON":"タイマーOFF"]];
+  $("ghChips").innerHTML=ch.map(([t,l])=>`<button data-to="${t}">${esc(l)}</button>`).join("")+`<button data-to="setup" class="more">変更</button>`;
   $("goLabel").innerHTML=cur?`続きを読む<small>${esc(cur.title)}</small>`:"読みはじめる";
 }
 function renderAiStat(){renderVault&&renderVault();const a=$("aiStat");if(!a)return;const n=S.queue.filter(qMatch).length;
@@ -878,6 +926,9 @@ $("lvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||
   SET.level=b.dataset.v;SET.fmt=SET.level==="std"?"kyote":"handai";saveSet();renderStart();genErr=null;started=true;ensureQueue();renderAiStat();toast(`${LEVELS[SET.level].n}レベルにしました`)});
 $("fmt").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.v===SET.fmt)return;
   SET.fmt=b.dataset.v;saveSet();renderStart();genErr=null;started=true;ensureQueue();renderAiStat();toast(SET.fmt==="kyote"?"共テ形式の問題にしました":"阪大形式の問題にしました")});
+$("ghChips").addEventListener("click",e=>{const b=e.target.closest("[data-to]");if(!b)return;const t=$(b.dataset.to==="setup"?"setup":b.dataset.to);
+  const box=t.closest(".start")||t;box.scrollIntoView({behavior:"smooth",block:"start"});const hl=b.dataset.to==="setup"?$("setup"):t.closest("label")||t;
+  hl.classList.remove("flash");void hl.offsetWidth;hl.classList.add("flash")});
 $("timerSw").addEventListener("change",e=>{SET.timer=e.target.checked;saveSet();renderStart()});
 $("goBtn").onclick=()=>{started=true;go("read");ensureQueue()};
 
@@ -1471,7 +1522,7 @@ function readVault(id){const i=S.queue.findIndex(q=>q.id===id);if(i<0)return;con
 function renderVault(){const sh=$("shelf");if(!sh)return;
   const items=S.queue.filter(qMatch).slice(0,STOCK),live=[...LIVE.values()].filter(v=>lvOf({level:v.lv})===SET.level&&v.fm===SET.fmt&&(!SET.theme||v.th===SET.theme));
   $("vCount").textContent=`${items.length} / ${STOCK}`;$("vCount").classList.toggle("full",items.length>=STOCK);
-  $("vSub").textContent=`${LEVELS[SET.level].n}・${SET.fmt==="kyote"?"共テ形式":"阪大形式"}${SET.theme?"・"+SET.theme:""}　開けばすぐ読めます。一度読んだ長文は二度と出ません`;
+  $("vSub").textContent=`すぐ読める長文（${LEVELS[SET.level].n}・${SET.fmt==="kyote"?"共テ形式":"阪大形式"}${SET.theme?"・"+SET.theme:""}）。一度読んだ長文は二度と出ません`;
   let h=items.map((p,i)=>`<button class="book" data-vid="${esc(p.id)}" style="--d:${i*.06}s">
      <span class="bk-th">${esc(p.theme||"")}</span><span class="bk-t">${esc(p.title)}</span><span class="bk-j">${esc(p.title_ja||"")}</span>
      <span class="bk-f"><span>${nf(wcount(p))}語</span><span class="bk-go">読む →</span></span></button>`).join("");
@@ -1833,7 +1884,7 @@ function renderH2O(){const box=$("h2o");if(!box)return;const v=S.h2o||0,f=fmtVol
   $("hzCmp").innerHTML=[["コップ",(v/200).toFixed(1),"杯分","200mL"],["ペットボトル",(v/500).toFixed(2),"本分","500mL"],["氷のグラス",(v/ICE_ML).toFixed(1),"杯ぶん融かした","1杯120mL"]]
     .map(([a,b,c,d])=>`<div class="hzc"><b>${b}</b><span>${a}${c}</span><small>${d}</small></div>`).join("");
   $("hzNext").textContent=`次の目標 ${nf2.n}${nf2.u} まで あと ${fmtVol(nx-v).n}${fmtVol(nx-v).u}`;
-  $("hzNow").textContent="氷はキューブ30分（120mL）・猫1時間（240mL）・城2時間（480mL）・龍5時間（1200mL）。読む画面のグラスで選べます";
+  $("hzNow").textContent="氷の種類（キューブ・猫・城・龍）は読む画面のグラスで選べます";
   $("hzFill").style.setProperty("--p",pct+"%")}
 
 /* ================= boot ================= */
