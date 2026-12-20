@@ -271,7 +271,8 @@ details.help code{background:var(--card);border-radius:4px;padding:1px 5px;font-
 #pv .sheet{margin:0;min-height:0;border-left-width:6px}
 #pv .sheet .band{padding-left:clamp(14px,3vw,36px);padding-right:clamp(14px,3vw,36px)}
 .figph{border:2px dashed var(--sub);border-radius:12px;padding:28px 16px;text-align:center;color:var(--sub);font-weight:700;background:var(--card)}
-@media(max-width:1180px){.app{grid-template-columns:230px minmax(0,1fr) minmax(0,1fr)}#pv .sec{grid-template-columns:minmax(0,1fr)}#pv .hero,#pv .exgrid{grid-template-columns:minmax(0,1fr)}}
+#pv .sec{grid-template-columns:minmax(0,1fr);gap:10px}#pv .hero,#pv .exgrid{grid-template-columns:minmax(0,1fr)}#pv .map{max-width:380px}#pv h1{font-size:clamp(28px,3vw,40px)}
+@media(max-width:1180px){.app{grid-template-columns:230px minmax(0,1fr) minmax(0,1fr)}}
 @media(max-width:900px){
  .tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--bg);border-bottom:2px solid var(--ink)}
  .tabs button{font:900 15px var(--f);min-height:46px;border:0;background:none;color:var(--sub);cursor:pointer;border-bottom:4px solid transparent}
