@@ -627,6 +627,7 @@ nav.dock button{white-space:nowrap}
 .shb .vault .vh h3{display:none}.shb .vault .vh p{margin-top:0}
 .gh-ring{border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%);box-shadow:0 0 22px color-mix(in srgb,var(--gold) 22%,transparent),inset 0 0 14px color-mix(in srgb,var(--gold) 10%,transparent);transform:none}
 .gh-num small{font:700 10px var(--jp);letter-spacing:.04em}
+.q .qq{white-space:pre-line}
 </style>
 </head>
 <body>
@@ -954,7 +955,7 @@ function renderStart(){
 }
 function renderAiStat(){renderVault&&renderVault();const a=$("aiStat");if(!a)return;const n=S.queue.filter(qMatch).length;
   a.className="aistat"+(gen?" busy":aiReady()?" ok":"");
-  a.querySelector("span").textContent=SAMPLE===undefined?"Claudeに接続中…":!aiReady()?"サンプルのみ（設定でAPIキーを入れると長文を作れます）":
+  a.querySelector("span").textContent=SAMPLE===undefined&&!n?"Claudeに接続中…":!aiReady()&&!n?"サンプルのみ（設定でAPIキーを入れると長文を作れます）":
     `ストック ${n}/${STOCK} 本`+(gen?`・${gen}本作成中…`:n>=STOCK?"・準備OK":"")+(started?"":"（貯蔵庫のボタンで補充開始）")}
 function renderThemes(){const t=["おまかせ",...THEMES];
   $("themes").innerHTML=t.map(x=>`<button class="tchip ${(SET.theme||"おまかせ")===x?"on":""}" data-th="${esc(x)}">${x==="おまかせ"?"🎲 おまかせ":esc(x)}</button>`).join("")}
@@ -1085,7 +1086,19 @@ function drawLive(){const el=$("lPrev");if(!el)return;let best=null;
 const fmtOf=p=>p.fmt==="kyote"?"kyote":"handai";
 const qMatch=p=>lvOf(p)===SET.level&&fmtOf(p)===SET.fmt&&(!SET.theme||p.theme===SET.theme);
 function trimQueue(){while(S.queue.length>15){const k=S.queue.findIndex(p=>!qMatch(p));S.queue.splice(k>=0?k:0,1)}}
+/* 共テ形式の書き下ろし長文（貯蔵分） */
+let BANK=null;
+function loadBank(){if(BANK)return;BANK=[];fetch("kyote_bank.json",{cache:"no-cache"}).then(r=>r.ok?r.json():[]).then(a=>{BANK=Array.isArray(a)?a:[];ensureQueue();renderVault();if(waiting)fillTail()}).catch(()=>{})}
+function bankLeft(){return (BANK||[]).filter(b=>!isSeen(b)).length}
+function bankFill(){if(!BANK||!BANK.length||SET.level!=="std"||SET.fmt!=="kyote")return false;
+  let n=S.queue.filter(qMatch).length,add=0;if(n>=STOCK)return true;
+  const pool=BANK.filter(b=>(!SET.theme||b.theme===SET.theme)&&!isSeen(b)&&!S.queue.some(q=>q.id===b.id));
+  for(let i=pool.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[pool[i],pool[j]]=[pool[j],pool[i]]}
+  for(const b of pool){if(n>=STOCK)break;const p=JSON.parse(JSON.stringify(b));Object.assign(p,{src:"bank",level:"std",fmt:"kyote",tasks:[],ul:[]});
+    p.questions=(p.questions||[]).map(shuf);p.summary_choices=shuf(p.summary_choices);S.queue.push(p);n++;add++}
+  if(add){trimQueue();save()}return n>=STOCK}
 function ensureQueue(){
+  if(bankFill())return renderAiStat();
   if(!aiReady()||!started||genErr)return renderAiStat();
   while(gen<PAR&&S.queue.filter(qMatch).length+gen<STOCK){
     const lv=SET.level,fm=SET.fmt,th=SET.theme||pickTheme();gen++;busyThemes.push(th);
@@ -1938,6 +1951,7 @@ function renderH2O(){const box=$("h2o");if(!box)return;const v=S.h2o||0,f=fmtVol
 
 /* ================= boot ================= */
 for(const f of [applyDisp,renderThemes,updBadge,()=>show(location.hash.slice(1)||"home"),renderAiStat]){try{f()}catch(e){console.error(e)}}
+try{loadBank()}catch(e){}
 (async()=>{try{SAMPLE=await claude.use("sample")}catch(e){SAMPLE=null}renderAiStat();ensureQueue();fillTail()})();
 setTimeout(()=>{if(DB===null&&!UID&&$("acName").textContent.includes("確認中"))renderAcct(null)},8000);
 (async()=>{try{TTS=await claude.use("tts")}catch(e){TTS=null}})();
