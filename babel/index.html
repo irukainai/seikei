@@ -1,0 +1,232 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Babel Apocalypse ランキング</title>
+<meta name="description" content="通訳ゲーム Babel Apocalypse の通訳官ランキング。国ごとの順位が見られます。">
+<meta name="theme-color" content="#1a0a0c">
+<meta property="og:title" content="Babel Apocalypse ランキング">
+<meta property="og:description" content="その訳に、世界がかかっている。国ごとの通訳官ランキング。">
+<meta property="og:image" content="https://irukainai.github.io/seikei/babel/thumb.jpg">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="icon" type="image/png" sizes="192x192" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho+B1:wght@600;800&family=Zen+Kaku+Gothic+New:wght@400;500;700;900&family=Cormorant+Garamond:ital,wght@0,600;1,600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--m:"Shippori Mincho B1","Yu Mincho",serif;--g:"Zen Kaku Gothic New","Hiragino Sans",system-ui,sans-serif;--e:"Cormorant Garamond",Georgia,serif;--gold:#e8c47a;--ink:#1f1612;--c:#7d2232;--st:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box;min-width:0}
+html{background:#12060a}
+body{margin:0;color:#f6f1e7;font:16px/1.6 var(--g);overflow-x:clip;background:linear-gradient(#0000 620px,#12060a 1100px),radial-gradient(90% 560px at 60% 0,color-mix(in srgb,var(--c) 78%,#2a0d12),#0000),#1c0a0d;transition:background .4s}
+button,input,select{font:inherit}button{cursor:pointer;border:0;min-height:44px;touch-action:manipulation}
+:focus-visible{outline:3px solid #ffe2a3;outline-offset:2px}
+[hidden]{display:none!important}
+.w{width:min(1120px,100%);margin:auto;padding:0 16px}
+.top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-top:calc(10px + var(--st))}
+.top img{display:block;width:118px;height:auto}
+.btn{display:inline-grid;place-items:center;min-height:44px;padding:0 20px;border-radius:12px;background:linear-gradient(#e9c270,#b8873a);color:#2a1406;font-weight:900;text-decoration:none;box-shadow:0 3px 0 #6e4b17}
+.btn:active{transform:translateY(2px);box-shadow:0 1px 0 #6e4b17}.btn:disabled{opacity:.55;cursor:default}
+.line{background:none;border:1px solid #e8c47a88;color:var(--gold);box-shadow:none}
+
+/* hall */
+.hall{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:12px;align-items:end;min-height:460px}
+.who{align-self:start;padding-top:26px;position:relative;z-index:2}
+h1{margin:0;font:800 clamp(34px,5vw,54px)/1.12 var(--m);text-shadow:0 3px 18px #000a;word-break:keep-all}
+h1 small{display:block;font:700 15px/1.5 var(--g);color:var(--gold);margin-bottom:4px}
+.who p{margin:8px 0 0;color:#ead9c4;text-shadow:0 1px 8px #000}
+.amb{position:absolute;left:-10px;bottom:0;width:min(42%,400px);z-index:0;filter:drop-shadow(0 0 40px #0008);animation:in .5s cubic-bezier(.2,.8,.3,1)}
+.amb img{display:block;width:100%;height:auto;max-height:306px;object-fit:contain;object-position:50% 100%}
+@keyframes in{from{opacity:0;transform:translateX(-26px)}}
+/* podium */
+.pod{list-style:none;margin:0;padding:0;grid-column:2;display:grid;grid-template-columns:1fr 1.14fr 1fr;align-items:end;z-index:1}
+.pod li{display:grid;justify-items:center;text-align:center;animation:up .6s cubic-bezier(.2,.9,.3,1) backwards}
+.pod li:nth-child(1){order:2;animation-delay:.24s}.pod li:nth-child(2){order:1;animation-delay:.12s}.pod li:nth-child(3){order:3}
+@keyframes up{from{opacity:0;transform:translateY(60px)}}
+.pole{position:relative;height:104px;width:100px}.pole::before{content:"";position:absolute;left:8px;top:0;bottom:0;width:6px;background:linear-gradient(90deg,#fff0c4,#b8873a 60%,#6e4b17)}
+.pole::after{content:"";position:absolute;left:4px;top:-8px;width:14px;height:12px;background:#f7d88e;box-shadow:inset -4px -3px #b8873a}
+.pole i{position:absolute;left:14px;top:6px;width:84px;height:56px;display:grid;grid-template-columns:repeat(12,1fr);filter:drop-shadow(0 5px 6px #0007)}
+.pole canvas{height:56px;width:100%;display:block;image-rendering:pixelated;animation:wv 2.4s ease-in-out infinite}
+@keyframes wv{50%{transform:translateY(5px)}}
+.pod b.n{display:block;width:100%;padding:0 4px;font:900 17px/1.3 var(--g);overflow-wrap:anywhere;text-shadow:0 1px 6px #000}
+.pod small{display:block;font-size:13px;color:#ead9c4;min-height:21px;overflow-wrap:anywhere;text-shadow:0 1px 6px #000}
+.blk{position:relative;width:100%;margin-top:18px;padding:12px 4px 14px;background:linear-gradient(90deg,var(--b1),var(--b2) 55%,var(--b3));color:var(--bt);box-shadow:inset 0 -60px 60px #0003}
+.blk::before{content:"";position:absolute;left:0;right:0;bottom:100%;height:14px;background:var(--b0);clip-path:polygon(9% 0,91% 0,100% 100%,0 100%)}
+.pod li:nth-child(1) .blk{--b0:#fff0bd;--b1:#f6d683;--b2:#d9a441;--b3:#a87527;--bt:#2a1406;min-height:206px}
+.pod li:nth-child(2) .blk{--b0:#f4f6f8;--b1:#dfe4e9;--b2:#aeb8c2;--b3:#7f8b97;--bt:#1b232c;min-height:156px}
+.pod li:nth-child(3) .blk{--b0:#efc09a;--b1:#d99a6b;--b2:#b06f40;--b3:#7d4a27;--bt:#fff;min-height:124px}
+.blk em{display:block;font:800 40px/1 var(--m)}.pod li:nth-child(1) .blk em{font-size:62px}
+.blk strong{display:block;font:800 24px/1.2 var(--m);margin-top:6px}.pod li:nth-child(1) strong{font-size:32px}
+.blk span{font-size:13px;font-weight:700}
+.pod .vac .pole i{border:2px dashed #ffffff66;filter:none}.pod .vac b.n{color:#ffffffa0;font-weight:500}
+
+/* countries */
+.tabs{display:grid;grid-template-columns:repeat(10,1fr);gap:6px;padding:14px 0;position:relative;z-index:2}
+.tabs button{position:relative;padding:0 0 6px;border-radius:10px;background:#2b1014;color:#f3dfbd;font-size:13px;font-weight:700;overflow:hidden;border:2px solid #e8c47a33;display:grid;justify-items:center;align-content:end}
+.tabs .p{display:block;width:100%;height:66px;background:var(--k) no-repeat 50% 100%/auto 94%;margin-bottom:5px}
+.tabs button[aria-pressed=true]{background:#fbf6ea;color:#7d2232;border-color:#ffd98a;transform:translateY(-4px);box-shadow:0 8px 18px #0008}
+.tabs .q{display:grid;place-items:center;font:800 26px/1 var(--m);color:#2a1406}
+.sel{display:flex;gap:10px;align-items:center;margin-bottom:14px}.sel select{flex:1;max-width:460px;min-height:44px;font-size:16px;border-radius:10px;border:2px solid #e8c47a88;background:#2b1014;color:#fff;padding:0 10px}
+
+/* list */
+.sheet{background:linear-gradient(#fbf7ef,#efe6d5);color:var(--ink);border-radius:16px;padding:18px clamp(12px,3vw,28px) 22px;box-shadow:0 20px 50px #0008;color-scheme:light}
+.sheet h2{margin:0;font:800 22px/1.3 var(--m);color:#7d2232;display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;justify-content:space-between}
+.sheet h2 span{font:500 14px var(--g);color:#6c5a4e}
+.mine{display:flex;flex-wrap:wrap;gap:4px 14px;align-items:baseline;margin:12px 0 0;padding:10px 14px;border-radius:10px;background:#7d2232;color:#fff}
+.done{position:fixed;z-index:9;left:50%;translate:-50% 0;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:min(560px,calc(100vw - 24px));margin:0;padding:14px 18px;border:2px solid #ffd98a;border-radius:12px;box-shadow:0 12px 34px #000b;background:#1f5b40;color:#fff;font-weight:700;animation:up .5s cubic-bezier(.2,.9,.3,1)}
+.mine b{font:800 24px/1.2 var(--m);color:#ffd98a}
+.rows{list-style:none;margin:12px 0 0;padding:0}
+.rows li{display:grid;grid-template-columns:2.2em 48px minmax(0,1fr) auto auto;gap:12px;align-items:center;padding:9px 6px;border-top:1px solid #dccfb6}
+.rows li.me{background:#ffe9b8;border-radius:8px}
+.rows .no{font:800 21px var(--m);text-align:center;color:#6c5a4e}
+.rows canvas{width:48px;height:32px;image-rendering:pixelated;box-shadow:0 0 0 1px #0002,0 2px 4px #0003}
+.rows b{display:block;line-height:1.35;overflow-wrap:anywhere}.rows small{font-size:13px;color:#6c5a4e}
+.rows .lv{font-size:13px;font-weight:700;text-align:right;line-height:1.35}.rows .lv i{display:block;font:800 18px/1.1 var(--m);color:#9a6b1e}
+.rows .pt{font:800 24px/1 var(--m);color:#7d2232;min-width:2.4em;text-align:right}
+.note{margin:14px 0 0;font-size:14px;color:#6c5a4e}.msg{margin:14px 0 4px}.msg .btn{margin-top:10px}
+.foot{text-align:center;padding:30px 16px calc(40px + env(safe-area-inset-bottom,0px));color:#cdb79c;font-size:14px}.foot .btn{margin-bottom:14px}
+
+/* register */
+dialog{width:min(500px,calc(100vw - 20px));max-height:calc(100dvh - 20px);padding:0;border:0;border-radius:16px;background:#fbf6ea;color:var(--ink);box-shadow:0 0 0 2px #d9a441,0 30px 80px #000d;color-scheme:light;overflow:auto}
+dialog::backdrop{background:#0b0305cc}dialog[open]{animation:up .35s cubic-bezier(.2,.9,.3,1)}
+.dh{position:relative;display:flex;align-items:flex-end;min-height:128px;padding:16px 0 16px 20px;background:radial-gradient(80% 130% at 80% 40%,#9a3040,#4a1520);color:#fff;overflow:hidden}
+.dh h2{margin:0;font:800 26px/1.25 var(--m);position:relative;z-index:1}.dh img{position:absolute;right:8px;bottom:0;height:122px;width:auto}
+.db{padding:16px 20px 22px}
+.recs{list-style:none;margin:0;padding:0;max-height:190px;overflow:auto}.recs li{display:flex;gap:10px;align-items:baseline;justify-content:space-between;padding:7px 0;border-bottom:1px solid #dccfb6}
+.recs b{font:800 21px/1 var(--m);color:#7d2232;white-space:nowrap}.recs span{font-size:15px}.recs small{font-size:13px;color:#6c5a4e;margin-left:8px;white-space:nowrap}
+.db label{display:block;margin-top:14px;font-weight:700;font-size:15px}
+.db input{display:block;width:100%;min-height:46px;margin-top:4px;padding:0 12px;font-size:16px;border:2px solid #cdbb9a;border-radius:10px;background:#fff;color:var(--ink)}
+.hint{margin:6px 0 0;font-size:13px;color:#6c5a4e}.err{min-height:1.6em;margin:10px 0 6px;color:#b3261e;font-weight:700;font-size:15px}
+.db .go{display:grid;grid-template-columns:1fr auto;gap:10px}.db .line{color:#7d2232;border-color:#7d223288}
+
+@media(max-width:760px){
+ .top img{width:92px}
+ .hall{grid-template-columns:minmax(0,1fr);min-height:0;gap:0}.who{padding:12px 40% 0 0;min-height:188px}h1{font-size:32px;overflow-wrap:anywhere}.who p{font-size:14px}
+ .amb{left:auto;right:-6px;top:0;bottom:auto;width:43%;max-width:220px}.amb img{max-height:190px}
+ .pod{grid-column:1;margin-top:-4px}.pole{width:84px;height:84px}.pole i{width:69px;height:46px}.pole canvas{height:46px}
+ .pod li:nth-child(1) .blk{min-height:150px}.pod li:nth-child(2) .blk{min-height:118px}.pod li:nth-child(3) .blk{min-height:100px}
+ .blk em{font-size:32px}.pod li:nth-child(1) .blk em{font-size:46px}.pod b.n{font-size:15px}
+ .tabs{grid-template-columns:repeat(5,1fr)}.tabs button{font-size:12px}.tabs .p{height:54px}
+ .rows li{grid-template-columns:1.6em 39px minmax(0,1fr) auto auto;gap:8px;padding:9px 2px}.rows canvas{width:39px;height:26px}.rows .pt{font-size:21px;min-width:2em}
+}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<header class="w top"><img src="img/logo.webp" width="640" height="429" alt="Babel Apocalypse"><a class="btn line" href="https://claude.ai/artifact/JkLEy85CJqChWgN3bvxHJR">ゲームで遊ぶ</a></header>
+<main class="w">
+ <section class="hall"><div class="who"><h1><small>通訳官ランキング</small><span id="ti"></span></h1><p id="th"></p></div><div class="amb" id="am"></div><ol class="pod" id="pod"></ol></section>
+ <nav class="tabs" id="tabs" aria-label="会談をえらぶ"></nav>
+ <div class="sel" id="selw" hidden><label for="sel">定番の会談</label><select id="sel"></select></div>
+ <section class="sheet"><h2><span style="font:inherit;color:inherit" id="lt">順位</span><span id="cnt"></span></h2>
+  <p class="done" id="done" role="status" hidden></p><div class="mine" id="mine" hidden></div><ol class="rows" id="rows"></ol><div class="msg" id="msg" role="status"></div>
+  <p class="note">難しさ（Lv）が高い記録ほど上。同じLvなら点数順です。</p></section>
+</main>
+<footer class="foot"><a class="btn" href="https://claude.ai/artifact/JkLEy85CJqChWgN3bvxHJR">ゲームで記録をつくる</a><br>国・人物はすべて架空です。</footer>
+
+<dialog id="dlg" aria-labelledby="dt"><div class="dh"><h2 id="dt">この記録を<br>ランキングへ</h2><img src="img/hoshiha.webp" alt=""></div>
+ <form class="db" id="form"><ul class="recs" id="recs"></ul>
+  <label for="nm">名前（みんなに見えます）</label><input id="nm" maxlength="16" autocomplete="nickname" required>
+  <div id="pwb"><label for="pw">合言葉（4文字以上）</label><input id="pw" type="password" minlength="4" autocomplete="off">
+  <p class="hint">はじめての名前なら、ここで決めた合言葉で登録します。この端末では、次から自動で登録されます。ほかの端末では同じ合言葉を使います。ほかのサイトのパスワードは使わないでください。</p></div>
+  <p class="err" id="err" role="alert"></p><div class="go"><button class="btn" id="go">登録する</button><button type="button" class="btn line" id="no">やめる</button></div></form></dialog>
+
+<script>
+{
+const SB='https://ipztkjhosfkccmrdckhz.supabase.co',KEY='sb_publishable_Au5EeIpZ0m7GnoSBgtu3nw_Ag91xSRH';
+const $=i=>document.getElementById(i),el=(t,c,x)=>{const e=document.createElement(t);if(c)e.className=c;if(x!==undefined)e.textContent=x;return e};
+const C=[
+ {id:'norvale',short:'Concordia',ja:'Concordia共和国',th:'異文化理解・外交',amb:'ラヴェンハート',dark:'#1f5b40',flag:{bg:'#1f5b40',fg:'#f4efe6',sym:'chevron',acc:'#e0b54f'}},
+ {id:'aqualia',short:'Marinas',ja:'Marinas海洋連邦',th:'環境・気候変動',amb:'タイドウェル',dark:'#1c4e9e',flag:{bg:'#2a6fdb',fg:'#ffffff',sym:'wave'}},
+ {id:'technovia',short:'Singularia',ja:'Singularia技術連邦',th:'AI・科学技術',amb:'クォントレル',dark:'#0f3f63',flag:{bg:'#0b2a5b',fg:'#5fd0bd',sym:'circuit'}},
+ {id:'lumen',short:'Sophiana',ja:'Sophiana王国',th:'教育・学ぶこと',amb:'ウィンダム',dark:'#5b2c78',flag:{bg:'#7b3fa0',fg:'#f2c230',sym:'sun'}},
+ {id:'verda',short:'Harvesta',ja:'Harvesta高原国',th:'食料・健康・農業',amb:'ソーンフィールド',dark:'#1f6b3d',flag:{bg:'#2f9e5a',fg:'#f2c230',sym:'leaf'}},
+ {id:'celesta',short:'Lingaria',ja:'Lingaria公国',th:'言語・コミュニケーション',amb:'ヴァルクール',dark:'#1d4a94',flag:{bg:'#ffffff',fg:'#2a6fdb',sym:'cross'}},
+ {id:'portova',short:'Aurum',ja:'Aurum商業連合',th:'経済・グローバル化・働き方',amb:'ゴールドクレスト',dark:'#8f6a10',flag:{bg:'#f2c230',fg:'#1b1b1f',sym:'stripe'}},
+ {id:'silvana',short:'Eterna',ja:'Eterna共和国',th:'高齢化・医療・福祉',amb:'アッシュグローヴ',dark:'#23683e',flag:{bg:'#f4efe6',fg:'#2f9e5a',sym:'plus'}},
+ {id:'noctis',short:'Astralis',ja:'Astralis星界連邦',th:'宇宙・科学と哲学',amb:'ヴァルドリス',dark:'#2b2f5a',flag:{bg:'#1b1b1f',fg:'#f4efe6',sym:'moon'}}
+];
+const S=[["s1", "歓迎の夕食会"],["s2", "控室での雑談"],["s3", "庭園散策"],["s4", "記者会見の直前"],["s5", "共同声明の起草"],["s6", "観光とテクノロジー"],["s7", "深夜の交渉"],["s8", "教育と文化をめぐる対話"],["s9", "学術シンポジウム：言語と思考"],["s10", "最終会談：科学・便利さ・他者理解"]];
+const PAL=['#ffffff','#1b1b1f','#bc1e2d','#e85d2a','#f2c230','#2f9e5a','#1f5b40','#2a6fdb','#0b2a5b','#7fc8f0','#7b3fa0','#f08ab0','#8a5a34','#c9c5bd','#5fd0bd','#f6e7c8'];
+const JP=Array.from({length:96},(_,i)=>((i%12-5.5)**2+((i/12|0)-3.5)**2<=6.6)?'2':'0').join('');
+const okF=f=>typeof f==='string'&&/^[0-9a-f]{96}$/.test(f),okS=id=>C.some(c=>c.id===id)||S.some(s=>s[0]===id);
+const label=id=>C.find(c=>c.id===id)?.ja||S.find(s=>s[0]===id)?.[1]||'';
+const rank=t=>t>=540?'S':t>=450?'A':t>=360?'B':'C';
+/* pixel flags: whole for the list, 12 waving strips for the podium */
+function strip(f,x0,w){const c=el('canvas');c.width=w;c.height=8;const g=c.getContext('2d');f=okF(f)?f:JP;for(let y=0;y<8;y++)for(let x=0;x<w;x++){g.fillStyle=PAL[parseInt(f[y*12+x0+x],16)];g.fillRect(x,y,1,1)}return c}
+let me=null;try{const m=JSON.parse(localStorage.getItem('babel-rank-me')||'null');if(m&&typeof m.name==='string'&&/^[0-9a-f]{64}$/.test(m.h)&&/^[0-9a-f]{32}$/.test(m.id))me=m}catch(e){}
+let sid='norvale';try{const s=localStorage.getItem('babel-rank-sid');if(okS(s))sid=s}catch(e){}
+async function rpc(fn,b){
+ const ac=new AbortController(),t=setTimeout(()=>ac.abort(),15000);
+ try{const r=await fetch(SB+'/rest/v1/rpc/'+fn,{method:'POST',headers:{apikey:KEY,'Content-Type':'application/json'},body:JSON.stringify(b),signal:ac.signal});
+  if(!r.ok){const e=new Error('http');e.setup=r.status===404;throw e}return await r.json()}finally{clearTimeout(t)}}
+
+function hall(){
+ const c=C.find(x=>x.id===sid);document.body.style.setProperty('--c',c?(c.dark||c.flag.bg):'#7d2232');
+ $('ti').replaceChildren(...(c?[c.short,el('wbr'),c.ja.slice(c.short.length)]:[label(sid)]));$('th').textContent=c?c.th:'全10種類の定番の会談';
+ const i=el('img');i.src='img/'+(c?c.id:'hoshiha')+'.webp';i.alt=c?c.amb+'大使':'星葉';$('am').replaceChildren(i);$('am').style.animation='none';void $('am').offsetWidth;$('am').style.animation='';
+ for(const b of $('tabs').children)b.setAttribute('aria-pressed',b.dataset.id===(c?c.id:'s'));
+ $('selw').hidden=!!c;if(!c)$('sel').value=sid;$('lt').textContent=(c?c.short:label(sid))+'の順位'}
+function podium(rows){
+ $('pod').replaceChildren(...[0,1,2].map(i=>{const r=rows[i],li=el('li',r?'':'vac'),p=el('div','pole'),f=el('i');p.setAttribute('aria-hidden','true');p.append(f);
+  if(r)for(let x=0;x<12;x++){const s=strip(r.flag,x,1);s.style.animationDelay=x*.13-3+'s';f.append(s)}
+  const b=el('div','blk');b.append(el('em','',i+1));if(r){b.append(el('strong','',r.total+'点'),el('span','',(r.level?'Lv'+r.level+'　':'')+'ランク'+rank(r.total)))}
+  li.append(p,el('b','n',r?r.name:'空席'),el('small','',r?r.country||'':''),b);return li}))}
+let seq=0;
+async function load(){
+ const q=++seq;hall();podium([]);$('rows').replaceChildren();$('mine').hidden=true;$('cnt').textContent='';$('msg').textContent='読み込み中…';
+ let d;try{d=await rpc('babel_board',{s:sid,me:me?.id||null})}catch(e){if(q!==seq)return;
+  $('msg').textContent=e.setup?'ランキングは準備中です。もう少しだけ待ってください。':'読み込めませんでした。電波のよいところで、もう一度試してください。';
+  if(!e.setup){const b=el('button','btn','もう一度読み込む');b.onclick=load;$('msg').append(el('br'),b)}return}
+ if(q!==seq)return;const rows=Array.isArray(d.rows)?d.rows:[];podium(rows);$('cnt').textContent=d.n?d.n+'人が登録':'';
+ $('msg').textContent=rows.length?(rows.length<=3?'':d.n>50?'上位50人を表示しています。':''):'まだ誰も登録していません。最初の1位になれます。';
+ if(d.me){$('mine').hidden=false;$('mine').replaceChildren(el('span','','あなたの順位'),el('b','',d.me.no+'位'),el('span','',d.me.total+'点'+(d.me.level?'・Lv'+d.me.level:'')))}
+ $('rows').replaceChildren(...rows.map(r=>{const li=el('li',me&&r.id===me.id?'me':''),n=el('div'),lv=el('span','lv',r.level?'Lv'+r.level:'');n.append(el('b','',r.name));if(r.country)n.append(el('small','',r.country));lv.append(el('i','',rank(r.total)));
+  li.append(el('span','no',r.no),strip(r.flag,0,12),n,lv,el('span','pt',r.total));return li}))}
+function pick(id){$('done').hidden=true;sid=id;try{localStorage.setItem('babel-rank-sid',id)}catch(e){}load()}
+
+$('tabs').append(...C.map(c=>{const b=el('button'),p=el('span','p');b.type='button';b.dataset.id=c.id;p.style.setProperty('--k',`url(img/${c.id}-s.webp)`);p.style.backgroundColor=c.flag.bg;b.append(p,el('span','',c.short));b.onclick=()=>pick(c.id);return b}));
+{const b=el('button'),p=el('span','p q','定番');b.type='button';b.dataset.id='s';p.style.background='linear-gradient(#e9c270,#b8873a)';b.append(p,el('span','','10の会談'));b.onclick=()=>pick('s1');$('tabs').append(b)}
+$('sel').append(...S.map(s=>{const o=el('option','',s[1]);o.value=s[0];return o}));$('sel').onchange=e=>pick(e.target.value);
+
+/* a record sent from the game: #r=<base64url JSON {n,c,f,b:[[id,level,total,mood]]}> */
+let rec=null;
+function read(){
+ const m=location.hash.match(/^#r=([\w-]{8,4000})$/);if(!m)return null;history.replaceState(null,'',location.pathname);
+ try{const d=JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(m[1].replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0))));
+  const N=(v,a)=>Number.isInteger(v)&&v>=0&&v<=a,b=(Array.isArray(d.b)?d.b:[]).filter(x=>Array.isArray(x)&&okS(x[0])&&N(x[1],5)&&N(x[2],600)&&N(x[3],100)).slice(0,19).map(x=>x.slice(0,4));
+  return b.length?{n:typeof d.n==='string'?d.n.slice(0,16):'',c:typeof d.c==='string'?d.c.slice(0,12):'',f:okF(d.f)?d.f:null,b}:null}catch(e){return null}}
+const norm=n=>n.normalize('NFKC').trim().replace(/\s+/g,' ');
+async function hash(n,p){const E=new TextEncoder(),k=await crypto.subtle.importKey('raw',E.encode(p.normalize('NFKC')),'PBKDF2',false,['deriveBits']);
+ return [...new Uint8Array(await crypto.subtle.deriveBits({name:'PBKDF2',salt:E.encode('babel-rank:'+norm(n).toLowerCase()),iterations:150000,hash:'SHA-256'},k,256))].map(x=>x.toString(16).padStart(2,'0')).join('')}
+const same=()=>me&&norm($('nm').value).toLowerCase()===norm(me.name).toLowerCase();
+const pwv=()=>{$('pwb').hidden=!!same()};
+function ask(){
+ if(!rec)return;$('recs').replaceChildren(...rec.b.map(r=>{const li=el('li'),s=el('span','',label(r[0]));if(r[1])s.append(el('small','','Lv'+r[1]));li.append(s,el('b','',r[2]+'点'));return li}));
+ $('nm').value=me?me.name:rec.n;$('pw').value='';$('err').textContent='';pwv();$('dlg').showModal();(me?$('go'):$('nm').value?$('pw'):$('nm')).focus()}
+$('nm').oninput=pwv;$('no').onclick=()=>$('dlg').close();$('dlg').onclose=()=>{if(/登録しています/.test($('msg').textContent))load()};
+/* sends rec; true when it is stored. Closes the dialog and moves to the strongest record that went up */
+async function submit(n,h){
+ const d=await rpc('babel_submit',{n,h,c:rec.c,f:rec.f,recs:rec.b});if(d.st!=='ok')return d.st;
+ me={name:d.name,id:d.id,h};try{localStorage.setItem('babel-rank-me',JSON.stringify(me))}catch(x){}
+ const up=rec.b.filter(r=>d.up?.includes(r[0])),go=(up.length?up:rec.b).reduce((a,b)=>b[1]*1000+b[2]>a[1]*1000+a[2]?b:a);rec=null;if($('dlg').open)$('dlg').close();pick(go[0]);
+ $('done').textContent=up.length?`「${me.name}」の記録を登録しました。${label(go[0])}　${go[2]}点${up.length>1?`　ほか${up.length-1}件`:''}`:`「${me.name}」の記録は登録済みです。前の記録と同じか、前のほうが上でした。`;$('done').hidden=false;clearTimeout(submit.t);submit.t=setTimeout(()=>{$('done').hidden=true},9000);return 'ok'}
+const WHY={bad:'その名前はもう使われていて、合言葉が違います。合言葉を確かめるか、別の名前にしてください。',wait:'合言葉の間違いが続いたので止めています。15分ほど待ってください。',full:'登録できる人数がいっぱいです。',net:'送信できませんでした。電波のよいところで、もう一度押してください。',setup:'ランキングは準備中です。少し待ってから、もう一度登録してください。'};
+const why=st=>{if(st==='bad'&&same()){me=null;try{localStorage.removeItem('babel-rank-me')}catch(x){}pwv()}$('err').textContent=WHY[st]||'登録できませんでした。名前を変えて試してください。'};
+$('form').onsubmit=async e=>{
+ e.preventDefault();const n=norm($('nm').value),p=$('pw').value,E=t=>$('err').textContent=t;if(!n)return E('名前を入れてください。');if(!same()&&p.length<4)return E('合言葉は4文字以上にしてください。');
+ $('go').disabled=true;E('');$('go').textContent='登録しています…';let st;try{st=await submit(n,same()?me.h:await hash(n,p))}catch(x){st=x.setup?'setup':'net'}
+ $('go').disabled=false;$('go').textContent='登録する';if(st!=='ok')why(st)};
+/* a device that registered once sends new records without asking */
+async function auto(){let st;try{st=await submit(me.name,me.h)}catch(x){st=x.setup?'setup':'net'}if(st!=='ok'){ask();why(st)}}
+function boot(){const r=read();if(r){rec=r;sid=r.b.length===1?r.b[0][0]:okS(sid)?sid:r.b[0][0]}if(r&&me){hall();podium([]);$('msg').textContent='記録を登録しています…';auto()}else{load();if(r)ask()}}
+addEventListener('hashchange',()=>{if(/^#r=/.test(location.hash))boot()});boot();
+}
+</script>
+</body>
+</html>
