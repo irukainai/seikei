@@ -628,6 +628,55 @@ nav.dock button{white-space:nowrap}
 .gh-ring{border-radius:50%;border:2px solid color-mix(in srgb,var(--gold) 55%,transparent);background:radial-gradient(circle at 50% 35%,color-mix(in srgb,var(--gold) 16%,transparent),transparent 70%);box-shadow:0 0 22px color-mix(in srgb,var(--gold) 22%,transparent),inset 0 0 14px color-mix(in srgb,var(--gold) 10%,transparent);transform:none}
 .gh-num small{font:700 10px var(--jp);letter-spacing:.04em}
 .q .qq{white-space:pre-line}
+
+/* ---- 一文ずつ解説モード ---- */
+.psg.smode .body{display:none}
+.sstage{padding:6px 28px 10px;position:relative}
+.sm-top{display:flex;align-items:center;gap:10px;margin:2px 0 14px;font:700 12px/1 var(--num);letter-spacing:.08em;color:var(--dim)}
+.sm-top .sm-track{flex:1;height:4px;border-radius:9px;background:var(--line);overflow:hidden}
+.sm-top .sm-track i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,var(--sky),var(--gold),var(--rose));transition:width .45s cubic-bezier(.2,.8,.2,1)}
+.sm-para{margin:0 0 18px}
+.sm-para+.sm-para{padding-top:16px;border-top:1px dashed var(--line2)}
+.sm-s{position:relative;font:400 var(--fs)/1.75 var(--en);color:var(--ink2);padding:10px 14px 10px 44px;border-radius:16px;margin:0 0 8px;transition:background .3s,color .3s;animation:smin .5s cubic-bezier(.2,.8,.2,1) both}
+.sm-s .sn{position:absolute;left:12px;top:15px;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font:700 11px/1 var(--num);color:var(--dim);border:1px solid var(--line2)}
+.sm-s.cur{color:var(--ink);background:linear-gradient(135deg,rgba(143,211,255,.10),rgba(244,207,122,.10));box-shadow:0 0 0 1px var(--line2) inset}
+.sm-s.cur .sn{color:#1a1206;background:var(--gold);border-color:transparent}
+body.paper .sm-s.cur{background:linear-gradient(135deg,rgba(44,111,154,.07),rgba(176,122,20,.09))}
+.sm-x{margin:0 0 14px 30px;padding:16px 18px 14px;border-radius:18px;background:var(--card2);border:1px solid var(--line2);box-shadow:var(--shadow);animation:smin .5s cubic-bezier(.2,.8,.2,1) both;position:relative;overflow:hidden}
+.sm-x::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:linear-gradient(var(--sky),var(--gold),var(--rose))}
+.sm-x .xh{font:900 11px/1 var(--jp);letter-spacing:.18em;color:var(--gold);margin:0 0 10px}
+.sm-x .xm{font:400 calc(var(--fs) + 1px)/2.35 var(--en);color:var(--ink);margin:0 0 10px;word-spacing:.04em}
+.sm-x .xja{font:500 15px/1.8 var(--jp);color:var(--ink2);margin:0 0 8px;padding:8px 12px;border-radius:12px;background:rgba(255,255,255,.04)}
+body.paper .sm-x .xja{background:rgba(120,90,30,.06)}
+.sm-x ul{margin:0;padding:0 0 0 2px;list-style:none}
+.sm-x li{font:400 13.5px/1.7 var(--jp);color:var(--dim);padding-left:16px;position:relative}
+.sm-x li::before{content:"";position:absolute;left:3px;top:.7em;width:6px;height:6px;border-radius:50%;background:var(--gold)}
+.sm-x .xload{display:flex;align-items:center;gap:10px;font:500 14px/1.6 var(--jp);color:var(--dim)}
+.sm-x .xload i{width:18px;height:18px;border-radius:50%;border:2px solid var(--line2);border-top-color:var(--gold);animation:smsp .8s linear infinite}
+.sm-x .xerr{font:500 14px/1.6 var(--jp);color:var(--red)}
+.sm-x .xerr button{margin-left:8px}
+.sx-r{position:relative;padding:0 1px 1px;border-bottom:2.5px solid var(--rc);border-radius:2px}
+.sx-r::before{content:attr(data-r);display:inline-block;font:800 10px/1 var(--num);color:#fff;background:var(--rc);border-radius:5px;padding:2px 4px 2px;margin:0 3px 0 0;transform:translateY(-.55em);letter-spacing:0}
+.sx-r.rS{--rc:#e8578a}.sx-r.rV{--rc:#e9902a}.sx-r.rO{--rc:#3b8fd6}.sx-r.rC{--rc:#2fa37a}
+.sx-r.sub{border-bottom-style:dashed}.sx-r.sub::before{opacity:.85}
+.sx-c{border-radius:6px;padding:1px 0}
+.sx-c>.br{font:800 1.05em/1 var(--jp);padding:0 1px}
+.sx-c.cadv{background:rgba(168,120,255,.10)}.sx-c.cadv>.br{color:#9b6cff}
+.sx-c.cadj{background:rgba(47,163,122,.10)}.sx-c.cadj>.br{color:#2fa37a}
+.sx-c.cn{background:rgba(59,143,214,.10)}.sx-c.cn>.br{color:#3b8fd6}
+.sm-leg{display:flex;flex-wrap:wrap;gap:6px 12px;margin:2px 0 12px;font:500 11.5px/1.4 var(--jp);color:var(--dim)}
+.sm-leg b{font:800 11px/1 var(--num);color:#fff;border-radius:5px;padding:2px 5px;margin-right:3px}
+.sm-leg .lb{font:800 13px/1 var(--jp);margin-right:2px}
+.sm-tap{display:flex;justify-content:center;margin:6px 0 4px}
+.sm-tap button{appearance:none;border:0;cursor:pointer;font:700 14px/1 var(--jp);color:#1a1206;background:linear-gradient(135deg,var(--gold),var(--amber));padding:14px 26px;border-radius:999px;box-shadow:0 10px 26px -10px rgba(244,180,80,.7);display:flex;align-items:center;gap:8px;animation:smpulse 2.2s ease-in-out infinite}
+body.paper .sm-tap button{color:#fff}
+.sm-tap button svg{width:16px;height:16px}
+.sm-end{text-align:center;font:700 14px/1.6 var(--jp);color:var(--mint);margin:8px 0 4px}
+@keyframes smin{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes smsp{to{transform:rotate(360deg)}}
+@keyframes smpulse{50%{transform:translateY(-2px);box-shadow:0 16px 30px -12px rgba(244,180,80,.85)}}
+@media(max-width:560px){.sstage{padding:4px 14px 8px}.sm-x{margin-left:8px;padding:14px 14px 12px}.sm-s{padding-left:40px}}
+@media(prefers-reduced-motion:reduce){.sm-tap button{animation:none}}
 </style>
 </head>
 <body>
@@ -651,7 +700,7 @@ nav.dock button{white-space:nowrap}
   <button class="pen" id="penBtn" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h16"/><path d="M14.5 4.5l3 3L9 16H6v-3z"/></svg>下線</button>
   <button class="icb fsb" id="fsDown2" aria-label="文字を小さく" style="font:700 13px var(--num)">A−</button>
   <button class="icb fsb" id="fsUp2" aria-label="文字を大きく" style="font:700 16px var(--num)">A+</button>
-</div><i class="bar" id="rBar"></i></div>
+</div></div>
 
 <div class="wrap">
   <header class="top">
@@ -772,6 +821,7 @@ nav.dock button{white-space:nowrap}
         <button data-v="handai">阪大形式<small>日本語の設問＋下線部和訳</small></button>
       </div>
       <div class="opts">
+        <label class="sw" id="sentRow"><input type="checkbox" id="sentSw"><span class="tr"></span><span>一文ずつ解説モード <small>阪大・阪大＋：1文読む→タップで構文解説→タップで次の文</small></span></label>
         <label class="sw"><input type="checkbox" id="calmSw"><span class="tr"></span><span>背景の文字と紙吹雪を止める <small>落ち着いて読むモード</small></span></label>
         <label class="sw"><input type="checkbox" id="timerSw"><span class="tr"></span><span>時間を計る <small id="timerNote"></small></span></label>
       </div>
@@ -911,7 +961,7 @@ function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){
 let S=load();if(!Array.isArray(S.seen))S.seen=[];
 // 既に読んだ長文も「出た」扱いにする
 S.hist.forEach(h=>{if(h.p)markSeen(h.p);else if(h.id)S.seen.includes("i:"+h.id)||S.seen.push("i:"+h.id)});if(S.curP)markSeen(S.curP);purgeSeen();
-let SET=(()=>{const d={tier:"quick",tv:2,fmt:"",auto:false,level:"handai",len:"650",fs:20,paper:false,theme:"",timer:true,calm:false};
+let SET=(()=>{const d={tier:"quick",tv:2,fmt:"",auto:false,level:"handai",len:"650",fs:20,paper:false,theme:"",timer:true,calm:false,sent:false};
   try{Object.assign(d,JSON.parse(localStorage.getItem(SETKEY))||{})}catch(e){}
   if(d.tv!==2){d.tier="quick";d.tv=2}
   if(d.fmt!=="kyote"&&d.fmt!=="handai")d.fmt=d.level==="std"?"kyote":"handai";
@@ -948,7 +998,7 @@ function renderHero(){
 function renderStart(){
   $("lvl").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.level));
   $("fmt").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.fmt));
-  $("timerSw").checked=!!SET.timer;$("calmSw").checked=!!SET.calm;$("timerNote").textContent=SET.timer?"読む速さ（WPM）を記録":"時間を気にせずじっくり読む";
+  $("timerSw").checked=!!SET.timer;$("calmSw").checked=!!SET.calm;$("sentSw").checked=!!SET.sent;$("sentRow").style.display=SET.level==="std"?"none":"";$("timerNote").textContent=SET.timer?"読む速さ（WPM）を記録":"時間を気にせずじっくり読む";
   const cur=S.curP&&!S.hist.some(h=>h.id===S.curP.id)?S.curP:null;
   const ch=[["lvl",LEVELS[SET.level].n+"レベル"],["fmt",SET.fmt==="kyote"?"共テ形式":"阪大形式"],["themes",SET.theme||"テーマおまかせ"],["timerSw",SET.timer?"タイマーON":"タイマーOFF"]];
   $("ghChips").innerHTML=ch.map(([t,l])=>`<button data-to="${t}">${esc(l)}</button>`).join("")+`<button data-to="setup" class="more">変更</button>`;
@@ -982,6 +1032,7 @@ function renderTiles(){if(!$("tiles"))return;const set=(k,v,sm)=>{$("tv_"+k).tex
   const n=S.queue.filter(qMatch).length,av=availN();set("vault",av>n?`${av} 本`:`${n} / ${STOCK}`,n?"すぐ読める長文":gen?"Claudeが執筆中":"まだありません");
   set("setup",LEVELS[SET.level].n,`${SET.fmt==="kyote"?"共テ形式":"阪大形式"}・${SET.theme||"おまかせ"}`);
 }
+$("sentSw").addEventListener("change",e=>{SET.sent=e.target.checked;saveSet();toast(SET.sent?"次に開く阪大レベルの長文から、一文ずつ解説つきで読めます":"一文ずつ解説モードをオフにしました")});
 $("calmSw").addEventListener("change",e=>{SET.calm=e.target.checked;saveSet();if(window.BG_KICK)BG_KICK()});
 $("timerSw").addEventListener("change",e=>{SET.timer=e.target.checked;saveSet();renderStart();renderTiles()});
 $("goBtn").onclick=()=>{started=true;go("read");ensureQueue()};
@@ -1199,8 +1250,79 @@ function buildCard(p){
   <div class="body">${p.paragraphs.map((x,i)=>`<div class="para" data-i="${i}"><div class="pc"><p class="en">${paraHTML(p,i,T,gl,saved)}</p><div class="ja hidden">${esc(x.ja)}</div></div></div>`).join("")}</div>
   <div class="finish"><button class="btn big" data-act="done">読了 ✓</button><p class="hint">読み終えたら押してください。${r.timer?"その時点のタイムで読む速さを記録し、":""}理解度チェックと訳・単語の確認に進みます</p></div>
   <section class="after hidden"></section>`;
-  paintUL(el);return el;
+  paintUL(el);if(smOn(p))initSM(el);return el;
 }
+
+/* ================= 一文ずつ解説モード ================= */
+const smOn=p=>!!SET.sent&&lvOf(p)!=="std";
+const ABBR=/(?:\b(?:Mr|Mrs|Ms|Dr|Prof|St|Jr|Sr|vs|etc|e\.g|i\.e|U\.S|U\.K|No|approx)\.)$/i;
+function splitSents(t){const out=[];let st=0;const re=/[.!?]+["”’)\]]*(?=\s+["“‘(\[]?[A-Z0-9])/g;let m;
+  while((m=re.exec(t))){const end=m.index+m[0].length;const seg=t.slice(st,end);if(ABBR.test(seg.trim()))continue;out.push(seg.trim());st=end}
+  const last=t.slice(st).trim();if(last)out.push(last);return out}
+function smData(p){if(!p._sm){const L=[];p.paragraphs.forEach((x,pi)=>splitSents(x.en).forEach(s=>L.push({pi,s})));p._sm=L}return p._sm}
+function parseM(s){let i=0;const CL={"<":">","(":")","[":"]"};
+  function seq(end){const out=[];let buf="";const fl=()=>{if(buf){out.push(buf);buf=""}};
+    while(i<s.length){const c=s[i];
+      if(end&&c===end){fl();i++;return out}
+      if(c==="{"){const m=/^\{((?:[SVOC]\d?'?)|(?:[SVOC]'\d?)):\s?/.exec(s.slice(i));if(m){fl();i+=m[0].length;out.push({r:m[1],k:seq("}")});continue}}
+      if(CL[c]){fl();i++;out.push({b:c,k:seq(CL[c])});continue}
+      buf+=c;i++}
+    fl();return out}
+  return seq(null)}
+function mHTML(nodes){return nodes.map(n=>{if(typeof n==="string")return esc(n);
+  if(n.r){return `<span class="sx-r r${n.r[0]}${n.r.includes("'")?" sub":""}" data-r="${esc(n.r)}">${mHTML(n.k)}</span>`}
+  const t={"<":["cadv","＜","＞"],"(":["cadj","（","）"],"[":["cn","［","］"]}[n.b];
+  return `<span class="sx-c ${t[0]}"><b class="br">${t[1]}</b>${mHTML(n.k)}<b class="br">${t[2]}</b></span>`}).join("")}
+const LEG=`<div class="sm-leg"><span><b style="background:#e8578a">S</b>主語</span><span><b style="background:#e9902a">V</b>動詞</span><span><b style="background:#3b8fd6">O</b>目的語</span><span><b style="background:#2fa37a">C</b>補語</span><span><span class="lb" style="color:#9b6cff">＜＞</span>副詞節</span><span><span class="lb" style="color:#2fa37a">（）</span>形容詞節</span><span><span class="lb" style="color:#3b8fd6">［］</span>名詞節</span><span style="opacity:.8">S' V' …は節の中の要素</span></div>`;
+const SMQ=new Map();
+function smFetch(p,i){p.sx=p.sx||{};if(p.sx[i])return Promise.resolve(p.sx[i]);const key=p.id+"#"+i;if(SMQ.has(key))return SMQ.get(key);
+  const L=smData(p),cur=L[i].s,prev=L[i-1]?L[i-1].s:"",next=L[i+1]?L[i+1].s:"";
+  if(!SAMPLE)return Promise.reject(new Error("解説はClaudeに接続しているときに表示されます"));
+  const prompt=`あなたは大学受験（大阪大学レベル）の英文解釈の先生です。次の英文1文の構造を、受験生向けにわかりやすく解説してください。
+対象の英文: ${cur}
+（文脈）前の文: ${prev||"なし"} ／ 次の文: ${next||"なし"}
+
+出力は次の形のJSONオブジェクト1つだけ。前後に説明やコードフェンスを書かない。
+{"m":"記号を挿入した英文","ja":"自然な和訳","p":["構文・語法・訳し方のポイント"]}
+
+m の書き方（厳守）:
+- 対象の英文の単語・語順・句読点は一切変えず、記号を挿入するだけ。英文中にもともと丸かっこがあれば全角の（）に置き換える。
+- 主節の文の要素を {S:…} {V:…} {O:…} {C:…} で囲む。目的語が2つなら {O1:…} {O2:…}。助動詞や否定語は V に含める。
+- 従属節の中の要素は {S':…} {V':…} {O':…} {C':…} で囲む。
+- 副詞節は <…>、形容詞節（関係詞節など）は (…)、名詞節（that節・wh節・if節など）は […] で囲む。
+- 前置詞句・副詞・分詞句などの修飾語は囲まずにそのまま残す。
+- 記号は入れ子にしてよい。例: {S:The man} (who {V':lives} next door) {V:told} {O1:me} {O2:[that {S':he} {V':was} {C':tired}]} <because {S':he} {V':had worked} all night>.
+p は1〜3個、各50字以内の日本語。文型、節の働き、注意すべき語法や訳し方を書く。`;
+  const pr=SAMPLE.json(prompt,{modelTier:["quick","default","complex"].includes(SET.tier)?SET.tier:"quick",cache:false}).then(r=>{
+    if(!r||typeof r.m!=="string")throw{code:"invalid_json"};const d={m:r.m,ja:String(r.ja||""),p:(Array.isArray(r.p)?r.p:[]).map(String).slice(0,3)};
+    p.sx[i]=d;smPersist(p);return d}).catch(e=>{throw e instanceof Error?e:new Error(ERRJ[e&&e.code]||"解説をうまく作れませんでした")}).finally(()=>SMQ.delete(key));
+  SMQ.set(key,pr);return pr}
+function smPersist(p){const h=S.hist.find(h=>h.id===(p._orig||p.id));if(h&&h.p&&h.p!==p)h.p.sx=p.sx;save()}
+function initSM(el){const p=el._p;el.classList.add("smode");smData(p);
+  if(typeof p.smi!=="number"){p.smi=0;p.smx=false}
+  const st=document.createElement("div");st.className="sstage";el.querySelector(".body").after(st);el._st=st;
+  st.addEventListener("click",e=>{if(e.target.closest("[data-sm=retry]")){smRender(el,true);return}
+    if(e.target.closest("[data-sm=tap]")){smStep(el);return}
+    if(document.body.classList.contains("pen")||el.classList.contains("finished"))return;
+    if(e.target.closest(".sm-s.cur")||e.target.closest(`.sm-x[data-xi="${el._p.smi}"]`))smStep(el)});
+  smRender(el)}
+function smStep(el){const p=el._p,L=smData(p);if(!p.smx){p.smx=true}else if(p.smi<L.length-1){p.smi++;p.smx=false}else return;
+  smPersist(p);smRender(el,true)}
+function smRender(el,scroll){const p=el._p,L=smData(p),st=el._st;const n=L.length,cur=p.smi;
+  let h=`<div class="sm-top"><span>一文ずつ解説</span><span class="sm-track"><i style="width:${((cur+(p.smx?1:.5))/n*100).toFixed(1)}%"></i></span><span>${cur+1} / ${n}</span></div>`;
+  let pi=-1;
+  for(let i=0;i<=cur;i++){const x=L[i];if(x.pi!==pi){if(pi>=0)h+=`</div>`;h+=`<div class="sm-para">`;pi=x.pi}
+    h+=`<p class="sm-s${i===cur?" cur":""}" data-si="${i}"><span class="sn">${i+1}</span>${esc(x.s)}</p>`;
+    if(i<cur||p.smx){const d=p.sx&&p.sx[i];
+      if(d)h+=`<div class="sm-x" data-xi="${i}"><p class="xh">構文解説</p>${i===cur?LEG:""}<p class="xm">${mHTML(parseM(d.m))}</p><p class="xja">${esc(d.ja)}</p>${d.p.length?`<ul>${d.p.map(t=>`<li>${esc(t)}</li>`).join("")}</ul>`:""}</div>`;
+      else if(i===cur)h+=`<div class="sm-x" data-xi="${i}"><p class="xh">構文解説</p><div class="xload"><i></i>この文を解析しています…</div></div>`}}
+  if(pi>=0)h+=`</div>`;
+  const last=cur>=n-1&&p.smx;
+  h+=last?`<p class="sm-end">✓ 最後の文まで読みました。下の「読了」へ</p>`:`<div class="sm-tap"><button data-sm="tap">${p.smx?"タップで次の文へ":"タップで解説を見る"}<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9l6 6 6-6"/></svg></button></div>`;
+  st.innerHTML=h;
+  if(p.smx&&!(p.sx&&p.sx[cur])){smFetch(p,cur).then(()=>{if(p.smi===cur)smRender(el)}).catch(e=>{const b=st.querySelector(`.sm-x[data-xi="${cur}"]`);if(b)b.innerHTML=`<p class="xh">構文解説</p><p class="xerr">${esc(e.message)} ${SAMPLE?'<button class="btn ghost" data-sm="retry">もう一度</button>':""}</p>`})}
+  if(cur+1<n)smFetch(p,cur+1).catch(()=>{});
+  if(scroll){const t=st.querySelector(p.smx?`.sm-x[data-xi="${cur}"]`:`.sm-s.cur`);if(t){const r=t.getBoundingClientRect();if(r.bottom>innerHeight-120||r.top<80)scrollBy({top:r.top-innerHeight*.28,behavior:"smooth"})}}}
 const cardOf=n=>n.closest(".psg");
 function activeCard(){const cs=[...document.querySelectorAll("#feed .psg:not(.finished)")];return cs[cs.length-1]||null}
 
@@ -1217,7 +1339,7 @@ setInterval(()=>{const now=performance.now();let any=false;
 function startTimer(c){const r=RT[c.dataset.id];if(!r||r.done||!r.timer)return;
   r.run=!r.run;r.last=performance.now();
   const sb=c.querySelector(".startbig");if(sb)sb.remove();
-  if(r.run&&r.t===0){const y=c.querySelector(".body").getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:"smooth"})}
+  if(r.run&&r.t===0){const y=(c.querySelector(".sstage")||c.querySelector(".body")).getBoundingClientRect().top+scrollY-84;scrollTo({top:y,behavior:"smooth"})}
   toast(r.run?"計測スタート。上のタイマーで一時停止できます":"一時停止中");updTop()}
 $("rClock").onclick=()=>{const c=activeCard();if(c)startTimer(c)};
 function pauseAll(){for(const id in RT)RT[id].run=false}
@@ -1503,10 +1625,6 @@ const fsUp=()=>{SET.fs=Math.min(26,SET.fs+1);saveSet();applyDisp()},fsDn=()=>{SE
 $("fsUp").onclick=fsUp;$("fsDown").onclick=fsDn;$("fsUp2").onclick=fsUp;$("fsDown2").onclick=fsDn;
 
 /* reading progress */
-let ticking=false;
-addEventListener("scroll",()=>{if(ticking||$("rtop").classList.contains("hidden"))return;ticking=true;requestAnimationFrame(()=>{ticking=false;
-  const c=activeCard();if(!c){$("rBar").style.width="100%";return}const b=c.querySelector(".body").getBoundingClientRect();
-  $("rBar").style.width=Math.max(0,Math.min(1,(innerHeight*.5-b.top)/b.height))*100+"%"})},{passive:true});
 new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting))fillTail()},{rootMargin:"600px 0px"}).observe($("sentinel"));
 
 /* ================= background: drifting letters ================= */
