@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,interactive-widget=resizes-visual">
+<title>108選</title>
+<meta name="description" content="漢文重要語108選の読みと意味を、終わりなく試せる。覚えるたびに除夜の鐘に灯りがともる。">
+<meta name="theme-color" content="#0b1734">
+<meta property="og:title" content="108選">
+<meta property="og:description" content="漢文重要語の読みと意味を、終わりなく試せる。">
+<meta property="og:image" content="https://irukainai.github.io/seikei/108/icons/og.jpg">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="preload" href="fonts/yuji.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/zen.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<canvas id="bell" aria-hidden="true"></canvas>
+<div class="scrim" aria-hidden="true"></div>
+
+<div id="app" data-view="title">
+  <section class="title" aria-label="はじめの画面">
+    <h1>108選</h1>
+    <div class="ranges" role="radiogroup" aria-label="出題する範囲" id="ranges"></div>
+    <div class="go-row">
+      <button class="btn lamp" id="start">はじめる</button>
+      <button class="btn glass" id="list">一覧</button>
+    </div>
+  </section>
+
+  <header class="bar">
+    <button id="home" aria-label="はじめの画面にもどる">108選</button>
+    <p id="count" aria-live="polite"></p>
+    <div class="seg" role="radiogroup" aria-label="答え方">
+      <button role="radio" data-mode="flip">めくる</button><button role="radio" data-mode="type">入力</button>
+    </div>
+  </header>
+
+  <main class="quiz" aria-label="テスト">
+    <div class="stage">
+      <div class="leaf" id="leaf">
+        <div class="turn" id="turn">
+          <div class="face front" id="front"></div>
+          <div class="face back" id="back"></div>
+        </div>
+        <span class="mark ok" aria-hidden="true">わかった</span><span class="mark ng" aria-hidden="true">まだ</span>
+      </div>
+    </div>
+    <div class="dock" id="dock">
+      <button class="btn lamp" data-act="flip" id="flip">めくる</button>
+      <button class="btn glass" data-act="ng" id="ng">まだ</button>
+      <button class="btn lamp" data-act="ok" id="ok">わかった</button>
+      <button class="btn lamp" data-act="next" id="next">次へ</button>
+      <form id="form" autocomplete="off">
+        <input id="yomi" type="text" lang="ja" aria-label="読みをひらがなで入力" placeholder="読みをひらがなで" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="done">
+        <button class="btn glass" id="send">わからない</button>
+      </form>
+    </div>
+  </main>
+
+  <section class="end" aria-live="polite">
+    <h2>百八つ、<br>すべて灯った</h2>
+    <button class="btn lamp" id="more">つづける</button>
+  </section>
+</div>
+
+<dialog id="sheet" aria-label="一覧">
+  <div class="sheet-head"><h2>一覧</h2><button class="btn ink" id="close">閉じる</button></div>
+  <div id="rows"></div>
+  <button id="reset">記録をすべて消す</button>
+</dialog>
+
+<script src="data.js"></script>
+<script src="app.js" type="module"></script>
+</body>
+</html>
