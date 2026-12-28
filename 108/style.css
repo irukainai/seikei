@@ -67,7 +67,9 @@ h1,h2,p{margin:0;font-weight:400}
 .ji i.re{left:auto;right:88%;top:82%}
 .front{display:grid;place-items:center}
 .front .ji{font-size:min(60cqh,54cqw);transform:translateX(-4%)}.front .ji[data-n="2"]{font-size:min(39cqh,42cqw);transform:none}.front .ji[data-n="3"]{font-size:min(27cqh,34cqw);transform:none}
-.front .ji{transition:transform .4s cubic-bezier(.2,.8,.2,1)}.s-read .front .ji{transform:translateX(-9cqw) scale(.8)}.s-read .front .ji[data-n="2"],.s-read .front .ji[data-n="3"]{transform:translateX(-7cqw) scale(.92)}
+.front .ji{transition:transform .4s cubic-bezier(.2,.8,.2,1)}:is(.s-read,.s-mean) .front .ji{transform:translateX(-9cqw) scale(.8)}:is(.s-read,.s-mean) .front .ji[data-n="2"],:is(.s-read,.s-mean) .front .ji[data-n="3"]{transform:translate(-7cqw,-4cqh) scale(.84)}
+.front .ruby s{position:absolute;right:112%;top:0;font-size:.62em;color:rgba(23,26,38,.62);text-decoration-color:var(--shu);text-decoration-thickness:2px}
+.front .ask{position:absolute;left:0;right:0;bottom:22px;text-align:center;font:400 23px/1 var(--fude);animation:ink .5s both}
 .front .ruby{position:absolute;right:max(22px,8cqw);top:50%;transform:translateY(-50%);writing-mode:vertical-rl;font:400 min(28px,9.5cqh)/1 var(--fude);letter-spacing:.06em;color:var(--shu);white-space:nowrap;animation:ink .5s both}
 @keyframes ink{from{opacity:0;filter:blur(7px)}}
 .seal{position:absolute;left:24px;bottom:24px;min-width:34px;height:34px;padding:0 5px;display:grid;place-items:center;border-radius:4px;background:var(--shu);color:#fdf3ee;font:400 19px/1 var(--fude);font-variant-numeric:tabular-nums;box-shadow:inset 0 0 0 1.5px var(--shu),inset 0 0 0 2.5px rgba(253,243,238,.75);opacity:.94}
@@ -96,12 +98,10 @@ h1,h2,p{margin:0;font-weight:400}
 
 .dock{display:grid;grid-template-columns:1fr 1fr;gap:12px;min-height:64px}
 .dock>*{display:none;grid-column:1/-1;min-height:64px}
-.s-front.m-flip #flip,.s-read #flip,.s-miss #next{display:block}
+.s-front.m-flip #flip,.s-mean #flip{display:block}
 .s-front.m-type form{display:grid;grid-template-columns:1fr auto;gap:10px}
-.s-back :is(#ng,#ok){display:block;grid-column:auto}
-/* 読みの段：読めなかった｜意味をめくる */
-.m-flip.s-read :is(#ng,#flip){display:block;grid-column:auto;padding:0 6px;font-size:20px;letter-spacing:.02em}
-.m-flip.s-read #ng{order:-1}
+:is(.s-read,.s-back) :is(#ng,#ok){display:grid;place-items:center;grid-column:auto}
+svg{width:40px;height:40px;fill:none;stroke:currentColor;stroke-width:4.5;stroke-linecap:round;display:block}
 form .btn{padding:0 16px;font-size:20px;min-width:118px}
 form .btn.lamp{letter-spacing:.2em;text-indent:.2em}
 #yomi{width:100%;min-height:64px;border:0;border-radius:7px;padding:0 16px;font:400 25px/1.2 var(--fude);color:var(--ink);background:var(--paper);box-shadow:inset 0 2px 5px rgba(20,30,60,.28)}
