@@ -99,6 +99,9 @@ h1,h2,p{margin:0;font-weight:400}
 .s-front.m-flip #flip,.s-read #flip,.s-miss #next{display:block}
 .s-front.m-type form{display:grid;grid-template-columns:1fr auto;gap:10px}
 .s-back :is(#ng,#ok){display:block;grid-column:auto}
+/* 読みの段：読めなかった｜意味をめくる */
+.m-flip.s-read :is(#ng,#flip){display:block;grid-column:auto;padding:0 6px;font-size:20px;letter-spacing:.02em}
+.m-flip.s-read #ng{order:-1}
 form .btn{padding:0 16px;font-size:20px;min-width:118px}
 form .btn.lamp{letter-spacing:.2em;text-indent:.2em}
 #yomi{width:100%;min-height:64px;border:0;border-radius:7px;padding:0 16px;font:400 25px/1.2 var(--fude);color:var(--ink);background:var(--paper);box-shadow:inset 0 2px 5px rgba(20,30,60,.28)}

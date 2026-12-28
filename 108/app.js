@@ -47,7 +47,7 @@ const glyphs = w => `<div class="ji" data-n="${w.ji.length}">` + [...w.ji].map((
 const dots = w => `<span class="dots" role="img" aria-label="連続正解 ${Math.min(NEED, streak(w))} / ${NEED}">${[0, 1, 2].map(k => `<i class="${NEED - 1 - k < streak(w) ? 'on' : ''}"></i>`).join('')}</span>`;
 let cur = null, state = 'front', busy = false, bell = null;
 
-const setState = s => { state = s; quiz.className = `quiz m-${S.mode} s-${s}`; leaf.classList.toggle('open', s === 'back' || s === 'miss'); $('flip').textContent = s === 'read' ? '意味をめくる' : 'めくる'; $('back').setAttribute('aria-hidden', !(s === 'back' || s === 'miss')); fit(); };
+const setState = s => { state = s; quiz.className = `quiz m-${S.mode} s-${s}`; leaf.classList.toggle('open', s === 'back' || s === 'miss'); $('flip').textContent = s === 'read' ? '意味をめくる' : '読みをめくる'; $('ng').textContent = s === 'read' ? '読めなかった' : 'まだ'; $('back').setAttribute('aria-hidden', !(s === 'back' || s === 'miss')); fit(); };
 function draw(w, wrote) {
   $('front').innerHTML = glyphs(w) + dots(w) + `<span class="seal" aria-label="${w.no}番">${w.no}</span>`;
   const long = kana(w.yomi).length, y = w.yomi.split('／').join('／');
@@ -59,12 +59,14 @@ function deal(first) {
   void leaf.offsetWidth; leaf.classList.remove('noanim'); leaf.style.transition = 'transform .3s cubic-bezier(.2,.8,.2,1),opacity .2s'; leaf.style.transform = ''; leaf.style.opacity = 1; busy = false;
 }
 const focusInput = () => { if (S.mode === 'type' && app.dataset.view === 'quiz') $('yomi').focus({ preventScroll: true }); };
-function open() { if (busy || (state !== 'front' && state !== 'read')) return; if (state === 'front' && S.mode === 'type') return; setState('back'); }
+function open() { if (busy || (state !== 'front' && state !== 'read')) return; if (state === 'read') return setState('back'); if (S.mode === 'flip') showRead(); }
+/* 1段目：読み。2段目：意味。読めなかったら、その場で「まだ」にして答えを全部見せる */
+const showRead = () => { $('front').insertAdjacentHTML('beforeend', `<span class="ruby">${esc(cur.yomi)}</span>`); setState('read'); };
+const missRead = v => { draw(cur, v); setState('miss'); mark(false); };
 function send() {
   if (busy || state !== 'front') return; const v = kana($('yomi').value);
   $('yomi').blur();
-  if (v && reads(cur).has(v)) { $('front').insertAdjacentHTML('beforeend', `<span class="ruby">${esc(cur.yomi)}</span>`); setState('read'); }
-  else { draw(cur, v); setState('miss'); mark(false); }
+  if (v && reads(cur).has(v)) showRead(); else missRead(v);
 }
 /* 結果を記録する */
 function mark(ok) {
@@ -85,7 +87,7 @@ function grade(ok, dx = 0) {
   if (S.mode === 'type') { quiz.className = `quiz m-type s-front`; $('yomi').value = ''; label(); focusInput(); }
   setTimeout(() => deal(), still ? 20 : 250);
 }
-function next() { if (busy || state !== 'miss') return; busy = true; leaf.style.transition = 'transform .24s ease-in,opacity .24s'; leaf.style.transform = 'translate(-110vw,40px) rotate(-14deg)'; leaf.style.opacity = .2; quiz.className = 'quiz m-type s-front'; $('yomi').value = ''; label(); focusInput(); setTimeout(() => deal(), still ? 20 : 230); }
+function next() { if (busy || state !== 'miss') return; busy = true; leaf.style.transition = 'transform .24s ease-in,opacity .24s'; leaf.style.transform = 'translate(-110vw,40px) rotate(-14deg)'; leaf.style.opacity = .2; quiz.className = `quiz m-${S.mode} s-front`; $('flip').textContent = '読みをめくる'; $('yomi').value = ''; label(); focusInput(); setTimeout(() => deal(), still ? 20 : 230); }
 function finale() { view('end'); bell?.face(0); bell?.setPose('end'); }
 
 /* ---------- 表示 ---------- */
@@ -121,7 +123,7 @@ $('home').onclick = () => view('title');
 $('more').onclick = () => { view('quiz'); deal(true); };
 $('ranges').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.part = +b.dataset.i; save(); [...$('ranges').children].forEach((x, i) => x.setAttribute('aria-checked', i === S.part)); bell?.face(PARTS[S.part].face); };
 document.querySelector('.seg').onclick = e => { const m = e.target.closest('button')?.dataset.mode; if (!m || m === S.mode) return; setMode(m); if (state === 'miss' || state === 'back') { quiz.classList.remove('m-flip', 'm-type'); quiz.classList.add('m-' + m); return; } draw(cur); setState('front'); focusInput(); };
-$('dock').addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'flip') open(); if (a === 'ok') grade(true); if (a === 'ng') grade(false); if (a === 'next') next(); });
+$('dock').addEventListener('click', e => { const a = e.target.closest('[data-act]')?.dataset.act; if (a === 'flip') open(); if (a === 'ok') grade(true); if (a === 'ng') state === 'read' ? missRead() : grade(false); if (a === 'next') next(); });
 $('form').onsubmit = e => { e.preventDefault(); send(); };
 $('send').addEventListener('pointerdown', e => e.preventDefault());
 $('yomi').addEventListener('input', label);
