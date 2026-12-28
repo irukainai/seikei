@@ -22,7 +22,7 @@ h1,h2,p{margin:0;font-weight:400}
 .btn{min-height:60px;padding:0 22px;border-radius:7px;font:400 24px/1 var(--fude);letter-spacing:.06em;transition:transform .12s,filter .2s}
 .btn:active{transform:translateY(2px) scale(.985);filter:brightness(1.1)}
 .lamp{color:#2b1406;background:radial-gradient(120% 150% at 50% 0,#ffe0a6,#f7b45c 46%,#e0862f);box-shadow:0 0 34px rgba(255,166,70,.38),inset 0 1px 0 rgba(255,255,255,.65),inset 0 -2px 6px rgba(140,60,10,.35)}
-.glass{color:var(--snow);background:rgba(var(--shade),.58);box-shadow:inset 0 0 0 1.5px rgba(226,236,255,.55);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+.glass{color:var(--snow);background:rgba(var(--shade),.72);box-shadow:inset 0 0 0 1.5px rgba(226,236,255,.55)}
 
 /* はじめ */
 .title{bottom:0;padding:0 22px calc(24px + env(safe-area-inset-bottom));max-width:470px;margin:auto}
@@ -47,9 +47,9 @@ h1,h2,p{margin:0;font-weight:400}
 .seg button[aria-checked=true]{opacity:1}.seg button[aria-checked=true]::after{transform:none}
 
 /* 漢籍の一葉 */
-.quiz{top:0;bottom:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:0 20px calc(18px + env(safe-area-inset-bottom))}
+.quiz{top:0;bottom:0;display:flex;flex-direction:column;align-items:center;pointer-events:none;padding:0 28px calc(20px + env(safe-area-inset-bottom))}
 .quiz>*{pointer-events:auto;width:100%;max-width:400px}
-.stage{flex:1;min-height:0;margin-top:var(--stage,37dvh);margin-bottom:16px;perspective:1500px;display:flex}
+.stage{flex:1;min-height:0;margin-top:var(--stage,45dvh);margin-bottom:16px;perspective:1500px;display:flex}
 .typing .stage{margin-top:max(58px,calc(var(--h,100dvh)*.17))}
 .leaf{position:relative;flex:1;max-height:400px;touch-action:pan-y;cursor:pointer;-webkit-user-select:none;user-select:none;will-change:transform}
 .turn{position:absolute;inset:0;transform-style:preserve-3d;transition:transform .52s cubic-bezier(.3,.75,.25,1)}

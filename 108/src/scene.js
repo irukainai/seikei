@@ -4,7 +4,7 @@ import {
   InstancedBufferGeometry, InstancedBufferAttribute, PlaneGeometry, CylinderGeometry, BoxGeometry, TorusGeometry, LatheGeometry, SphereGeometry,
   MeshStandardMaterial, MeshBasicMaterial, ShaderMaterial, Color, Vector2, Vector3, Matrix4, Quaternion, Object3D, Fog,
   DirectionalLight, PointLight, HemisphereLight, PMREMGenerator, TextureLoader, SRGBColorSpace, RepeatWrapping, ClampToEdgeWrapping,
-  AdditiveBlending, ACESFilmicToneMapping, PCFShadowMap, BackSide, DoubleSide, LinearMipmapLinearFilter, DynamicDrawUsage,
+  AdditiveBlending, ACESFilmicToneMapping, PCFShadowMap, BackSide, DoubleSide, LinearMipmapLinearFilter, DynamicDrawUsage, FramebufferTexture, LinearFilter,
 } from 'three';
 
 const TAU = Math.PI * 2;
@@ -28,7 +28,7 @@ function bellGeometry() {
   const rows = ys.map(s => { const [r, y] = profileAt(Math.min(s, PROFILE.length - 1.0001)); return { r, y }; });
   for (const c of CORDS) for (const d of [-.034, -.026, -.018, -.013, -.007, 0, .007, .013, .018, .026, .034]) rows.push({ r: radiusAt(c + d), y: c + d, cord: Math.max(Math.sqrt(clamp(1 - (d / .013) ** 2)) * .016, Math.abs(Math.abs(d) - .026) < .004 ? .008 : 0) });
   rows.sort((a, b) => a.y - b.y);
-  const R = rows.length, C = 144, pos = [], nor = [], uv = [], idx = [];
+  const R = rows.length, C = 112, pos = [], nor = [], uv = [], idx = [];
   for (let i = 0; i < R; i++) {
     const { r, y, cord = 0 } = rows[i], e = .004;
     const dr = y > 1.97 ? -8 : (radiusAt(Math.min(1.995, y + e)) - radiusAt(Math.max(0, y - e))) / (2 * e), l = Math.hypot(1, dr);
@@ -53,12 +53,12 @@ export async function createScene(canvas, base, opt = {}) {
   renderer.toneMapping = ACESFilmicToneMapping; renderer.toneMappingExposure = 1.12;
   renderer.shadowMap.enabled = true; renderer.shadowMap.type = PCFShadowMap; renderer.shadowMap.autoUpdate = false; renderer.shadowMap.needsUpdate = true;
   const scene = new Scene(), camera = new PerspectiveCamera(40, 1, .1, 200);
-  const load = (n, srgb) => new TextureLoader().loadAsync(base + n + '.webp').then(t => { if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = Math.min(8, renderer.capabilities.getMaxAnisotropy()); return t; });
+  const load = (n, srgb) => new TextureLoader().loadAsync(base + n + '.webp').then(t => { if (srgb) t.colorSpace = SRGBColorSpace; t.anisotropy = Math.min(2, renderer.capabilities.getMaxAnisotropy()); return t; });
   const [tc, tn, to, tNight, tDawn, tMorn, tTree, tWood] = await Promise.all([load('c', 1), load('n'), load('orm'), load('night', 1), load('dawn', 1), load('morning', 1), load('trees'), load('wood', 1)]);
   [tc, tn, to].forEach(t => { t.wrapS = RepeatWrapping; });
   tWood.wrapS = tWood.wrapT = RepeatWrapping;
 
-  const v3 = new Vector3();
+  const v3 = new Vector3(), fixed = []; // fixed：動かないもの。1枚の絵にして使い回す
   const uTime = { value: 0 }, uDawn = { value: 0 }, uPulse = { value: 99 }, uWind = { value: 0 }, uPx = { value: 1 };
 
   /* ---------- 空と富士（焼き込んだ3枚を時刻で混ぜる） ---------- */
@@ -77,7 +77,7 @@ export async function createScene(canvas, base, opt = {}) {
         #include <colorspace_fragment>
         }`,
     });
-    const sky = new Mesh(g, m); sky.position.z = CAM_Z - D; sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky);
+    const sky = new Mesh(g, m); sky.position.z = CAM_Z - D; sky.renderOrder = -10; sky.frustumCulled = false; scene.add(sky); fixed.push(sky);
     // 星
     const r = seeded(5), n = 520, sp = new Float32Array(n * 3), sr = new Float32Array(n * 2);
     for (let i = 0; i < n; i++) { const x = (r() * 2 - 1) * (r() < .5 ? .3 : 1.1), y = .13 + r() * .7; sp.set([x * 88, CAM_Y + y * 88, CAM_Z - 88], i * 3); sr.set([.6 + Math.pow(r(), 6) * 2.4, r() * TAU], i * 2); }
@@ -86,7 +86,7 @@ export async function createScene(canvas, base, opt = {}) {
       transparent: true, depthWrite: false, blending: AdditiveBlending, uniforms: { uTime, uDawn, uPx },
       vertexShader: 'attribute vec2 r;uniform float uTime,uDawn,uPx;varying float vA;void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);gl_PointSize=(1.6+r.x*1.5)*uPx;vA=(.30+.28*r.x)*(.72+.28*sin(uTime*(.7+r.x)+r.y))*(1.-smoothstep(.05,.5,uDawn));}',
       fragmentShader: 'varying float vA;void main(){float d=length(gl_PointCoord-.5)*2.;gl_FragColor=vec4(vec3(.85,.92,1.)*vA*exp(-d*d*4.),1.);}',
-    })); stars.renderOrder = -9; stars.frustumCulled = false; scene.add(stars);
+    })); stars.renderOrder = -9; stars.frustumCulled = false; scene.add(stars); fixed.push(stars);
   }
 
   /* ---------- 時刻ごとの色 ---------- */
@@ -123,7 +123,7 @@ export async function createScene(canvas, base, opt = {}) {
     const d = uDawn.value, m = smooth(.86, 1, d);
     pal('fog', scene.fog.color); pal('key', moon.color); pal('sky', hemi.color); pal('gnd', hemi.groundColor);
     moon.intensity = 2.5 + d * .5 + m * 1.3; hemi.intensity = .95 + d * .35 - m * .35; scene.environmentIntensity = 1 - m * .30;
-    v3.set(-3.4 + d * 2.0 + m * 1.1, 5.0 - d * 1.2 + m * .5, -3.4 - m * .3).normalize().multiplyScalar(13); moon.position.copy(v3); renderer.shadowMap.needsUpdate = true;
+    v3.set(-3.4 + d * 2.0 + m * 1.1, 5.0 - d * 1.2 + m * .5, -3.4 - m * .3).normalize().multiplyScalar(13); moon.position.copy(v3);
     pal('snow', groundM.color); pal('snow', snowM.color).multiplyScalar(1.15); pal('stone', stone.color); pal('treeD', treeU.dk.value); pal('treeS', treeU.sn.value); treeU.fg.value.copy(scene.fog.color);
     renderer.toneMappingExposure = 1.12 + m * .05;
     if (Math.abs(d - envAt) > .03) {
@@ -155,7 +155,7 @@ export async function createScene(canvas, base, opt = {}) {
         vec2 c=floor(vW.xz*85.);float s=h21(c);float tw=step(.9965,s)*pow(.5+.5*sin(uTime*1.6+s*4000.+cameraPosition.x*60.),6.);
         totalEmissiveRadiance+=vec3(.8,.9,1.)*tw*.7*smoothstep(12.,3.,length(vW-cameraPosition));}`);
     };
-    const gr = new Mesh(g, m); gr.receiveShadow = true; scene.add(gr);
+    const gr = new Mesh(g, m); gr.receiveShadow = true; scene.add(gr); fixed.push(gr);
   }
 
   /* ---------- 杉木立 ---------- */
@@ -180,14 +180,14 @@ export async function createScene(canvas, base, opt = {}) {
         #include <colorspace_fragment>
         }`,
     });
-    const tr = new Mesh(g, m); tr.frustumCulled = false; tr.renderOrder = 1; scene.add(tr);
+    const tr = new Mesh(g, m); tr.frustumCulled = false; tr.renderOrder = 1; scene.add(tr); fixed.push(tr);
   }
 
   /* ---------- 鐘楼の木組み ---------- */
   const wood = new MeshStandardMaterial({ map: tWood, bumpMap: tWood, bumpScale: 1.4, roughness: .82, metalness: 0, color: 0xb59a80, envMapIntensity: .5 });
-  const beam = (w, h, d, x, y, z) => { const g = new BoxGeometry(w, h, d), u = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < u.count; i++) { const L = w > d ? p.getX(i) : p.getZ(i), S = Math.abs(n.getY(i)) > .5 ? (w > d ? p.getZ(i) : p.getX(i)) : p.getY(i); u.setXY(i, L * .35 + x * .3, S * .9 + z * .21); } const m = new Mesh(g, wood); m.position.set(x, y, z); scene.add(m); return m; };
-  beam(9, .40, .46, 0, HOOK_Y + .30, 0); beam(.30, .26, 5.4, -1.95, HOOK_Y + .02, 0); beam(.30, .26, 5.4, 1.95, HOOK_Y + .02, 0);
-  for (const x of [-1.95, 1.95]) for (const z of [-1.95, 1.95]) { const g = new CylinderGeometry(.155, .175, 5, 28, 1); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getY(i) * 1.8, u.getX(i) * 2); const m = new Mesh(g, wood); m.position.set(x, 2.2, z); scene.add(m); }
+  const beam = (w, h, d, x, y, z) => { const g = new BoxGeometry(w, h, d), u = g.attributes.uv, p = g.attributes.position, n = g.attributes.normal; for (let i = 0; i < u.count; i++) { const L = w > d ? p.getX(i) : p.getZ(i), S = Math.abs(n.getY(i)) > .5 ? (w > d ? p.getZ(i) : p.getX(i)) : p.getY(i); u.setXY(i, L * .35 + x * .3, S * .9 + z * .21); } const m = new Mesh(g, wood); m.position.set(x, y, z); scene.add(m); fixed.push(m); return m; };
+  beam(9, .40, .46, 0, HOOK_Y + .30, 0); beam(.30, .26, 5.4, -2.45, HOOK_Y + .02, 0); beam(.30, .26, 5.4, 2.45, HOOK_Y + .02, 0);
+  for (const x of [-2.45, 2.45]) for (const z of [-1.95, 1.95]) { const g = new CylinderGeometry(.155, .175, 5, 28, 1); const u = g.attributes.uv; for (let i = 0; i < u.count; i++) u.setXY(i, u.getY(i) * 1.8, u.getX(i) * 2); const m = new Mesh(g, wood); m.position.set(x, 2.2, z); scene.add(m); if (z < 0) fixed.push(m); }
   const iron = new MeshStandardMaterial({ color: 0x2b2a2c, roughness: .55, metalness: .85 });
   const add = (parent, geo, mat, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => { const m = new Mesh(geo, mat); m.position.set(x, y, z); m.rotation.set(rx, ry, rz); parent.add(m); return m; };
   add(scene, new CylinderGeometry(.034, .034, .22, 14), iron, 0, HOOK_Y + .04, 0);
@@ -241,7 +241,7 @@ export async function createScene(canvas, base, opt = {}) {
   let gap = .62, gapV = 0, strikeT = -1;
 
   /* ---------- 石灯籠 ---------- */
-  const lantern = new Group(); lantern.position.set(1.02, 0, .55); scene.add(lantern);
+  const lantern = new Group(); lantern.position.set(1.02, 0, .55); scene.add(lantern); fixed.push(lantern);
   const lathe = (pts, seg = 6) => { const g = new LatheGeometry(pts.map(p => new Vector2(...p)), seg).toNonIndexed(); g.computeVertexNormals(); return g; };
   add(lantern, lathe([[0, .20], [.25, .20], [.25, .10], [.29, 0], [.30, -.15]]), stone); add(lantern, lathe([[.098, .88], [.088, .72], [.092, .56], [.112, .54], [.112, .49], [.092, .47], [.10, .20]], 28), stone);
   add(lantern, lathe([[0, 1.00], [.225, 1.00], [.225, .955], [.12, .875], [0, .87]]), stone);
@@ -264,7 +264,7 @@ export async function createScene(canvas, base, opt = {}) {
   })); wave.position.set(0, BELL_Y + .95, -.05); wave.renderOrder = 3; scene.add(wave);
 
   /* ---------- 降る雪 ---------- */
-  const FL = 2200; let flakes;
+  const FL = innerWidth < 700 ? 1200 : 2200; let flakes;
   {
     const r = seeded(77), p = new Float32Array(FL * 3), a = new Float32Array(FL * 4);
     for (let i = 0; i < FL; i++) { const z = 6.4 - Math.pow(r(), .62) * 20, w = 1.4 + (CAM_Z - z) * .55; p.set([(r() * 2 - 1) * w, r() * 8, z], i * 3); a.set([.35 + r() * .5, r() * TAU, .011 + Math.pow(r(), 2.4) * .024, r()], i * 4); }
@@ -289,17 +289,37 @@ export async function createScene(canvas, base, opt = {}) {
   const spawn = (x, y, z, vx, vy, vz, life, kind) => { const i = sCur = (sCur + 1) % SP; sPos.set([x, y, z], i * 3); sVel.set([vx, vy, vz], i * 3); sLife[i] = sMax[i] = life; sKind[i] = kind; };
 
   /* ---------- 構図 ---------- */
-  const POSE = { title: { f: .60, fov: 39, y: 0 }, quiz: { f: .485, fov: 45, y: 0 }, end: { f: .66, fov: 37, y: 0 } };
+  const POSE = { title: { f: .60, fov: 39, y: 0 }, quiz: { f: .47, fov: 52, y: 0 }, end: { f: .66, fov: 37, y: 0 } };
   const cam = { f: .60, fov: 39, x: 0, y: 0 }; let pose = 'title', W = 1, H = 1, lift = 0, liftNow = 0;
   let yaw = 0, yawGoal = 0, spin = true, swayT = 99, dawnGoal = 0, windV = 0, windGoal = 0, px = 0, py = 0, igniteQ = [];
 
-  const dprMax = Math.min(opt.dpr || window.devicePixelRatio || 1, 2); let dpr = dprMax;
-  const resize = (w, h) => { W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); uPx.value = dpr * h / 850; };
+  const dprMax = Math.min(opt.dpr || window.devicePixelRatio || 1, 2.25); let dpr = dprMax;
+  const resize = (w, h) => { W = w; H = h; renderer.setPixelRatio(dpr); renderer.setSize(w, h, false); uPx.value = dpr * h / 850; dirty = true; };
+  /* ---------- 動かない景色は1枚に描きとめ、毎コマは鐘・撞木・雪だけを描く ---------- */
+  let dirty = true; const COVER = { f: .47, fov: 53.5 };
+  const lens = (f, fov) => { camera.fov = fov; camera.aspect = W / H; camera.position.set(0, CAM_Y, CAM_Z); camera.lookAt(0, CAM_Y, 0); camera.setViewOffset(W, H, 0, (.5 - f) * H, W, H); camera.updateProjectionMatrix(); };
+  const cache = [{ tex: null, f: 0, fov: 0 }, { tex: null, f: 0, fov: 0 }]; // 0=どの構図も覆う広い絵 1=今の構図ぴったりの絵
+  const backU = { map: { value: null }, k: { value: new Vector3(1, 0, 0) } };
+  const back = new Mesh(new PlaneGeometry(2, 2), new ShaderMaterial({ depthTest: false, depthWrite: false, uniforms: backU, vertexShader: 'varying vec2 u;void main(){u=uv;gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: 'uniform sampler2D map;uniform vec3 k;varying vec2 u;void main(){gl_FragColor=vec4(texture2D(map,vec2((u.x-.5)*k.x+.5,u.y*k.x+k.y)).rgb,1.);}' }));
+  back.frustumCulled = false; back.renderOrder = -100; scene.add(back);
+  fixed.forEach(o => o.traverse(m => m.layers.set(1))); scene.traverse(o => { if (o.isLight) o.layers.enableAll(); });
+  const shoot = (c, f, fov) => {
+    const w = renderer.domElement.width, h = renderer.domElement.height;
+    if (!c.tex || c.tex.image.width !== w || c.tex.image.height !== h) { c.tex?.dispose(); c.tex = new FramebufferTexture(w, h); c.tex.minFilter = c.tex.magFilter = LinearFilter; }
+    lens(f, fov); camera.layers.set(1); renderer.render(scene, camera); renderer.copyFramebufferToTexture(c.tex); camera.layers.set(0); c.f = f; c.fov = fov;
+  };
+  const paint = () => {
+    const f = cam.f, fov = cam.fov, P = POSE[pose], rest = f === P.f && fov === P.fov;
+    if (dirty) { dirty = false; cache[1].f = -1; back.visible = false; lens(f, fov); camera.layers.enableAll(); renderer.shadowMap.needsUpdate = true; renderer.render(scene, camera); shoot(cache[0], COVER.f, COVER.fov); back.visible = true; }
+    if (rest && (cache[1].f !== f || cache[1].fov !== fov)) shoot(cache[1], f, fov);
+    const c = cache[1].f === f && cache[1].fov === fov ? cache[1] : cache[0], T = x => Math.tan(x * Math.PI / 360), k = T(fov) / T(c.fov);
+    backU.map.value = c.tex; backU.k.value.set(k, (1 - c.f) - (1 - f) * k, 0); lens(f, fov); renderer.render(scene, camera);
+  };
   const sparkAt = (i, n) => { v3.fromArray(glowP, i * 3); bell.localToWorld(v3); for (let k = 0; k < n; k++) { const a = Math.random() * TAU, s = .25 + Math.random() * .7; spawn(v3.x, v3.y, v3.z, Math.cos(a) * s, Math.sin(a) * s + .25, .25 + Math.random() * .5, .9 + Math.random() * 1.3, 0); } };
 
   function step(dt) {
     const t = uTime.value += dt; uPulse.value += dt; swayT += dt;
-    if (Math.abs(uDawn.value - dawnGoal) > .0004) { uDawn.value = damp(uDawn.value, dawnGoal, dawnGoal > .99 ? .55 : 1.1, dt); relight(); }
+    if (uDawn.value !== dawnGoal) { uDawn.value = dawnGoal; relight(); dirty = true; }
     // 撞木
     if (strikeT >= 0) { strikeT += dt; if (strikeT < .13) gap = .62 + .22 * smooth(0, .13, strikeT); else { gap = .84 - 11 * (strikeT - .13) ** 2 * 5.2; if (gap <= .02) { gap = .02; gapV = 2.6; strikeT = -1; hit(); } } }
     else { gapV += ((.62 - gap) * 14 - gapV * 2.6) * dt; gap += gapV * dt; if (gap < .03) { gap = .03; gapV = Math.abs(gapV) * .3; } }
@@ -309,7 +329,7 @@ export async function createScene(canvas, base, opt = {}) {
     swing.rotation.z = -(A + B) * .7071; swing.rotation.x = -(A + B) * .7071;
     if (spin && !still) yawGoal -= dt * .10;
     yaw = damp(yaw, yawGoal, 3.2, dt); bell.rotation.y = yaw;
-    if (swayT < 5 || strikeT >= 0) renderer.shadowMap.needsUpdate = true;
+    wave.visible = uPulse.value < 4;
     // 乳の灯り
     let ch = false, near = 0; const nowQ = [];
     for (const q of igniteQ) { q.t -= dt; if (q.t > 0) nowQ.push(q); else { goal[q.i] = 1; flash[q.i] = 1; sparkAt(q.i, 34); } } igniteQ = nowQ;
@@ -323,32 +343,33 @@ export async function createScene(canvas, base, opt = {}) {
     windV = damp(windV, windGoal, 2.2, dt); windGoal *= Math.exp(-dt * 1.4); uWind.value += (windV + .10 + .08 * Math.sin(t * .13)) * dt;
     // 視点
     const P = POSE[pose], k = still ? 60 : 3.4; cam.f = damp(cam.f, P.f, k, dt); cam.fov = damp(cam.fov, P.fov, k, dt); liftNow = damp(liftNow, lift, 9, dt);
-    const land = clamp((W / H - .75) / .8); cam.x = damp(cam.x, still ? 0 : px * .32 + Math.sin(t * .11) * .10, 2, dt); cam.y = damp(cam.y, still ? 0 : py * .12 + Math.sin(t * .083) * .03, 2, dt);
-    camera.fov = cam.fov * (1 - land * .04); camera.aspect = W / H; camera.position.set(cam.x, CAM_Y + cam.y, CAM_Z); camera.lookAt(cam.x * .35, CAM_Y + cam.y * .5, 0);
-    camera.setViewOffset(W, H, 0, (.5 - cam.f) * H + liftNow, W, H); camera.updateProjectionMatrix();
+    if (Math.abs(cam.f - P.f) < .0006 && Math.abs(cam.fov - P.fov) < .04) { cam.f = P.f; cam.fov = P.fov; }
+    lens(cam.f, cam.fov);
   }
   const hit = () => { uPulse.value = 0; swayT = 0; for (let k = 0; k < 46; k++) { const a = Math.random() * TAU, r = .15 + Math.random() * .42; spawn(Math.sin(a) * r, BELL_Y + 2.0 - r * .25, Math.cos(a) * r + .1, Math.sin(a) * .45, .3 + Math.random() * .4, Math.cos(a) * .45, .9 + Math.random() * 1.0, 1); } };
 
-  scene.traverse(o => { if (o.isMesh && (o.material === wood || o.material === stone || o.material === bronze || o.material === plain || o.material === snowM)) { o.castShadow = true; o.receiveShadow = o.material !== snowM; } }); log.traverse(o => { if (o.isMesh) o.castShadow = true; });
+  scene.traverse(o => { if (o.isMesh && (o.material === wood || o.material === stone || o.material === bronze || o.material === plain || o.material === snowM)) { o.castShadow = true; o.receiveShadow = o.material !== snowM && o.material !== bronze && o.material !== plain; } }); log.traverse(o => { if (o.isMesh) o.castShadow = true; });
   relight();
   /* ---------- 進行。重い端末では画質を自動で下げる ---------- */
-  let last = 0, raf = 0, slow = 0, fast = 0, run = true, tick = 0;
-  const frame = now => { raf = requestAnimationFrame(frame); if (!run) { last = now; return; }
-    // 何も起きていない間は半分のコマ数にして電池を節約する
-    const calm = pose === 'quiz' && uPulse.value > 4 && strikeT < 0 && Math.abs(yaw - yawGoal) < .01 && now - last < 28; if (calm) { if (++tick & 1) return; }
-    const d = (now - last) / 1000; last = now; if (d > 0 && d < .5) { if (d > (tick & 1 ? .030 : .040)) slow++; else if (d < .0185) fast++; if (slow > 45) { slow = fast = 0; if (dpr > 1) { dpr = Math.max(1, dpr - .3); resize(W, H); } else if (flakes.geometry.drawRange.count > 900) flakes.geometry.setDrawRange(0, 800); } if (fast > 240) slow = fast = 0; } step(Math.min(d, .05)); renderer.render(scene, camera); };
+  let last = 0, raf = 0, slow = 0, seen = 0, run = true;
+  const frame = now => {
+    raf = requestAnimationFrame(frame); const d = (now - last) / 1000; last = now; if (!run) return;
+    // 重いときだけ、少しずつ解像度を下げる（粗く見えない所で止める）
+    if (d < .2 && ++seen > 90) { slow = d > .024 ? slow + 1 : Math.max(0, slow - .5); if (slow > 40) { slow = 0; seen = 30; if (dpr > 1.3) { dpr = Math.max(1.3, dpr - .25); resize(W, H); } else flakes.geometry.setDrawRange(0, 600); } }
+    step(Math.min(Math.max(d, 0), .05)); paint();
+  };
   const api = {
-    resize, start() { last = performance.now(); raf = requestAnimationFrame(frame); }, stop() { cancelAnimationFrame(raf); },
-    render(dt = 0, n = 1) { for (let i = 0; i < n; i++) step(dt); renderer.render(scene, camera); },
+    resize, async start() { lens(cam.f, cam.fov); camera.layers.enableAll(); try { await renderer.compileAsync(scene, camera); } catch { } last = performance.now(); raf = requestAnimationFrame(frame); }, stop() { cancelAnimationFrame(raf); },
+    render(dt = 0, n = 1) { for (let i = 0; i < n; i++) step(dt); paint(); },
     pause(v) { run = !v; }, setPose(p) { pose = p; }, setLift(v) { lift = v; },
     pointer(x, y) { px = x; py = y; },
     face(q) { spin = q == null; if (q == null) return; const want = -q * Math.PI / 2, k = Math.round((yawGoal - want) / TAU); yawGoal = want + k * TAU; if (yawGoal - yaw > Math.PI) yawGoal -= TAU; if (yaw - yawGoal > Math.PI) yawGoal += TAU; },
     setStuds(v, now) { for (let i = 0; i < 108; i++) { goal[i] = v[i]; if (now) lit[i] = v[i]; } aLit.needsUpdate = gLit.needsUpdate = true; },
     setStud(n, v) { goal[n - 1] = v; },
     ignite(n) { api.face(studPlace(n).q); igniteQ.push({ i: n - 1, t: still ? .1 : .75 }); },
-    setDawn(d, now) { dawnGoal = clamp(d); if (now) { uDawn.value = dawnGoal; envAt = -9; relight(); } },
+    setDawn(d, now) { dawnGoal = clamp(d); if (now) { uDawn.value = dawnGoal; envAt = -9; relight(); dirty = true; } },
     strike() { if (still) { hit(); return; } if (strikeT < 0) strikeT = 0; }, gust(k = 1) { windGoal = -2.6 * k; },
-    get camera() { return camera; },
+    get camera() { return camera; }, get scene() { return scene; },
   };
   return api;
 }

@@ -91,7 +91,7 @@ function finale() { view('end'); bell?.face(0); bell?.setPose('end'); }
 
 /* ---------- 表示 ---------- */
 const label = () => { const has = $('yomi').value.trim(), b = $('send'); b.textContent = has ? '決定' : 'わからない'; b.classList.toggle('lamp', !!has); b.classList.toggle('glass', !has); };
-const tally = () => { $('count').innerHTML = `覚えた<b>${litIn(0)}</b>/ 108`; };
+const tally = () => { $('count').innerHTML = `<b>${litIn(0)}</b>/ 108`; };
 const ranges = () => { $('ranges').innerHTML = PARTS.map((p, i) => `<button role="radio" aria-checked="${i === S.part}" data-i="${i}">${p.name}<small>${litIn(i)} / ${p.to - p.from + 1}</small></button>`).join(''); };
 const SHADE = [[11, 20, 48], [58, 30, 74], [58, 66, 104]];
 function dawn(now) {
@@ -111,7 +111,7 @@ let baseH = 0, baseW = 0;
 function fit() {
   const vv = window.visualViewport, h = vv ? vv.height : innerHeight, typing = document.activeElement === $('yomi');
   if (innerWidth !== baseW || !typing) { if (innerWidth !== baseW || Math.abs(innerHeight - baseH) > 1) { baseW = innerWidth; baseH = innerHeight; bell?.resize(baseW, baseH); $('bell').style.width = baseW + 'px'; $('bell').style.height = baseH + 'px'; } }
-  root.style.setProperty('--h', h + 'px'); root.style.setProperty('--t', (vv ? vv.offsetTop : 0) + 'px'); root.style.setProperty('--stage', Math.round(baseH * .372) + 'px');
+  root.style.setProperty('--h', h + 'px'); root.style.setProperty('--t', (vv ? vv.offsetTop : 0) + 'px'); root.style.setProperty('--stage', Math.round(baseH * .45) + 'px');
   quiz.classList.toggle('typing', h < baseH * .8);
 }
 addEventListener('resize', fit); window.visualViewport?.addEventListener('resize', fit); window.visualViewport?.addEventListener('scroll', fit);
@@ -161,7 +161,7 @@ const lamps = now => bell?.setStuds(Array.from({ length: 108 }, (_, i) => studOf
 setMode(S.mode === 'type' ? 'type' : 'flip'); if (!PARTS[S.part]) S.part = 0; tally(); view('title'); dawn();
 import('./bell.js').then(m => m.createScene($('bell'), 'tex/', { still })).then(b => {
   bell = b; b.resize(baseW, baseH); lamps(true); dawn(true); const v = app.dataset.view; b.setPose(v); b.face(v === 'title' ? PARTS[S.part].face : PARTS[S.part].face ?? 0);
-  b.start(); requestAnimationFrame(() => requestAnimationFrame(() => $('bell').classList.add('on')));
+  b.start().then(() => requestAnimationFrame(() => requestAnimationFrame(() => $('bell').classList.add('on'))));
   addEventListener('pointermove', e => { if (e.pointerType === 'mouse') b.pointer(e.clientX / innerWidth * 2 - 1, 1 - e.clientY / innerHeight * 2); }, { passive: true });
   document.addEventListener('visibilitychange', () => b.pause(document.hidden || $('sheet').open));
 }).catch(e => console.warn('3Dを表示できません', e));
