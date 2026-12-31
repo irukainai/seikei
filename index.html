@@ -136,6 +136,16 @@ s.w{color:var(--ng);text-decoration-thickness:2px}b.r{color:var(--ok);margin-lef
 #kbt span{flex:1}#kbt a{color:#fff;background:#d4553d;border-radius:10px;padding:6px 10px;text-decoration:none;white-space:nowrap}#kbt button{border:0;background:none;font-size:20px;color:#6b7686}
 #kbgo{position:fixed;right:10px;bottom:84px;z-index:40;background:#fff;color:#1b2432;border:2px solid #1b2432;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 a.go{display:inline-block;text-decoration:none;text-align:center}
+.socsg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:16px;padding:6px;margin-bottom:14px;box-shadow:var(--sh)}.socsg button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--sub);font-weight:900;font-size:15px;cursor:pointer}.socsg button.on{background:var(--acc);color:var(--onacc)}
+.sr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .nm{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;padding:0;overflow-wrap:anywhere}.sr .nm small{display:block;font-weight:400;color:var(--sub);font-size:12px}.sdot{width:10px;height:10px;border-radius:5px;background:var(--ng);flex:none}.mini.on2{border-color:var(--acc);background:var(--acc);color:var(--onacc)}
+.socbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.socbar b{flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.socbar span{font-size:12px;color:var(--sub)}
+.socm{background:var(--card);border-radius:20px;padding:12px;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:240px;overflow-y:auto;box-shadow:var(--sh)}
+.sm{max-width:84%;margin:0 0 10px}.sm.me{margin-left:auto}.smh{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin:0 4px 2px}.sm.me .smh{justify-content:flex-end}.smh b{color:var(--ink)}.smx{border:0;background:none;color:var(--sub);cursor:pointer;font-size:15px;padding:0 6px}.smb{background:var(--bg);border-radius:14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}.sm.me .smb{background:var(--acc);color:var(--onacc)}.sma{display:flex;gap:6px;flex-wrap:wrap;margin:6px 4px 0}.sma.me{justify-content:flex-end}
+.socin{display:flex;gap:8px;margin-top:10px;align-items:flex-end}.socin textarea{flex:1;min-height:48px;max-height:120px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);resize:none}.socin .go{width:auto;min-height:48px;padding:0 18px;margin:0;font-size:16px;flex:none}
+#tabs{gap:4px;padding-left:8px;padding-right:8px}#tabs button{font-size:12px;letter-spacing:-.07em}
+.zc.gold{background:linear-gradient(135deg,#fff6cf,#f6d873 55%,#e6b93f);border-color:#d6a92e;color:#3f2d00}.zc.gold small,.zc.gold .zn,.zc.gold .zr{color:#6b4e00}
+.gdb{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:transparent;color:inherit;font-weight:800;font-size:14px;cursor:pointer;margin:0 0 12px}.gdb.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}.gdn{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 10px}
+.gdf{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;margin:0 0 10px}.gdf.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}
 </style>
 </head>
 <body>
@@ -377,10 +387,10 @@ const pick1=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 let sel=new Set(UN.map((_,i)=>i+1)),deck=[],i=0,combo=0,log=[],locked=false,missed=[];
 let notice='',tab='gen';
-const TABS=[['play','演習'],['zk','図鑑'],['gen','現実'],['dc','辞書'],['rk','ランキング']];
-function todoN(){try{const P=proj2(),td=DY[dk()]||{},nw=td.nw||0;const due=QS().filter(q=>M[q.id]&&ret(q.id)<.75&&!isLk(q.id)).length;let n=due;const nl=Math.min(Math.max(0,P.plan-nw),P.left||0);n+=nl;const e=exToday();if(e&&!EXL[EXKEY()])n+=15;if(KBL&&KBD)n+=(KBD.due||0);return n}catch(err){return 0}}
-function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';const kg=document.getElementById('kbgo');if(kg)kg.style.display=on?'block':'none';if(on){const tn=todoN();n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}${k==='gen'&&tn?`<i class="tb" aria-label="今日やる問題${tn}問">${tn>99?'99+':tn}</i>`:''}</button>`).join('')}}
-function go(k){tab=k;VW=null;window.scrollTo(0,0);clearInterval(XT);k==='zk'?zukan():k==='dc'?dict():k==='rk'?rank():k==='gen'?gen():home()}
+const TABS=[['play','演習'],['zk','図鑑'],['gen','現実'],['dc','辞書'],['rk','ランキング'],['ch','チャット']];
+function todoN(){try{const P=proj2(),td=DY[dk()]||{},nw=td.nw||0;const due=QA().filter(q=>M[q.id]&&ret(q.id)<.75&&!isLk(q.id)).length;let n=due;const nl=Math.min(Math.max(0,P.plan-nw),P.left||0);n+=nl;const e=exToday();if(e&&!EXL[EXKEY()])n+=15;if(KBL&&KBD)n+=(KBD.due||0);return n}catch(err){return 0}}
+function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';const kg=document.getElementById('kbgo');if(kg)kg.style.display=on?'block':'none';if(on){const tn=todoN();n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}${k==='gen'&&tn?`<i class="tb" aria-label="今日やる問題${tn}問">${tn>99?'99+':tn}</i>`:''}${k==='ch'&&typeof SOC!=='undefined'&&SOC.badge?`<i class="tb" aria-label="チャットの新着${SOC.badge}件">${SOC.badge>99?'99+':SOC.badge}</i>`:''}</button>`).join('')}}
+function go(k){tab=k;VW=null;window.scrollTo(0,0);clearInterval(XT);if(typeof SOC!=='undefined')clearInterval(SOC.pt);k==='ch'?chat():k==='zk'?zukan():k==='dc'?dict():k==='rk'?rank():k==='gen'?gen():home()}
 function home(){
  if(tab==='gen'||tab==='curve'){tab='gen';gen();return}
  if(tab==='zk'||tab==='dc')tab='play';
@@ -403,7 +413,8 @@ function home(){
  <section class="card"><div class="big">${av}<small>問から出題</small></div>
  <p class="sub">${sel.size}単元を選択中${lk.length?`　🔒ロック中${lk.length}問（最短あと${lkm}分）`:''}</p>
  <button class="go" onclick="start()">10問はじめる</button>
- ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}${weakQ().length?`<button class="ghost" style="margin:0" onclick="start('weak')">苦手${weakQ().length}問を解く（間違い2回以上・勘たぶん）</button>`:''}</section>
+ ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}${weakQ().length?`<button class="ghost" style="margin:0" onclick="start('weak')">苦手${weakQ().length}問を解く（間違い2回以上・勘たぶん）</button>`:''}${(()=>{const n=QS().filter(q=>isGold(q.id)).length;return n?`<button class="gdf" style="margin:10px 0 0" onclick="goGold()">👑 完全理解 ${n}問（出題しない）を見る</button>`:''})()}</section>
+<button class="ghost" style="margin:0 0 14px" onclick="boxOpen()">📮 欲しい問題の目安箱</button>
 ${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinGarden()">思想の庭</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinBattleMenu()">思想家バトル</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
  ${subj()==='nihon'?grp('歴史総合',39,41,'var(--g5)')+grp('日本史',42,51,'var(--g6)'):subj()==='sekai'?grp('歴史総合',39,41,'var(--g5)')+grp('世界史',52,GEO0,'var(--g7)'):subj()==='chiri'?grp('地理',GEO0+1,GEO0+10,'#2f8f6b'):grp('公共',23,25,'var(--g3)')+(subj()==='rinri'?grp('倫理',26,38,'var(--g4)'):grp('政治',1,10,'var(--g1)')+grp('経済',11,22,'var(--g2)'))}`;
 }
@@ -411,10 +422,10 @@ function tg(u){sel.has(u)?(sel.size>1&&sel.delete(u)):sel.add(u);home()}
 function tgg(lo,hi){const us=[];for(let u=lo;u<=hi;u++)us.push(u);const all=us.every(u=>sel.has(u));if(all){us.forEach(u=>sel.delete(u));if(!sel.size)us.forEach(u=>sel.add(u))}else us.forEach(u=>sel.add(u));home()}
 // 苦手：間違えが2回以上、または直近の回答が「勘」「たぶん」だった問題
 const isWeak=id=>!!S[id]&&((S[id].n-S[id].c)>=2||!!(M[id]&&M[id].c<=1));
-function weakQ(){return QS().filter(q=>isWeak(q.id))}
+function weakQ(){return QA().filter(q=>isWeak(q.id))}
 function start(rev){
  tab='play';qmode=rev==='due'||rev==='weak'?'rev':rev?'miss':'new';
- const pool=rev==='due'?QS().filter(q=>M[q.id]&&ret(q.id)<.75):rev==='weak'?weakQ():rev?missed:Q.filter(q=>sel.has(q.u));
+ const pool=rev==='due'?QA().filter(q=>M[q.id]&&ret(q.id)<.75):rev==='weak'?weakQ():rev?missed.filter(q=>!isGold(q.id)):QA().filter(q=>sel.has(q.u));
  const av=pool.filter(q=>!isLk(q.id));
  if(!av.length){const mm=Math.min(...pool.map(q=>lkLeft(q.id)));notice=pool.length?'対象の問題はすべてロック中だ。最短あと'+mm+'分で解除される。':'対象の問題がない。';home();return}
  deck=shuffle(av).sort((a,b)=>((S[a.id]||{n:0}).n)-((S[b.id]||{n:0}).n)).slice(0,10).map(q=>({...q,opts:q.kp?q.kp.slice():shuffle(q.o)}));
@@ -454,7 +465,7 @@ function ans(c){
  if(!ok&&c===2)v='切腹だ。確実と言い切って間違いとは、一番危ない穴だ。';
  const gh=ok?rgHTML(rgGrowItem(d)):'';
  const last=i===deck.length-1;
- $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><p class="v">${v}</p><p><b>【${d.n}】</b>${ok?'':'正解は「'+d.a+'」。'}<br>${d.e}</p>${gh}${kpHTML(d)}<p class="sub" style="margin:0 0 12px;font-size:13px">自信：${CF[c]}　難易度${'★'.repeat(+D[d.id])+'☆'.repeat(3-D[d.id])}（目安）<br>この問題の記録：${st.n}回出題・${st.c}回正解</p>${dchips([d.q,...d.o,d.e].join(' '))}<button class="nx" onclick="nx()">${last?'結果を見る':'次の問題'}</button></div>`;
+ $('#fb').innerHTML=`<div class="fb ${ok?'ok':'ng'}"><p class="v">${v}</p><p><b>【${d.n}】</b>${ok?'':'正解は「'+d.a+'」。'}<br>${d.e}</p>${gh}${kpHTML(d)}${ok&&M[d.id]&&M[d.id].k>=10&&goldEff(d.id)===10&&!(GD[d.id]&&GD[d.id].g===1)?'<p class="gdn">🏆 10回連続正解！この問題は「完全理解」に入った。もう出題されない。</p>':''}<button class="gdb${isGold(d.id)?' on':''}" id="gdb" onclick="goldFb(${d.id})">${goldLbl(d.id)}</button><p class="sub" style="margin:0 0 12px;font-size:13px">自信：${CF[c]}　難易度${'★'.repeat(+D[d.id])+'☆'.repeat(3-D[d.id])}（目安）<br>この問題の記録：${st.n}回出題・${st.c}回正解</p>${dchips([d.q,...d.o,d.e].join(' '))}<button class="nx" onclick="nx()">${last?'結果を見る':'次の問題'}</button></div>`;
  $('#fb').scrollIntoView({behavior:'smooth',block:'nearest'});
 }
 function nx(){i++;locked=false;i>=deck.length?result():quiz()}
@@ -479,6 +490,14 @@ function result(){
 const HR=6e5,COL={'政治':'var(--g1)','経済':'var(--g2)','公共':'var(--g3)','倫理':'var(--g4)','歴史総合':'var(--g5)','日本史':'var(--g6)','世界史':'var(--g7)','地理':'#2f8f6b'};
 const BANDS=[{lo:.75,hi:1.01,t:'75〜100%',c:'var(--ok)'},{lo:.5,hi:.75,t:'50〜75%',c:'var(--acc)'},{lo:.25,hi:.5,t:'25〜50%',c:'#e08a00'},{lo:0,hi:.25,t:'0〜25%',c:'var(--ng)'}];
 let M={},ah=0,bd=null,hl=null;try{M=JSON.parse(localStorage.getItem('seikeiM')||'{}')}catch(e){}
+// 完全理解（金色）：自分で印をつけた問題と、10回連続正解した問題。もう出題しない
+let GD={};try{GD=JSON.parse(localStorage.getItem('seikeiGD')||'{}')||{}}catch(e){}
+function goldEff(id){const m=M[id],k=(m&&m.k)||0,g=GD[id];return g&&g.g===0&&k>=g.k?k-g.k:k}
+function isGold(id){const g=GD[id];return !!(g&&g.g===1)||goldEff(id)>=10}
+function goldSet(id,on){const m=M[id];GD[id]=on?{g:1,t:Date.now()}:{g:0,t:Date.now(),k:(m&&m.k)||0};try{localStorage.setItem('seikeiGD',JSON.stringify(GD))}catch(e){}if(typeof dirty==='function')dirty()}
+const goldLbl=id=>isGold(id)?'👑 完全理解（もう出ない）｜タップで外す':'👑 完全理解した（もう出さない）';
+function goldFb(id){goldSet(id,!isGold(id));const b=document.getElementById('gdb');if(b){b.textContent=goldLbl(id);b.classList.toggle('on',isGold(id))}}
+function goGold(){tab='zk';zf={g:'all',u:0,so:'id',gd:true};zo=null;window.scrollTo(0,0);zukan()}
 const hrs=m=>Math.floor((Date.now()-m.t)/HR)/144;
 const Rt=(m,a=0)=>(m.r==null?1:m.r)*Math.exp(-(hrs(m)+a)/m.s);
 const CF=['勘','たぶん','これ間違えてたら切腹'];
@@ -3009,6 +3028,7 @@ Q.forEach(q=>{if(q.c==='地理'&&['日本の最高峰','東京都の人口','琵
 // 年号を答える問題と、憲法の条文番号を問う問題は出題しない
 Q.forEach(q=>{if(q.u>=1&&q.u<=25&&(/憲法第何条か/.test(q.q)||(/何年|年は|年月日|年代|年号|年か|年に|年の|年です/.test(q.q)&&/\d{3,4}年/.test(q.a))))q.hide=1});
 const QS=s=>Q.filter(q=>inSubU(q.u,s)&&!q.hide);
+const QA=s=>QS(s).filter(q=>!isGold(q.id));
 function subUnits(s){const a=[];for(let u=1;u<=UN.length;u++)if(inSubU(u,s))a.push(u);return a}
 
 
@@ -3066,15 +3086,15 @@ function zukan(){
  const reg=QS().filter(q=>seen(q.id)).length,vs=QS().map(q=>S[q.id]).filter(Boolean),tn=vs.reduce((a,x)=>a+x.n,0),tc=vs.reduce((a,x)=>a+x.c,0);
  const gr=g=>{const a=QS().filter(q=>q.c===g);return a.filter(q=>seen(q.id)).length+'/'+a.length};
   const K={id:q=>ZN[q.id],ret:q=>M[q.id]?ret(q.id):9,acc:q=>S[q.id]&&S[q.id].n?S[q.id].c/S[q.id].n:9,cnt:q=>-((S[q.id]||{n:0}).n)};
- const L=QS().filter(q=>(zf.g==='all'||q.c===zf.g)&&(!zf.u||q.u===zf.u)).sort((a,b)=>K[zf.so](a)-K[zf.so](b)||ZN[a.id]-ZN[b.id]);
+ const L=QS().filter(q=>(zf.g==='all'||q.c===zf.g)&&(!zf.u||q.u===zf.u)&&(!zf.gd||isGold(q.id))).sort((a,b)=>K[zf.so](a)-K[zf.so](b)||ZN[a.id]-ZN[b.id]);
  const card=q=>{
   const sn=seen(q.id),m=M[q.id],s=S[q.id]||{n:0,c:0},r=m?Math.round(ret(q.id)*100):null;
-  let h=`<button class="zc" id="z${q.id}" style="--cc:${COL[q.c]}" onclick="zopen(${q.id})"><span class="zn">#${String(ZN[q.id]).padStart(3,'0')}</span><span class="zt"><b>${sn?q.n:'？？？'}</b><small>${q.u} ${UN[q.u-1]}　${'★'.repeat(+D[q.id])}</small></span><span class="zr">${r===null?'—':r+'%'}</span></button>`;
+  const gd=isGold(q.id);let h=`<button class="zc${gd?' gold':''}" id="z${q.id}" style="--cc:${COL[q.c]}" onclick="zopen(${q.id})"><span class="zn">#${String(ZN[q.id]).padStart(3,'0')}</span><span class="zt"><b>${gd?'👑 ':''}${sn?q.n:'？？？'}</b><small>${q.u} ${UN[q.u-1]}　${'★'.repeat(+D[q.id])}</small></span><span class="zr">${r===null?'—':r+'%'}</span></button>`;
   if(zo!==q.id)return h;
   if(!sn)return h+`<div class="zd"><p>未登録。</p></div>`;
   const rs=WR[q.id].split('|'),r0=m&&m.r!=null?m.r:1,left=m?(r0>.75?-m.s*Math.log(.75/r0)-hrs(m):-1):null;
   return h+`<div class="zd"><p class="zq">${q.q}</p><p><b>正解：</b>${q.a}</p>${q.o.slice(1).map((o,i)=>`<p class="zw">✕ ${o}　<small>${rs[i]}</small></p>`).join('')}<p><b>解説：</b>${q.e}</p>${dchips(q.q+q.o.join(' '))}
-  <div class="zs"><div><b>${s.n}</b>出題</div><div><b>${s.n?Math.round(s.c/s.n*100)+'%':'—'}</b>正答率</div><div><b>${r===null?'—':r+'%'}</b>定着度</div></div>
+  <button class="gdb${gd?' on':''}" onclick="goldSet(${q.id},${!gd});zukan()">${goldLbl(q.id)}</button><div class="zs"><div><b>${s.n}</b>出題</div><div><b>${s.n?Math.round(s.c/s.n*100)+'%':'—'}</b>正答率</div><div><b>${r===null?'—':r+'%'}</b>定着度</div></div>
   <p class="sub" style="font-size:13px;margin:0">最終解答：${m?ago(Date.now()-m.t):'—'}　最後の自信：${m&&m.c!=null?CF[m.c]:'—'}${isLk(q.id)?'　🔒あと'+lkLeft(q.id)+'分':''}<br>解いた直後の位置：${m?Math.round(r0*100)+'%':'—'}　安定度：${m?m.s.toFixed(1)+'日':'—'}<br>75%を割るまで：${left===null?'—':left>0?left.toFixed(1)+'日':'すでに割れている'}</p></div>`;
  };
  const opt=(a,k)=>a.map(([v,t])=>`<option value="${v}"${zf[k]==v?' selected':''}>${t}</option>`).join('');
@@ -3084,6 +3104,7 @@ function zukan(){
  <div class="zbar"><i style="width:${reg/QS().length*100}%"></i></div>
  <p class="sub" style="margin:8px 0 14px;font-size:13px">登録済み。${subj()==='chiri'?`地理${gr('地理')}`:isHis()?`歴史総合${gr('歴史総合')}、${hisN()}${gr(hisN())}`:subj()==='rinri'?`公共${gr('公共')}、倫理${gr('倫理')}`:`公共${gr('公共')}、政治${gr('政治')}、経済${gr('経済')}`}。総出題${tn}回・総正答率${tn?Math.round(tc/tn*100)+'%':'—'}。</p></section>
   <div class="chips" style="margin-bottom:10px">${(subj()==='chiri'?[['all','すべて','#b9c7da'],['地理','地理',COL['地理']]]:isHis()?[['all','すべて','#b9c7da'],['歴史総合','歴史総合',COL['歴史総合']],[hisN(),hisN(),COL[hisN()]]]:subj()==='rinri'?[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['倫理','倫理',COL['倫理']]]:[['all','すべて','#b9c7da'],['公共','公共',COL['公共']],['政治','政治分野',COL['政治']],['経済','経済分野',COL['経済']]]).map(([v,t,c])=>`<button class="chip ${zf.g===v?'on':''}" style="--cc:${c}" onclick="zset('g','${v}')">${t}</button>`).join('')}</div>
+ <button class="gdf${zf.gd?' on':''}" onclick="zset('gd',!zf.gd)">👑 完全理解だけ見る（${QS().filter(q=>isGold(q.id)).length}問）${zf.gd?'　✓':''}</button>
  <div class="zsel"><select aria-label="単元" style="grid-column:1/-1" onchange="zset('u',+this.value)"><option value="0">全単元</option>${subUnits().map(u=>`<option value="${u}"${zf.u===u?' selected':''}>${u} ${UN[u-1]}</option>`).join('')}</select>
  <select aria-label="並び順" style="grid-column:1/-1" onchange="zset('so',this.value)">${opt([['id','番号順'],['ret','定着度が低い順'],['acc','正答率が低い順'],['cnt','出題が多い順']],'so')}</select></div>
  <p class="sub" style="font-size:13px;margin:12px 0 0">${L.length}件</p>${list||'<p class="sub">該当なし。</p>'}`;
@@ -3120,7 +3141,7 @@ async function acKdf(pass,salt){
 const acKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 async function acEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},AK.key,te.encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
 async function acDec(d){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},AK.key,ub64(d.ct));return JSON.parse(td8.decode(pt))}
-const acData=()=>({M,S,G,DS,SM,CS,MK,DY,PF,EXL});
+const acData=()=>({M,S,G,DS,SM,CS,MK,DY,PF,EXL,GD});
 function acIn(){
  const t=acc.t?new Date(acc.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'',er=acc.err?`<p class="aer">${hesc(acc.err)}</p>`:'';
  if(acc.st==='init')return `<p class="lab">アカウント</p><p class="sub" style="margin:0">確認中…</p>`;
@@ -3135,7 +3156,7 @@ function acIn(){
  <p class="note" style="margin:10px 0 0">合言葉を忘れると記録は戻せない。他のサービスと同じ合言葉は使うな。</p>${bkIn()}`;
 }
 function acRefresh(){const e=document.getElementById('ac');if(!e)return;const ids=['acn','acp','acs','acg','bkt'],v={};ids.forEach(i=>{const x=document.getElementById(i);if(x)v[i]=x.value});const op=e.querySelector('.bk')&&e.querySelector('.bk').open;e.innerHTML=acIn();ids.forEach(i=>{const x=document.getElementById(i);if(x&&v[i]!=null&&(i!=='acn'||!x.value))x.value=v[i]});const b=e.querySelector('.bk');if(b&&op)b.open=true}
-function persistLocal(){try{localStorage.setItem('seikeiM',JSON.stringify(M));localStorage.setItem('seikeiS',JSON.stringify(S));localStorage.setItem('seikeiG',JSON.stringify(G));localStorage.setItem('seikeiDS',JSON.stringify(DS));saveX()}catch(e){}}
+function persistLocal(){try{localStorage.setItem('seikeiGD',JSON.stringify(GD));localStorage.setItem('seikeiM',JSON.stringify(M));localStorage.setItem('seikeiS',JSON.stringify(S));localStorage.setItem('seikeiG',JSON.stringify(G));localStorage.setItem('seikeiDS',JSON.stringify(DS));saveX()}catch(e){}}
 function mergeIn(c){
  if(!c)return;
  const m=c.M||{},s=c.S||{},g=c.G||{};
@@ -3143,6 +3164,7 @@ function mergeIn(c){
  for(const i in s){const a=S[i];if(!a||s[i].n>a.n)S[i]=s[i]}
  for(const i in g){const a=G[i];if(!a||g[i][1]>a[1])G[i]=g[i]}
  const ds=c.DS||{};for(const i in ds){const a=DS[i];if(!a||ds[i].t>a.t)DS[i]=ds[i]}
+ const gd=c.GD||{};for(const i in gd){const a=GD[i];if(gd[i]&&(!a||gd[i].t>a.t))GD[i]=gd[i]}
  mergeX(c);
  persistLocal();
 }
@@ -3194,7 +3216,7 @@ function acLocalOut(){AK=null;acc.st='out';try{localStorage.removeItem('seikeiAc
 async function acOut(){
  clearTimeout(svT);if(acc.st==='on')await saveNow();
  acLocalOut();acc.t=0;
- M={};S={};G={};DS={};SM={};CS={};MK=[];DY={};PF={};EXL={};RMK=[];RG={p:{},partner:null,qd:{},rev:0,evo:0};RBS={w:0,l:0,beat:{},perfect:0,streak:0,best:0};missed=[];persistLocal();subInit();
+ M={};S={};G={};DS={};GD={};SM={};CS={};MK=[];DY={};PF={};EXL={};RMK=[];RG={p:{},partner:null,qd:{},rev:0,evo:0};RBS={w:0,l:0,beat:{},perfect:0,streak:0,best:0};missed=[];persistLocal();subInit();
  tab==='gen'?gen():home();showSubPick();
 }
 async function acInit(){
@@ -5240,7 +5262,7 @@ function npRec(n){const e=document.getElementById('gn');if(e)e.value=n}
 function gen(){
  tab='gen';VW=null;nav(true);
  const P=proj2(),td=DY[dk()]||{},nw=td.nw||0,rv=td.rv||0;
- const due=QS().filter(q=>M[q.id]&&ret(q.id)<.75&&!isLk(q.id)).length,lockd=QS().filter(q=>M[q.id]&&ret(q.id)<.75&&isLk(q.id)).length;
+ const due=QA().filter(q=>M[q.id]&&ret(q.id)<.75&&!isLk(q.id)).length,lockd=QA().filter(q=>M[q.id]&&ret(q.id)<.75&&isLk(q.id)).length;
  const nt=notice;notice='';
  const newLeft=Math.max(0,P.plan-nw),newPct=P.plan?Math.min(100,nw/P.plan*100):100;
  const cheer=P.G?(P.sc>=P.G?`今受けても目標の${P.G}点に届く。${PF.sc?hesc(PF.sc)+'、射程圏内に入った。':''}`:`目標の${P.G}点まで、あと<b>${P.G-P.sc}点</b>。`):'目標点を決めると、毎日やるべき量を出せる。';
@@ -5297,6 +5319,163 @@ async function rkPush(){
  }catch(e){}
 }
 async function rkToggle(on){try{localStorage.setItem('seikeiRk',on?'1':'0')}catch(e){}rkLast='';await rkPush();if(tab==='rk')rkLoad()}
+// ===== 欲しい問題の目安箱（読めるのは「歯学部の王」だけ。サーバー側でも確かめる） =====
+const BOXKING='歯学部の王',isKing=()=>acc.st==='on'&&(acc.name||'').normalize('NFKC').trim()===BOXKING;
+function boxOpen(){
+ const o=document.getElementById('boxm');if(o)o.remove();
+ const el=document.createElement('div');el.className='dm';el.id='boxm';el.onclick=e=>{if(e.target===el)el.remove()};
+ el.innerHTML=`<div class="ds" role="dialog" aria-label="欲しい問題の目安箱"><p class="dt">📮 欲しい問題の目安箱</p><p class="db">「こんな問題がほしい」「この単元をもっと増やして」などを送ってくれ。中身を読めるのは管理人の「${BOXKING}」だけ。</p>
+ ${acc.st!=='on'?`<p class="sub">送るには「現実」タブの下でアカウントにログインしろ。</p>`:`<select class="in" id="boxs" aria-label="科目">${SUBK.map(k=>`<option value="${SUBM[k]}"${k===subj()?' selected':''}>${SUBM[k]}</option>`).join('')}<option value="その他">その他</option></select>
+ <textarea class="in" id="boxb" maxlength="500" rows="4" style="padding:10px 12px;min-height:110px;resize:vertical" placeholder="例：雨温図を読み取る問題がほしい／55年体制の問題をもっと"></textarea><p class="aer" id="boxe" style="min-height:1em"></p><button class="go" id="boxg" onclick="boxSend()">送る</button>`}
+ ${isKing()?`<button class="gdf" onclick="boxList()">👑 届いた投稿を見る</button><div id="boxl"></div>`:''}<button class="ghost" onclick="document.getElementById('boxm').remove()">閉じる</button></div>`;
+ document.body.appendChild(el);
+}
+async function boxSend(){
+ const b=document.getElementById('boxb'),e=document.getElementById('boxe'),g=document.getElementById('boxg'),tx=(b&&b.value||'').trim();
+ if(tx.length<2){e.textContent='2文字以上で書いてくれ。';return}
+ g.disabled=true;e.textContent='';
+ try{const r=await soc('soc_box_add',{s:document.getElementById('boxs').value,b:tx});
+  if(r.st==='ok'){b.value='';e.style.color='var(--ink)';e.textContent='届いた！ありがとう。'}
+  else e.textContent={many:'1日に送れるのは10件まで。',invalid:'その内容は送れない。'}[r.st]||'送れなかった。'}
+ catch(err){e.textContent=socErr(err)}
+ g.disabled=false;
+}
+async function boxList(){
+ const l=document.getElementById('boxl');if(!l)return;l.innerHTML='<p class="sub">読み込み中…</p>';
+ try{const r=await soc('soc_box_list');if(r.st!=='ok'){l.innerHTML='<p class="sub">このアカウントでは見られない。</p>';return}
+  const m=r.m||[];l.innerHTML=`<p class="sub" style="margin:4px 0">${m.length}件（未対応${m.filter(x=>!x.d).length}件）</p>`+(m.map(x=>`<div class="sr" style="align-items:flex-start${x.d?';opacity:.55':''}"><span class="nm" style="font-weight:400;white-space:pre-wrap"><b>${hesc(x.s||'')}</b>　${hesc(x.b)}<small>${hesc(x.n||'（退会）')}・${socTm(x.at)}</small></span><button class="mini${x.d?'':' on2'}" onclick="boxDone(${x.id},${!x.d})">${x.d?'未対応に戻す':'対応済み'}</button></div>`).join('')||'<p class="sub">まだ何も届いていない。</p>')}
+ catch(e){l.innerHTML=`<p class="sub">${hesc(socErr(e))}</p>`}
+}
+async function boxDone(id,d){try{await soc('soc_box_done',{m:id,d})}catch(e){}boxList()}
+// ===== フレンド・オープンチャット =====
+var SOC={tok:null,id:null,home:null,err:'',info:'',v:'fr',room:null,rn:'',msgs:[],last:0,pt:0,ht:0,busy:false,pulling:false,nodb:false,rk:{},menu:null,badge:0};
+try{const s=JSON.parse(localStorage.getItem('seikeiSoc')||'null');if(s&&s.id&&s.tok){SOC.id=s.id;SOC.tok=s.tok}}catch(e){}
+const socRd=()=>{try{return JSON.parse(localStorage.getItem('seikeiSocRd')||'{}')||{}}catch(e){return{}}};
+function socSetRd(k,v){const r=socRd();if((r[k]||0)<v){r[k]=v;try{localStorage.setItem('seikeiSocRd',JSON.stringify(r))}catch(e){}}}
+const socDmK=(a,b)=>'d:'+[a,b].sort().join(':');
+async function socLogin(){
+ if(acc.st!=='on'||!AK)throw new Error('out');
+ const r=await rpc('soc_login',{i:AK.id,v:AK.ver,n:acc.name});
+ if(!r||r.st!=='ok')throw new Error((r&&r.st)||'login');
+ SOC.id=AK.id;SOC.tok=r.tok;try{localStorage.setItem('seikeiSoc',JSON.stringify({id:SOC.id,tok:SOC.tok}))}catch(e){}
+}
+async function soc(fn,a={}){
+ if(acc.st!=='on'||!AK)throw new Error('out');
+ if(SOC.id!==AK.id||!SOC.tok)await socLogin();
+ let r=await rpc(fn,{i:SOC.id,t:SOC.tok,...a});
+ if(r&&r.st==='auth'){await socLogin();r=await rpc(fn,{i:SOC.id,t:SOC.tok,...a})}
+ return r||{};
+}
+function socErr(e){if(e&&e.code==='http_404'&&/PGRST202/.test(e.body||'')){SOC.nodb=true;return 'チャットはまだ準備中（サーバーの設定待ち）。'}
+ if(e&&e.message==='bad')return 'アカウントの確認に失敗した。「現実」タブで一度ログアウトして、もう一度ログインしろ。';return '通信に失敗した。電波の良い場所でもう一度。'}
+function socAgo(ts){const t=new Date(ts).getTime();if(!t||t<Date.parse('2001-01-01'))return 'チャット未使用';const m=Math.max(0,(Date.now()-t)/60000);
+ return m<3?'オンライン':m<60?Math.floor(m)+'分前':m<1440?Math.floor(m/60)+'時間前':Math.floor(m/1440)+'日前'}
+function socTm(ts){const d=new Date(ts),n=new Date(),hm=d.toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'});return d.toDateString()===n.toDateString()?hm:(d.getMonth()+1)+'/'+d.getDate()+' '+hm}
+function socCalcBadge(){const h=SOC.home,rd=socRd();if(!h){SOC.badge=0;return}
+ SOC.badge=(h.inc||[]).length+(h.fr||[]).filter(f=>f.last&&f.last>(rd[socDmK(AK.id,f.id)]||0)).length;
+ const n=document.getElementById('tabs');if(n&&n.style.display==='flex')nav(true)}
+async function socHome(){
+ const r=await soc('soc_home');if(r.st!=='ok')throw new Error(r.st||'home');
+ SOC.home=r;socCalcBadge();
+ const ids=(r.fr||[]).map(f=>f.id).filter(x=>/^u[0-9a-f]{40}$/.test(x));
+ if(ids.length)try{const rows=await sbFetch('ranking?select=id,cv&id=in.('+ids.join(',')+')');SOC.rk={};(rows||[]).forEach(x=>SOC.rk[x.id]=x.cv)}catch(e){}
+}
+async function socLoad(){SOC.busy=true;SOC.ht=Date.now();try{await socHome();SOC.err=''}catch(e){SOC.err=socErr(e)}SOC.busy=false;if(tab==='ch'&&!SOC.room)chat()}
+setInterval(()=>{if(acc.st==='on'&&!SOC.nodb&&!SOC.busy&&document.visibilityState==='visible'&&!(tab==='ch'&&SOC.room))socLoad()},60000);
+setTimeout(()=>{if(acc.st==='on'&&!SOC.home&&!SOC.busy)socLoad()},5000);
+function socSeg(v){SOC.v=v;SOC.info='';chat()}
+function chat(){
+ tab='ch';nav(true);clearInterval(SOC.pt);
+ if(acc.st==='on'&&SOC.room)return socRoomView();
+ let b;
+ if(acc.st!=='on')b=`<section class="card"><p class="sub" style="margin:0">フレンドとオープンチャットを使うには、「現実」タブの下でアカウントにログインしろ。</p><button class="go" style="margin:12px 0 0" onclick="go('gen')">ログインしに行く</button></section>`;
+ else if(SOC.nodb)b=`<section class="card"><p class="sub" style="margin:0">チャットはまだ準備中（サーバーの設定待ち）。もう少し待ってくれ。</p></section>`;
+ else b=`<div class="socsg"><button class="${SOC.v==='fr'?'on':''}" onclick="socSeg('fr')">フレンド${SOC.home&&SOC.home.inc.length?`（申請${SOC.home.inc.length}）`:''}</button><button class="${SOC.v==='oc'?'on':''}" onclick="socSeg('oc')">オープンチャット</button></div>`+(SOC.v==='fr'?socFrH():socOcH());
+ $('#app').innerHTML=`<h1 class="ttl">チャット</h1>${b}`;
+ if(acc.st==='on'&&!SOC.nodb&&!SOC.busy&&(!SOC.home||Date.now()-SOC.ht>15000))socLoad();
+}
+function socInfo(){return SOC.info?`<p class="note" style="margin:0 0 8px;color:var(--ink);font-weight:700">${hesc(SOC.info)}</p>`:''}
+function socFrH(){
+ const h=SOC.home;if(!h)return `<section class="card"><p class="sub" style="margin:0">${hesc(SOC.err||'読み込み中…')}</p></section>`;
+ const rd=socRd(),me=AK.id;
+ const inc=h.inc.length?`<section class="card"><p class="lab">届いたフレンド申請</p>${h.inc.map((f,i)=>`<div class="sr"><span class="nm">${hesc(f.n)}</span><button class="mini on2" onclick="socResp(${i},true)">承認</button><button class="mini" onclick="socResp(${i},false)">拒否</button></div>`).join('')}</section>`:'';
+ const fr=h.fr.map((f,i)=>{const cv=SOC.rk[f.id],un=f.last&&f.last>(rd[socDmK(me,f.id)]||0),p=cv&&+cv._p>0?`・予想点 ${Math.round(+cv._p)}`:'';
+  return `<div class="sr">${un?'<i class="sdot" aria-label="未読"></i>':''}<button class="nm" onclick="socDm(${i})">${hesc(f.n)}<small>${socAgo(f.seen)}${p}</small></button><button class="mini" onclick="socDm(${i})">トーク</button><button class="mini" aria-label="その他" onclick="socFrMenu(${i})">⋯</button></div>${SOC.menu==='f'+i?`<div class="sma"><button class="mini" onclick="socUnf('${f.id}')">フレンド解除</button><button class="mini" onclick="socBlk('${f.id}',true)">ブロック</button></div>`:''}`}).join('');
+ const out=h.out.length?`<section class="card"><p class="lab">送ったフレンド申請（承認待ち）</p>${h.out.map(f=>`<div class="sr"><span class="nm">${hesc(f.n)}</span><button class="mini" onclick="socUnf('${f.id}')">取り消す</button></div>`).join('')}</section>`:'';
+ const bl=h.bl.length?`<details class="card"><summary class="lab" style="margin:0;cursor:pointer">ブロック中（${h.bl.length}人）</summary>${h.bl.map(f=>`<div class="sr"><span class="nm">${hesc(f.n)}</span><button class="mini" onclick="socBlk('${f.id}',false)">解除</button></div>`).join('')}</details>`:'';
+ return `<section class="card"><p class="lab">フレンドを追加</p><p class="sub" style="margin:0 0 10px">相手のユーザー名（ランキングに出ている名前）を入れて申請。相手が承認するとフレンドになり、1対1でトークできる。あなたは <b>${hesc(acc.name)}</b></p>
+ <div class="socin" style="margin:0"><input class="in" id="socn" maxlength="24" placeholder="相手のユーザー名" style="margin:0" onkeydown="if(event.key==='Enter')socReq()"><button class="go" onclick="socReq()">申請</button></div>${socInfo()}</section>
+ ${inc}<section class="card"><div class="gh"><p class="lab" style="margin:0">フレンド（${h.fr.length}人）</p><button class="mini" onclick="socLoad()">更新</button></div>${fr||'<p class="sub" style="margin:8px 0 0">まだフレンドがいない。上から申請してみろ。</p>'}</section>${out}${bl}`;
+}
+function socOcH(){
+ const h=SOC.home;if(!h)return `<section class="card"><p class="sub" style="margin:0">${hesc(SOC.err||'読み込み中…')}</p></section>`;
+ const rd=socRd();
+ const rows=h.rooms.map((r,i)=>{const un=r.last&&r.last>(rd['r:'+r.id]||0);
+  return `<div class="sr">${un?'<i class="sdot" aria-label="新着"></i>':''}<button class="nm" onclick="socRoom(${i})">${r.fx?'':'＃'}${hesc(r.n)}<small>${r.c}件${r.c?'・最終 '+socAgo(r.at).replace('オンライン','たった今'):''}</small></button><button class="mini" onclick="socRoom(${i})">入る</button></div>`}).join('');
+ return `<section class="card"><div class="gh"><p class="lab" style="margin:0">部屋</p><button class="mini" onclick="socLoad()">更新</button></div>${rows}</section>
+ <section class="card"><p class="lab">部屋を作る</p><div class="socin" style="margin:0"><input class="in" id="socr" maxlength="20" placeholder="部屋の名前（例：英語リスニング）" style="margin:0" onkeydown="if(event.key==='Enter')socRoomNew()"><button class="go" onclick="socRoomNew()">作成</button></div>${socInfo()}
+ <p class="note" style="margin:10px 0 0">オープンチャットはログインしている全員が読める。本名・学校名・連絡先などの個人情報は書くな。嫌な投稿は「⋯」から通報（3人の通報で消える）、相手をブロックするとその人の投稿は見えなくなる。</p></section>`;
+}
+function socFrMenu(i){SOC.menu=SOC.menu==='f'+i?null:'f'+i;chat()}
+async function socAct(p,okMsg){try{const r=await p;SOC.info=r&&r.st&&r.st!=='ok'&&!okMsg?'うまくいかなかった。':okMsg||'';}catch(e){SOC.info=socErr(e)}SOC.menu=null;await socLoad()}
+const SOCREQ={sent:'申請を送った。相手が承認するとフレンドになる。',accepted:'フレンドになった！',already:'もうフレンドになっている。',self:'自分には申請できない。',notfound:'そのユーザー名のアカウントは見つからない。',many:'申請中・フレンドの数が上限に達している。'};
+async function socReqN(n){n=(n||'').trim();if(!n)return;try{const r=await soc('soc_req',{n});SOC.info=SOCREQ[r.st]||'申請できなかった。'}catch(e){SOC.info=socErr(e)}await socLoad()}
+function socReq(){const e=document.getElementById('socn');socReqN(e&&e.value)}
+function socResp(i,yes){const f=SOC.home.inc[i];if(f)socAct(soc('soc_resp',{o:f.id,yes}),yes?`${f.n} とフレンドになった！`:'申請を断った。')}
+function socUnf(id){if(!confirm('本当に？'))return;socAct(soc('soc_unfriend',{o:id}),'解除した。')}
+function socBlk(id,on){if(on&&!confirm('ブロックすると、フレンドも解除され、この人の投稿は見えなくなる。よいか？'))return;socAct(soc('soc_block',{o:id,yes:on}),on?'ブロックした。':'ブロックを解除した。')}
+async function socRoomNew(){const e=document.getElementById('socr'),n=(e&&e.value||'').trim();if(n.length<2){SOC.info='部屋の名前は2文字以上にしろ。';chat();return}
+ try{const r=await soc('soc_room_new',{n});if(r.st==='ok'){SOC.info='';socOpen('r:'+r.id,n);socLoad();return}SOC.info={many:'部屋は1日2つまで作れる。',full:'部屋が多すぎて、今は作れない。',invalid:'その名前は使えない。'}[r.st]||'作れなかった。'}catch(e){SOC.info=socErr(e)}chat()}
+function socDm(i){const f=SOC.home.fr[i];if(f)socOpen(socDmK(AK.id,f.id),f.n)}
+function socRoom(i){const r=SOC.home.rooms[i];if(r)socOpen('r:'+r.id,(r.fx?'':'＃')+r.n)}
+function socOpen(r,n){SOC.room=r;SOC.rn=n;SOC.msgs=[];SOC.last=0;SOC.menu=null;SOC.info='';window.scrollTo(0,0);chat();socPull()}
+function socBack(){clearInterval(SOC.pt);SOC.room=null;SOC.menu=null;SOC.info='';socCalcBadge();chat()}
+function socRoomView(){
+ $('#app').innerHTML=`<div class="socbar"><button class="mini" onclick="socBack()">← 戻る</button><b>${hesc(SOC.rn)}</b><span>${SOC.room[0]==='d'?'1対1':'オープン'}</span></div>
+ <div id="socm" class="socm" role="log" aria-live="polite"><p class="sub">読み込み中…</p></div>
+ <div class="socin"><textarea id="soct" maxlength="300" rows="1" placeholder="メッセージ（300文字まで）" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();socSend()}"></textarea><button class="go" id="socsb" onclick="socSend()">送信</button></div><p class="note" id="soce" style="margin:6px 4px 0"></p>`;
+ if(SOC.msgs.length)socDraw(true);
+ clearInterval(SOC.pt);SOC.pt=setInterval(()=>{if(document.visibilityState==='visible'&&tab==='ch'&&SOC.room)socPull()},4000);
+}
+function socDraw(stick){
+ const el=document.getElementById('socm');if(!el)return;
+ const near=stick||el.scrollHeight-el.scrollTop-el.clientHeight<80,me=AK&&AK.id,dm=SOC.room&&SOC.room[0]==='d';
+ el.innerHTML=SOC.msgs.length?SOC.msgs.map(m=>{const mine=m.u===me,op=SOC.menu===m.id;
+  const acts=op?`<div class="sma${mine?' me':''}">${mine?`<button class="mini" onclick="socDel(${m.id})">削除</button>`:`<button class="mini" onclick="socRep(${m.id})">通報</button><button class="mini" onclick="socBlkU('${m.u}')">ブロック</button>${dm?'':`<button class="mini" onclick="socReqU(${m.id})">フレンド申請</button>`}`}</div>`:'';
+  return `<div class="sm${mine?' me':''}"><div class="smh">${mine?'':`<b>${hesc(m.n)}</b>`}<time>${socTm(m.at)}</time><button class="smx" aria-label="メニュー" onclick="socMenuM(${m.id})">⋯</button></div><div class="smb">${hesc(m.b)}</div>${acts}</div>`}).join('')
+  :`<p class="sub" style="margin:0">${dm?'まだメッセージはない。最初のひとことを送ってみろ。':'まだ投稿はない。最初の投稿をしてみろ。'}</p>`;
+ if(near)el.scrollTop=el.scrollHeight;
+}
+function socMenuM(id){SOC.menu=SOC.menu===id?null:id;socDraw(false)}
+function socNote(t){const e=document.getElementById('soce');if(e)e.textContent=t||''}
+async function socPull(){
+ if(SOC.pulling||!SOC.room)return;SOC.pulling=true;const room=SOC.room;
+ try{const r=await soc('soc_get',{r:room,after:SOC.last});
+  if(room!==SOC.room)return;
+  if(r.st==='denied'){SOC.room=null;SOC.info='この部屋には入れない（フレンドが解除された可能性がある）。';chat();return}
+  if(r.st!=='ok')return;
+  const seen=new Set(SOC.msgs.map(m=>m.id)),add=(r.m||[]).filter(m=>!seen.has(m.id));
+  if(add.length||!SOC.last){SOC.msgs=SOC.msgs.concat(add).slice(-300);SOC.last=Math.max(SOC.last,...SOC.msgs.map(m=>m.id),0);socSetRd(room,SOC.last);socDraw(!seen.size)}
+  if(!SOC.msgs.length)socDraw(true);
+ }catch(e){socNote(socErr(e))}finally{SOC.pulling=false}
+}
+async function socSend(){
+ const ta=document.getElementById('soct'),b=document.getElementById('socsb'),tx=(ta&&ta.value||'').trim();if(!tx||!SOC.room)return;
+ if(b)b.disabled=true;
+ try{const r=await soc('soc_send',{r:SOC.room,b:tx});
+  if(r.st==='ok'){ta.value='';socNote('');await socPull();const el=document.getElementById('socm');if(el)el.scrollTop=el.scrollHeight}
+  else socNote({fast:'送るのが速すぎる。少し待ってからもう一度。',denied:'ここには送れない。',invalid:'空のメッセージは送れない。'}[r.st]||'送れなかった。')}
+ catch(e){socNote(socErr(e))}
+ if(b)b.disabled=false;
+}
+async function socDel(id){if(!confirm('このメッセージを削除する？'))return;try{await soc('soc_del',{m:id});SOC.msgs=SOC.msgs.filter(m=>m.id!==id);SOC.menu=null;socDraw(false)}catch(e){socNote(socErr(e))}}
+async function socRep(id){if(!confirm('このメッセージを通報する？（3人から通報されると消える）'))return;try{await soc('soc_report',{m:id});SOC.menu=null;socDraw(false);socNote('通報した。')}catch(e){socNote(socErr(e))}}
+async function socBlkU(u){if(!confirm('この人をブロックする？投稿が見えなくなり、フレンドも解除される。'))return;
+ try{await soc('soc_block',{o:u,yes:true});SOC.menu=null;
+  if(SOC.room[0]==='d'){socBack();socLoad();return}
+  SOC.msgs=SOC.msgs.filter(m=>m.u!==u);socDraw(false);socNote('ブロックした。');SOC.ht=0}catch(e){socNote(socErr(e))}}
+async function socReqU(id){const m=SOC.msgs.find(x=>x.id===id);if(!m)return;SOC.menu=null;socDraw(false);
+ try{const r=await soc('soc_req',{n:m.n});socNote((SOCREQ[r.st]||'申請できなかった。').replace('申請を送った。',m.n+' に申請を送った。'));SOC.ht=0}catch(e){socNote(socErr(e))}}
 const RKS=[['e','予想点','今この瞬間に共通テストを受けたときの予想点（「現実」タブと同じ計算）'],['c','正解数','総正解数'],['m','定着数','定着度75％以上の問題数'],['p','正答率','30問以上解いた人の正答率'],['z','図鑑','図鑑の登録数'],['x','模試','共通テスト模試の最新点（1日1回・1回限り）']];
 const RKL={seikei:['政経','var(--g1)'],rinri:['倫理','var(--g4)'],nihon:['日本史','var(--g6)'],sekai:['世界史','var(--g7)'],chiri:['地理','#2f8f6b']};
 const rkP=r=>{const v=r&&r.cv&&+r.cv._p;return v>=1&&v<=100?Math.round(v):0};
