@@ -145,6 +145,7 @@ a.go{display:inline-block;text-decoration:none;text-align:center}
 .zc.gold{background:linear-gradient(135deg,#fff6cf,#f6d873 55%,#e6b93f);border-color:#d6a92e;color:#3f2d00}.zc.gold small,.zc.gold .zn,.zc.gold .zr{color:#6b4e00}
 .gdb{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:transparent;color:inherit;font-weight:800;font-size:14px;cursor:pointer;margin:0 0 12px}.gdb.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}.gdn{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 10px}
 .gdf{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;margin:0 0 10px}.gdf.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}
+.qns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}.qns button{min-height:42px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-weight:900;font-size:15px;cursor:pointer}.qns button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 </style>
 </head>
 <body>
@@ -411,7 +412,7 @@ function home(){
  $('#app').innerHTML=`<h1 class="ttl">演習<small>${SUBN[subj()]}　<button class="mini" onclick="showSubPick(true)">科目を変える</button></small></h1>${nw}
  <section class="card"><div class="big">${av}<small>問から出題</small></div>
  <p class="sub">${sel.size}単元を選択中${lk.length?`　🔒ロック中${lk.length}問（最短あと${lkm}分）`:''}</p>
- <button class="go" onclick="start()">10問はじめる</button>
+ <button class="go" onclick="start()">${qN()===Infinity?'全部解く（∞）':qN()+'問はじめる'}</button><p class="note" style="margin:-4px 4px 10px">1回の問題数：${qNL()}（復習・苦手・間違い直しも同じ）。変えるには→</p>${qnSel()}
  ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}${weakQ().length?`<button class="ghost" style="margin:0" onclick="start('weak')">苦手${weakQ().length}問を解く（間違い2回以上・勘たぶん）</button>`:''}${(()=>{const n=QS().filter(q=>isGold(q.id)).length;return n?`<button class="gdf" style="margin:10px 0 0" onclick="goGold()">👑 完全理解 ${n}問（出題しない）を見る</button>`:''})()}</section>
 <button class="ghost" style="margin:0 0 14px" onclick="boxOpen()">📮 欲しい問題の目安箱</button>
 ${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinGarden()">思想の庭</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinBattleMenu()">思想家バトル</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
@@ -422,18 +423,26 @@ function tgg(lo,hi){const us=[];for(let u=lo;u<=hi;u++)us.push(u);const all=us.e
 // 苦手：間違えが2回以上、または直近の回答が「勘」「たぶん」だった問題
 const isWeak=id=>!!S[id]&&((S[id].n-S[id].c)>=2||!!(M[id]&&M[id].c<=1));
 function weakQ(){return QA().filter(q=>isWeak(q.id))}
+// 1回に出す問題数（設定。0は∞＝対象の問題を全部）
+const QNS=[5,10,20,30,50,0];
+function qN(){const v=PF&&PF.qn;return v===0?Infinity:QNS.includes(v)?v:10}
+const qNL=()=>qN()===Infinity?'∞':qN()+'問';
+function qnSet(v){PF={...PF,qn:v,t:Date.now()};saveX();dirty();tab==='gen'?gen():home()}
+function qnSel(){return `<div class="qns" role="group" aria-label="1回の問題数">${QNS.map(v=>`<button class="${(v===0?qN()===Infinity:qN()===v)?'on':''}" onclick="qnSet(${v})">${v===0?'∞':v}</button>`).join('')}</div>`}
+function qStop(){log.length?result():home()}
 function start(rev){
  tab='play';qmode=rev==='due'||rev==='weak'?'rev':rev?'miss':'new';
  const pool=rev==='due'?QA().filter(q=>M[q.id]&&ret(q.id)<.75):rev==='weak'?weakQ():rev?missed.filter(q=>!isGold(q.id)):QA().filter(q=>sel.has(q.u));
  const av=pool.filter(q=>!isLk(q.id));
  if(!av.length){const mm=Math.min(...pool.map(q=>lkLeft(q.id)));notice=pool.length?'対象の問題はすべてロック中だ。最短あと'+mm+'分で解除される。':'対象の問題がない。';home();return}
- deck=shuffle(av).sort((a,b)=>((S[a.id]||{n:0}).n)-((S[b.id]||{n:0}).n)).slice(0,10).map(q=>({...q,opts:q.kp?q.kp.slice():shuffle(q.o)}));
+ deck=shuffle(av).sort((a,b)=>((S[a.id]||{n:0}).n)-((S[b.id]||{n:0}).n)).slice(0,qN()).map(q=>({...q,opts:q.kp?q.kp.slice():shuffle(q.o)}));
  i=0;combo=0;log=[];locked=false;quiz();
 }
 function quiz(){
  nav(false);
  const d=deck[i];
- $('#app').innerHTML=`<button class="mini" style="margin-bottom:12px" onclick="home()">← やめる</button><div class="gauge" id="g">${deck.map((_,k)=>`<i class="t ${k===i?'cur':''}"></i>`).join('')}</div>
+ const gOk=log.filter(l=>l.ok).length,gNg=log.length-gOk;
+ $('#app').innerHTML=`<button class="mini" style="margin-bottom:12px" onclick="qStop()">${log.length?'← ここで終わる（結果を見る）':'← やめる'}</button>${deck.length>30?`<div class="gauge" id="g" data-bar="1">${gOk?`<i class="t ok" style="flex:${gOk}"></i>`:''}${gNg?`<i class="t ng" style="flex:${gNg}"></i>`:''}<i class="t cur" style="flex:1"></i><i class="t" style="flex:${Math.max(0,deck.length-i-1)||.0001}"></i></div>`:`<div class="gauge" id="g">${deck.map((_,k)=>`<i class="t ${k===i?'cur':''}"></i>`).join('')}</div>`}
  <div class="meta"><span><i class="dot" style="background:${COL[d.c]}"></i>${d.u} ${UN[d.u-1]}　${i+1}/${deck.length}　既出${(S[d.id]||{n:0}).n}回</span><b id="cb">${'★'.repeat(+D[d.id])}${combo>1?'　'+combo+'連続':''}</b></div>
  <h2 class="q">${d.q}</h2>
  <div class="opts">${d.opts.map((o,k)=>`<button class="opt" onclick="pk(${k})">${o}</button>`).join('')}</div>
@@ -458,7 +467,7 @@ function ans(c){
  combo=ok?combo+1:0;
  const rs=WR[d.id].split('|');
  document.querySelectorAll('.opt').forEach((b,n)=>{b.classList.remove('pk');const o=d.opts[n];if(o===d.a)b.classList.add('ok');else{b.classList.add(n===k?'ng':'dim');b.insertAdjacentHTML('beforeend',`<small>✕ ${rs[d.o.indexOf(o)-1]||''}</small>`)}});
- $('#g').children[i].className='t '+(ok?'ok':'ng');
+ {const g=$('#g');if(g&&!g.dataset.bar&&g.children[i])g.children[i].className='t '+(ok?'ok':'ng')}
  let v=ok?(combo>=3?combo+'連続。調子に乗るな、まだ序の口だ。':pick1(OK)):pick1(NG);
  if(ok&&c===0)v='勘で当たっただけだ。身についていない。';
  if(!ok&&c===2)v='切腹だ。確実と言い切って間違いとは、一番危ない穴だ。';
@@ -3190,7 +3199,7 @@ async function acGo(reg){
  if(reg){const sc=(document.getElementById('acs').value||'').trim(),gl=+document.getElementById('acg').value;
   if(!sc){acc.err='新規登録では志望校を入れろ。';acRefresh();return}
   if(!(gl>=50&&gl<=100)){acc.err='目標点は50〜100の数字で入れろ。';acRefresh();return}
-  PF={sc:sc.slice(0,30),gl:Math.round(gl),np:PF.np||0,sub:PF.sub,rs:PF.rs,t:Date.now()};saveX()}
+  PF={sc:sc.slice(0,30),gl:Math.round(gl),np:PF.np||0,sub:PF.sub,rs:PF.rs,qn:PF.qn,t:Date.now()};saveX()}
  acc.st='busy';acRefresh();
  try{
   const id=await acId(n),salt0=await rpc('acc_salt',{p_id:id});let raw;
@@ -3921,7 +3930,7 @@ function mergeX(c){
  const have=new Set(MK.map(m=>m.t));(c.MK||[]).forEach(m=>{if(!have.has(m.t))MK.push(m)});MK.sort((a,b)=>a.t-b.t);
  const ex=c.EXL||{};for(const k in ex){if(!EXL[k]||(EXL[k].s==null&&ex[k].s!=null))EXL[k]=ex[k]}
  const dy=c.DY||{};for(const k in dy){const a=dy[k]||{},b=DY[k]||{},o={...a,...b};for(const f of ['nw','rv'])o[f]=Math.max(a[f]||0,b[f]||0);DY[k]=o}
- if(c.PF&&typeof c.PF==='object'&&(c.PF.t||0)>(PF.t||0))PF={sc:String(c.PF.sc||'').slice(0,30),gl:Math.min(100,Math.max(50,+c.PF.gl||0))||0,np:Math.min(100,Math.max(0,Math.round(+c.PF.np||0))),t:c.PF.t,sub:SUBK.includes(c.PF.sub)?c.PF.sub:undefined,rs:Array.isArray(c.PF.rs)?c.PF.rs.filter(x=>SUBK.includes(x)).slice(0,2):undefined};
+ if(c.PF&&typeof c.PF==='object'&&(c.PF.t||0)>(PF.t||0))PF={sc:String(c.PF.sc||'').slice(0,30),gl:Math.min(100,Math.max(50,+c.PF.gl||0))||0,np:Math.min(100,Math.max(0,Math.round(+c.PF.np||0))),t:c.PF.t,sub:SUBK.includes(c.PF.sub)?c.PF.sub:undefined,rs:Array.isArray(c.PF.rs)?c.PF.rs.filter(x=>SUBK.includes(x)).slice(0,2):undefined,qn:[5,10,20,30,50,0].includes(c.PF.qn)?c.PF.qn:undefined};
  if(c.PF&&typeof c.PF==='object'){if(!PF.sc&&c.PF.sc)PF.sc=String(c.PF.sc).slice(0,30);if(!PF.gl&&+c.PF.gl>=50)PF.gl=Math.min(100,Math.round(+c.PF.gl));if(!PF.np&&+c.PF.np>0)PF.np=Math.min(100,Math.round(+c.PF.np));if(!PF.sub&&SUBK.includes(c.PF.sub))PF.sub=c.PF.sub}
 }
 const dk=(d=new Date())=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
@@ -5226,7 +5235,7 @@ function goalSave(){
  if(!sc){m.textContent='志望校を入れろ。';return}
  if(!(gl>=50&&gl<=100)){m.textContent='目標点は50〜100で入れろ。';return}
  if(np!==''&&!(+np>=1&&+np<=100)){m.textContent='1日の新しい問題数は1〜100で入れろ（空欄ならおすすめの量）。';return}
- PF={sc:sc.slice(0,30),gl:Math.round(gl),np:np===''?0:Math.round(+np),sub:PF.sub,rs:PF.rs,t:Date.now()};saveX();dirty();gen()}
+ PF={sc:sc.slice(0,30),gl:Math.round(gl),np:np===''?0:Math.round(+np),sub:PF.sub,rs:PF.rs,qn:PF.qn,t:Date.now()};saveX();dirty();gen()}
 /* ---- 古文単語（御前問答）との連携：復習が必要な単語をやることに出す／戦争を仕掛けられたら知らせる ---- */
 const KBURL='https://irukainai.github.io/kobunkakusei/';
 let KBL=null,KBD=null,KBT=0;try{KBL=JSON.parse(localStorage.getItem('seikeiKB')||'null')}catch(e){}
@@ -5273,17 +5282,18 @@ function gen(){
  <section class="card"><p class="lab">今日やるべきこと</p>
  <div class="task${due?'':' dn'}"><div class="tt"><b>① 忘れかけを復習</b><span>${due?`<em>${due}</em>問`:'<em>0</em>問'}</span></div>
   <p>${due?'定着度75％未満。今日中に全部片付けろ。':'今は忘れかけの問題はない。'}${lockd?`解いた直後で待機中が${lockd}問ある。`:''}${rv?`今日の復習 ${rv}回。`:''}</p>
-  ${due?`<button class="go sm" onclick="start('due')">復習を10問</button>`:''}</div>
+  ${due?`<button class="go sm" onclick="start('due')">復習を${qN()===Infinity?'全部':qN()+'問'}</button>`:''}</div>
  <div class="task${P.left&&newLeft?'':' dn'}"><div class="tt"><b>② 新しい問題</b><span><em>${nw}</em> / ${P.plan}問</span></div>
   <div class="zbar" style="margin:6px 0 8px"><i style="width:${newPct}%"></i></div>
   <p>${!P.left?'新しい問題はもうない。復習で定着させろ。':newLeft?`今日はあと${newLeft}問。`:'今日の分は終わった。余力があれば先に進め。'}${PF.np>0?'（自分で決めた量）':'（おすすめの量）'}</p>
-  ${P.left?`<button class="go sm${newLeft?'':' sub2'}" onclick="start()">新しい問題を10問</button>`:''}</div>${exTask()}<div id="kbt2">${kbTask()}</div></section>
+  ${P.left?`<button class="go sm${newLeft?'':' sub2'}" onclick="start()">新しい問題を${qN()===Infinity?'全部':qN()+'問'}</button>`:''}</div>${exTask()}<div id="kbt2">${kbTask()}</div></section>
  <section class="card hero"><p class="lab">今この瞬間に受けたら</p><div class="big">${P.sc}<small>点 / 100</small></div>
  <div class="track"><i style="width:${P.sc}%"></i>${P.G?`<span class="goal" style="left:${P.G}%"></span>`:''}</div>
  <p class="sub" style="margin:6px 0 4px">${cheer}</p><p class="sub" style="margin:0;font-size:14px">${planLine}</p>
  <details style="margin-top:10px"><summary>この点数の出し方</summary><p>本番の配点に合わせて、${comN()}（${P.np}問）を25点、${SUBM[subj()]}（${P.nm}問）を75点として計算する。どちらも、その範囲の問題が本番に出ると考え、まだ解いていない問題（${P.left}問）は4択の偶然で25%、解いたことがある問題（${P.learned}問）は今の定着度（忘却曲線の値。25%未満なら4択の偶然と同じ25%として扱う。平均${Math.round(P.q*100)}%）の確率で正解するとして、正解数の期待値を100点満点に直した数字。時間がたつと定着度が下がるので、復習しないと点数も下がる。</p></details></section>
  <section class="card"><div class="gh"><p class="lab" style="margin:0">目標と設定</p><button class="mini" id="gleb" ${PF.gl?'':'hidden'} onclick="goalEdit(true)">変更</button></div>
  <div class="kv"><span>選択科目</span><b>${SUBN[subj()]}<button class="mini" style="margin-left:8px" onclick="showSubPick(true)">変更</button></b><span>志望校</span><b>${PF.sc?hesc(PF.sc):'未設定'}</b><span>目標点</span><b>${P.G?P.G+'点':'未設定'}</b><span>1日の新しい問題</span><b>${P.plan}問<small>${PF.np>0?'（自分で設定）':'（おすすめ）'}</small></b></div>
+ <p class="fl" style="margin:12px 0 6px;font-weight:700">1回に出す問題数（復習・苦手・間違い直しにも適用）</p>${qnSel()}
  <div id="gle" ${PF.gl?'hidden':''} style="margin-top:12px">
   <label class="fl">志望校<input class="in" id="gs" maxlength="30" value="${hesc(PF.sc||'')}" placeholder="例：〇〇大学〇〇学部"></label>
   <label class="fl">共通テスト当日の目標点（50〜100）<input class="in" id="gg" type="number" inputmode="numeric" min="50" max="100" value="${PF.gl||''}"></label>
