@@ -136,13 +136,12 @@ s.w{color:var(--ng);text-decoration-thickness:2px}b.r{color:var(--ok);margin-lef
 #kbt span{flex:1}#kbt a{color:#fff;background:#d4553d;border-radius:10px;padding:6px 10px;text-decoration:none;white-space:nowrap}#kbt button{border:0;background:none;font-size:20px;color:#6b7686}
 #kbgo{position:fixed;right:10px;bottom:84px;z-index:40;background:#fff;color:#1b2432;border:2px solid #1b2432;border-radius:999px;padding:6px 12px;font-size:13px;font-weight:800;text-decoration:none;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 a.go{display:inline-block;text-decoration:none;text-align:center}
-.socsg{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:16px;padding:6px;margin-bottom:14px;box-shadow:var(--sh)}.socsg button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--sub);font-weight:900;font-size:15px;cursor:pointer}.socsg button.on{background:var(--acc);color:var(--onacc)}
+.socsg{display:grid;grid-template-columns:1fr 1fr 1.35fr;gap:6px;background:var(--card);border-radius:16px;padding:6px;margin-bottom:14px;box-shadow:var(--sh)}.socsg button{min-height:44px;border:0;border-radius:12px;background:transparent;color:var(--sub);font-weight:900;font-size:14px;letter-spacing:-.03em;padding:0 4px;cursor:pointer}.socsg button.on{background:var(--acc);color:var(--onacc)}
 .sr{display:flex;align-items:center;gap:8px;padding:10px 0;border-bottom:1px solid var(--line)}.sr:last-child{border-bottom:0}.sr .nm{flex:1;min-width:0;text-align:left;background:none;border:0;color:var(--ink);font:inherit;font-weight:800;cursor:pointer;padding:0;overflow-wrap:anywhere}.sr .nm small{display:block;font-weight:400;color:var(--sub);font-size:12px}.sdot{width:10px;height:10px;border-radius:5px;background:var(--ng);flex:none}.mini.on2{border-color:var(--acc);background:var(--acc);color:var(--onacc)}
 .socbar{display:flex;align-items:center;gap:10px;margin:4px 0 10px}.socbar b{flex:1;font-size:17px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.socbar span{font-size:12px;color:var(--sub)}
 .socm{background:var(--card);border-radius:20px;padding:12px;height:calc(100vh - 300px);height:calc(100dvh - 300px);min-height:240px;overflow-y:auto;box-shadow:var(--sh)}
 .sm{max-width:84%;margin:0 0 10px}.sm.me{margin-left:auto}.smh{display:flex;gap:6px;align-items:center;font-size:12px;color:var(--sub);margin:0 4px 2px}.sm.me .smh{justify-content:flex-end}.smh b{color:var(--ink)}.smx{border:0;background:none;color:var(--sub);cursor:pointer;font-size:15px;padding:0 6px}.smb{background:var(--bg);border-radius:14px;padding:8px 12px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px;line-height:1.6}.sm.me .smb{background:var(--acc);color:var(--onacc)}.sma{display:flex;gap:6px;flex-wrap:wrap;margin:6px 4px 0}.sma.me{justify-content:flex-end}
 .socin{display:flex;gap:8px;margin-top:10px;align-items:flex-end}.socin textarea{flex:1;min-height:48px;max-height:120px;border:2px solid var(--line);border-radius:12px;padding:10px 12px;font:inherit;font-size:16px;background:var(--bg);color:var(--ink);resize:none}.socin .go{width:auto;min-height:48px;padding:0 18px;margin:0;font-size:16px;flex:none}
-#tabs{gap:4px;padding-left:8px;padding-right:8px}#tabs button{font-size:12px;letter-spacing:-.07em}
 .zc.gold{background:linear-gradient(135deg,#fff6cf,#f6d873 55%,#e6b93f);border-color:#d6a92e;color:#3f2d00}.zc.gold small,.zc.gold .zn,.zc.gold .zr{color:#6b4e00}
 .gdb{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:transparent;color:inherit;font-weight:800;font-size:14px;cursor:pointer;margin:0 0 12px}.gdb.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}.gdn{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 10px}
 .gdf{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;margin:0 0 10px}.gdf.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}
@@ -387,10 +386,10 @@ const pick1=a=>a[Math.floor(Math.random()*a.length)];
 const shuffle=a=>{a=a.slice();for(let k=a.length-1;k>0;k--){const j=Math.floor(Math.random()*(k+1));[a[k],a[j]]=[a[j],a[k]]}return a};
 let sel=new Set(UN.map((_,i)=>i+1)),deck=[],i=0,combo=0,log=[],locked=false,missed=[];
 let notice='',tab='gen';
-const TABS=[['play','演習'],['zk','図鑑'],['gen','現実'],['dc','辞書'],['rk','ランキング'],['ch','チャット']];
+const TABS=[['play','演習'],['zk','図鑑'],['gen','現実'],['dc','辞書'],['rk','ランキング']];
 function todoN(){try{const P=proj2(),td=DY[dk()]||{},nw=td.nw||0;const due=QA().filter(q=>M[q.id]&&ret(q.id)<.75&&!isLk(q.id)).length;let n=due;const nl=Math.min(Math.max(0,P.plan-nw),P.left||0);n+=nl;const e=exToday();if(e&&!EXL[EXKEY()])n+=15;if(KBL&&KBD)n+=(KBD.due||0);return n}catch(err){return 0}}
-function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';const kg=document.getElementById('kbgo');if(kg)kg.style.display=on?'block':'none';if(on){const tn=todoN();n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}${k==='gen'&&tn?`<i class="tb" aria-label="今日やる問題${tn}問">${tn>99?'99+':tn}</i>`:''}${k==='ch'&&typeof SOC!=='undefined'&&SOC.badge?`<i class="tb" aria-label="チャットの新着${SOC.badge}件">${SOC.badge>99?'99+':SOC.badge}</i>`:''}</button>`).join('')}}
-function go(k){tab=k;VW=null;window.scrollTo(0,0);clearInterval(XT);if(typeof SOC!=='undefined')clearInterval(SOC.pt);k==='ch'?chat():k==='zk'?zukan():k==='dc'?dict():k==='rk'?rank():k==='gen'?gen():home()}
+function nav(on){const n=$('#tabs');n.style.display=on?'flex':'none';const kg=document.getElementById('kbgo');if(kg)kg.style.display=on?'block':'none';if(on){const tn=todoN();n.innerHTML=TABS.map(([k,t])=>`<button class="${tab===k?'on':''}${k==='gen'?' ctr':''}" onclick="go('${k}')">${t}${k==='gen'&&tn?`<i class="tb" aria-label="今日やる問題${tn}問">${tn>99?'99+':tn}</i>`:''}${k==='rk'&&typeof SOC!=='undefined'&&SOC.badge?`<i class="tb" aria-label="チャットの新着${SOC.badge}件">${SOC.badge>99?'99+':SOC.badge}</i>`:''}</button>`).join('')}}
+function go(k){tab=k;VW=null;window.scrollTo(0,0);clearInterval(XT);if(typeof SOC!=='undefined')clearInterval(SOC.pt);k==='zk'?zukan():k==='dc'?dict():k==='rk'?(typeof SOC!=='undefined'&&SOC.on?chat():rank()):k==='gen'?gen():home()}
 function home(){
  if(tab==='gen'||tab==='curve'){tab='gen';gen();return}
  if(tab==='zk'||tab==='dc')tab='play';
@@ -5380,18 +5379,19 @@ async function socHome(){
  const ids=(r.fr||[]).map(f=>f.id).filter(x=>/^u[0-9a-f]{40}$/.test(x));
  if(ids.length)try{const rows=await sbFetch('ranking?select=id,cv&id=in.('+ids.join(',')+')');SOC.rk={};(rows||[]).forEach(x=>SOC.rk[x.id]=x.cv)}catch(e){}
 }
-async function socLoad(){SOC.busy=true;SOC.ht=Date.now();try{await socHome();SOC.err=''}catch(e){SOC.err=socErr(e)}SOC.busy=false;if(tab==='ch'&&!SOC.room)chat()}
-setInterval(()=>{if(acc.st==='on'&&!SOC.nodb&&!SOC.busy&&document.visibilityState==='visible'&&!(tab==='ch'&&SOC.room))socLoad()},60000);
+async function socLoad(){SOC.busy=true;SOC.ht=Date.now();try{await socHome();SOC.err=''}catch(e){SOC.err=socErr(e)}SOC.busy=false;if(tab==='rk'&&SOC.on&&!SOC.room)chat()}
+setInterval(()=>{if(acc.st==='on'&&!SOC.nodb&&!SOC.busy&&document.visibilityState==='visible'&&!(tab==='rk'&&SOC.on&&SOC.room))socLoad()},60000);
 setTimeout(()=>{if(acc.st==='on'&&!SOC.home&&!SOC.busy)socLoad()},5000);
-function socSeg(v){SOC.v=v;SOC.info='';chat()}
+function socSeg(v){SOC.info='';window.scrollTo(0,0);if(v==='rk'){SOC.on=false;rank();return}SOC.v=v;chat()}
+function rkTop(cur){const n=typeof SOC!=='undefined'&&SOC.home?SOC.home.inc.length:0;return `<div class="socsg">${[['rk','ランキング'],['fr','フレンド'+(n?`（${n}）`:'')],['oc','オープンチャット']].map(([v,t])=>`<button class="${cur===v?'on':''}" onclick="socSeg('${v}')">${t}</button>`).join('')}</div>`}
 function chat(){
- tab='ch';nav(true);clearInterval(SOC.pt);
+ tab='rk';SOC.on=true;nav(true);clearInterval(SOC.pt);
  if(acc.st==='on'&&SOC.room)return socRoomView();
  let b;
  if(acc.st!=='on')b=`<section class="card"><p class="sub" style="margin:0">フレンドとオープンチャットを使うには、「現実」タブの下でアカウントにログインしろ。</p><button class="go" style="margin:12px 0 0" onclick="go('gen')">ログインしに行く</button></section>`;
  else if(SOC.nodb)b=`<section class="card"><p class="sub" style="margin:0">チャットはまだ準備中（サーバーの設定待ち）。もう少し待ってくれ。</p></section>`;
- else b=`<div class="socsg"><button class="${SOC.v==='fr'?'on':''}" onclick="socSeg('fr')">フレンド${SOC.home&&SOC.home.inc.length?`（申請${SOC.home.inc.length}）`:''}</button><button class="${SOC.v==='oc'?'on':''}" onclick="socSeg('oc')">オープンチャット</button></div>`+(SOC.v==='fr'?socFrH():socOcH());
- $('#app').innerHTML=`<h1 class="ttl">チャット</h1>${b}`;
+ else b=SOC.v==='fr'?socFrH():socOcH();
+ $('#app').innerHTML=`<h1 class="ttl">${SOC.v==='fr'?'フレンド':'オープンチャット'}</h1>${rkTop(SOC.v)}${b}`;
  if(acc.st==='on'&&!SOC.nodb&&!SOC.busy&&(!SOC.home||Date.now()-SOC.ht>15000))socLoad();
 }
 function socInfo(){return SOC.info?`<p class="note" style="margin:0 0 8px;color:var(--ink);font-weight:700">${hesc(SOC.info)}</p>`:''}
@@ -5435,7 +5435,7 @@ function socRoomView(){
  <div id="socm" class="socm" role="log" aria-live="polite"><p class="sub">読み込み中…</p></div>
  <div class="socin"><textarea id="soct" maxlength="300" rows="1" placeholder="メッセージ（300文字まで）" onkeydown="if(event.key==='Enter'&&(event.ctrlKey||event.metaKey)){event.preventDefault();socSend()}"></textarea><button class="go" id="socsb" onclick="socSend()">送信</button></div><p class="note" id="soce" style="margin:6px 4px 0"></p>`;
  if(SOC.msgs.length)socDraw(true);
- clearInterval(SOC.pt);SOC.pt=setInterval(()=>{if(document.visibilityState==='visible'&&tab==='ch'&&SOC.room)socPull()},4000);
+ clearInterval(SOC.pt);SOC.pt=setInterval(()=>{if(document.visibilityState==='visible'&&tab==='rk'&&SOC.on&&SOC.room)socPull()},4000);
 }
 function socDraw(stick){
  const el=document.getElementById('socm');if(!el)return;
@@ -5520,9 +5520,9 @@ function segBind(){document.querySelectorAll('.seg').forEach(el=>{
   if(i<0||i>=bs.length)return;segSet(el.dataset.seg,bs[i].dataset.v)};
 })}
 function rank(){
- tab='rk';nav(true);
+ tab='rk';if(typeof SOC!=='undefined')SOC.on=false;nav(true);
  const st=acc.st==='on'?(rkOn()?`<b>${hesc(acc.name)}</b> として表示中。保存のたびに更新される。`:'表示しない設定になっている。「現実」タブのアカウント欄で変えられる。'):'ランキングに載るには、「現実」タブの下でアカウントを登録・ログインしろ。';
- $('#app').innerHTML=`<h1 class="ttl">ランキング</h1><section class="card"><p class="sub" style="margin:0 0 12px">${st}</p>
+ $('#app').innerHTML=`<h1 class="ttl">ランキング</h1>${rkTop('rk')}<section class="card"><p class="sub" style="margin:0 0 12px">${st}</p>
  <span class="flb" style="margin-top:0">並び替え</span>${segH('so',RKS.map(([v,t])=>[v,t,'var(--acc)']),RK.so)}
  <span class="flb">科目で絞り込み</span>${segH('sb',[['all','全科目','#b9c7da'],...SUBK.map(x=>[x,RKL[x][0],RKL[x][1]])],RK.sb)}
  <p class="note" style="margin:8px 0 0">${RKS.find(x=>x[0]===RK.so)[2]}。一問一答の記録で数える。1人2科目まで載り、科目ごとに1件として並ぶ。載せる科目は「現実」タブのアカウント欄で選べる。名前をタップすると、その人の忘却曲線が見られる。上の2つのバーは左右にスワイプしても切り替えられる。</p></section>
