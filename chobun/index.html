@@ -999,7 +999,7 @@ function renderStart(){
   $("lvl").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.level));
   $("fmt").querySelectorAll("button").forEach(b=>b.classList.toggle("on",b.dataset.v===SET.fmt));
   $("timerSw").checked=!!SET.timer;$("calmSw").checked=!!SET.calm;$("sentSw").checked=!!SET.sent;$("sentRow").style.display=SET.level==="std"?"none":"";$("timerNote").textContent=SET.timer?"読む速さ（WPM）を記録":"時間を気にせずじっくり読む";
-  const cur=S.curP&&!S.hist.some(h=>h.id===S.curP.id)?S.curP:null;
+  const cur=S.curP&&!S.hist.some(h=>h.id===S.curP.id)&&S.curSig===sigNow()?S.curP:null;
   const ch=[["lvl",LEVELS[SET.level].n+"レベル"],["fmt",SET.fmt==="kyote"?"共テ形式":"阪大形式"],["themes",SET.theme||"テーマおまかせ"],["timerSw",SET.timer?"タイマーON":"タイマーOFF"]];
   $("ghChips").innerHTML=ch.map(([t,l])=>`<button data-to="${t}">${esc(l)}</button>`).join("")+`<button data-to="setup" class="more">変更</button>`;
   $("goLabel").innerHTML=cur?`続きを読む<small>${esc(cur.title)}</small>`:"読みはじめる";
@@ -1011,7 +1011,7 @@ function renderAiStat(){renderVault&&renderVault();const a=$("aiStat");if(!a)ret
 function renderThemes(){const t=["おまかせ",...THEMES];
   $("themes").innerHTML=t.map(x=>`<button class="tchip ${(SET.theme||"おまかせ")===x?"on":""}" data-th="${esc(x)}">${x==="おまかせ"?"🎲 おまかせ":esc(x)}</button>`).join("")}
 $("themes").addEventListener("click",e=>{const b=e.target.closest("[data-th]");if(!b)return;
-  SET.theme=b.dataset.th==="おまかせ"?"":b.dataset.th;saveSet();renderThemes();
+  SET.theme=b.dataset.th==="おまかせ"?"":b.dataset.th;saveSet();renderThemes();renderStart();
   started=true;
   toast(SET.theme?`「${SET.theme}」の長文を作ります`:"テーマはおまかせにしました");ensureQueue()});
 $("lvl").addEventListener("click",e=>{const b=e.target.closest("button");if(!b||b.dataset.v===SET.level)return;
@@ -1032,7 +1032,7 @@ function renderTiles(){if(!$("tiles"))return;const set=(k,v,sm)=>{$("tv_"+k).tex
   const n=S.queue.filter(qMatch).length,av=availN();set("vault",av>n?`${av} 本`:`${n} / ${STOCK}`,n?"すぐ読める長文":gen?"Claudeが執筆中":"まだありません");
   set("setup",LEVELS[SET.level].n,`${SET.fmt==="kyote"?"共テ形式":"阪大形式"}・${SET.theme||"おまかせ"}`);
 }
-$("sentSw").addEventListener("change",e=>{SET.sent=e.target.checked;saveSet();toast(SET.sent?"次に開く阪大レベルの長文から、一文ずつ解説つきで読めます":"一文ずつ解説モードをオフにしました")});
+$("sentSw").addEventListener("change",e=>{SET.sent=e.target.checked;saveSet();renderStart();toast(SET.sent?"次に開く阪大レベルの長文から、一文ずつ解説つきで読めます":"一文ずつ解説モードをオフにしました")});
 $("calmSw").addEventListener("change",e=>{SET.calm=e.target.checked;saveSet();if(window.BG_KICK)BG_KICK()});
 $("timerSw").addEventListener("change",e=>{SET.timer=e.target.checked;saveSet();renderStart();renderTiles()});
 $("goBtn").onclick=()=>{started=true;go("read");ensureQueue()};
@@ -1174,7 +1174,7 @@ function takeNext(){
 function appendPassage(p,scroll){
   if(!p.no){S.n=(S.n||0)+1;p.no=S.n}
   if(!p.ul)p.ul=[];
-  if(!p._re){S.curP=p;markSeen(p)}
+  if(!p._re){S.curP=p;S.curSig=sigNow();markSeen(p)}
   save();
   const el=buildCard(p);$("feed").appendChild(el);
   if(scroll)setTimeout(()=>el.scrollIntoView({behavior:"smooth",block:"start"}),60);
@@ -1545,6 +1545,8 @@ const VIEWS={home:"vHome",read:"vRead",lib:"vLib",words:"vWords"};
 function go(v,push=true){if(!VIEWS[v])v="home";
   const h=v==="home"?"":v;if(push&&location.hash.slice(1)!==h){try{if(h)location.hash=h;else history.pushState(null,"",location.pathname+location.search)}catch(e){}}
   show(v)}
+function sigNow(){return [SET.level,SET.fmt,SET.theme||"",SET.sent?1:0,SET.timer?1:0].join("|")}
+function feedSync(){const f=$("feed");if(f.children.length&&f.dataset.sig&&f.dataset.sig!==sigNow()){f.innerHTML="";$("tail").innerHTML="";S.curP=null;save()}}
 function show(v){closePop();clearPend();
   if(v!=="read"){pauseAll();window.speechSynthesis&&speechSynthesis.cancel()}
   Object.entries(VIEWS).forEach(([k,id])=>$(id).classList.toggle("hidden",k!==v));
@@ -1555,7 +1557,9 @@ function show(v){closePop();clearPend();
   if(v==="read")ICE.enter();else ICE.leave();if(v==="home")ICE.reset();
   if(v==="lib")renderLib();if(v==="words")renderWords();
   if(reading){
-    if(!$("feed").children.length){if(S.curP&&!S.hist.some(h=>h.id===S.curP.id))appendPassage(S.curP);else{const p=takeNext();if(p)appendPassage(p)}}
+    feedSync();
+    if(!$("feed").children.length){if(S.curP&&!S.hist.some(h=>h.id===S.curP.id)&&S.curSig===sigNow())appendPassage(S.curP);else{S.curP=null;const p=takeNext();if(p)appendPassage(p)}}
+    $("feed").dataset.sig=sigNow();
     const c=activeCard();
     if(c&&!c.dataset.seen){c.dataset.seen=1;setTimeout(()=>scrollTo({top:Math.max(0,c.getBoundingClientRect().top+scrollY-84)}),30)}else if(!c)scrollTo({top:0});
     fillTail();updTop()}
@@ -1674,7 +1678,7 @@ const burst=(x,y,n)=>FX.burst(x,y,n);
 let DB=null,UID=null,TTS=null;const lastW={};let flushT=null,flushing=false;
 const _save=save;save=function(){_save();if(DB&&UID){clearTimeout(flushT);flushT=setTimeout(flush,1500)}};
 async function flush(){if(!DB||!UID)return;if(flushing){clearTimeout(flushT);flushT=setTimeout(flush,1500);return}flushing=true;
-  const docs={meta:{days:S.days,wpms:S.wpms,n:S.n,doneS:S.doneS,curP:S.curP,seen:S.seen,ice:S.ice,h2o:S.h2o},words:{list:S.words},queue:{list:S.queue}};
+  const docs={meta:{days:S.days,wpms:S.wpms,n:S.n,doneS:S.doneS,curP:S.curP,curSig:S.curSig,seen:S.seen,ice:S.ice,h2o:S.h2o},words:{list:S.words},queue:{list:S.queue}};
   S.hist.forEach(h=>docs["h_"+h.id.replace(/[^\w-]/g,"_")]={h});
   for(const k in docs){const js=JSON.stringify(docs[k]);if(lastW[k]===js)continue;
     try{await DB.doc("data/users/"+UID+"/"+k).set({k,json:js,t:Date.now()});lastW[k]=js}catch(e){}}
@@ -1686,7 +1690,7 @@ async function initCloud(){
     const snap=await DB.collection("data/users/"+UID).get();
     if(!snap.docs.length){if(!(snap.metadata&&snap.metadata.fromCache))flush();return}
     const m={};snap.docs.forEach(d=>{const x=d.data();if(x&&x.k&&x.json){try{m[x.k]=JSON.parse(x.json);lastW[x.k]=x.json}catch(e){}}});
-    if(m.meta){S.days=Object.assign({},S.days,m.meta.days||{});S.wpms=m.meta.wpms||S.wpms;S.n=Math.max(S.n||0,m.meta.n||0);S.doneS=[...new Set([...(S.doneS||[]),...(m.meta.doneS||[])])];if(!S.curP&&m.meta.curP)S.curP=m.meta.curP;
+    if(m.meta){S.days=Object.assign({},S.days,m.meta.days||{});S.wpms=m.meta.wpms||S.wpms;S.n=Math.max(S.n||0,m.meta.n||0);S.doneS=[...new Set([...(S.doneS||[]),...(m.meta.doneS||[])])];if(!S.curP&&m.meta.curP){S.curP=m.meta.curP;S.curSig=m.meta.curSig}
       if((m.meta.h2o||0)>(S.h2o||0)){S.h2o=m.meta.h2o;ICE.label()}
       if(Array.isArray(m.meta.seen))S.seen=[...new Set([...S.seen,...m.meta.seen])].slice(-800)}
     if(m.queue&&Array.isArray(m.queue.list)){const have=new Set(S.queue.map(q=>q.id));m.queue.list.forEach(q=>{if(!have.has(q.id))S.queue.push(q)});}
@@ -1704,7 +1708,7 @@ function renderAcct(name){const n=$("acName"),sub=$("acSub"),av=$("acAv"),sy=$("
 
 /* ================= vault ================= */
 function readVault(id){const i=S.queue.findIndex(q=>q.id===id);if(i<0)return;const p=S.queue.splice(i,1)[0];markSeen(p);save();flushNow();started=true;
-  if(!$("feed").children.length){S.curP=p;go("read")}else{go("read");appendPassage(p,true)}setTimeout(ensureQueue,0)}
+  feedSync();if(!$("feed").children.length){S.curP=p;S.curSig=sigNow();go("read")}else{go("read");appendPassage(p,true)}setTimeout(ensureQueue,0)}
 function renderVault(){const sh=$("shelf");if(!sh)return;
   const items=S.queue.filter(qMatch).slice(0,STOCK),live=[...LIVE.values()].filter(v=>lvOf({level:v.lv})===SET.level&&v.fm===SET.fmt&&(!SET.theme||v.th===SET.theme));
   {const av=availN();$("vCount").textContent=av>items.length?`残り ${av} 本`:`${items.length} / ${STOCK}`;}$("vCount").classList.toggle("full",items.length>=STOCK);
