@@ -146,6 +146,7 @@ a.go{display:inline-block;text-decoration:none;text-align:center}
 .gdb{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:transparent;color:inherit;font-weight:800;font-size:14px;cursor:pointer;margin:0 0 12px}.gdb.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}.gdn{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00;border-radius:12px;padding:10px 12px;font-weight:800;margin:0 0 10px}
 .gdf{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;margin:0 0 10px}.gdf.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}
 .qns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}.qns button{min-height:42px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-weight:900;font-size:15px;cursor:pointer}.qns button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
+.nwi{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.nwi:last-of-type{border-bottom:0}.nwic{font-size:24px;line-height:1.2;flex:none}.nwi b{font-size:16px}.nwi p{margin:2px 0 0;font-size:14px;line-height:1.7;color:var(--sub)}
 </style>
 </head>
 <body>
@@ -5328,6 +5329,26 @@ async function rkPush(){
  }catch(e){}
 }
 async function rkToggle(on){try{localStorage.setItem('seikeiRk',on?'1':'0')}catch(e){}rkLast='';await rkPush();if(tab==='rk')rkLoad()}
+// ===== アップデートのお知らせ（次に開いたとき1回だけ出す） =====
+const NEWS={id:'2026-12-31',title:'アップデートのお知らせ',items:[
+ ['👑','完全理解（金色）','答えたあとや図鑑の「完全理解した」ボタンで印をつけた問題は、もう出題されない。10回連続で正解した問題も自動で入る。図鑑で金色になり、「完全理解だけ見る」でまとめて見られる。'],
+ ['🔢','1回の問題数を選べる','5・10・20・30・50・∞から選べる（「現実」タブの設定か、演習タブのボタンの下）。復習・苦手・間違い直しにも効く。途中で「ここで終わる」と、そこまでの結果が見られる。'],
+ ['💬','フレンドとオープンチャット','ランキングタブの上の切り替えから。ユーザー名でフレンド申請して1対1でトーク、科目ごとの部屋で全員とチャットできる。'],
+ ['📮','欲しい問題の目安箱','演習タブのボタンから「こんな問題がほしい」を送れる。'],
+ ['🗺️','地理を強化','共通テストで点になる統計・成因・立地・地誌の難しめの問題を80問追加した。']]};
+function newsShow(){
+ try{if(localStorage.getItem('seikeiNews')===NEWS.id)return}catch(e){return}
+ if(!Object.keys(M).length){try{localStorage.setItem('seikeiNews',NEWS.id)}catch(e){}return}
+ if(document.getElementById('sp')||document.getElementById('newsm')||document.querySelector('.dm')){setTimeout(newsShow,1500);return}
+ const el=document.createElement('div');el.className='dm';el.id='newsm';
+ const close=()=>{try{localStorage.setItem('seikeiNews',NEWS.id)}catch(e){}el.remove()};
+ el.onclick=e=>{if(e.target===el)close()};
+ el.innerHTML=`<div class="ds" role="dialog" aria-label="${NEWS.title}"><p class="dt">🎉 ${NEWS.title}</p><p class="sub" style="margin:4px 0 12px">${NEWS.id.replace(/^(\d+)-0?(\d+)-0?(\d+)$/,'$1年$2月$3日')}の更新</p>
+ ${NEWS.items.map(([ic,t,d])=>`<div class="nwi"><span class="nwic" aria-hidden="true">${ic}</span><div><b>${t}</b><p>${d}</p></div></div>`).join('')}
+ <button class="go" id="newsok" style="margin:14px 0 0">OK</button></div>`;
+ document.body.appendChild(el);el.querySelector('#newsok').onclick=close;
+}
+setTimeout(newsShow,1200);
 // ===== 欲しい問題の目安箱（読めるのは「歯学部の王」だけ。サーバー側でも確かめる） =====
 const BOXKING='歯学部の王',isKing=()=>acc.st==='on'&&(acc.name||'').normalize('NFKC').trim()===BOXKING;
 function boxOpen(){
