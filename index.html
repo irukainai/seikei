@@ -147,6 +147,10 @@ a.go{display:inline-block;text-decoration:none;text-align:center}
 .gdf{display:block;width:100%;min-height:46px;border:2px solid #d6a92e;border-radius:14px;background:var(--card);color:var(--ink);font-weight:800;font-size:14px;cursor:pointer;margin:0 0 10px}.gdf.on{background:linear-gradient(135deg,#fff6cf,#f0cc5a);color:#3f2d00}
 .qns{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:0 0 12px}.qns button{min-height:42px;border:2px solid var(--line);border-radius:12px;background:transparent;color:var(--ink);font-weight:900;font-size:15px;cursor:pointer}.qns button.on{background:var(--acc);border-color:var(--acc);color:var(--onacc)}
 .nwi{display:flex;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}.nwi:last-of-type{border-bottom:0}.nwic{font-size:24px;line-height:1.2;flex:none}.nwi b{font-size:16px}.nwi p{margin:2px 0 0;font-size:14px;line-height:1.7;color:var(--sub)}
+.hts{display:flex;flex-wrap:wrap;gap:2px;align-items:flex-end;padding:8px 6px 0;background:linear-gradient(#2a160d,#3b2114);border-radius:10px 10px 0 0;border-bottom:9px solid #6b4426}
+.htb{position:relative;width:21px;height:78px;padding:9px 0 6px;border:0;border-radius:2px 2px 0 0;color:#fbf3df;font:600 10px/1.15 serif;cursor:pointer;display:flex;justify-content:center;overflow:hidden;--c:#664817;background:linear-gradient(90deg,#0007,#fff3 25%,#fff0 45%,#0008),var(--c)}
+.htb span{writing-mode:vertical-rl;max-height:62px;overflow:hidden;text-shadow:0 1px 2px #000a}.htb::before{content:"";position:absolute;left:0;right:0;top:4px;height:2px;background:#c9a25a}
+.htb.iken{--c:#93260f}.htb.gouken{--c:#1d466f}.htb.kaihi{--c:#5b5853}.htb.no{filter:brightness(.55) saturate(.6)}.htb.gd::after{content:"";position:absolute;left:3px;right:3px;bottom:2px;height:3px;border-radius:2px;background:#f0cc5a;box-shadow:0 0 6px #f0cc5a}
 </style>
 </head>
 <body>
@@ -415,7 +419,7 @@ function home(){
  <p class="sub">${sel.size}単元を選択中${lk.length?`　🔒ロック中${lk.length}問（最短あと${lkm}分）`:''}</p>
  <button class="go" onclick="start()">${qN()===Infinity?'全部解く（∞）':qN()+'問はじめる'}</button><p class="note" style="margin:-4px 4px 10px">1回の問題数：${qNL()}（復習・苦手・間違い直しも同じ）。変えるには→</p>${qnSel()}
  ${missed.length?`<button class="ghost" style="margin:0" onclick="start(true)">前回の間違い${missed.length}問を解く</button>`:''}${weakQ().length?`<button class="ghost" style="margin:0" onclick="start('weak')">苦手${weakQ().length}問を解く（間違い2回以上・勘たぶん）</button>`:''}${(()=>{const n=QS().filter(q=>isGold(q.id)).length;return n?`<button class="gdf" style="margin:10px 0 0" onclick="goGold()">👑 完全理解 ${n}問（出題しない）を見る</button>`:''})()}</section>
-<button class="ghost" style="margin:0 0 14px" onclick="boxOpen()">📮 欲しい問題の目安箱</button>
+${subj()==='seikei'?htShelf():''}<button class="ghost" style="margin:0 0 14px" onclick="boxOpen()">📮 欲しい問題の目安箱</button>
 ${subj()==='rinri'?`<section class="card"><p class="lab" style="margin:0">倫理のモード</p><div style="margin-top:10px"><button class="ghost" style="margin:0 8px 0 0" onclick="rinMock()">模試（5回・60分）</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinGarden()">思想の庭</button><button class="ghost" style="margin:0 8px 0 0" onclick="rinBattleMenu()">思想家バトル</button><button class="ghost" style="margin:0" onclick="rinDict()">事典・対決・肖像クイズ</button></div></section>`:''}
  ${subj()==='nihon'?grp('歴史総合',39,41,'var(--g5)')+grp('日本史',42,51,'var(--g6)'):subj()==='sekai'?grp('歴史総合',39,41,'var(--g5)')+grp('世界史',52,GEO0,'var(--g7)'):subj()==='chiri'?grp('地理',GEO0+1,GEO0+10,'#2f8f6b'):grp('公共',23,25,'var(--g3)')+(subj()==='rinri'?grp('倫理',26,38,'var(--g4)'):grp('政治',1,10,'var(--g1)')+grp('経済',11,22,'var(--g2)'))}`;
 }
@@ -3150,7 +3154,7 @@ async function acKdf(pass,salt){
 const acKey=raw=>crypto.subtle.importKey('raw',raw,'AES-GCM',false,['encrypt','decrypt']);
 async function acEnc(obj){const iv=crypto.getRandomValues(new Uint8Array(12));const ct=await crypto.subtle.encrypt({name:'AES-GCM',iv},AK.key,te.encode(JSON.stringify(obj)));return{iv:b64(iv),ct:b64(ct)}}
 async function acDec(d){const pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:ub64(d.iv)},AK.key,ub64(d.ct));return JSON.parse(td8.decode(pt))}
-const acData=()=>({M,S,G,DS,SM,CS,MK,DY,PF,EXL,GD});
+const acData=()=>({M,S,G,DS,SM,CS,MK,DY,PF,EXL,GD,HT:(()=>{const o=htRead();return{c:o.c||{},q:o.q||{}}})()});
 function acIn(){
  const t=acc.t?new Date(acc.t).toLocaleTimeString('ja-JP',{hour:'2-digit',minute:'2-digit'}):'',er=acc.err?`<p class="aer">${hesc(acc.err)}</p>`:'';
  if(acc.st==='init')return `<p class="lab">アカウント</p><p class="sub" style="margin:0">確認中…</p>`;
@@ -3173,6 +3177,7 @@ function mergeIn(c){
  for(const i in s){const a=S[i];if(!a||s[i].n>a.n)S[i]=s[i]}
  for(const i in g){const a=G[i];if(!a||g[i][1]>a[1])G[i]=g[i]}
  const ds=c.DS||{};for(const i in ds){const a=DS[i];if(!a||ds[i].t>a.t)DS[i]=ds[i]}
+ if(c.HT)htMerge(c.HT);
  const gd=c.GD||{};for(const i in gd){const a=GD[i];if(gd[i]&&(!a||gd[i].t>a.t))GD[i]=gd[i]}
  mergeX(c);
  persistLocal();
@@ -5315,7 +5320,8 @@ function rkSubT(sb,on){let a=rkSubs().filter(x=>x!==sb);if(on){if(a.length>=RKMA
 function rkSt1(sb){const qs=QS(sb),v=qs.map(q=>S[q.id]).filter(Boolean),a=v.reduce((s,x)=>s+(x.n||0),0),c=v.reduce((s,x)=>s+(x.c||0),0);
  return{c,a,m:qs.filter(q=>M[q.id]&&ret(q.id)>=.75).length,z:qs.filter(q=>seen(q.id)).length,p:proj2(sb).sc,x:exRank(sb)}}
 function rkStats(){const ss=rkSubs(),pr=ss.includes(subj())?subj():ss[0],r={};ss.forEach(x=>r[x]=rkSt1(x));const t=r[pr];
- return{c:t.c,a:t.a,m:t.m,z:t.z,cv:{...cvEnc(),_p:t.p,_s:pr,_r:r}}}
+ const h=htStats();
+ return{c:t.c,a:t.a,m:t.m,z:t.z,cv:{...cvEnc(),_p:t.p,_s:pr,_r:r,_h:{n:h.n,k:h.k,m:h.m}}}}
 function rkRows(rows){const o=[];(rows||[]).forEach(r=>{const cv=r.cv&&typeof r.cv==='object'?r.cv:null,rr=cv&&cv._r&&typeof cv._r==='object'?cv._r:null;
  const ks=rr?Object.keys(rr).filter(k=>SUBK.includes(k)&&rr[k]&&typeof rr[k]==='object').slice(0,RKMAX):[];
  if(!ks.length){o.push({...r,sb:subOk(cv&&cv._s)});return}
@@ -5329,8 +5335,26 @@ async function rkPush(){
  }catch(e){}
 }
 async function rkToggle(on){try{localStorage.setItem('seikeiRk',on?'1':'0')}catch(e){}rkLast='';await rkPush();if(tab==='rk')rkLoad()}
+// ===== 大法廷 判例ゲーム（hotei/）：本棚・記録の同期・ランキング =====
+const HTC=[["sunagawa", "砂川事件", 1959, "回避"], ["eniwa", "恵庭事件", 1967, "回避"], ["naganuma", "長沼ナイキ訴訟", 1982, "回避"], ["hyakuri", "百里基地訴訟", 1989, "回避"], ["tomabechi", "苫米地事件", 1960, "回避"], ["sonzoku", "尊属殺重罰規定事件", 1973, "違憲"], ["kokuseki", "国籍法違憲訴訟", 2008, "違憲"], ["kongaishi", "婚外子相続分差別事件", 2013, "違憲"], ["saikon", "再婚禁止期間訴訟", 2015, "違憲"], ["doushi", "夫婦同氏訴訟", 2015, "合憲"], ["nissan", "日産自動車事件", 1981, "無効"], ["teisu", "衆議院議員定数不均衡訴訟", 1976, "違憲"], ["jushi", "三菱樹脂事件", 1973, "差戻し"], ["tsu", "津地鎮祭訴訟", 1977, "合憲"], ["ehime", "愛媛玉串料訴訟", 1997, "違憲"], ["sorachibuto", "空知太神社訴訟", 2010, "違憲"], ["koshi", "那覇孔子廟訴訟", 2021, "違憲"], ["kendo", "剣道実技拒否事件", 1996, "違法"], ["chatterley", "チャタレイ事件", 1957, "合憲"], ["popolo", "東大ポポロ事件", 1963, "差戻し"], ["ienaga", "家永教科書訴訟", 1993, "合憲"], ["gakute", "旭川学力テスト事件", 1976, "適法"], ["hoppo", "北方ジャーナル事件", 1986, "合憲"], ["utage", "「宴のあと」事件", 1964, "賠償"], ["ishi", "「石に泳ぐ魚」事件", 2002, "差止め"], ["hakata", "博多駅テレビフィルム提出命令事件", 1969, "合憲"], ["nishiyama", "外務省秘密漏洩事件", 1978, "有罪"], ["yakuji", "薬事法距離制限事件", 1975, "違憲"], ["shinrin", "森林法共有林事件", 1987, "違憲"], ["kouri", "小売市場事件", 1972, "合憲"], ["asahi", "朝日訴訟", 1967, "終了"], ["horiki", "堀木訴訟", 1982, "合憲"], ["zennorin", "全農林警職法事件", 1973, "合憲"], ["mclean", "マクリーン事件", 1978, "適法"], ["chihou", "外国人地方選挙権訴訟", 1995, "棄却"], ["zaigai", "在外日本人選挙権訴訟", 2005, "違憲"], ["shinsa", "在外国民の国民審査訴訟", 2022, "違憲"], ["yubin", "郵便法事件", 2002, "違憲"], ["osaka", "大阪空港公害訴訟", 1981, "一部認容"], ["tomo", "鞆の浦景観訴訟", 2009, "差止め"], ["yokkaichi", "四日市ぜんそく訴訟", 1972, "賠償"], ["yuketsu", "輸血拒否事件", 2000, "賠償"], ["gid", "性同一性障害特例法事件", 2023, "違憲"], ["yusei", "旧優生保護法訴訟", 2024, "違憲"], ["keibi", "警備業法欠格条項訴訟", 2026, "違憲"]];
+const HTK='daihotei.v1';
+function htRead(){try{const o=JSON.parse(localStorage.getItem(HTK)||'null');return o&&typeof o==='object'?o:{c:{},q:{}}}catch(e){return{c:{},q:{}}}}
+function htStats(){const c=htRead().c||{};let n=0,k=0,m=0,d=0,b=0;for(const id in c){const x=c[id];if(!x)continue;d++;n+=+x.n||0;k+=+x.k||0;m+=+x.m||0;if(+x.b>=1)b++}return{n,k,m,d,b}}
+function htMerge(o){if(!o||typeof o!=='object')return;const L=htRead();L.c=L.c||{};L.q=L.q||{};const num=(x,d)=>Number.isFinite(+x)?+x:d;
+ for(const id in o.c||{}){const a=o.c[id],b=L.c[id];if(!a)continue;if(!b||num(a.t,0)>num(b.t,0))L.c[id]={n:Math.max(num(a.n,1),b?num(b.n,0):0),b:Math.max(num(a.b,0),b?num(b.b,0):0),l:num(a.l,0),t:num(a.t,0),k:Math.max(num(a.k,0),b?num(b.k,0):0),m:Math.max(num(a.m,0),b?num(b.m,0):0)}}
+ for(const id in o.q||{}){const a=o.q[id],b=L.q[id];if(a&&(!b||num(a.t,0)>num(b.t,0)))L.q[id]=a}
+ try{localStorage.setItem(HTK,JSON.stringify(L))}catch(e){}}
+const htKind=v=>v==='違憲'?'iken':v==='合憲'||v==='適法'?'gouken':v==='回避'?'kaihi':'other';
+function htGo(sh){location.href='hotei/index.html'+(sh?'#shelf':'')}
+function htShelf(){const c=htRead().c||{},s=htStats();
+ return `<section class="card htc"><div class="gh"><p class="lab" style="margin:0">⚖️ 大法廷 判例ゲーム</p><button class="mini" onclick="htGo(true)">判例図鑑</button></div>
+ <p class="sub" style="margin:0 0 10px">裁判長になって、政経の判例${HTC.length}件を裁く。審理${s.d}/${HTC.length}件・裁判${s.n}回${s.m?`・正答率${Math.round(s.k/s.m*100)}%`:''}${s.b?`・名判決${s.b}件`:''}</p>
+ <div class="hts" role="list" aria-label="判例の本棚">${HTC.map(([id,n,y,v])=>{const x=c[id];return `<button class="htb ${htKind(v)}${x?'':' no'}${x&&+x.b>=1?' gd':''}" role="listitem" title="${n}（${y}年・${v==='回避'?'憲法判断せず':v}）${x?'　審理'+x.n+'回':'　未審理'}" onclick="htGo(true)"><span>${n.replace(/事件|訴訟|判決/g,'')}</span></button>`}).join('')}</div>
+ <p class="note" style="margin:6px 0 10px">背表紙の色は判決（赤＝違憲・青＝合憲・灰＝憲法判断せず・茶＝その他）。審理した事件の本は明るく、名判決には金の印がつく。</p>
+ <button class="go" style="margin:0" onclick="htGo(false)">開廷する</button></section>`}
 // ===== アップデートのお知らせ（次に開いたとき1回だけ出す） =====
 const NEWS={id:'2026-12-31',title:'アップデートのお知らせ',items:[
+ ['⚖️','大法廷 判例ゲーム','政経の演習タブに判例の本棚が登場。裁判長になって判例45件を裁く。ランキングに「裁判回数」「判例正答率」も追加。'],
  ['👑','完全理解（金色）','答えたあとや図鑑の「完全理解した」ボタンで印をつけた問題は、もう出題されない。10回連続で正解した問題も自動で入る。図鑑で金色になり、「完全理解だけ見る」でまとめて見られる。'],
  ['🔢','1回の問題数を選べる','5・10・20・30・50・∞から選べる（「現実」タブの設定か、演習タブのボタンの下）。復習・苦手・間違い直しにも効く。途中で「ここで終わる」と、そこまでの結果が見られる。'],
  ['💬','フレンドとオープンチャット','ランキングタブの上の切り替えから。ユーザー名でフレンド申請して1対1でトーク、科目ごとの部屋で全員とチャットできる。'],
@@ -5507,12 +5531,13 @@ async function socBlkU(u){if(!confirm('この人をブロックする？投稿�
   SOC.msgs=SOC.msgs.filter(m=>m.u!==u);socDraw(false);socNote('ブロックした。');SOC.ht=0}catch(e){socNote(socErr(e))}}
 async function socReqU(id){const m=SOC.msgs.find(x=>x.id===id);if(!m)return;SOC.menu=null;socDraw(false);
  try{const r=await soc('soc_req',{n:m.n});socNote((SOCREQ[r.st]||'申請できなかった。').replace('申請を送った。',m.n+' に申請を送った。'));SOC.ht=0}catch(e){socNote(socErr(e))}}
-const RKS=[['e','予想点','今この瞬間に共通テストを受けたときの予想点（「現実」タブと同じ計算）'],['c','正解数','総正解数'],['m','定着数','定着度75％以上の問題数'],['p','正答率','30問以上解いた人の正答率'],['z','図鑑','図鑑の登録数'],['x','模試','共通テスト模試の最新点（1日1回・1回限り）']];
+const RKS=[['e','予想点','今この瞬間に共通テストを受けたときの予想点（「現実」タブと同じ計算）'],['c','正解数','総正解数'],['m','定着数','定着度75％以上の問題数'],['p','正答率','30問以上解いた人の正答率'],['z','図鑑','図鑑の登録数'],['x','模試','共通テスト模試の最新点（1日1回・1回限り）'],['h','裁判回数','大法廷 判例ゲームで審理した回数（同じ事件の再審も数える）'],['hr','判例正答率','大法廷 判例ゲームで、判例と同じ判断を選べた割合（20問以上答えた人）']];
 const RKL={seikei:['政経','var(--g1)'],rinri:['倫理','var(--g4)'],nihon:['日本史','var(--g6)'],sekai:['世界史','var(--g7)'],chiri:['地理','#2f8f6b']};
 const rkP=r=>{const v=r&&r.cv&&+r.cv._p;return v>=1&&v<=100?Math.round(v):0};
 const rkX=r=>{const v=r&&r.cv&&+r.cv._x;return v>=0?Math.round(v):-1};
-const rkVal=(r,k)=>k==='x'?rkX(r):k==='e'?(rkP(r)||-1):k==='p'?(r.a>=30?r.c/r.a:-1):(+r[k]||0);
-const rkFmt=(r,k)=>k==='x'?rkX(r)+'点':k==='e'?rkP(r)+'点':k==='p'?(r.a>=30?(r.c/r.a*100).toFixed(1)+'%':'—'):(+r[k]||0)+(k==='z'?'/'+QS(r.sb||subj()).length:'問');
+const rkH=r=>{const h=r&&r.cv&&r.cv._h;return h&&typeof h==='object'?{n:Math.max(0,Math.round(+h.n||0)),k:Math.max(0,+h.k||0),m:Math.max(0,+h.m||0)}:{n:0,k:0,m:0}};
+const rkVal=(r,k)=>k==='h'?(rkH(r).n||-1):k==='hr'?(rkH(r).m>=20?rkH(r).k/rkH(r).m:-1):k==='x'?rkX(r):k==='e'?(rkP(r)||-1):k==='p'?(r.a>=30?r.c/r.a:-1):(+r[k]||0);
+const rkFmt=(r,k)=>k==='h'?rkH(r).n+'回':k==='hr'?(rkH(r).m>=20?(rkH(r).k/rkH(r).m*100).toFixed(1)+'%':'—'):k==='x'?rkX(r)+'点':k==='e'?rkP(r)+'点':k==='p'?(r.a>=30?(r.c/r.a*100).toFixed(1)+'%':'—'):(+r[k]||0)+(k==='z'?'/'+QS(r.sb||subj()).length:'問');
 async function rkLoad(){
  if(!DB){RK.err=acc.st==='init'?'読み込み中…':'この表示ではランキングを使えない。';rkDraw();return}
  RK.busy=true;RK.err='';rkDraw();
@@ -5527,7 +5552,8 @@ function rkDraw(){
  const k=RK.so,me=AK&&AK.id;
  if(RK.err&&!RK.rows){el.innerHTML=`<p class="sub">${hesc(RK.err)}</p>`;return}
  if(!RK.rows){el.innerHTML='<p class="sub">読み込み中…</p>';return}
- const L=rkRows(RK.rows).filter(r=>(RK.sb==='all'||r.sb===RK.sb)&&rkVal(r,k)>=0).sort((a,b)=>rkVal(b,k)-rkVal(a,k)||(b.t||0)-(a.t||0));
+ const hk=k==='h'||k==='hr',hs=new Set();
+ const L=rkRows(RK.rows).filter(r=>(hk||RK.sb==='all'||r.sb===RK.sb)&&rkVal(r,k)>=0&&(!hk||(!hs.has(r.id)&&hs.add(r.id)))).sort((a,b)=>rkVal(b,k)-rkVal(a,k)||(b.t||0)-(a.t||0));
  let pr=null,rn=0;const rows=L.map((r,i)=>{const v=rkVal(r,k);if(v!==pr){rn=i+1;pr=v}return{...r,rn}});
  const mines=rows.filter(r=>r.id===me),mine=mines[0],top=rows.slice(0,100);
  const vs=rows.map(r=>rkVal(r,k)),mu=vs.reduce((s,x)=>s+x,0)/(vs.length||1),sd=Math.sqrt(vs.reduce((s,x)=>s+(x-mu)**2,0)/(vs.length||1));
