@@ -54,7 +54,7 @@ export const EFF = {
   kmno4: { k: 'stop', vs: ['red'], p: 0.65, t: 1.6, w: '電子を奪う' },
   benzene: { k: 'tough', vs: ['acid', 'base'], m: .6, w: '安定な環' },
   o3: { k: 'super', vs: ['org'], m: 1.4, w: '開裂' },
-  c60: { k: 'kb', vs: ['neu', 'ox'], p: 0.55, w: '衝突' },
+  c60: { k: 'kb', vs: ['neu', 'ox'], p: .3, w: '衝突' },
   hf: { k: 'super', vs: ['base'], m: 1.3, w: '酸化物を溶かす' },
   h3po4: { k: 'stop', vs: ['base'], p: 0.3, t: 1.5, w: '3段階の電離' },
   caoh2: { k: 'kb', vs: ['acid'], p: 0.35, w: '沈殿' },
