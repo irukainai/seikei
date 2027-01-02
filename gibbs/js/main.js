@@ -148,7 +148,7 @@ const up = Math.min(CEIL - 1, S.up || 0), left = CEIL - up; screen('gacha', `<di
 };
 // 手持ちに加わった分子のお知らせ
 function news() {
-  const m = el(`<div class="modal"><div class="glass nws"><h2>${ttl('New Molecules', '新しい分子が加わった')}</h2><div class="nwl">${N3.map(i => `<div>${card(i, { ct: UNITS[i].cost })}<b>${DEX[i].name}</b><small>${UNITS[i].job}</small></div>`).join('')}</div><p>壁役は1体30kJ。ほかの分子とは別に16体まで出せる。<br>戦闘中にカードを1秒長押しすると、性能が見られる。</p><div class="bt"><button class="btn" data-x>閉じる</button><button class="btn p" data-d>編成を見る</button></div></div></div>`);
+  const m = el(`<div class="modal"><div class="glass nws"><h2>${ttl('New Molecules', '新しい分子が加わった')}</h2><div class="nwl">${N3.map(i => `<div>${card(i, { ct: UNITS[i].cost })}<b>${DEX[i].name}</b><small>${UNITS[i].job}</small></div>`).join('')}</div><p>壁役は1体30kJ。ほかの分子とは別に16体まで出せる。<br>戦闘中にカードを長押しすると、性能が見られる。</p><div class="bt"><button class="btn" data-x>閉じる</button><button class="btn p" data-d>編成を見る</button></div></div></div>`);
   ui.appendChild(m); m.querySelector('[data-x]').onclick = () => { sfx.play('tap'); m.remove(); }; m.querySelector('[data-d]').onclick = () => { sfx.play('tap'); go('deck', { id: 'nacl' }); }; m.querySelectorAll('.card').forEach(c => c.onclick = () => { sfx.play('tap'); go('deck', { id: c.dataset.id }); }); sfx.play('win');
 }
 // 30体を追加したときのお知らせ
@@ -259,12 +259,12 @@ function startBattle(no, tutorial) {
     <div class="dock"><div class="en glass lt"><div class="v"></div><button class="u"></button></div><div class="dk">${B.deck.map((s, i) => card(s.id, { at: `data-i="${i}"`, cls: s.ng ? 'ng' : '' })).join('')}</div><button class="spb" style="--c:${sp.col};--ch:0"><span>${sp.n.replace('テルミット反応', 'テル<br>ミット').replace('水素爆鳴気', '水素<br>爆鳴気').replace('ダニエル電池', 'ダニエル<br>電池').replace('液体窒素', '液体<br>窒素')}</span></button></div>`);
   hud = { r, b0: r.querySelectorAll('.bh')[0], b1: r.querySelectorAll('.bh')[1], v: r.querySelector('.en .v'), u: r.querySelector('.en .u'), cards: [...r.querySelectorAll('.dk .card')], th: r.querySelector('.th'), sp: r.querySelector('.spb'), bb: r.querySelector('.bb'), sl: [...r.querySelectorAll('.sl')], pops: r.querySelector('#pops'), r25: r.querySelector('.r25'), mm: r.querySelector('.mmp') }; hud.cards.forEach(c => c.insertAdjacentHTML('beforeend', '<i class="cwb"><i></i></i>')); NM.attach(r.querySelector('.nmz'));
   // カードのすき間やふちを押しても、いちばん近い1枚として受けとる。性能の欄が開いていたら、閉じてそのまま出撃する
-  // 指を離すと出撃。1秒押し続けると、出撃せずに性能の欄を開く。押している指ごとに覚えるので、2本の指で続けて押しても取りこぼさない
+  // 指を離すと出撃。0.6秒押し続けると、出撃せずに性能の欄を開く。押している指ごとに覚えるので、2本の指で続けて押しても取りこぼさない
   holds.clear(); want = []; r.querySelector('.dk').addEventListener('pointerdown', e => { e.preventDefault(); if (paused || B.over) return; let i = hud.cards.indexOf(e.target.closest('.card')); if (i < 0) { const x = loc(e)[0]; let bd = 1e9; hud.cards.forEach((c, j) => { const d = Math.abs(x - cardX(c)); if (d < bd) { bd = d; i = j; } }); if (bd > hud.cards[i].offsetWidth * .5 + 10) return; } if (insp && !TU.on) closeInsp(); drop(e.pointerId); const c = hud.cards[i]; c.classList.remove('hld'); void c.offsetWidth; c.classList.add('hld'); holds.set(e.pointerId, { i, c, t: e.timeStamp, n: performance.now(), p: 0 }); });
   hud.u.addEventListener('pointerdown', () => { if (!B.upgrade()) sfx.play('no'); hudTick(true); }); hud.sp.addEventListener('pointerdown', () => { if (B.useSpecial()) { banner(sp.n, fmt(sp.q), sp.col); } else sfx.play('no'); });
   on(r, '.pz', pause); on(r, '.spd', e => { speed = speed === 1 ? 2 : speed === 2 ? 3 : 1; e.textContent = '×' + speed; sfx.play('tap'); }); on(r, '.nmb', () => { sfx.play('tap'); setNames(!S.nm); }); on(r, '.crb', () => { sfx.play('tap'); ST.set('cr', ST.op('cr') ? 0 : 1); ST.apply(); save(); crSync(); }); hud.r25.addEventListener('pointerdown', to25); hud.r25.addEventListener('click', to25);
   const th = hud.th; const y2T = e => { const R = th.getBoundingClientRect(), y = (loc(e)[1] - 66), h = th.offsetHeight; return Math.round(200 - (y - 12) / (h - 44) * 300); }; let dn = false; const mv = e => { let T = Math.max(-100, Math.min(200, y2T(e))); if (Math.abs(T - B.T0) < 9) T = B.T0; B.setTemp(T); tempTip(true); hudTick(true); }; th.addEventListener('pointerdown', e => { dn = thDown = true; th.setPointerCapture(e.pointerId); mv(e); }); th.addEventListener('pointermove', e => { if (dn) mv(e); }); const up = () => { dn = thDown = false; tempTip(false); }; th.addEventListener('pointerup', up); th.addEventListener('pointercancel', up);
-  for (const q of STAGES[no].sp) S.seen[q[0]] = 1; layout(true); hudTick(true); if (tutorial) TU.guide(); else if (!S.lp) setTimeout(() => { if (B && B.no === no && scr === 'battle' && !S.lp) { S.lp = 1; save(); toast('カードを1秒長押しすると、性能が見られる'); } }, 5200); const g = GIM[STAGES[no].g]; if (g && !tutorial) setTimeout(() => { if (B && B.no === no && B.t < 4) banner(g.n, limText(STAGES[no]) || g.d, '#5f95ff'); }, 350);
+  for (const q of STAGES[no].sp) S.seen[q[0]] = 1; layout(true); hudTick(true); if (tutorial) TU.guide(); else if (!S.lp) setTimeout(() => { if (B && B.no === no && scr === 'battle' && !S.lp) { S.lp = 1; save(); toast('カードを長押しすると、性能が見られる'); } }, 5200); const g = GIM[STAGES[no].g]; if (g && !tutorial) setTimeout(() => { if (B && B.no === no && B.t < 4) banner(g.n, limText(STAGES[no]) || g.d, '#5f95ff'); }, 350);
 }
 const limText = s => !s.lim ? '' : s.lim.one ? '出撃できるのは、編成のいちばん左の1種だけ' : s.lim.rar ? `出撃できるのは、レア度${s.lim.rar}の分子だけ` : '';
 // 長い戦場：前線を追いかける。なぞった直後は、しばらくその場所を見せる
@@ -282,7 +282,7 @@ const crSync = () => { const b = $('.crb'), v = !!ST.op('cr'); if (b) { b.classL
 function setNames(v) { S.nm = v ? 1 : 0; save(); const b = $('.nmb'); if (b) { b.classList.toggle('on', !!v); b.setAttribute('aria-pressed', !!v); } if (!v) NM.clear(); }
 // 押しっぱなしで続けて出撃
 const cardX = c => c.offsetLeft + c.parentNode.offsetLeft + c.parentNode.parentNode.offsetLeft + c.offsetWidth / 2; // カードの中心
-const LONG = 1000, holds = new Map(); let want = []; // want: 少し早く押したカード。用意ができしだい、押した順に出る
+const LONG = 600, holds = new Map(); let want = []; // want: 少し早く押したカード。用意ができしだい、押した順に出る
 const say = (i, t) => { const c = hud.cards[i], o = ui.querySelector('.hud .cnt, #battle .cnt'); if (o) o.remove(); const e = el(`<div class="cnt">${t}</div>`); e.style.left = cardX(c) + 'px'; hud.r.appendChild(e); setTimeout(() => e.remove(), 1000); };
 // 押されたが、いまは出せないとき：もうすぐ出せるなら予約し、そうでなければ理由を出す
 function cant(i) {

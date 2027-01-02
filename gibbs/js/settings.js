@@ -4,7 +4,7 @@ import { bgm } from './bgm.js';
 import { mf } from './data.js';
 
 // 設定の初期値。S.op に、変えたものだけを入れる
-export const OPD = { mus: 1, bv: 60, sv: 60, shk: 2, fls: 2, q: 0, fps: 60, sp0: 1, pop: 2, vib: 0, mn: 0, cr: 0 };
+export const OPD = { mus: 1, bv: 60, sv: 60, shk: 2, fls: 2, q: 0, fps: 60, sp0: 1, pop: 2, vib: 0, mn: 0, cr: 1 };
 export function makeSettings(c) {
   const op = k => { const o = c.S.op || {}; return o[k] == null ? OPD[k] : o[k]; }, set = (k, v) => { c.S.op = { ...c.S.op, [k]: v }; };
   // 設定を、音・画面・戦闘へ反映する
