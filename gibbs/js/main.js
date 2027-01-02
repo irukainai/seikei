@@ -44,13 +44,27 @@ const loc = e => { const r = app.getBoundingClientRect(); return rot ? [(e.clien
 const APPMODE = navigator.standalone === true || ['fullscreen', 'standalone'].some(m => matchMedia(`(display-mode:${m})`).matches) && !document.fullscreenElement;
 const fsNow = () => !!(document.fullscreenElement || document.webkitFullscreenElement), fsTxt = () => fsNow() ? '全画面をやめる' : '全画面';
 const fsBtn = (st = '') => APPMODE ? '' : `<button class="snd fsb" style="${st}">${fsTxt()}</button>`;
-async function fsToggle() {
-  sfx.play('tap'); const d = document, e = d.documentElement, rq = e.requestFullscreen || e.webkitRequestFullscreen;
-  if (fsNow()) { try { await (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (x) { } return; }
-  if (!rq) return fsGuide();
-  try { await rq.call(e, { navigationUI: 'hide' }); } catch (x) { return fsGuide(); }
+const FSK = 'gibbs-fs', fsReq = document.documentElement.requestFullscreen || document.documentElement.webkitRequestFullscreen;
+const fsPref = v => { try { if (v != null) localStorage.setItem(FSK, v); return localStorage.getItem(FSK) !== '0'; } catch (e) { return true; } };
+async function fsEnter() {
+  try { await fsReq.call(document.documentElement, { navigationUI: 'hide' }); } catch (x) { return false; }
   try { await window.screen.orientation.lock('landscape'); } catch (x) { } // 横向きに固定できない端末では、これまでどおり画面を回す
+  return true;
 }
+async function fsToggle() {
+  sfx.play('tap'); const d = document;
+  if (fsNow()) { fsPref('0'); try { await (d.exitFullscreen || d.webkitExitFullscreen).call(d); } catch (x) { } return; }
+  if (!fsReq) return fsGuide(); fsPref('1'); if (!await fsEnter()) fsGuide();
+}
+// 開いたとき：ブラウザは、画面にふれるまで全画面を許さない。読み込み中のタップか、読み込み後の「タップしてはじめる」で全画面にする
+// ボタンで全画面をやめた人には、次から出さない
+const fsAuto = !APPMODE && !!fsReq && fsPref(); let fsGo = null;
+function fsTap() { if (scr !== 'load') return; if (fsNow()) { if (fsGo) fsGo(); return; } fsEnter().then(() => { if (fsGo) fsGo(); else if (fsNow() && $('#lh')) $('#lh').textContent = ''; }); }
+async function fsGate() {
+  if (!fsAuto || fsNow()) return; const l = $('#load'); l.classList.add('rdy'); $('#lt').textContent = 'タップしてはじめる'; $('#lh').textContent = '全画面で開きます';
+  await new Promise(f => fsGo = f);
+}
+if (fsAuto) { $('#lh').textContent = '画面をタップすると全画面になります'; addEventListener('click', fsTap); addEventListener('keydown', e => { if (e.key === 'Enter' || e.key === ' ') fsTap(); }); }
 // iPhoneのSafariなど、ボタンでは全画面にできないブラウザ向け
 function fsGuide() { const m = el(`<div class="modal" style="z-index:9"><div class="glass" style="width:560px"><h2>${ttl('Full Screen', '全画面')}</h2><p style="margin:10px 0 0;font-size:14px;line-height:1.75">このブラウザでは、ボタンで全画面にできません。ホーム画面に追加すると、全画面で遊べます。</p><ol style="margin:8px 0 0;padding-left:1.5em;font-size:14px;line-height:1.75"><li>ブラウザの共有ボタンを押す</li><li>「ホーム画面に追加」を選ぶ</li><li>ホーム画面の G のアイコンから開く</li></ol><p style="margin:8px 0 0;font-size:12.5px;color:var(--dim)">iPhoneでは、ここまでの記録はアイコンから開いた側に引き継がれません。早めの追加がおすすめです。</p><div class="bt"><button class="btn p">閉じる</button></div></div></div>`); ui.appendChild(m); m.querySelector('.btn').onclick = () => m.remove(); }
 const fsSync = () => { ui.querySelectorAll('.fsb').forEach(b => b.textContent = fsTxt()); fit(); setTimeout(fit, 300); };
@@ -309,6 +323,6 @@ async function boot() {
   try { G = new Gfx(cv); } catch (e) { $('#lt').textContent = 'この端末ではWebGL2が使えないため、3Dを表示できません。別のブラウザで開いてください。'; return; }
   V = new View(G); GA = makeGacha({ G, V, sfx, UNITS, lin: rgb, elCol, ui: gaUI, f: DEX }); V.onReaction = onReaction; V.onEvent = onEvent; sfx.enable(!!S.snd); fit(); const ids = [...new Set([...ORDER, ...Object.keys(FUSED), ...Object.keys(ENEMIES), 'o2', 'n2', 's8', 'cu', 'fe', 'ag', 'agcl', 'nh4cl'])];
   for (let i = 0; i < ids.length; i++) { TH[ids[i]] = G.thumb(ids[i], 176, { sec: phaseAt(ids[i], 25), rim: ENEMIES[ids[i]] ? [.7, .06, .12] : undefined }); if (i % 4 === 3) { $('#lb').style.width = 8 + 92 * i / ids.length + '%'; await wait(0); } }
-  setBg0(); { const id = sceneOf(S.th, stageNow()); if (id) await Promise.race([G.sn.load(id), wait(6000)]); } go('home'); last = performance.now(); requestAnimationFrame(tick); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); window.__g = { pull, get GA() { return GA; }, get B() { return B; }, get S() { return S; }, set S(v) { S = v; }, G, V, go, frame, fit, get scr() { return scr; }, get cur() { return cur; }, get GA() { return GA; }, zoom, layout, TU };
+  setBg0(); { const id = sceneOf(S.th, stageNow()); if (id) await Promise.race([G.sn.load(id), wait(6000)]); } await fsGate(); go('home'); last = performance.now(); requestAnimationFrame(tick); addEventListener('resize', fit); addEventListener('orientationchange', () => setTimeout(fit, 250)); window.__g = { pull, get GA() { return GA; }, get B() { return B; }, get S() { return S; }, set S(v) { S = v; }, G, V, go, frame, fit, get scr() { return scr; }, get cur() { return cur; }, get GA() { return GA; }, zoom, layout, TU };
 }
 boot();
