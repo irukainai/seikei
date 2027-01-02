@@ -389,5 +389,8 @@ export const STAGES = [...BASE, ...MORE].map((s, i) => lean(s, i, ENEMIES, phase
 
 export const RATES = [['UR', 6], ['SR', 26], ['R', 68]];
 export const lvMul = (lv, plus) => 1 + 0.16 * (lv - 1) + 0.06 * (plus || 0);
+// mol の表記。NF.m は有効数字の桁数で、0 ならふつうの数字。設定で替える
+export const NF = { m: 0 };
+export function mf(n) { if (!NF.m) return n.toLocaleString('en-US'); if (!n) return '0'; let e = Math.floor(Math.log10(n) + 1e-9), a = (n / 10 ** e).toFixed(NF.m - 1); if (+a >= 10) { e++; a = (n / 10 ** e).toFixed(NF.m - 1); } return `${a}×10<sup>${e}</sup>`; }
 export const lvCost = lv => Math.round(30 * Math.pow(lv, 1.42) / 5) * 5;
 export const LVMAX = 40;

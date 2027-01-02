@@ -1,8 +1,8 @@
-// 効果音（BGMなし）。すべてその場で合成する
-let C = null, M = null, on = true, last = {};
+// 効果音。すべてその場で合成する（BGMは bgm.js）
+let C = null, M = null, on = true, last = {}, lv = .5;
 export const sfx = {
-  enable(v) { on = v; if (M) M.gain.value = v ? .5 : 0; }, get on() { return on; },
-  unlock() { if (C) { if (C.state === 'suspended') C.resume(); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); const k = C.createDynamicsCompressor(); k.connect(C.destination); M = C.createGain(); M.gain.value = on ? .5 : 0; M.connect(k); const n = C.sampleRate; this.nb = C.createBuffer(1, n, n); const d = this.nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } catch (e) { C = null; } },
+  enable(v) { on = v; if (M) M.gain.value = v ? lv : 0; }, get on() { return on; }, get ctx() { return C; }, vol(v) { lv = .5 * Math.pow(v / 60, 1.5); if (M) M.gain.value = on ? lv : 0; }, // v: 0〜100（60がもとの大きさ）
+  unlock() { if (C) { if (C.state !== 'running' && !document.hidden) C.resume().catch(() => { }); return; } const A = window.AudioContext || window.webkitAudioContext; if (!A) return; try { C = new A(); const k = C.createDynamicsCompressor(); k.connect(C.destination); M = C.createGain(); M.gain.value = on ? lv : 0; M.connect(k); const n = C.sampleRate; this.nb = C.createBuffer(1, n, n); const d = this.nb.getChannelData(0); for (let i = 0; i < n; i++) d[i] = Math.random() * 2 - 1; } catch (e) { C = null; } },
   tone(f, f2, t, v, type = 'sine', at = 0) { if (!C) return; const o = C.createOscillator(), g = C.createGain(), s = C.currentTime + at; o.type = type; o.frequency.setValueAtTime(f, s); o.frequency.exponentialRampToValueAtTime(Math.max(20, f2), s + t); g.gain.setValueAtTime(.0001, s); g.gain.exponentialRampToValueAtTime(v, s + .006); g.gain.exponentialRampToValueAtTime(.0001, s + t); o.connect(g); g.connect(M); o.start(s); o.stop(s + t + .02); },
   noise(t, v, f, f2, q = 1, type = 'lowpass', at = 0) { if (!C) return; const b = C.createBufferSource(), g = C.createGain(), l = C.createBiquadFilter(), s = C.currentTime + at; b.buffer = this.nb; b.loop = true; l.type = type; l.Q.value = q; l.frequency.setValueAtTime(f, s); l.frequency.exponentialRampToValueAtTime(f2, s + t); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.0001, s + t); b.connect(l); l.connect(g); g.connect(M); b.start(s, Math.random() * .5); b.stop(s + t + .02); },
   play(k) {

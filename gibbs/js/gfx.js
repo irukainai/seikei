@@ -210,7 +210,7 @@ export class Gfx {
     this.cv = canvas; const r = this.r = new THREE.WebGLRenderer({ canvas, antialias: false, powerPreference: 'high-performance', alpha: false });
     r.outputColorSpace = THREE.LinearSRGBColorSpace; r.toneMapping = THREE.NoToneMapping; r.autoClear = false; r.info.autoReset = true;
     this.sc = new THREE.Scene(); this.cam = new THREE.PerspectiveCamera(20, 2, 1, 200); this.view = { x: 0, y: 0, h: 12 }; this.to = { x: 0, y: 0, h: 12 }; this.pan = 1;
-    this.t = 0; this.shakeA = 0; this.flashA = 0; this.flashC = [1, 1, 1]; this.shocks = []; this.quality = 1; this.dpr = Math.min(2, window.devicePixelRatio || 1); this.bgpow = [0, 0, 0]; this.temp = 25; this.ms = 16; this.slow = 0;
+    this.t = 0; this.shakeA = 0; this.flashA = 0; this.flashC = [1, 1, 1]; this.shocks = []; this.quality = 1; this.kS = this.kF = 1; /* 設定：揺れと点滅の強さ */ this.dpr = Math.min(2, window.devicePixelRatio || 1); this.bgpow = [0, 0, 0]; this.temp = 25; this.ms = 16; this.slow = 0;
     this.atoms = new Batch(quad, atomMat, 5200, [4, 4, 4, 4]); this.bonds = new Batch(cyl, bondMat, 6000, [4, 4, 4, 4]);
     this.spr = new Batch(quad, sprMat({ depth: true }), 5200, [4, 4, 4, 4]); this.hud = new Batch(quad, sprMat({ depth: false }), 900, [4, 4, 4, 4]); this.rib = new Batch(ribGeo, ribMat, 360, [4, 4, 4, 4, 4, 4]); this.rib.mesh.renderOrder = 8; this.sc.add(this.rib.mesh);
     this.atoms.mesh.renderOrder = 1; this.bonds.mesh.renderOrder = 1; this.spr.mesh.renderOrder = 8; this.hud.mesh.renderOrder = 9;
@@ -360,9 +360,9 @@ export class Gfx {
   project(x, y, z = 0) { const p = this._p || (this._p = new V3()); p.set(x, y, z).project(this.cam); return [(p.x * .5 + .5) * this.W, (.5 - p.y * .5) * this.H]; }
   begin(dt) { this.t += dt; U.uT.value = this.t % 1000; this.atoms.n = this.bonds.n = this.spr.n = this.hud.n = this.rib.n = 0; this.rx.clear(); }
   place(dt, snap) {
-    if (this.free) { const f = this.free, c = this.cam, s = this.shakeA * .10, t = this.t; c.fov = f.f || 24; c.position.set(f.p[0] + s * Math.sin(t * 71), f.p[1] + s * Math.cos(t * 83), f.p[2]); c.up.set(Math.sin(f.r || 0), Math.cos(f.r || 0), 0); c.lookAt(f.q[0], f.q[1], f.q[2]); c.near = .5; c.far = 90; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; }
+    if (this.free) { const f = this.free, c = this.cam, s = this.shakeA * .10 * this.kS, t = this.t; c.fov = f.f || 24; c.position.set(f.p[0] + s * Math.sin(t * 71), f.p[1] + s * Math.cos(t * 83), f.p[2]); c.up.set(Math.sin(f.r || 0), Math.cos(f.r || 0), 0); c.lookAt(f.q[0], f.q[1], f.q[2]); c.near = .5; c.far = 90; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; }
     if (this.cam.fov !== 20) { this.cam.fov = 20; this.cam.up.set(0, 1, 0); }
-    const v = this.view, o = this.to, k = snap ? 1 : 1 - Math.exp(-dt * 6); v.x += (o.x - v.x) * k; v.y += (o.y - v.y) * k; v.h += (o.h - v.h) * k; const D = v.h * .5 / Math.tan(this.cam.fov * Math.PI / 360), s = this.shakeA * .22, t = this.t;
+    const v = this.view, o = this.to, k = snap ? 1 : 1 - Math.exp(-dt * 6); v.x += (o.x - v.x) * k; v.y += (o.y - v.y) * k; v.h += (o.h - v.h) * k; const D = v.h * .5 / Math.tan(this.cam.fov * Math.PI / 360), s = this.shakeA * .22 * this.kS, t = this.t;
     this.cam.position.set(v.x + s * Math.sin(t * 71), v.y + s * Math.cos(t * 83), D); this.cam.rotation.set(0, 0, 0); this.cam.near = Math.max(1, D - 12); this.cam.far = D + 40; this.cam.updateProjectionMatrix(); this.cam.updateMatrixWorld();
   }
   end(dt) {
@@ -376,7 +376,7 @@ export class Gfx {
     r.setRenderTarget(this.rt); r.setClearColor(0x000000, 1); r.clear(); r.render(this.sc, this.cam);
     let src = this.rt; for (let i = 0; i < 6; i++) { const m = this.mip[i]; this.dn.uniforms.tx.value = src.texture; this.dn.uniforms.px.value.set(1 / src.width, 1 / src.height); this.dn.uniforms.th.value = i ? 0 : .95; this.pass(this.dn, m); src = m; }
     for (let i = 5; i > 0; i--) { this.up.uniforms.tx.value = this.mip[i].texture; this.up.uniforms.px.value.set(.5 / this.mip[i].width, .5 / this.mip[i].height); this.pass(this.up, this.mip[i - 1]); }
-    const f = this.fin.uniforms; f.tx.value = this.rt.texture; f.bl.value = this.mip[0].texture; f.thumb.value = 0; f.fl.value.set(...this.flashC, this.flashA); this.flashA *= Math.exp(-dt * 7); if (this.flashA < .004) this.flashA = 0; f.ca.value = this.shakeA; this.shakeA *= Math.exp(-dt * 6);
+    const f = this.fin.uniforms; f.tx.value = this.rt.texture; f.bl.value = this.mip[0].texture; f.thumb.value = 0; f.fl.value.set(...this.flashC, this.flashA * this.kF); this.flashA *= Math.exp(-dt * 7); if (this.flashA < .004) this.flashA = 0; f.ca.value = this.shakeA * this.kS; this.shakeA *= Math.exp(-dt * 6);
     for (let i = 0; i < 4; i++) { const s = this.shocks[i], u = f.sh.value[i]; if (!s) { u.w = 0; continue; } s.t += dt; const [px, py] = this.project(s.x, s.y); u.set(px / this.W, 1 - py / this.H, s.t * .95, Math.max(0, 1 - s.t * 1.8) * s.a * (s.ring ? 1 : -1)); } this.shocks = this.shocks.filter(s => s.t < .56);
     this.pass(this.fin, null);
     // 端末が重いときは解像度を下げる

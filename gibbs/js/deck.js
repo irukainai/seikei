@@ -1,5 +1,5 @@
 // 編成画面：上の出撃枠へドラッグして編成。下の一覧はレア度ごとの棚で、横にスライドして選び、下へ払うか見出しで棚を替える
-import { UNITS, ORDER, SPECIALS, LVMAX, lvMul, lvCost, fmt } from './data.js';
+import { UNITS, ORDER, SPECIALS, LVMAX, lvMul, lvCost, fmt, mf } from './data.js';
 import { DEX } from './dex.js';
 import { AT, ATK, at, EFF, effText, ico, badges } from './attr.js';
 import { sfx } from './sfx.js';
@@ -47,7 +47,7 @@ export function makeDeck(c) {
   function info() {
     const id = D.sel, u = UNITS[id], o = S().own[id], d = DEX[id], inD = S().deck.includes(id), lv = o ? o.lv : 1, m = lvMul(lv, o ? o.plus : 0), cost = lvCost(lv), b = $('.din');
     b.className = 'din glass ' + u.rar; b.innerHTML = `<div class="dtx ${d.name.length > 13 ? 'nl' : ''}"><h3${d.name.length > 11 && d.name.length < 14 ? ' style="font-size:15px"' : ''}>${d.name}<span class="f">${d.f}</span></h3><div><span class="tag">${u.rar}</span>${badges(id, 13)}<small>${u.job}</small></div><p>${u.skill}</p><p class="ef">${effText(id)}</p></div>
-      <div class="dbt"><div class="stt"><span><b>体力</b>${Math.round(u.hp * m)}</span><span><b>攻撃</b>${Math.round(u.atk * m)}</span><span><b>射程</b>${u.rng}</span><span><b>間隔</b>${u.beam || u.atk && u.role !== 'bomb' ? u.int + '秒' : '—'}</span><span><b>出撃</b>${u.cost}kJ</span><span><b>再出撃</b>${u.cd}秒</span></div>${o ? `<button class="btn" data-d>${inD ? '編成から外す' : '編成に入れる'}</button><button class="btn p" data-l ${lv >= LVMAX || S().mol < cost ? 'disabled' : ''}>${lv >= LVMAX ? '最大レベル' : `強化 ${cost} mol`}</button>` : u.bs != null ? `<button class="btn" data-m>Stage ${u.bs + 1} の報酬</button>` : '<button class="btn p" data-g>ガチャで手に入れる</button>'}</div>`;
+      <div class="dbt"><div class="stt"><span><b>体力</b>${Math.round(u.hp * m)}</span><span><b>攻撃</b>${Math.round(u.atk * m)}</span><span><b>射程</b>${u.rng}</span><span><b>間隔</b>${u.beam || u.atk && u.role !== 'bomb' ? u.int + '秒' : '—'}</span><span><b>出撃</b>${u.cost}kJ</span><span><b>再出撃</b>${u.cd}秒</span></div>${o ? `<button class="btn" data-d>${inD ? '編成から外す' : '編成に入れる'}</button><button class="btn p" data-l ${lv >= LVMAX || S().mol < cost ? 'disabled' : ''}>${lv >= LVMAX ? '最大レベル' : `強化 ${mf(cost)} mol`}</button>` : u.bs != null ? `<button class="btn" data-m>Stage ${u.bs + 1} の報酬</button>` : '<button class="btn p" data-g>ガチャで手に入れる</button>'}</div>`;
     { const t = b.querySelector('.dtx'), h = t.querySelector('h3'); if (h.scrollWidth > h.clientWidth + 1) t.classList.add('nl'); if (t.scrollHeight > t.clientHeight + 1) { t.classList.add('lg'); if (t.scrollHeight > t.clientHeight + 1) t.classList.add('xs'); } } // 欄からはみ出す長い説明は、字を少し小さくする
     const q = (k, f) => { const e = b.querySelector(k); if (e) e.onclick = f; }; q('[data-d]', () => toggle(id)); q('[data-g]', () => c.go('gacha')); q('[data-m]', () => { sfx.play('tap'); c.go('map'); }); q('[data-l]', () => { S().mol -= cost; o.lv++; sfx.play('up'); c.save(); c.burst(); head(); info(); const i = D.ids.indexOf(id); if (i >= 0) D.el[i].querySelector('.ct').textContent = 'Lv ' + o.lv + (o.plus ? '+' + o.plus : ''); });
   }
