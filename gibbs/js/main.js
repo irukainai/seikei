@@ -318,7 +318,7 @@ function frame(dt) {
   if (scr === 'load') return; let vd = dt; G.begin(dt);
   if (scr === 'tour' && B) { TU.tourFrame(dt); popTick(); }
   else if (scr === 'battle' && B) {
-    let ts = TU.on ? 1 : speed; if (V.slowT > 0) { V.slowT -= dt; ts = .3; } if (V.focus) { V.focus.t -= dt; ts = .45; if (V.focus.t <= 0) { V.focus = null; layout(); } else { const f = V.focus.u; G.to.x = Math.min(B.edge - 5.4, f.x - 3.4); if (B.edge > EDGE) fol.x = Math.max(EDGE - B.edge, Math.min(B.edge - EDGE, f.x)); G.to.y = f.y * .8; G.to.h = 7.4; } }
+    let ts = TU.on ? 1 : speed; if (V.stopT > 0) { V.stopT -= dt; ts = .04; } else if (V.slowT > 0) { V.slowT -= dt; ts = .3; } if (V.focus) { V.focus.t -= dt; ts = .45; if (V.focus.t <= 0) { V.focus = null; layout(); } else { const f = V.focus.u; G.to.x = Math.min(B.edge - 5.4, f.x - 3.4); if (B.edge > EDGE) fol.x = Math.max(EDGE - B.edge, Math.min(B.edge - EDGE, f.x)); G.to.y = f.y * .8; G.to.h = 7.4; } }
     if (hold && !paused && !insp && !TU.on && !B.over && performance.now() - hold.t > 280 && B.deck[hold.i].cd <= 0 && B.e >= UNITS[B.deck[hold.i].id].cost) put(hold.i);
     vd = paused || insp && !TU.on ? 0 : dt * ts * (paused ? 1 : TU.guideFrame(dt)); let r = vd; while (r > 0) { B.step(Math.min(r, 1 / 40)); r -= 1 / 40; if (!B) return; } V.names = !!S.nm && !TU.on; V.draw(B, vd); if (V.names) NM.draw(V.tags, (x, y, z) => { const q = G.project(x, y, z); return [q[0] / k, q[1] / k]; }, W); else NM.clear(); if (B && B.edge > EDGE) follow(dt); hudTick(); popTick();
   } else { if (scr === 'deck') DK.tick(dt); menuScene(dt); V.draw(null, dt); }

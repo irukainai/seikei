@@ -1,6 +1,7 @@
-// 中和と酸化還元の見せ方。絵は rxgl.js のシェーダーがかき、ここでは向き・大きさ・間合いと、衝撃や音を決める
+// 中和と酸化還元の見せ方。絵は rxgl.js のシェーダーがかき、ここでは攻撃した分子と当てた相手の位置・色・間合いと、衝撃や音を決める
 import { sfx } from './sfx.js';
 import { HIT, LEN } from './rxgl.js';
+import { at } from './attr.js';
 
 // ---- どの試薬が何をするか（キーは「相手+試薬」） ----
 // 電子をわたす試薬（還元剤）と、受けとる試薬（酸化剤）
@@ -11,19 +12,20 @@ export function eDir(key) { if (!key || key[0] === '*') return null; const [t, r
 
 // すぐ近くで続けて起きたら、前置きを飛ばして小さく出す（重なると読めないため）
 function near(V, x, y) { V.rxl = (V.rxl || []).filter(e => V.t >= e.t && V.t - e.t < .9); const n = V.rxl.length, hit = V.rxl.some(e => Math.abs(e.x - x) < 5 && Math.abs(e.y - y) < 2); V.rxl.push({ x, y, t: V.t }); return n > 7 ? 2 : hit || n > 2 ? 1 : 0; }
-function play(V, type, x, y, o, from = 0) { const g = V.g, id = g.rx.take(), seed = Math.random(); V.prop(LEN[type] - from, (q, G, t) => G.rx.show(id, type, x, y, from + t, { ...o, seed })); }
-const sec = y => y > 1.6 ? 0 : y < -1.7 ? 2 : 1;
-
-export function neutralFx(V, x, y) {
-  const m = near(V, x, y), g = V.g; if (m === 2) { V.glow(x, y, 2.4, [.4, .8, 1], .2, .7); return; }
-  if (m) { sfx.play('neutral'); play(V, 0, x, y, { s: .55, a: .7 }, HIT[0]); g.shock(x, y, .6); g.shake(.15); return; }
-  sfx.play('ions'); play(V, 0, x, y, {}); V.at(HIT[0], () => { sfx.play('neutral'); sfx.play('splash'); g.shock(x, y, 1.5); g.shake(.6); g.bgpow[sec(y)] += .30; });
+const sec = y => y > 1.6 ? 0 : y < -1.7 ? 2 : 1, COL = { acid: [2.1, .10, .14], base: [.06, .30, 2.1], ox: [2, .46, .02], red: [1.9, 1.2, .18] }, ACI = new Set(['H', 'HNO3', 'H2SO4', 'AcOH', 'Regia', 'OXA']);
+// 攻撃した分子 src から相手 u へ。ca=攻撃側の色 ct=相手の色
+function strike(V, type, x, y, ca, ct, src, u, big) {
+  const g = V.g, m = near(V, x, y); let dx = 3, dy = 0; if (src) { dx = x - src.x; dy = y - src.y; } const S = dx < 0 ? -1 : 1; if (Math.hypot(dx, dy) < 1.5) { dx = 1.5 * S; dy *= .5; } const ang = Math.atan2(dy, dx), L = Math.hypot(dx, dy), c = Math.cos(ang), n = Math.sin(ang);
+  if (src) src.fr = { t: V.t, x: c, y: n, c: ca, k: m ? .5 : 1 }; if (u && !u.sp.boss) u.rc = { t: V.t + (m ? .04 : HIT), x: c, y: n, k: m ? .5 : 1 };
+  if (m === 2) { V.glow(x, y, 2.4, ca.map(v => Math.min(1, v)), .2, .7); return m; }
+  const id = g.rx.take(), o = { s: m ? .6 : big ? 1 : .8, a: m ? .8 : 1, ang, L, seed: Math.random(), ca, ct }; V.prop(LEN[type], (q, G, t) => G.rx.show(id, type, x, y, t, o));
+  V.at(HIT, () => { g.shock(x, y, m ? .5 : 1.1); g.shake(m ? .14 : .5); if (!m) { g.bgpow[sec(y)] += .22; if (V.t - (V.stp || -9) > .7) { V.stp = V.t; V.stopT = .06; } } }); return m;
 }
-export function redoxFx(V, x, y, key, k) {
-  const dir = eDir(key), main = k === 'redox', g = V.g; if (dir == null) return false; const m = near(V, x, y); if (m === 2) { V.glow(x, y, 2.4, [1, .62, .12], .2, .7); return true; }
-  // 相手の位置が、電子をわたす側か受けとる側の端に来るように置く
-  const d = dir === 0 ? 2.2 : 2.9, sx = dir === -1 ? -1 : 1, cx = dir === 0 ? x : x - d * .72;
-  if (m) { if (!main) return true; sfx.play('redox'); play(V, 1, x - d * .55 * sx, y, { s: .55, dir: sx, d, a: .75 }, HIT[1]); g.shake(.12); return true; }
-  sfx.play('eflow'); play(V, 1, cx, y, { dir: sx, d, a: main ? 1 : .8 }); if (main) V.rdl = [V.t, HIT[1]];
-  V.at(HIT[1], () => { sfx.play('redox'); g.shock(cx + d * sx, y, main ? 1.4 : .7); g.shake(main ? .6 : .25); g.bgpow[sec(y)] += .30; }); return true;
+export function neutralFx(V, x, y, key, src, u) {
+  const a = src ? at(src.id) : [], r = (key || '').split('+')[1], ac = a.includes('acid') || !a.includes('base') && ACI.has(r), m = strike(V, 0, x, y, ac ? COL.acid : COL.base, ac ? COL.base : COL.acid, src, u, 1);
+  if (!m) sfx.play('ions'); V.at(HIT, () => { sfx.play('neutral'); });
+}
+export function redoxFx(V, x, y, key, k, src, u) {
+  const dir = eDir(key), main = k === 'redox'; if (dir == null) return false; const ox = dir === -1 || dir === 0 && src && at(src.id).includes('ox'), m = strike(V, 1, x, y, ox ? COL.ox : COL.red, ox ? COL.red : COL.ox, src, u, main);
+  if (main) { V.rdl = [V.t, HIT]; if (!m) sfx.play('eflow'); } V.at(HIT, () => sfx.play('redox')); return true;
 }

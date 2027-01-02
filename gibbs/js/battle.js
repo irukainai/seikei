@@ -58,9 +58,9 @@ export class Battle {
 
   setTemp(T) { this.Tset = clamp(T, -100, 200); }
 
-  react(rx, x, y, key) {
+  react(rx, x, y, key, src, u) { // src=攻撃した分子 u=当てた相手
     const first = !this.log.has(key); this.log.set(key, (this.log.get(key) || 0) + 1);
-    this.fx.reaction(rx, x, y, key, first);
+    this.fx.reaction(rx, x, y, key, first, src, u);
   }
 
   wall(kind, x) {
@@ -176,13 +176,13 @@ export class Battle {
       dmg *= am;
       if (ACID[re] || BASE[re]) {
         const m = ACID[re] ? 1 : 2;
-        if (u.mark && u.mark !== m) { const q = re === 'NH3' || u.markR === 'NH3' ? 'neutralN' : re === 'PhNH2' || u.markR === 'PhNH2' ? 'neutralA' : 'neutral'; u.mark = 0; this.react(RX2[q], u.x, u.y, '*' + q); const b = rxBoost(RX2[q]); this.damage(u, dmg * 2 * b, { chem: 1 }); this.aoe(u.x, u.sec, 3.2, raw * 1.5 * b, { chem: 1, span: 1, skip: u }); return; }
+        if (u.mark && u.mark !== m) { const q = re === 'NH3' || u.markR === 'NH3' ? 'neutralN' : re === 'PhNH2' || u.markR === 'PhNH2' ? 'neutralA' : 'neutral'; u.mark = 0; this.react(RX2[q], u.x, u.y, '*' + q, src, u); const b = rxBoost(RX2[q]); this.damage(u, dmg * 2 * b, { chem: 1 }); this.aoe(u.x, u.sec, 3.2, raw * 1.5 * b, { chem: 1, span: 1, skip: u }); return; }
         u.mark = m; u.markT = 5; u.markR = re;
       }
       return this.damage(u, dmg);
     }
     const k = rx.k, b = rxBoost(rx), D = dmg * rxMul(rx) * (k === 'passive' ? 1 : Math.max(1, am)), x = u.x, y = u.y, sec = u.sec;
-    this.react(rx, x, y, key);
+    this.react(rx, x, y, key, src, u);
     this.damage(u, D, { chem: 1, prod: rx.p });
     if (k === 'neutral') this.aoe(x, sec, 3.4, dmg * 1.3 * b, { chem: 1, span: 1, skip: u });
     else if (k === 'redox') this.chain(u, dmg * 0.9 * b, 4);
