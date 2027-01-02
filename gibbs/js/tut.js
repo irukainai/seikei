@@ -5,7 +5,7 @@ import { DEX } from './dex.js';
 import { AT, ico } from './attr.js';
 import { sfx } from './sfx.js';
 
-export const TV = 2, DECK = ['h2o', 'ch4', 'hcl', 'naoh', 'etoh'];
+export const TV = 2, DECK = ['h2o', 'ch4', 'hcl', 'naoh', 'br2'];
 const f = id => `<span class="f">${DEX[id].f}</span>`;
 
 export function makeTut(c) { // c: main.js から渡される道具
@@ -32,15 +32,15 @@ export function makeTut(c) { // c: main.js から渡される道具
     { t: '撃つ分子は、段を越える', d: `HCl、NaOH、NH₃などは<b>どの段の敵にも届く</b>。固体の段のNaOHが、気体のCO₂にOH⁻を撃って中和させる。困ったら長距離型を後ろに置く。`, lanes: 1, every: 2.6,
       in() { st.a = put('naoh', 0, -4, 2); st.b = put('co2', 1, 3, 0); }, tick() { st.a.a = 1; c.B.strike(st.a, st.b); },
       mk: () => ({ L: [[-1.4, -4.1, 'NaOHは下の段', '#4a8dff']], A: [[P(-3.2, -2.5), P(1.9, 2.8), { bend: -.16, dash: 1, c: '#4a8dff' }]] }) },
-    { t: '頭の上の印が属性', d: `反対の属性を当てると<b>1.5倍</b>。同じ属性だと0.7倍に減る。<br>敵の印を見て、反対の分子を出す。`, lanes: 0,
+    { t: '頭の上の印が属性', d: `反対の属性を当てると<b>1.5倍</b>。同じ属性だと0.7倍に減る。<br><b>酸は＋（H⁺）、塩基は−（OH⁻）。</b><br><b>酸化剤はe⁻を受けとる矢印、還元剤はe⁻をわたす矢印。</b>`, lanes: 0,
       in() { put('co2', 1, -3.1, 0); put('hcooh', 1, 0, 0); put('cl2', 1, 3.1, 0); },
       mk: () => ({ L: [[-3.1, 1.9, '酸', AT.acid.c], [0, 1.9, '酸・還元剤', AT.red.c], [3.1, 1.9, '酸化剤', AT.ox.c]] }),
-      html: () => { const r = (a, x, b, y) => `<div><span>${ico(a, 26)}<b>${AT[a].n}</b><img src="${c.thumb(x)}" alt="">${f(x)}</span><i>⇄<small>×1.5</small></i><span>${ico(b, 26)}<b>${AT[b].n}</b><img src="${c.thumb(y)}" alt="">${f(y)}</span></div>`; return `<div class="tat glass">${r('acid', 'hcl', 'base', 'naoh')}${r('ox', 'kmno4', 'red', 'al')}</div>`; } },
+      html: () => { const r = (a, x, b, y) => `<div><span>${ico(a, 26)}<b>${AT[a].n}</b><img src="${c.thumb(x)}" alt="">${f(x)}</span><i>⇄<small>×1.5</small></i><span>${ico(b, 26)}<b>${AT[b].n}</b><img src="${c.thumb(y)}" alt="">${f(y)}</span></div>`; return `<div class="tat glass">${r('acid', 'hcl', 'base', 'naoh')}${r('ox', 'br2', 'red', 'al')}</div>`; } },
     { t: '式が出たら反応成功', d: '決まった組み合わせが当たると<b>化学反応</b>が起きて大ダメージ。中和は爆発、酸化還元は放電が隣の敵へ広がる。酸の敵には、まず塩基を試そう。', lanes: 1, every: 3.4,
       in() { st.a = put('naoh', 0, -4.6, 2); st.g = [-.2, 1.6, 3.4].map((x, i) => put('hcooh', 1, x, 1)); }, upd(dt) { const B = c.B; for (const u of B.units) if (u.prod && u.age > .9) { u.dead = true; c.V.fx.fade(u); } st.g.forEach((u, i) => { if (!u.dead) return; u.gone = (u.gone || 0) + dt; if (u.gone > 1.1) { const n = put('hcooh', 1, u.x, 1); n.mode = 'spawn'; n.mt = 0; st.g[i] = n; } }); }, tick() { const B = c.B; if (st.g.some(u => u.dead)) return; st.g.forEach(u => { u.imm = 0; u.hp = 60; }); st.a.a = 1; st.a.atk = 90; B.strike(st.a, st.g[1]); } },
     { t: '温度で段を移る', d: '右端の温度計のつまみを動かすと、<b>沸点や融点を超えた分子が、敵も味方も段を移る</b>。水は100℃で上の段へ。25℃から離すとkJが減るので、使ったら戻す。', lanes: 1, every: 4,
-      in(B) { st.w = put('h2o', 0, -2, 1); st.h = put('etoh', 0, 1.6, 1); st.w.pin = st.h.pin = 0; st.on = 0; }, tick() { st.on ^= 1; c.B.setTemp(st.on ? 110 : 25); st.w.pin = st.h.pin = 0; }, first: 1.6,
-      mk: () => ({ L: [[-2, c.B.T > 100 ? 5 : 1.35, '水　沸点100℃', c.sec()[1]], [1.9, c.B.T > 78 ? 5 : 1.35, 'エタノール　78℃', '#4fe481']] }), html: () => '<div class="tT"></div>', live: 1 },
+      in(B) { st.w = put('h2o', 0, -2, 1); st.h = put('br2', 0, 1.6, 1); st.w.pin = st.h.pin = 0; st.on = 0; }, tick() { st.on ^= 1; c.B.setTemp(st.on ? 110 : 25); st.w.pin = st.h.pin = 0; }, first: 1.6,
+      mk: () => ({ L: [[-2, c.B.T > 100 ? 5 : 1.35, '水　沸点100℃', c.sec()[1]], [1.9, c.B.T > 59 ? 5 : 1.35, '臭素　沸点59℃', '#ff8a5a']] }), html: () => '<div class="tT"></div>', live: 1 },
   ];
   function tour(i = 0) {
     sl = i; const s = SL[i], B = new Battle(0, DECK, {}, 'knall', c.V.fx); c.setB(B); B.waves = []; B.e = 9999; B.charge = 0; c.V.reset(); st = { t: s.first != null ? (s.every || 0) - s.first : (s.every || 0) - .9 }; c.G.temp = 25; c.G.bmat.forEach(m => { m.uL.value = 1; m.uHit.value = 0; }); s.in(B);
@@ -74,8 +74,9 @@ export function makeTut(c) { // c: main.js から渡される道具
     { ask: `敵の${f('co2')}は気体なので、<b class="st0">上の段</b>を進んでくる。<br>同じ気体の${f('ch4')}を出そう`, on: () => need(75), H: () => [eBox(cd(1)), band(0), uBox(foe('co2'))], A: () => [[top(eBox(cd(1))), lane(0), { bend: -.2, dash: 1, c: SC()[0] }]], gate: cd(1), done: () => mine('ch4') },
     { play: () => hit('co2'), t: 12 }, { play: () => false, t: 1 },
     { on() { add('hcooh'); }, play: () => !foe('hcooh') || foe('hcooh').x < 9.4 },
-    { ask: `次は<b class="st1">まん中の段</b>に、液体の${f('hcooh')}（ギ酸）が来た。<br>上の段の${f('ch4')}では届かない。液体の${f('etoh')}を出そう`, on: () => need(120), H: () => [eBox(cd(4)), band(1), uBox(foe('hcooh'))], A: () => [[top(eBox(cd(4))), lane(1), { bend: -.2, dash: 1, c: SC()[1] }]], gate: cd(4), done: () => mine('etoh') },
+    { ask: `<b class="st1">まん中の段</b>に、液体の${f('hcooh')}が来た。<br>上の段の${f('ch4')}では届かない。<br>液体の${f('br2')}（臭素）を出そう`, on: () => need(120), H: () => [eBox(cd(4)), band(1), uBox(foe('hcooh'))], A: () => [[top(eBox(cd(4))), lane(1), { bend: -.2, dash: 1, c: SC()[1] }]], gate: cd(4), done: () => mine('br2') },
     { play: () => hit('hcooh'), t: 12 }, { on() { const x = foe('hcooh') ? foe('hcooh').x : 2; add('co2', Math.min(EDGE, x + 3.5)); add('co2', Math.min(EDGE, x + 5)); }, play: () => false, t: 1.2 },
+    { ask: `臭素は${ico('ox', 16)}<b style="color:${AT.ox.c}">酸化剤</b>。ギ酸から<b>電子e⁻をうばった</b>。<br>この<b>酸化還元</b>は、放電がまわりの敵へ広がる`, H: () => [], next: 1, pos: [.5, 238] },
     { ask: `頭の上の印が属性。${ico('acid', 16)}は<b style="color:${AT.acid.c}">酸</b>の印。<br><b>ギ酸をタップ</b>して、弱点を見よう`, H: () => [uBox(foe('hcooh'), 1.15)], gate: 'foe', id: 'hcooh', done: () => c.insp() },
     { ask: `タップすると時間が止まり、効く分子が分かる。<br>酸には<b style="color:${AT.base.c}">塩基</b>の${f('naoh')}が一番効く`, H: () => [eBox('.insp .ir', 2), eBox('.insp', 2)], next: 1, out: () => c.closeInsp() },
     { ask: `${f('naoh')}は固体なので<b class="st2">下の段</b>に出る。<br>長距離型だから、<b>どの段の敵にも</b>OH⁻が届く。出そう`, on: () => need(200), H: () => [eBox(cd(3)), band(2), uBox(foe('hcooh'))], A: () => [[top(eBox(cd(3))), [lane(2)[0], lane(2)[1] + 10], { bend: -.2, dash: 1, c: SC()[2] }], [[lane(2)[0] + 24, lane(2)[1] - 8], mid(uBox(foe('hcooh'))), { bend: -.14, dash: 1, c: '#4a8dff' }]], pos: [.5, 72], gate: cd(3), done: () => mine('naoh') },

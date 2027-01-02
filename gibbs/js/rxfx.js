@@ -5,7 +5,7 @@ import { HIT, LEN } from './rxgl.js';
 // ---- どの試薬が何をするか（キーは「相手+試薬」） ----
 // 電子をわたす試薬（還元剤）と、受けとる試薬（酸化剤）
 const GIVE = new Set(['Al', 'OXA', 'Na', 'C', 'Glc', 'H2', 'NH3', 'CO', 'Ga', 'FeCN', 'PbI2', 'Xe', 'H2O', 'OH', 'CaOH']);
-const TAKE = new Set(['MnO4', 'O3', 'Cr2O7', 'ClO', 'Regia', 'Cl', 'NO2', 'Ag', 'AgNH3', 'CuSO4']);
+const TAKE = new Set(['MnO4', 'O3', 'Cr2O7', 'ClO', 'Br', 'Regia', 'Cl', 'NO2', 'Ag', 'AgNH3', 'CuSO4']);
 // 1: 試薬→相手　-1: 相手→試薬　0: 同じ分子どうし（自己酸化還元）　null: 絵にしない
 export function eDir(key) { if (!key || key[0] === '*') return null; const [t, r] = key.split('+'); if ((t === 'cl2' || t === 'i2') && (r === 'OH' || r === 'CaOH')) return 0; return GIVE.has(r) ? 1 : TAKE.has(r) ? -1 : null; }
 
@@ -20,7 +20,7 @@ export function neutralFx(V, x, y) {
   sfx.play('ions'); play(V, 0, x, y, {}); V.at(HIT[0], () => { sfx.play('neutral'); sfx.play('splash'); g.shock(x, y, 1.5); g.shake(.6); g.bgpow[sec(y)] += .30; });
 }
 export function redoxFx(V, x, y, key, k) {
-  const dir = eDir(key), main = k === 'redox', g = V.g; if (dir == null) return false; const m = near(V, x, y); if (m === 2) { V.glow(x, y, 2.4, [.7, .4, 1], .2, .7); return true; }
+  const dir = eDir(key), main = k === 'redox', g = V.g; if (dir == null) return false; const m = near(V, x, y); if (m === 2) { V.glow(x, y, 2.4, [1, .62, .12], .2, .7); return true; }
   // 相手の位置が、電子をわたす側か受けとる側の端に来るように置く
   const d = dir === 0 ? 2.2 : 2.9, sx = dir === -1 ? -1 : 1, cx = dir === 0 ? x : x - d * .72;
   if (m) { if (!main) return true; sfx.play('redox'); play(V, 1, x - d * .55 * sx, y, { s: .55, dir: sx, d, a: .75 }, HIT[1]); g.shake(.12); return true; }

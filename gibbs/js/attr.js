@@ -1,10 +1,11 @@
 import { A30, E30 } from './new30.js';
 // 属性：酸・塩基・酸化剤・還元剤・有機・中性。相性、特効・妨害、アイコンの形をここにまとめる
+// マークは2組の対：酸は＋（H⁺）と塩基は−（OH⁻）、酸化剤はe⁻が入る矢印と還元剤はe⁻が出る矢印
 export const AT = {
-  acid: { n: '酸', c: '#ff4a58', d: 'M12 1.6C12 1.6 4.2 11 4.2 15.4A7.8 7.8 0 0 0 19.8 15.4C19.8 11 12 1.6 12 1.6Z' },
-  base: { n: '塩基', c: '#4a8dff', d: 'M12 1.4L22.6 12L12 22.6L1.4 12Z' },
-  ox: { n: '酸化剤', c: '#e25bff', d: 'M13.2 1.2C13.8 6 19.6 8.8 19.6 15A7.6 7.6 0 0 1 4.4 15C4.4 11.4 6.4 9.4 7.4 6.6C9.2 7.8 9.9 9.4 9.9 11C12 8.8 13.6 5.6 13.2 1.2Z' },
-  red: { n: '還元剤', c: '#ffd638', d: 'M14.6 .8L3.8 13.8H10.8L9 23.2L20.4 9.6H13.2Z' },
+  acid: { n: '酸', c: '#ff3f5e', d: 'M12 1A11 11 0 1 0 12 23A11 11 0 1 0 12 1ZM9.9 5H14.1V9.9H19V14.1H14.1V19H9.9V14.1H5V9.9H9.9Z' },
+  base: { n: '塩基', c: '#4a8dff', d: 'M12 1A11 11 0 1 0 12 23A11 11 0 1 0 12 1ZM5 9.9H19V14.1H5Z' },
+  ox: { n: '酸化剤', c: '#ff8a1e', d: 'M12.6 1.4A10.6 10.6 0 1 1 12.6 22.6V18.6A6.6 6.6 0 1 0 12.6 5.4ZM.6 9.9H7.6V5.6L15.6 12L7.6 18.4V14.1H.6Z' },
+  red: { n: '還元剤', c: '#ffe84a', d: 'M11.4 1.4A10.6 10.6 0 1 0 11.4 22.6V18.6A6.6 6.6 0 1 1 11.4 5.4ZM8.4 9.9H15.4V5.6L23.4 12L15.4 18.4V14.1H8.4Z' },
   org: { n: '有機', c: '#4fe481', d: 'M12 1.2L21.4 6.6V17.4L12 22.8L2.6 17.4V6.6ZM12 7.2L7.8 9.6V14.4L12 16.8L16.2 14.4V9.6Z' },
   neu: { n: '中性', c: '#c6d2e8', d: 'M12 2A10 10 0 1 0 12 22A10 10 0 1 0 12 2ZM12 7.6A4.4 4.4 0 1 1 12 16.4A4.4 4.4 0 1 1 12 7.6Z' },
 };
@@ -16,7 +17,7 @@ export const AFF = {
   org: { org: 1.25 }, neu: {},
 };
 export const ATTR = {
-  h2o: ['neu'], ch4: ['org'], hcl: ['acid'], naoh: ['base'], etoh: ['org'], nh3: ['base'], acoh: ['org', 'acid'], c2h4: ['org'], al: ['red'], agno3: ['neu'], h2: ['red'],
+  h2o: ['neu'], ch4: ['org'], hcl: ['acid'], naoh: ['base'], br2: ['ox'], etoh: ['org'], nh3: ['base'], acoh: ['org', 'acid'], c2h4: ['org'], al: ['red'], agno3: ['neu'], h2: ['red'],
   kmno4: ['ox'], benzene: ['org'], o3: ['ox'], c60: ['neu'], pt: ['neu'], etoac: ['org'], pe: ['org'], acetanilide: ['org'],
   hf: ['acid'], h3po4: ['acid'], caoh2: ['base'], aniline: ['org', 'base'], k2cr2o7: ['ox'], naclo: ['ox'], oxalic: ['red', 'acid'], na: ['red'], glucose: ['org', 'red'], c2h2: ['org'],
   nacl: ['neu'], glyc: ['org'], he: ['neu'], h3o: ['acid'], graphite: ['red'],
@@ -41,6 +42,7 @@ export const EFF = {
   ch4: { k: 'super', vs: ['ox'], m: 1.5, w: '燃焼' },
   hcl: { k: 'slow', vs: ['base'], p: .35, t: 3, w: '溶解' },
   naoh: { k: 'slow', vs: ['acid'], p: .3, t: 2.5, w: 'ぬめり' },
+  br2: { k: 'slow', vs: ['red', 'org'], p: .3, t: 2.5, w: '重い赤褐色の蒸気' },
   etoh: { k: 'slow', vs: ['org'], p: .35, t: 2.5, w: '溶媒' },
   nh3: { k: 'weak', vs: ['acid'], p: .4, t: 3, w: '中和' },
   acoh: { k: 'kb', vs: ['neu'], p: .3, w: '炭酸塩を発泡' },
