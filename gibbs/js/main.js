@@ -5,7 +5,7 @@ import { View } from './view.js';
 import { sfx } from './sfx.js';
 import { makeNames } from './names.js';
 import { Battle, EDGE } from './battle.js';
-import { UNITS, FUSED, ENEMIES, PRODUCTS, ORDER, STAGES, SPECIALS, SEC, PHASE, RATES, RX, RX2, KNAME, KMUL, LVMAX, phaseAt, allReactions, fmt, lvMul, lvCost } from './data.js';
+import { UNITS, FUSED, ENEMIES, PRODUCTS, ORDER, STAGES, SPECIALS, SEC, PHASE, RATES, RX, RX2, KNAME, rxMul, LVMAX, phaseAt, allReactions, fmt, lvMul, lvCost } from './data.js';
 import { DEX } from './dex.js';
 import { AT, ATK, at, EFF, effText, goodVs, ico, badges, power } from './attr.js';
 import { makeTut, TV, DECK } from './tut.js';
@@ -239,7 +239,7 @@ function onReaction(rx, x, y, key) {
   if (!B) return; if (scr === 'tour') { if (popQ.length < 2 && performance.now() - (popT[key] || 0) > 1500) { popT[key] = performance.now(); popQ.push({ rx, x, y, isNew: false }); } return; } TU.reacted(); const isNew = !S.rx[key]; if (isNew) { S.rx[key] = 1; S.mol += 30; runNew.push(key); save(); } const n = performance.now(); if (!isNew && (n - (popT[key] || 0) < 5200 || popQ.length > 1)) return; popT[key] = n; const q = { rx, x, y, isNew }; if (isNew) popQ.unshift(q); else popQ.push(q); }
 let popQ = [], popN = 0;
 function popTick() {
-  const n = performance.now(); pops = pops.filter(p => n < p.t); if (!popQ.length || pops.length >= 3 || n < popN) return; popN = n + 260; const { rx, x, y, isNew } = popQ.shift(); const [px, py] = G.project(x, y + 1.3), X = scr === 'tour' ? Math.max(430, Math.min(W - 150, px / k)) : Math.max(165, Math.min(W - 215, px / k)); let Y = Math.max(92, Math.min(H - 122, py / k)); for (let i = 0; i < 6; i++) { const c = pops.find(p => Math.abs(p.x - X) < 340 && Math.abs(p.y - Y) < 45); if (!c) break; Y = c.y > H * .45 ? c.y - 46 : c.y + 46; } if (Y < 80 || Y > H - 100) Y = H * .4; pops.push({ x: X, y: Y, t: n + (isNew ? 2700 : 1600) });
+  const n = performance.now(); pops = pops.filter(p => n < p.t); if (!popQ.length || pops.length >= 3 || n < popN) return; popN = n + 260; const { rx, x, y, isNew } = popQ.shift(); const wide = ['neutral', 'redox'].includes(rx.cat || rx.k) && scr !== 'tour', [px, py] = G.project(x, y + (!wide ? 1.3 : y > 1.6 ? -3.7 : 4)), X = scr === 'tour' ? Math.max(430, Math.min(W - 150, px / k)) : Math.max(165, Math.min(W - 215, px / k)); let Y = Math.max(92, Math.min(H - 122, py / k)); for (let i = 0; i < 6; i++) { const c = pops.find(p => Math.abs(p.x - X) < 340 && Math.abs(p.y - Y) < 45); if (!c) break; Y = c.y > H * .45 ? c.y - 46 : c.y + 46; } if (Y < 80 || Y > H - 100) Y = H * .4; pops.push({ x: X, y: Y, t: n + (isNew ? 2700 : 1600) });
   const col = { neutral: '#7fe9ff', redox: '#b27bff', gas: '#cfeeff', dissolve: '#ffb05a', precip: '#fff', thermite: '#ff7a2a', explode: '#ffb03a', organic: '#ff7ac0', catal: '#ffd45a', passive: '#9fb4d8', complex: '#4a6bff' }[rx.k]; const e = el(`<div class="pop ${isNew ? 'new' : ''}" style="left:${X}px;top:${Y}px;--c:${col}"><b>${rx.n}</b><span>${fmt(rx.q)}</span></div>`); hud.pops.appendChild(e); setTimeout(() => e.remove(), isNew ? 3000 : 1900);
 }
 function onEvent(ev, a) {
@@ -256,7 +256,7 @@ function result(win) {
 // ---------- 敵をタップして弱点を見る ----------
 let insp = null, thDown = false;
 const HINT = { mh: '温めるほど速く分解する。アセチレンの炎や水素の爆発で燃える', hg: '−39℃未満に冷やすと固まり、受け流せなくなって大ダメージ。硫黄、王水、オゾンも効く', h2so4: '水をぶつけると溶解熱で大ダメージ。10℃未満なら凍って固体の段へ落ちる', f2: '100℃以上にすると、水が水蒸気になって上の段まで届く。貴ガスのキセノンとも反応する', diamond: 'テルミットか爆鳴気で白熱させてから、O₃を当てると燃える' };
-function rate(id, foe) { const u = UNITS[id], am = power(id, foe), rx = (RX[foe] || {})[u.re]; if (!u.atk && !rx) return { m: 0 }; return rx ? { m: (rx.m || KMUL[rx.k] || 2) * (rx.k === 'passive' ? 1 : Math.max(1, am)), rx } : { m: am * (ENEMIES[foe] && ENEMIES[foe].hard ? .6 : 1) }; }
+function rate(id, foe) { const u = UNITS[id], am = power(id, foe), rx = (RX[foe] || {})[u.re]; if (!u.atk && !rx) return { m: 0 }; return rx ? { m: rxMul(rx) * (rx.k === 'passive' ? 1 : Math.max(1, am)), rx } : { m: am * (ENEMIES[foe] && ENEMIES[foe].hard ? .6 : 1) }; }
 function pick(p) { // 画面座標からいちばん近い敵
   if (!B || B.over || paused) return; if (insp) { if (!guideAsk()) closeInsp(); return; } let best = null, bd = 1e9; const sc = H / G.view.h; for (const u of B.units) { if (u.team !== 1 || u.hp <= 0 || TU.want && u.id !== TU.want) continue; const q = G.project(u.x, u.y, u.z), d = Math.hypot(q[0] / k - p[0], q[1] / k - p[1]); if (d < Math.max(30, u.sp.size * sc * .62) && d < bd) { bd = d; best = u; } } if (best) openInsp(best);
 }

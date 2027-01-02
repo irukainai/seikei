@@ -330,6 +330,8 @@ export const RX2 = {
   ...R230,
 };
 export const KMUL = { neutral: 1.6, redox: 1.5, gas: 2.2, dissolve: 1.6, precip: 1.5, thermite: 2.3, explode: 1.8, organic: 2.2, catal: 1, passive: 0.3, complex: 2 };
+// 中和と酸化還元は、反応のダメージが3倍（銀鏡反応など、別の見た目でも酸化還元にあたるものを含む）
+export const rxBoost = rx => ['neutral', 'redox'].includes(rx.cat || rx.k) ? 3 : 1, rxMul = rx => (rx.m || KMUL[rx.k] || 2) * rxBoost(rx);
 export const KNAME = { neutral: '中和', redox: '酸化還元', gas: '気体発生', dissolve: '溶解', precip: '沈殿', thermite: 'テルミット', explode: '爆発', organic: '有機反応', catal: '触媒', passive: '不動態', complex: '錯イオン・呈色' };
 
 export function allReactions() {

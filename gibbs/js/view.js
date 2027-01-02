@@ -4,6 +4,7 @@ import { SEC, WALLS, UNITS } from './data.js';
 import { sfx } from './sfx.js';
 import { AT, at } from './attr.js';
 import { SIG, ptPulse, charge, azoBeam, K } from './sig.js';
+import { neutralFx, redoxFx, eDir } from './rxfx.js';
 import { BEAM, tntBlast, tntFuse, morphFx } from './sig2.js';
 const RK = { N: 0, R: 1, SR: 2, UR: 3, '合体': 2, '変化': 1 };
 
@@ -19,7 +20,7 @@ const SHM = { AgNH3: ['agnh3', 1.05, [.8, 1, 1.6]], ZnNH3: ['znnh3', .95, [.5, .
 
 export class View {
   constructor(g) { this.g = g; this.p = []; this.db = []; this.arcs = []; this.scale = 1; this.slowT = 0; this.q = []; this.t = 0; this.barA = 0; this.tx = []; this.onReaction = () => { }; this.onEvent = () => { }; this.mm = []; this.ct = {}; this.am = 1; this.ld = [0, 0, 0]; this.rs = []; this.ob = []; this.fx = this.hooks(); }
-  reset() { this.p.length = this.db.length = this.arcs.length = this.q.length = this.tx.length = this.mm.length = this.rs.length = this.ob.length = 0; this.slowT = 0; this.focus = null; this.barA = 0; }
+  reset() { this.p.length = this.db.length = this.arcs.length = this.q.length = this.tx.length = this.mm.length = this.rs.length = this.ob.length = 0; this.rxl = []; this.slowT = 0; this.focus = null; this.barA = 0; }
   at(t, f) { const m = this.am; this.q.push([this.t + t, m === 1 ? f : () => { this.am = m; f(); this.am = 1; }]); }
   // 同じ段で攻撃が重なるほど1回ぶんの光を弱め、白飛びを防ぐ
   dim(y, w) { const i = y > 1.6 ? 0 : y < -1.7 ? 2 : 1, L = this.ld; L[i] += w; return Math.max(.16, 1 / (1 + Math.max(0, L[i] - 1.5) * .75)); }
@@ -45,10 +46,9 @@ export class View {
 
   // 反応ごとの見た目（輪を使わず、流体・光の帯・液体で描き分ける）
   kind(k, x, y, o = {}) {
-    const g = this.g, sec = y > 1.6 ? 0 : y < -1.7 ? 2 : 1, B = o.big ? 1.6 : 1; sfx.play(k);
-    if (k === 'neutral') { // 赤い酸と青い塩基がぶつかって混ざり、熱と水になる
-      K.ink(this, x - .9 * B, y, 2.3 * B, [1, .12, .10], .6, { vx: 2.4 }); K.ink(this, x + .9 * B, y, 2.3 * B, [.10, .26, 1], .6, { vx: -2.4 }); this.at(.14, () => { K.fire(this, x, y, 3.0 * B, [.55, .85, 1], .55); this.glow(x, y, 5 * B, W, .3, 1.1); this.star(x, y, 4.4 * B, W); this.burst(30, x, y, { T: 2, cs: [RED, BLU, W], v0: 5, v1: 14, d: 3, l: .5, s0: .09, st: .06 }); this.burst(22, x, y, { T: 11, c: CY, v0: 2, v1: 7, g: -11, up: 3, l: .9, s0: .22, s1: .12, add: 0, r: .001 }); g.shock(x, y, .9); g.shake(.42); g.bgpow[sec] += .28; }); }
-    else if (k === 'redox') { for (let i = 0; i < 6; i++) { const a = R(TAU), q = R(1.8, 2.8); K.rib(this, x + Math.cos(a) * q, y + Math.sin(a) * q * .7, x, y, R(-1, 1), i % 2 ? YEL : VIO, { w: .10, l: R(.22, .34), len: .6 }); } this.at(.16, () => { this.star(x, y, 3.8, W); this.glow(x, y, 4, VIO, .3, .9); this.burst(24, x, y, { T: 2, cs: [YEL, W, VIO], v0: 4, v1: 11, d: 4, l: .45, s0: .07, st: .07 }); for (let i = 0; i < 4; i++) { const a = R(TAU); this.arc([[x, y, .6], [x + Math.cos(a) * 2, y + Math.sin(a) * 1.4, .4]], VIO, .28); } g.shake(.2); }); }
+    const g = this.g, sec = y > 1.6 ? 0 : y < -1.7 ? 2 : 1, B = o.big ? 1.6 : 1; if (k !== 'neutral' && (k !== 'redox' || eDir(o.key) == null)) sfx.play(k);
+    if (k === 'neutral') neutralFx(this, x, y, o.key);
+    else if (k === 'redox') { if (!redoxFx(this, x, y, o.key, k)) { for (let i = 0; i < 6; i++) { const a = R(TAU), q = R(1.8, 2.8); K.rib(this, x + Math.cos(a) * q, y + Math.sin(a) * q * .7, x, y, R(-1, 1), i % 2 ? YEL : VIO, { w: .10, l: R(.22, .34), len: .6 }); } this.at(.16, () => { this.star(x, y, 3.8, W); this.glow(x, y, 4, VIO, .3, .9); this.burst(24, x, y, { T: 2, cs: [YEL, W, VIO], v0: 4, v1: 11, d: 4, l: .45, s0: .07, st: .07 }); for (let i = 0; i < 4; i++) { const a = R(TAU); this.arc([[x, y, .6], [x + Math.cos(a) * 2, y + Math.sin(a) * 1.4, .4]], VIO, .28); } g.shake(.2); }); } }
     else if (k === 'gas' || k === 'dissolve') { const c = k === 'gas' ? [.72, .86, .98] : [1, .55, .2]; K.ink(this, x, y, 2.0, c, .9, { a: .65, vy: .9 }); this.burst(26, x, y - .3, { T: 3, c: ICE, ang: 1.57, sp: .5, v0: 1.5, v1: 5, d: .4, l: 1.5, s0: .2, s1: .34, jx: .9, jy: .4, r: .001 }); if (k === 'dissolve') K.drops(this, 12, x, y, ORG); }
     else if (k === 'precip') { const c = o.c || W; K.ink(this, x, y + .2, 2.5, c === W ? [.92, .94, .98] : c, 1.1); this.burst(34, x, y + .3, { T: 10, c, v0: .6, v1: 3, g: -6, l: 1.3, s0: .19, s1: .13, add: .2, vr: 5, jx: 1.1 }); this.burst(20, x, y + .6, { T: 0, c, v0: .2, v1: 1, g: -3, l: 1.2, s0: .22, s1: .14, jx: 1.3 }); }
     else if (k === 'thermite') { K.fire(this, x, y, 4.2, [1, .42, .05], .9); K.fire(this, x, y - .2, 2.6, [1, .75, .2], .6); this.glow(x, y, 6, ORG, .5, 1); this.burst(70, x, y, { T: 2, cs: [YEL, ORG, W], ang: 1.57, sp: 1.3, v0: 4, v1: 13, g: -15, l: 1.1, s0: .08, st: .05 }); K.ink(this, x, y + 1.3, 2.8, [.22, .08, .04], 1.5, { vy: 1.4 }); for (let i = 0; i < 8; i++) this.db.push({ x, y, z: R(-.5, .5), vx: R(-5, 5), vy: R(3, 9), vz: R(-1, 1), r: R(.1, .22), c: ORG, heat: 1, t: 0, l: R(.8, 1.5), g: 14 }); g.shock(x, y, 1); g.shake(.6); g.bgpow[2] += .7; }
@@ -83,8 +83,8 @@ export class View {
       aff(u, m) { if (u.team !== 1 || me.t - (u.af || -9) < .9) return; u.af = me.t; me.say('×' + Math.round(m * 10) / 10, u.x, u.y + u.sp.size * .35, m > 1 ? [1, .86, .25] : [.55, .58, .7], m > 1 ? .66 : .5); },
       inflict(u, k, a) { me.say(FXN[k], u.x, u.y + u.sp.size * .5 + .35, AC[a].map(v => v * .7 + .35), .6); },
       melee(u, x, y) { if (u.team === 0 && RK[u.sp.rar] === 3) { me.am = me.dim(u.y, .2); charge(me, u, 3); me.am = 1; } me.atk(u, x, y, u.x, u.y); },
-      reaction(rx, x, y, key, first) { const c = { agcl: W, nh4cl: W, ag2s: rgb('#6a5a90'), cuoh2: rgb('#4aa8ff'), feoh3: rgb('#e06a2a'), chi3: YEL }[rx.w] || (key === 'hcho+Ag' ? rgb('#e8eefc') : key === '*fephenol' ? rgb('#a02bff') : key === '*pruss' ? rgb('#1230e0') : key === 'i2+Starch' ? rgb('#3a10c0') : { aloh3: W, zns: W, pbs: rgb('#3a3648'), cus: rgb('#2c2838'), cu2o: rgb('#e0401c'), ures: rgb('#f2ecd8') }[rx.w] || null); me.kind(rx.k, x, y, { c: c || undefined, big: key === '*knall' && Math.abs(x) > .1 }); me.onReaction(rx, x, y, key, first); },
-      chain(path) { if (path.length < 2) return; me.arc(path, VIO, .4, .24); path.slice(1).forEach((p, i) => me.at(.03 * i, () => { me.star(p[0], p[1], 2, W, .22); me.burst(8, p[0], p[1], { T: 2, cs: [YEL, VIO], v0: 3, v1: 8, d: 4, l: .3, s0: .06, st: .06 }); })); },
+      reaction(rx, x, y, key, first) { const c = { agcl: W, nh4cl: W, ag2s: rgb('#6a5a90'), cuoh2: rgb('#4aa8ff'), feoh3: rgb('#e06a2a'), chi3: YEL }[rx.w] || (key === 'hcho+Ag' ? rgb('#e8eefc') : key === '*fephenol' ? rgb('#a02bff') : key === '*pruss' ? rgb('#1230e0') : key === 'i2+Starch' ? rgb('#3a10c0') : { aloh3: W, zns: W, pbs: rgb('#3a3648'), cus: rgb('#2c2838'), cu2o: rgb('#e0401c'), ures: rgb('#f2ecd8') }[rx.w] || null); me.kind(rx.k, x, y, { c: c || undefined, big: key === '*knall' && Math.abs(x) > .1, key }); if (rx.cat === 'redox') redoxFx(me, x, y, key, rx.k); me.onReaction(rx, x, y, key, first); },
+      chain(path) { if (path.length < 2) return; const d = me.rdl && me.rdl[0] === me.t ? me.rdl[1] : 0; me.at(d, () => me.arc(path, VIO, .4, .3)); path.slice(1).forEach((p, i) => me.at(d + .03 * i, () => { me.star(p[0], p[1], 2, W, .22); me.burst(8, p[0], p[1], { T: 2, cs: [YEL, VIO], v0: 3, v1: 8, d: 4, l: .3, s0: .06, st: .06 }); })); },
       die(u) { me.drop(u, u.sp.boss ? 35 : u.sp.tank ? 6 : 13, u.sp.boss ? 11 : 5); const c = u.team ? tint(u.sp) : CY; me.glow(u.x, u.y, 2.6, c, .3, .8); if (u.sp.boss) { sfx.play('explode'); me.slowT = 1.5; g.flash([1, .97, .9], .8); for (let i = 0; i < 7; i++) me.at(i * .09, () => { me.kind('explode', u.x + R(-2, 2), u.y + R(-1.4, 1.4), {}); }); me.onEvent('bossDown', u); } },
       fade(u) { me.drop(u, 9, 2); me.glow(u.x, u.y, 2, W, .4, .5); }, kb(u) { me.burst(6, u.x, u.y, { T: 2, c: W, v0: 2, v1: 6, d: 3, l: .3, s0: .05, st: .06 }); },
       wall(u) { me.g.gel('gel_' + u.wall, WALLS[u.wall].col); }, land(u) { g.shake(.16); me.burst(14, u.x, u.y - .8, { T: 10, c: rgb(WALLS[u.wall].col), ang: 1.57, sp: 1.2, v0: 1, v1: 5, g: -12, l: .6, s0: .1, s1: .06, add: .2, vr: 6 }); },

@@ -1,6 +1,6 @@
 // 戦闘のシミュレーション。描画に依存しない（fx に演出の合図だけ送る）
 import { at, aff, EFF } from './attr.js';
-import { UNITS, FUSED, ENEMIES, PRODUCTS, WALLS, RX, RX2, KMUL, SEC, STAGES, SPECIALS, phaseAt, lvMul, PHASE } from './data.js';
+import { UNITS, FUSED, ENEMIES, PRODUCTS, WALLS, RX, RX2, rxBoost, rxMul, SEC, STAGES, SPECIALS, phaseAt, lvMul, PHASE } from './data.js';
 
 export const EDGE = 13.4;
 const NOP = new Proxy({}, { get: () => () => {} });
@@ -176,19 +176,19 @@ export class Battle {
       dmg *= am;
       if (ACID[re] || BASE[re]) {
         const m = ACID[re] ? 1 : 2;
-        if (u.mark && u.mark !== m) { const q = re === 'NH3' || u.markR === 'NH3' ? 'neutralN' : re === 'PhNH2' || u.markR === 'PhNH2' ? 'neutralA' : 'neutral'; u.mark = 0; this.react(RX2[q], u.x, u.y, '*' + q); this.damage(u, dmg * 2, { chem: 1 }); this.aoe(u.x, u.sec, 3.2, raw * 1.5, { chem: 1, span: 1, skip: u }); return; }
+        if (u.mark && u.mark !== m) { const q = re === 'NH3' || u.markR === 'NH3' ? 'neutralN' : re === 'PhNH2' || u.markR === 'PhNH2' ? 'neutralA' : 'neutral'; u.mark = 0; this.react(RX2[q], u.x, u.y, '*' + q); const b = rxBoost(RX2[q]); this.damage(u, dmg * 2 * b, { chem: 1 }); this.aoe(u.x, u.sec, 3.2, raw * 1.5 * b, { chem: 1, span: 1, skip: u }); return; }
         u.mark = m; u.markT = 5; u.markR = re;
       }
       return this.damage(u, dmg);
     }
-    const k = rx.k, mul = rx.m || KMUL[k] || 2, D = dmg * mul * (k === 'passive' ? 1 : Math.max(1, am)), x = u.x, y = u.y, sec = u.sec;
+    const k = rx.k, b = rxBoost(rx), D = dmg * rxMul(rx) * (k === 'passive' ? 1 : Math.max(1, am)), x = u.x, y = u.y, sec = u.sec;
     this.react(rx, x, y, key);
     this.damage(u, D, { chem: 1, prod: rx.p });
-    if (k === 'neutral') this.aoe(x, sec, 3.4, dmg * 1.3, { chem: 1, span: 1, skip: u });
-    else if (k === 'redox') this.chain(u, dmg * 0.9, 4);
-    else if (k === 'explode') this.aoe(x, sec, 3.0, dmg * 1.1, { chem: 1, span: 1, skip: u });
+    if (k === 'neutral') this.aoe(x, sec, 3.4, dmg * 1.3 * b, { chem: 1, span: 1, skip: u });
+    else if (k === 'redox') this.chain(u, dmg * 0.9 * b, 4);
+    else if (k === 'explode') this.aoe(x, sec, 3.0, dmg * 1.1 * b, { chem: 1, span: 1, skip: u });
     else if (k === 'thermite') { this.aoe(x, sec, 2.8, dmg * 1.2, { chem: 1, skip: u, heat: 3 }); u.heat = Math.max(u.heat, 4); }
-    else if (k === 'gas') { this.aoe(x, sec, 2.2, dmg * 0.6, { chem: 1, skip: u }); }
+    else if (k === 'gas') { this.aoe(x, sec, 2.2, dmg * 0.6 * b, { chem: 1, skip: u }); }
     if (rx.w) this.wall(rx.w, x - 0.6); if (rx.hold && u.hp > 0) u.stun = Math.max(u.stun, rx.hold * (u.sp.boss ? .35 : 1));
     if (rx.ion) this.ion(rx.ion, x);
   }
