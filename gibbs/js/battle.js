@@ -18,6 +18,12 @@ export function hop(kind, k) {
   const [, T, d, w] = KB[kind]; let a = 0, p = 0; for (let i = 0; i < d.length; i++) { if (k < a + d[i] || i === d.length - 1) { const q = Math.min(1, (k - a) / d[i]), t = d[i] * T; return { p: p + w[i] * q, i, q, h: 16 * t * t * q * (1 - q) }; } a += d[i]; p += w[i]; }
 }
 
+// 個体の性質：巨大化した個体（big）、小さな個体（mini）、くせ（k）、ボスの体の大きさをあわせた強さ
+export function variant(sp, v, half) {
+  if (v && v.big) sp = { ...sp, size: sp.size * v.big, hp: sp.hp * v.hp, atk: sp.atk * 5, spd: Math.min(.55, sp.spd * .45), rng: (sp.rng || 1.6) + 1.6, kb: 3, kj: 900, boss: 1, area: 2.4, big: 1 }; else if (v && v.mini) sp = { ...sp, size: sp.size * .46, hp: sp.hp * .034, atk: sp.atk * .2, spd: Math.max(1.3, sp.spd * 2.6), rng: Math.max(1.5, sp.rng * .55), kb: 2, kj: 70, boss: 0, drops: 0, area: 0, mini: 1 }; else if (v && v.k) { const t = TRAIT[v.k]; sp = { ...sp, size: sp.size * t.size, hp: sp.hp * t.hp, atk: sp.atk * t.atk, spd: (sp.spd || 1.7) * t.spd, kj: Math.round(sp.kj * t.kj), int: (sp.int || 1.4) * (t.int || 1), tk: v.k }; }
+  if (sp.boss && !half) { const q = v && v.big ? 1.5 : BOSS, d = sp.size * (q - 1); sp = { ...sp, size: sp.size + d, rng: sp.rng + d * EXT, area: Math.max(2.4, sp.area || 0) + .5, span: 1 }; } // ボスは体がとなりの段までまたがる（span）
+  return sp;
+}
 export class Battle {
   constructor(stageNo, deck, own, special, fx = NOP, rnd = Math.random) {
     this.no = stageNo; this.st = STAGES[stageNo]; this.fx = fx; this.rnd = rnd;
@@ -41,8 +47,7 @@ export class Battle {
   spec(id) { return UNITS[id] || FUSED[id] || ENEMIES[id] || PRODUCTS[id]; }
 
   make(id, team, x, o = {}) {
-    let sp = this.spec(id); const v = o.v; if (v && v.big) sp = { ...sp, size: sp.size * v.big, hp: sp.hp * v.hp, atk: sp.atk * 5, spd: Math.min(.55, sp.spd * .45), rng: (sp.rng || 1.6) + 1.6, kb: 3, kj: 900, boss: 1, area: 2.4, big: 1 }; else if (v && v.mini) sp = { ...sp, size: sp.size * .46, hp: sp.hp * .034, atk: sp.atk * .2, spd: Math.max(1.3, sp.spd * 2.6), rng: Math.max(1.5, sp.rng * .55), kb: 2, kj: 70, boss: 0, drops: 0, area: 0, mini: 1 }; else if (v && v.k) { const t = TRAIT[v.k]; sp = { ...sp, size: sp.size * t.size, hp: sp.hp * t.hp, atk: sp.atk * t.atk, spd: (sp.spd || 1.7) * t.spd, kj: Math.round(sp.kj * t.kj), int: (sp.int || 1.4) * (t.int || 1), tk: v.k }; }
-    if (sp.boss && !o.half) { const q = v && v.big ? 1.5 : BOSS, d = sp.size * (q - 1); sp = { ...sp, size: sp.size + d, rng: sp.rng + d * EXT, area: Math.max(2.4, sp.area || 0) + .5, span: 1 }; } // ボスは体がとなりの段までまたがる（span）
+    const sp = variant(this.spec(id), o.v, o.half);
     const mul = o.mul || 1, sec = o.sec != null ? o.sec : phaseAt(id, this.T);
     const u = {
       uid: UID++, id, sp, team, x, sec, y: SEC[sec].y, y0: 0, z: (this.rnd() - 0.5) * 2.6, oy: (this.rnd() - 0.5) * 0.7, mul,

@@ -137,9 +137,9 @@ export function lean(st, no, E, phaseAt, at) {
     for (const q of A) q[2] = Math.max(.8, +(q[2] / x).toFixed(1)); for (const q of O) q[2] = +(q[2] / y).toFixed(1);
   }
   if (t) for (const q of sp) { if (big(q) || q[6]) continue; if (q[5]) { q[3] = Math.max(1, Math.round(q[3] / Math.pow(t.hp, .9))); q[2] = +(q[2] * t.hp).toFixed(2); } q[6] = { k: st.k }; }
-  // 画面に出す傾向：段ごとの割合と、属性の割合
+  // 画面に出す傾向：段ごとの割合と、属性の割合。foe には、出てくる敵をすべて入れる
   const c = [0, 0, 0], a = {}; let n = 0; for (const q of sp) { if (!reg(q)) continue; const v = Math.min(q[3], rt(q)); n += v; c[phaseAt(q[0], T)] += v; for (const k of at(q[0])) a[k] = (a[k] || 0) + v; }
-  return { ...st, base: Math.round(st.base * tn / 100) * 100, sp, cap: st.cap || (st.k === 's' ? 24 : 16), mix: c.map(v => v / n), att: Object.entries(a).map(([k, v]) => [k, v / n]).sort((p, q) => q[1] - p[1]) };
+  return { ...st, foe: [...new Set([...st.foe, ...sp.map(q => q[0])])], base: Math.round(st.base * tn / 100) * 100, sp, cap: st.cap || (st.k === 's' ? 24 : 16), mix: c.map(v => v / n), att: Object.entries(a).map(([k, v]) => [k, v / n]).sort((p, q) => q[1] - p[1]) };
 }
 // 自動プレイで合わせた強さの微調整（tools/tune.mjs が書きこむ）
 const TUNE = [2.66, 1.64, 1.57, 0.4, 1.87, 2.99, 2.57, 1.16, 1.28, 0.77, 3.13, 2.59, 3.16, 1.68, 1.08, 0.88, 3.16, 1.82, 1.26, 1, 0.86, 2.61, 2.94, 2.18, 0.76, 2.97, 1.21, 3.8, 2.51, 1.23, 1.5, 0.4, 1.76, 1.08, 0.96, 2.03, 1.5, 1.13, 1.11, 0.83, 2.65, 2.04, 0.76, 4.84, 3.08, 1.48, 0.74, 2.34, 2.17, 0.76];
@@ -147,8 +147,7 @@ export const N1 = 12, lvAt = i => 12 + (i - N1) * .44; // そのステージで�
 export const MORE = RAW.map((s, j) => {
   const i = j + N1, k = (1 + .16 * (lvAt(i) - 1)) / 2.6 * (TUNE[j] || 1), rush = s.g === 'rush' || s.sp.some(q => ['h2so4', 'f2', 'diamond', 'mh', 'hg'].includes(q[0]) && !(q[6] && q[6].mini) || q[6] && q[6].big);
   const rev = [...s.sp].reverse(), boss = rev.find(q => ['h2so4', 'f2', 'diamond', 'mh', 'hg'].includes(q[0]) && !(q[6] && q[6].mini)) || rev.find(q => q[6] && q[6].big), last = i === N1 + RAW.length - 1;
-  const foe = [...new Set([...s.foe, ...s.sp.map(q => q[0])])].slice(0, 5);
-  return { ...s, foe, e0: 240, my: Math.round((1600 + i * 420) * 1.9 / 10) * 10, base: Math.round(34000 * s.b * k / 100) * 100, boss: boss ? boss[0] : undefined, sp: s.sp.map(q => [q[0], q[1], q[2], q[3], +(REF[q[0]] * q[4] * k).toFixed(2), q[5] || 0, q[6]]),
+  return { ...s, e0: 240, my: Math.round((1600 + i * 420) * 1.9 / 10) * 10, base: Math.round(34000 * s.b * k / 100) * 100, boss: boss ? boss[0] : undefined, sp: s.sp.map(q => [q[0], q[1], q[2], q[3], +(REF[q[0]] * q[4] * k).toFixed(2), q[5] || 0, q[6]]),
     mol: Math.round((4200 + j * 240) * (s.g === 'short' ? .8 : s.g === 'long' ? 1.3 : rush ? 1.5 : 1) / 50) * 50, gem: last ? 40 : s.g === 'rush' ? 12 : rush ? 8 : s.g ? 6 : 4 };
 });
 // ---- 作戦図の章。座標は 540×300。c: S 固体 / L 液体 / G 気体 / T もう1つの固体 ----
