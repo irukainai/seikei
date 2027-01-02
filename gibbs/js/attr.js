@@ -1,3 +1,4 @@
+import { DBF, dbIcon } from './dbf.js';
 import { A30, E30 } from './new30.js';
 // 属性：酸・塩基・酸化剤・還元剤・有機・中性。相性、特効・妨害、アイコンの形をここにまとめる
 // 属性は、その物質が代表的に示す性質。F₂に酸化される水やNaOH、自己酸化還元の相手になるNaOHのように、自分が還元剤とはいえないものには付けない
@@ -78,7 +79,7 @@ export const EFF = {
 const L = v => v.length > 5 ? 'すべての敵' : v.map(a => AT[a].n).join('と') + 'の敵';
 export function effText(id) {
   const e = EFF[id]; if (!e) return ''; const p = e.p ? Math.round(e.p * 100) + '%で' : '', t = e.t ? e.t + '秒' : '';
-  return e.w + '：' + ({ stop: `${L(e.vs)}を${p}${t}止める`, slow: `${L(e.vs)}を${p}${t}遅くする`, weak: `${L(e.vs)}の攻撃力を${p}${t}半減`, kb: `${L(e.vs)}を${p}ふっとばす`, super: `${L(e.vs)}に${e.m}倍の超ダメージ`, tough: `${L(e.vs)}から受けるダメージを${Math.round((1 - e.m) * 100)}%軽減`, heat: `${L(e.vs)}を${p}${t}白熱させる` })[e.k];
+  return (DBF[e.k] ? dbIcon(e.k) : '') + e.w + '：' + ({ stop: `${L(e.vs)}を${p}${t}止める`, slow: `${L(e.vs)}を${p}${t}遅くする`, weak: `${L(e.vs)}の攻撃力を${p}${t}半減`, kb: `${L(e.vs)}を${p}ふっとばす`, super: `${L(e.vs)}に${e.m}倍の超ダメージ`, tough: `${L(e.vs)}から受けるダメージを${Math.round((1 - e.m) * 100)}%軽減`, heat: `${L(e.vs)}を${p}${t}白熱させる` })[e.k];
 }
 // 相性×特効だけの倍率（演出なし。弱点の表示用）
 export function power(src, dst) { let m = aff(at(src), at(dst)); const e = EFF[src], d = EFF[dst]; if (e && e.k === 'super' && at(dst).some(a => e.vs.includes(a))) m *= e.m; if (d && d.k === 'tough' && at(src).some(a => d.vs.includes(a))) m *= d.m; return m; }

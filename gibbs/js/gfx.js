@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { MOLS } from './mols.js';
 import { RxGL } from './rxgl.js';
+import { DBF, drawDbf } from './dbf.js';
 import { AT } from './attr.js';
 import { THEMES, GACHA_T, SCENES, sceneOf, sceneId, sceneTint, buildWorlds, makeScenes, drift } from './world.js';
 import { buildGacha } from './gacha.js';
@@ -170,7 +171,7 @@ const sprMat = o => new THREE.ShaderMaterial({
     else if(T==6){ vec2 p=abs(vQ); a=max(0.,1.-r)*(.02/(p.x*p.y+.02))*1.1; a*=smoothstep(1.,.6,r); }
     else if(T==7){ vec2 p=vec2(vQ.x,vQ.y*.13); float o=length(max(abs(p)-vec2(.90,.03),0.)); float bg=smoothstep(.095,.07,o); float x=(vQ.x+.93)/1.86; float f=step(x,vD.x)*smoothstep(.062,.045,o);
       vec3 k=mix(vec3(.01,.008,.02),c*(1.+.5*vQ.y),f); gl_FragColor=vec4(k*bg*vC.a,bg*vC.a*.85); return; }
-    else if(T==8){ vec2 u=vB.xy+(vQ*.5+.5)*vec2(vD.x,vD.w); float t=texture2D(uAtlas,u).a, s=texture2D(uAtlas,u).r; a=t*vC.a; gl_FragColor=vec4(c*s*a,a); return; }
+    else if(T==8){ vec2 u=vB.xy+(vQ*.5+.5)*vec2(vD.x,vD.w); vec4 tx=texture2D(uAtlas,u); float t=tx.a; vec3 s=tx.rgb; a=t*vC.a; gl_FragColor=vec4(c*s*a,a); return; }
     else if(T==9){ float h=hex(vQ),w=fwidth(h)*1.6; a=smoothstep(w,0.,abs(h-.86))+.32*smoothstep(.10,.0,abs(h-.86))+.07*step(h,.86)+.35*smoothstep(w,.0,abs(h-.70)); }
     else if(T==10){ float h=max(abs(vQ.x)*1.7+abs(vQ.y)*.62,abs(vQ.y)); a=smoothstep(1.,.9,h); c*=(vQ.x>0.?.45:1.2)+.5*step(vQ.y,vQ.x*.6); }
     else if(T==11){ vec2 p=vQ; float d=length(vec2(p.x*(1.45+.35*p.y),p.y)); a=smoothstep(.96,.86,d); c=c*(.25+1.1*smoothstep(.35,1.,d))+1.4*smoothstep(.26,.12,length(p-vec2(-.24,.28))); }
@@ -269,7 +270,9 @@ export class Gfx {
   light(a, r) { U.uLg.value = a; U.uLr.value = r; this.la = a; } // 分子がまとう光と、表面の反射
   sp(T, x, y, z, s, c, a, p = 0, rot = 0, add = 1, ex = 0, b = null, B = this.spr) { if (B.n >= B.cap) return; if (this.lm != null && T === 0 && add > 0) a *= this.lm; const k = B.n++ * 16, D = B.d; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = s; if (b) { D[k + 4] = b[0]; D[k + 5] = b[1]; D[k + 6] = b[2]; } else D[k + 4] = D[k + 5] = D[k + 6] = 0; D[k + 7] = T; D[k + 8] = c[0]; D[k + 9] = c[1]; D[k + 10] = c[2]; D[k + 11] = a; D[k + 12] = p; D[k + 13] = rot; D[k + 14] = add; D[k + 15] = ex; }
   // ---- 文字のアトラス ----
-  atlas() { this.ac_ = Object.fromEntries(Object.keys(AT).map(k => [k, lin(AT[k].c).map(v => v * 1.15 + .04)])); const c = this.ac = document.createElement('canvas'); c.width = c.height = 1024; this.ax = c.getContext('2d'); this.lab = {}; this.lx = 4; this.ly = 4; this.tex = new THREE.CanvasTexture(c); this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.premultiplyAlpha = false; U.uAtlas.value = this.tex; }
+  atlas() { this.ac_ = Object.fromEntries(Object.keys(AT).map(k => [k, lin(AT[k].c).map(v => v * 1.15 + .04)])); const c = this.ac = document.createElement('canvas'); c.width = c.height = 1024; this.ax = c.getContext('2d'); this.lab = {}; this.lx = 4; this.ly = 104; this.tex = new THREE.CanvasTexture(c); this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.premultiplyAlpha = false; U.uAtlas.value = this.tex; Object.keys(DBF).forEach((k, i) => { const g = this.ax; g.save(); g.translate(4 + i * 100, 4); g.scale(3, 3); drawDbf(g, k, h => `rgb(${lin(h).map(v => Math.round(Math.min(1, v) * 255)).join()})`); g.restore(); this.lab['!' + k] = { u: (4 + i * 100) / 1024, v: 1 - 100 / 1024, w: 96 / 1024, h: 96 / 1024 }; }); }
+  // 妨害の印（色つき）
+  debuff(k, x, y, z, h, a = 1) { const L = this.lab['!' + k]; this.sp(8, x, y, z, h * .5, [1, 1, 1], a, L.w, 0, 0, L.h, [L.u, L.v, 1], this.hud); }
   text(str) { // "H2O" "Cu^2+" を下付き・上付きで描く
     if (this.lab[str]) return this.lab[str]; const g = this.ax, F = '"Alegreya Sans","Zen Kaku Gothic New",sans-serif', seg = []; const re = /\^(\d*[+-])|([A-Za-z)\]])(\d+)|(.)/g; let m; while (m = re.exec(str)) { if (m[1]) seg.push([m[1].replace('-', '−'), 1]); else if (m[2]) { seg.push([m[2], 0]); seg.push([m[3], -1]); } else seg.push([m[4], 0]); }
     const H = 60; let w = 12; for (const s of seg) { g.font = `700 ${s[1] ? 29 : 45}px ${F}`; s[2] = g.measureText(s[0]).width; w += s[2]; } w = Math.ceil(w); if (this.lx + w > 1020) { this.lx = 4; this.ly += H + 4; }
