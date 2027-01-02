@@ -1,9 +1,21 @@
-GIBBS PROTOCOL の BGM（home / battle / boss / gacha）
+GIBBS PROTOCOL の BGM
 
-作曲・編曲・打ち込み：このゲームのために新しく作ったもの。
-battle と boss には、中世の聖歌「怒りの日（Dies irae）」の旋律（著作権の保護期間外）を引用している。
+■ オリジナル曲（作曲・編曲・打ち込みとも、このゲームのために新しく作ったもの）
+home 静かな聖堂 / battle 重い行進 / boss 怒りの日 / gacha 光の降る礼拝堂
+dawn 遠い地平 / march 鋼の進軍 / duel 最終決戦 / lab 無重力の実験室 / chain 連鎖反応 / crit 臨界 / rain 雨の実験ノート / equil 静かな平衡 / snow 結晶の成長
+battle・boss・crit には、中世の聖歌「怒りの日（Dies irae）」の旋律（著作権の保護期間外）を引用している。
 
-音源（サウンドフォント）
+■ クラシック（作曲者の著作権は消滅している。楽譜データは Mutopia Project https://www.mutopiaproject.org/ のもので、速さ・強弱・楽器をゲーム用に編曲した）
+tocc   J. S. バッハ   トッカータとフーガ ニ短調 BWV 565（トッカータの部分）   Public Domain
+dies   W. A. モーツァルト   レクイエム K. 626 「怒りの日」   楽譜データ：Martin Norbäck   Public Domain
+king   E. グリーグ   「ペール・ギュント」第1組曲 Op. 46-4 「山の魔王の宮殿にて」   楽譜データ：Coyau   Public Domain
+sym7   L. v. ベートーヴェン   交響曲第7番 Op. 92 第2楽章（27〜98小節）   楽譜データ：Stelios Samelis   Public Domain
+prel   J. S. バッハ   平均律クラヴィーア曲集 第1巻 プレリュード ハ長調 BWV 846   楽譜データ：Tobias Erbsland   Public Domain
+moon1  L. v. ベートーヴェン   ピアノソナタ第14番「月光」Op. 27-2 第1楽章（5〜41小節）   楽譜データ：Stewart Holmes
+moon3  L. v. ベートーヴェン   ピアノソナタ第14番「月光」Op. 27-2 第3楽章（1〜64小節）   楽譜データ：Stewart Holmes
+moon1.m4a と moon3.m4a は、CC BY-SA 2.5（https://creativecommons.org/licenses/by-sa/2.5/）の楽譜データを編曲したものなので、この2つのファイルも CC BY-SA 2.5 で公開する。
+
+■ 音源（サウンドフォント）
 - MuseScore General   Copyright (c) 2018 S. Christian Collins ほか
 - Fluid R3 GM         Copyright (c) 2000-2002, 2008 Frank Wen
 どちらも MIT License で配布されている：
