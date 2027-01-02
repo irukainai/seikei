@@ -80,7 +80,7 @@ addEventListener('fullscreenchange', fsSync); addEventListener('webkitfullscreen
 
 let mapLive = null, G = null, V = null, scr = 'load', B = null, cur = {}, spin = { x: 0, y: 0, vx: 0 }, speed = 1, paused = false;
 // 分子の絵は、あらかじめ描いておいた画像（art/）。ART は描き直したら上げる
-const ART = 1, thumb = id => `art/${id}.webp?${ART}`;
+const ART = 2, thumb = id => `art/${id}.webp?${ART}`;
 const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
 const curr = () => `<div class="cur"><span class="m"><i></i><b>${mf(S.mol)}</b></span><span class="g"><i></i>${S.gem}</span></div>`;
 const cardIn = (id, o = {}) => { const u = SPD[id] || {}, d = DEX[id]; return `<i class="cb"></i><i class="fr"></i><span class="fm"${/[ぁ-ん一-龠ァ-ヶ]{4}/.test(d.fs || d.f) ? ' style="font-size:11px;letter-spacing:-.03em"' : (d.fs || d.f).replace(/<[^>]+>/g, '').length > 9 ? ' style="font-size:10.5px;letter-spacing:-.02em"' : ''}>${d.fs || d.f}</span><span class="at">${at(id).map(a => ico(a, 13)).join('')}</span><img alt="${d.name}" src="${thumb(id)}">${o.st === 0 ? '' : `<span class="st st${phaseAt(id, o.T == null ? 25 : o.T)}">${SN[phaseAt(id, o.T == null ? 25 : o.T)]}</span>`}<span class="ct">${o.ct == null ? u.cost : o.ct}</span>`; };
