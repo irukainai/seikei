@@ -146,7 +146,10 @@ export class View {
 
   // ---- 1体を描く ----
   unit(u, b) {
-    if (u.mode === 'leap' && u.mt < 0) return; const g = this.g, t = this.t, sp = u.sp, dir = u.team ? -1 : 1, S = sp.size, sd = u.seed; let x = u.x, y = u.y, rz = 0, ry = (u.team ? -.42 : .42) + Math.sin(t * .9 + sd) * .32, rx = .16 + Math.sin(t * .7 + sd * 2) * .12, sx = 1, sy = 1, asm = 1;
+    if (u.mode === 'leap' && u.mt < 0) return; this.g.lm = this.g.la; this.unit_(u, b); this.g.lm = null;
+  }
+  unit_(u, b) {
+    const g = this.g, t = this.t, sp = u.sp, dir = u.team ? -1 : 1, S = sp.size, sd = u.seed; let x = u.x, y = u.y, rz = 0, ry = (u.team ? -.42 : .42) + Math.sin(t * .9 + sd) * .32, rx = .16 + Math.sin(t * .7 + sd * 2) * .12, sx = 1, sy = 1, asm = 1;
     const moving = u.mode === 'walk' && !u.idle && u.stun <= 0, f = t * (3 + u.spd * 1.6) + sd * 3;
     if (u.wall) { ry = .5 + sd; rx = .2; if (u.mode === 'fall') { sy = 1.15; } } else if (u.stun > 0 || u.frost > 0) { ry = u.team ? -.42 : .42; } else if (u.sec === 2) { const h = Math.abs(Math.sin(f)); y += moving ? h * .22 * Math.min(1.4, S * .5) : Math.abs(Math.sin(t * 2 + sd)) * .03; rz = moving ? -dir * Math.cos(f) * .09 : 0; sy = 1 - (moving ? (1 - h) * .06 : 0); } else if (u.sec === 1) { y += Math.sin(t * 2.1 + sd) * .11; rz = Math.sin(f * .7) * .13; sx = 1 + Math.sin(f) * .03; } else { y += Math.sin(t * 2.9 + sd) * .14 + Math.sin(t * 4.7 + sd) * .05; x += Math.cos(t * 3.3 + sd) * .06; rz = Math.sin(t * 2.3 + sd) * .16 - (moving ? dir * .08 : 0); }
     if (u.id === 'dna') { rx = t * 1.15 + sd; ry = (u.team ? -.3 : .3) + Math.sin(t * .8 + sd) * .18; rz += Math.sin(t * 1.3 + sd) * .07; u.sp_ = (u.sp_ || 0) + ((u.melt ? .36 : 0) - (u.sp_ || 0)) * .06; } if (u.id === 'au') ry += t * .5;

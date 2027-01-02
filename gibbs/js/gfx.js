@@ -26,7 +26,8 @@ const TINTED = { cunh3: { Cu: '#3d6bff', N: '#2a48ff' }, azo: { N: '#ff5a1e', C:
   no2: { N: '#ffa23a', O: '#d8381a' }, n2o4: { N: '#9fc4ff', O: '#e2edff' }, chl: { C: '#1f9a3a', N: '#2f9bff' }, aramid: { C: '#c08a24', N: '#3f6fff' }, cnt: { C: '#5068b8' }, starch: { C: '#b9b0e0', O: '#ff8f9e' }, nylon: { C: '#7d9fe0' }, rubber: { C: '#c07a2c' }, fat: { C: '#d09a2e' }, soap: { C: '#86b0e0' }, baso4: { O: '#ff9a90', S: '#ffe88a' }, tnt: { C: '#8a6a3a' }, co: { C: '#5a6078' }, ga: { Ga: '#b4c2da' } };
 
 const GLSL_ENV = `
-uniform vec3 uTg,uTl,uTs; uniform float uTh,uBgOn; uniform sampler2D uBg; uniform vec2 uRes;
+uniform vec3 uTg,uTl,uTs; uniform float uTh,uBgOn,uLg,uLr; // uLg まとう光　uLr 反射（0〜1、設定で変える）
+ uniform sampler2D uBg; uniform vec2 uRes;
 vec3 envTint(float y){ // SECTORごとの環境光（背景の種類で変わる）
   return mix(mix(uTs,uTl,smoothstep(-2.1,-1.3,y)),uTg,smoothstep(1.2,2.0,y)); }
 vec3 env(vec3 d, vec3 tint){
@@ -46,15 +47,16 @@ vec3 glass(vec3 N, vec3 V, vec3 col, vec3 tint, float glow, float metal, vec3 ri
   float d=max(dot(N,L),0.), bk=max(dot(N,normalize(vec3(.40,-.74,.36))),0.);
   float caus=pow(bk,5.)*1.9+pow(bk,1.8)*.42;                       // 光源の反対側に集まる光
   float edge=smoothstep(.55,.12,nv);                               // 縁は厚いガラスで色が濃い
-  vec3 deep=col*col*.55+col*.10;
+  vec3 deep=col*col*.55+col*.10; glow*=uLg; caus*=mix(.25,1.,uLg); rim*=mix(.28,1.,uLg);
   vec3 seen=env(normalize(vec3(-T.x*1.3,-T.y*1.3,.45)),tint), rf=env(R,tint);      // 上下逆さに透ける背景
   if(uBgOn>.5){ vec2 q=gl_FragCoord.xy/uRes; seen=mix(seen,textureLod(uBg,clamp(q-N.xy*vec2(.055,.12),.01,.99),2.6).rgb*1.05,.72); rf=mix(rf,textureLod(uBg,clamp(q+R.xy*vec2(.16,.34),.01,.99),4.).rgb*1.05+rf*.35,.50); if(metal>1.1){ vec3 b=textureLod(uBg,vec2(.5)+R.xy*vec2(.46,.48),1.6).rgb; float l=dot(b,vec3(.3,.6,.1)); rf=mix(vec3(l),b,.55)*pow(clamp(l*1.25,0.,1.),.9)*1.5; rf*=smoothstep(-.95,-.1,R.y)*.85+.15; } } // 水銀は景色全体を濃く映す // 本物の景色が透け、映りこむ
+  seen*=mix(.40,1.,uLr); rf*=mix(.07,1.,uLr); float wrap=clamp(dot(N,L)*.55+.45,0.,1.), mt=1.-uLr; vec3 flat_=col*(.10+.78*wrap*wrap+.10*nv)*mix(1.,.62,edge)+vec3(.05)*pow(d,6.); // 反射を下げた分は、つやを抑えた面の色で補う
   vec3 body=seen*(col*.9+.10)*.62*(1.-.55*edge)+deep*(.35+.5*edge)+col*caus+col*glow*(.05+1.05*pow(nv,5.));
-  vec3 H=normalize(L+V); float sp=pow(max(dot(N,H),0.),240.)*5.;
+  vec3 H=normalize(L+V); float sp=pow(max(dot(N,H),0.),240.)*5.*mix(.07,1.,uLr); body=mix(body,flat_,mt*.72);
   vec3 g=body+rf*(.045+.95*fr)+sp;
-  vec3 m=rf*(col*.92+.08)*1.35+col*(.05+.42*d)+col*glow*.25*nv+sp*.6;
+  vec3 m=rf*(col*.92+.08)*1.35+col*(.05+.42*d)+col*glow*.25*nv+sp*.6; m=mix(m,flat_*.9+m*.12,mt*.80);
   if(uTh>2.5){ // 白地：透けるガラスは明るく、輪郭を濃くして形を出す
-    vec3 gg=seen*mix(vec3(1.),col,.86)*.66+col*(.16+.30*d)+col*caus*.55+env(R,tint)*.14*fr+sp*.5; gg*=mix(1.,.34,pow(1.-nv,1.9)); vec3 mm=env(R,tint)*(col*.86+.05)*.82+sp*.3; mm*=mix(1.,.40,pow(1.-nv,2.));
+    vec3 gg=seen*mix(vec3(1.),col,.86)*.66+col*(.16+.30*d)+col*caus*.55+env(R,tint)*.14*fr*mix(.1,1.,uLr)+sp*.5; gg=mix(gg,flat_*1.05,mt*.45); gg*=mix(1.,.34,pow(1.-nv,1.9)); vec3 mm=env(R,tint)*(col*.86+.05)*.82+sp*.3; mm=mix(mm,flat_,mt*.7); mm*=mix(1.,.40,pow(1.-nv,2.));
     vec3 o=mix(gg,mm,metal*.85)+col*glow*.10*nv; float rk=max(rim.r,max(rim.g,rim.b)); return mix(o,rim/max(rk,.01)*.72,pow(1.-nv,2.4)*clamp(rk*1.2,0.,.85)); }
   return mix(g,m,metal>1.1?1.:metal*.85)+rim*(pow(1.-nv,metal>1.1?5.:2.6)*(metal>1.1?.7:1.25)); }
 float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
@@ -72,7 +74,7 @@ class Batch { // 1回の描画にまとめるインスタンス群
 }
 
 const quad = new THREE.PlaneGeometry(2, 2);
-const U = { uT: { value: 0 }, uAtlas: { value: null }, uPh: { value: 585 }, uTh: { value: 0 }, uTg: { value: new V3(.2, .2, .3) }, uTl: { value: new V3(.2, .25, .3) }, uTs: { value: new V3(.25, .2, .2) }, uBg: { value: null }, uBgOn: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } };
+const U = { uT: { value: 0 }, uAtlas: { value: null }, uPh: { value: 585 }, uTh: { value: 0 }, uTg: { value: new V3(.2, .2, .3) }, uTl: { value: new V3(.2, .25, .3) }, uTs: { value: new V3(.25, .2, .2) }, uBg: { value: null }, uBgOn: { value: 0 }, uLg: { value: 1 }, uLr: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) } };
 const BU = { uT: U.uT, uTemp: { value: 25 }, uR: { value: new THREE.Vector4() }, uPow: { value: new THREE.Vector4() } }; // 背景の板で共有
 
 const atomMat = new THREE.ShaderMaterial({
@@ -89,8 +91,8 @@ const atomMat = new THREE.ShaderMaterial({
     vec3 c=glass(N,V,vCol.rgb,envTint(vY),vCol.a,vM.x,vRim.rgb,uT);
     float nv=max(dot(N,V),0.);
     if(vM.y>0.){ float n=hash(floor(N*9.+vC*2.)); c=mix(c,vec3(3.2,.85,.12)*(.45+.9*nv+.4*sin(uT*9.+n*6.)),min(vM.y,1.)*.8); }
-    if(vM.z>0.){ float n=hash(floor(N*14.)); c=mix(c,vec3(.75,.92,1.15)*(.35+.6*N.y*.5+.9*step(.86,n)),min(vM.z,1.)*.72)+vec3(.5,.8,1.)*pow(1.-nv,2.)*min(vM.z,1.); }
-    c=mix(c,uTh>2.5?vec3(1.,.80,.30):vec3(2.6),vRim.a*.75);
+    if(vM.z>0.){ float n=hash(floor(N*14.)); c=mix(c,vec3(.75,.92,1.15)*(.35+.6*N.y*.5+.9*step(.86,n)),min(vM.z,1.)*.72)+vec3(.5,.8,1.)*pow(1.-nv,2.)*min(vM.z,1.)*mix(.35,1.,uLg); }
+    c=mix(c,uTh>2.5?vec3(1.,.80,.30):vec3(2.6),vRim.a*mix(.45,.75,uLg));
     gl_FragColor=vec4(c,a*vM.w); }`,
 });
 
@@ -105,7 +107,7 @@ const bondMat = new THREE.ShaderMaterial({
   ${GLSL_ENV}
   void main(){ vec3 N=normalize(vN),V=normalize(-vP); if(dot(N,V)<0.) N=-N; float k=smoothstep(.44,.56,vS);
     vec3 col=mix(vA.rgb,vB.rgb,k); vec3 c=glass(N,V,col,envTint(vY),vA.a,vB.a,vec3(0.),uT);
-    float f=fract(vS-uT*1.6); c+=(col+.35)*vPu*exp(-pow((f-.5)*7.,2.))*2.6;
+    float f=fract(vS-uT*1.6); c+=(col+.35)*vPu*exp(-pow((f-.5)*7.,2.))*2.6*mix(.35,1.,uLg);
     gl_FragColor=vec4(c,1.); }`,
 });
 
@@ -264,7 +266,8 @@ export class Gfx {
   atom(x, y, z, r, c, o = {}) { const B = this.atoms; if (B.n >= B.cap) return; const k = B.n++ * 16, D = B.d, m = o.rim || [0, 0, 0]; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = r; D[k + 4] = c[0]; D[k + 5] = c[1]; D[k + 6] = c[2]; D[k + 7] = o.glow == null ? .6 : o.glow; D[k + 8] = m[0]; D[k + 9] = m[1]; D[k + 10] = m[2]; D[k + 11] = o.flash || 0; D[k + 12] = o.metal || 0; D[k + 13] = o.heat || 0; D[k + 14] = o.frost || 0; D[k + 15] = 1; }
   // 板を1枚描く
   rb(p, w, hd, tl, c, a, h, st = 0) { const B = this.rib; if (B.n >= B.cap || hd - tl < .002) return; const D = B.d, o = B.n++ * 24; for (let i = 0; i < 4; i++) { D[o + i * 4] = p[i][0]; D[o + i * 4 + 1] = p[i][1]; D[o + i * 4 + 2] = p[i][2] || 0; } D[o + 3] = w; D[o + 7] = hd; D[o + 11] = tl; D[o + 15] = st; D[o + 16] = c[0]; D[o + 17] = c[1]; D[o + 18] = c[2]; D[o + 19] = a; D[o + 20] = h ? h[0] : 0; D[o + 21] = h ? h[1] : 0; D[o + 22] = h ? h[2] : 0; D[o + 23] = h ? h[3] : 0; }
-  sp(T, x, y, z, s, c, a, p = 0, rot = 0, add = 1, ex = 0, b = null, B = this.spr) { if (B.n >= B.cap) return; const k = B.n++ * 16, D = B.d; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = s; if (b) { D[k + 4] = b[0]; D[k + 5] = b[1]; D[k + 6] = b[2]; } else D[k + 4] = D[k + 5] = D[k + 6] = 0; D[k + 7] = T; D[k + 8] = c[0]; D[k + 9] = c[1]; D[k + 10] = c[2]; D[k + 11] = a; D[k + 12] = p; D[k + 13] = rot; D[k + 14] = add; D[k + 15] = ex; }
+  light(a, r) { U.uLg.value = a; U.uLr.value = r; this.la = a; } // 分子がまとう光と、表面の反射
+  sp(T, x, y, z, s, c, a, p = 0, rot = 0, add = 1, ex = 0, b = null, B = this.spr) { if (B.n >= B.cap) return; if (this.lm != null && T === 0 && add > 0) a *= this.lm; const k = B.n++ * 16, D = B.d; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = s; if (b) { D[k + 4] = b[0]; D[k + 5] = b[1]; D[k + 6] = b[2]; } else D[k + 4] = D[k + 5] = D[k + 6] = 0; D[k + 7] = T; D[k + 8] = c[0]; D[k + 9] = c[1]; D[k + 10] = c[2]; D[k + 11] = a; D[k + 12] = p; D[k + 13] = rot; D[k + 14] = add; D[k + 15] = ex; }
   // ---- 文字のアトラス ----
   atlas() { this.ac_ = Object.fromEntries(Object.keys(AT).map(k => [k, lin(AT[k].c).map(v => v * 1.15 + .04)])); const c = this.ac = document.createElement('canvas'); c.width = c.height = 1024; this.ax = c.getContext('2d'); this.lab = {}; this.lx = 4; this.ly = 4; this.tex = new THREE.CanvasTexture(c); this.tex.generateMipmaps = true; this.tex.minFilter = THREE.LinearMipmapLinearFilter; this.tex.premultiplyAlpha = false; U.uAtlas.value = this.tex; }
   text(str) { // "H2O" "Cu^2+" を下付き・上付きで描く

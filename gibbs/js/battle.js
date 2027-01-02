@@ -65,12 +65,14 @@ export class Battle {
 
   deploy(i) {
     const s = this.deck[i]; if (!s || s.ng || s.cd > 0 || this.over) return false;
-    const sp = UNITS[s.id]; if (this.e < sp.cost || (sp.tank ? this.tanks() >= 16 : this.count(0) >= 26)) return false;
+    const sp = UNITS[s.id]; if (this.e < sp.cost || this.full(sp)) return false;
     this.e -= sp.cost; s.cd = sp.cd; s.cdm = sp.cd;
     const u = this.make(s.id, 0, -this.edge - 0.2, { mul: lvMul(s.lv, s.plus) });
     this.fx.spawn(u); return true;
   }
   count(team) { let n = 0; for (const u of this.units) if (u.team === team && !u.wall && !(team === 0 && u.sp.tank)) n++; return n; }
+  // 出撃の上限。反応で生まれた分子や、倒れた分子は数えない
+  full(sp) { if (sp.tank) return this.tanks() >= 16; let n = 0; for (const u of this.units) if (u.team === 0 && !u.wall && !u.sp.tank && !u.prod && !u.half && u.hp > 0 && !u.dead) n++; return n >= 36; }
   tanks() { let n = 0; for (const u of this.units) if (u.team === 0 && u.sp.tank && !u.prod && !u.half && u.hp > 0) n++; return n; }
 
   setTemp(T) { this.Tset = clamp(T, -100, 200); }
