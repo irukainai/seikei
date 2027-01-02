@@ -1,0 +1,16 @@
+{
+  "name": "GIBBS PROTOCOL ΔG Shift Defense",
+  "short_name": "GIBBS",
+  "description": "分子を出撃させて敵の拠点を落とす、化学のタワーディフェンスゲーム。",
+  "lang": "ja",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "background_color": "#02040b",
+  "theme_color": "#02040b",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
