@@ -97,9 +97,9 @@ function pbStrike(V, x, y, d) {
 }
 // TNT：上へ立ちのぼる火柱、左右へ走る爆風、降ってくる破片
 export function tntBlast(V, x, y, m = 1) {
-  const g = V.g, S = .7 + .3 * m; g.flash([1, .62, .25], .22 * m); g.shake(1.1 * S); g.shock(x, y, 1.6 * S); K.fire(V, x, y, 8.4 * S, [1, .42, .05], 1.0, { add: .25 }); K.fire(V, x, y + .3, 5.2 * S, [1, .74, .18], .7, { add: .4 }); V.glow(x, y, 7 * S, [1, .55, .12], .35, .9); V.star(x, y, 8 * S, [1, .82, .5], .26);
+  const g = V.g, S = (.7 + .3 * m) * 1.35; g.flash([1, .62, .25], .22 * m); g.shake(1.1 * S); g.shock(x, y, 1.6 * S); K.fire(V, x, y, 8.4 * S, [1, .42, .05], 1.0, { add: .25 }); K.fire(V, x, y + .3, 5.2 * S, [1, .74, .18], .7, { add: .4 }); V.glow(x, y, 7 * S, [1, .55, .12], .35, .9); V.star(x, y, 8 * S, [1, .82, .5], .26);
   pillar(V, x, 1, 15, 4.6 * S, [1, .46, .06], 1.0, 1.3); pillar(V, x, 1, 15, 1.9 * S, [1, .80, .36], .6, 1.1);
-  for (let i = 0; i < 3; i++) { const Y = LY[i], w = Math.abs(Y - y) * .03; V.at(.05 + w, () => { for (const q of [-1, 1]) for (let j = 0; j < 3; j++) V.at(j * .05, () => K.fire(V, x + q * (1.3 + j * 1.5) * S, Y + R(-.3, .5), (3.6 - j * .7) * S, j < 1 ? [1, .50, .07] : [1, .24, .02], .8, { vx: q * 3, add: .2 })); K.fire(V, x, Y, 5.2 * S, [1, .42, .05], .9, { add: .25 }); g.bgpow[i] += .6; }); }
+  for (let i = 0; i < 3; i++) { const Y = LY[i], w = Math.abs(Y - y) * .03; V.at(.05 + w, () => { for (const q of [-1, 1]) for (let j = 0; j < 4; j++) V.at(j * .05, () => K.fire(V, x + q * (1.3 + j * 1.5) * S, Y + R(-.3, .5), (3.6 - j * .6) * S, j < 1 ? [1, .50, .07] : [1, .24, .02], .8, { vx: q * 3, add: .2 })); K.fire(V, x, Y, 5.2 * S, [1, .42, .05], .9, { add: .25 }); g.bgpow[i] += .6; }); }
   for (let i = 0; i < 7; i++) V.at(.14 + i * .05, () => K.ink(V, x + R(-2.6, 2.6) * S, y + R(-.5, 2.6), R(2.6, 4.2) * S, i % 2 ? [.07, .05, .05] : [.26, .08, .03], R(1.3, 2.0), { vy: R(.8, 1.8), z: .2, a: .85 }));
   V.burst(70, x, y, { T: 2, cs: [C.yel, C.org, W], v0: 8, v1: 24, g: -10, d: 1.4, l: 1, s0: .10, st: .07 }); K.balls(V, 22, x, y, [C.org, [.16, .10, .08]], { heat: 1, r: .2, v: 9 }); V.at(.3, () => V.burst(26, x, y + 2, { T: 2, cs: [C.org, C.red], v0: 1, v1: 5, g: -9, l: 1.5, s0: .07, st: .05, jx: 3, jy: 1.5 }));
 }

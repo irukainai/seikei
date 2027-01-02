@@ -5,7 +5,7 @@ import { at } from './attr.js';
 
 // ---- どの試薬が何をするか（キーは「相手+試薬」） ----
 // 電子をわたす試薬（還元剤）と、受けとる試薬（酸化剤）
-const GIVE = new Set(['Al', 'OXA', 'Na', 'C', 'Glc', 'H2', 'NH3', 'CO', 'Ga', 'FeCN', 'PbI2', 'Xe', 'H2O', 'OH', 'CaOH']);
+const GIVE = new Set(['Chl', 'Al', 'OXA', 'Na', 'C', 'Glc', 'H2', 'NH3', 'CO', 'Ga', 'FeCN', 'PbI2', 'Xe', 'H2O', 'OH', 'CaOH']);
 const TAKE = new Set(['MnO4', 'O3', 'Cr2O7', 'ClO', 'Br', 'Regia', 'Cl', 'NO2', 'Ag', 'AgNH3', 'CuSO4']);
 // 1: 試薬→相手　-1: 相手→試薬　0: 同じ分子どうし（自己酸化還元）　null: 絵にしない
 export function eDir(key) { if (!key || key[0] === '*') return null; const [t, r] = key.split('+'); if ((t === 'cl2' || t === 'i2') && (r === 'OH' || r === 'CaOH')) return 0; return GIVE.has(r) ? 1 : TAKE.has(r) ? -1 : null; }
@@ -26,6 +26,10 @@ export function neutralFx(V, x, y, key, src, u) {
   if (!m) sfx.play('ions'); V.at(HIT, () => { sfx.play('neutral'); });
 }
 export function redoxFx(V, x, y, key, k, src, u) {
-  const dir = eDir(key), main = k === 'redox'; if (dir == null) return false; const ox = dir === -1 || dir === 0 && src && at(src.id).includes('ox'), m = strike(V, 1, x, y, ox ? COL.ox : COL.red, ox ? COL.red : COL.ox, src, u, main);
+  const dir = eDir(key), main = k === 'redox'; if (dir == null) return false;
+  if (dir === 0 && src && at(src.id).includes('base')) { // 自己酸化還元：塩基はきっかけで、電子は相手の分子どうしでやりとりされる
+    const m = strike(V, 1, x, y, COL.base, COL.ox, src, u, main); if (main) { V.rdl = [V.t, HIT]; if (!m) sfx.play('eflow'); } V.at(HIT, () => { sfx.play('redox'); if (m === 2) return; const Y = [1, .8, .2], O = [1, .42, .06]; for (const d of [-1, 1]) V.glow(x + d * 1.1, y + .1, 1.7, d < 0 ? Y : O, .5, 1); for (let i = 0; i < 3; i++) V.at(i * .07, () => V.arc([[x - 1.1, y + .1, .7], [x, y + (i - 1) * .9, .9], [x + 1.1, y + .1, .7]], i % 2 ? O : Y, .24, .16)); }); return true;
+  }
+  const ox = dir === -1 || dir === 0 && src && at(src.id).includes('ox'), m = strike(V, 1, x, y, ox ? COL.ox : COL.red, ox ? COL.red : COL.ox, src, u, main);
   if (main) { V.rdl = [V.t, HIT]; if (!m) sfx.play('eflow'); } V.at(HIT, () => sfx.play('redox')); return true;
 }
