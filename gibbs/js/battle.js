@@ -8,6 +8,13 @@ const ACID = { H: 1, HF: 1, H3PO4: 1, OXA: 1, AcOH: 1, Regia: 1 }, BASE = { OH: 
 export const enzK = T => T >= 60 ? .22 : T < 0 ? .5 : .75 + .75 * Math.exp(-((T - 37) ** 2) / 260); // 酵素：37℃前後で最大、60℃以上で失活
 const clamp = (v, a, b) => v < a ? a : v > b ? b : v;
 let UID = 1;
+// ノックバック：飛んでいるあいだは無敵で、狙われない。はねる回数は kb の数だけ。距離と時間の比は 体力の区切り：ふっとばす：ボス出現 ＝ 345:165:705、23:12:47フレーム（30fps）
+const KB = { hp: [2.6, 23 / 30, [.667, .333]], proc: [1.25, 12 / 30, [1]], boss: [5.3, 47 / 30, [.46, .32, .22]] };
+for (const k in KB) { const q = KB[k], w = q[2].map((d, i) => d * (1 - .2 * i)), W = w.reduce((a, b) => a + b); q.push(w.map(v => v / W)); }
+// k（0〜1）の時点で、どれだけ進んだか（p）・何回目のはね（i）・そのはねの中の位置（q）・高さ（h）
+export function hop(kind, k) {
+  const [, T, d, w] = KB[kind]; let a = 0, p = 0; for (let i = 0; i < d.length; i++) { if (k < a + d[i] || i === d.length - 1) { const q = Math.min(1, (k - a) / d[i]), t = d[i] * T; return { p: p + w[i] * q, i, q, h: 16 * t * t * q * (1 - q) }; } a += d[i]; p += w[i]; }
+}
 
 export class Battle {
   constructor(stageNo, deck, own, special, fx = NOP, rnd = Math.random) {
@@ -98,7 +105,7 @@ export class Battle {
     const b = this.base[1]; if (b.x - x < r * 0.8 && !o.nobase) this.hitBase(1, dmg * 0.5);
   }
   damage(u, d, o = {}) {
-    if (u.hp <= 0 || u.mode === 'trans' && u.mt < 0.15 || u.inv > this.t) return;
+    if (u.hp <= 0 || u.mode === 'kb' || u.mode === 'trans' && u.mt < 0.15 || u.inv > this.t) return;
     if (u.sp.def) d *= 1 - u.sp.def; if (u.sp.dual && u.sec === 2) d *= .65; if (u.form === 'n2o4') d *= .7;
     if (u.sp.hard && !o.chem) d *= u.sp.hard === 2 ? (u.heat > 0 ? 1.15 : 0.32) : 0.6;
     else if (u.sp.hard === 2) d *= u.heat > 0 ? 1.5 : 0.4;
@@ -106,34 +113,41 @@ export class Battle {
     if (u.id === 'hg') d *= u.sec === 2 ? 1.4 : .75; // 水銀：液体は攻撃を受け流し、固まると受け流せない
     const before = u.hp; u.hp -= d; u.flash = 1; if (u.imm && u.hp < u.max * .3) u.hp = u.max * .3; // imm: チュートリアル中は倒れない
     if (u.kbn > 0 && u.hp > 0) {
-      const step = u.max / (u.kbn + 1); if (Math.floor(before / step) > Math.floor(u.hp / step) && u.mode !== 'trans') { u.mode = 'kb'; u.mt = 0; u.tr = 0; this.fx.kb(u); if (u.sp.drops && !u.half) this.bead(u); }
+      const step = u.max / (u.kbn + 1), n = h => Math.ceil(h / step - 1e-6); if (n(before) > n(u.hp) && this.knock(u, 'hp') && u.sp.drops && !u.half) this.bead(u);
     }
     if (u.hp <= 0) this.die(u, o);
+  }
+  // のけぞって後ろへ飛ぶ。攻撃の途中なら取り消し、着地したらすぐ攻撃しなおせる
+  knock(u, kind) {
+    if (u.hp <= 0 || u.wall || u.mode === 'trans' || u.mode === 'kb') return false;
+    u.mode = 'kb'; u.mt = 0; u.tr = 0; u.kk = kind; u.kd = KB[kind][1]; u.kp = 0; u.ki = 0; if (u.wind > 0) { u.wind = 0; u.cd = 0; } u.tgt = null; u.a = 0; this.fx.kb(u); return true;
   }
   bead(u) { // 水銀の粒に分かれる
     for (let i = 0; i < u.sp.drops; i++) { const n = this.make('hg', 1, clamp(u.x - 1 - i * .8, 1.4 - this.edge, this.edge), { mul: 1, sec: u.sec, hp: u.max * .035, atk: u.sp.atk * .22 }); n.half = 1; n.sp = { ...u.sp, boss: 0, size: 1.15, spd: 2.4, kb: 1, area: 0, rng: 1.6, kj: 60, drops: 0 }; n.spd = 2.2 + this.rnd() * .5; n.int = 1.2; n.rng = 1.6; n.kbn = 1; n.y = n.y0 = this.yOf(n, n.sec); n.mode = 'walk'; n.inv = this.t + .3; }
   }
   die(u, o) {
-    u.dead = true;
+    u.dead = true; let fly = !(o && o.chem) && !u.sp.boss && u.mode !== 'trans';
     if (u.team === 1) {
       this.kills++; const au = this.units.find(a => a.sp.rich && a.team === 0 && a.hp > 0 && Math.abs(a.x - u.x) < 7); if (au && u.sp.kj) this.fx.rich(au, u); this.e = Math.min(this.cap, this.e + (u.sp.kj || 0) * Math.sqrt(u.mul) * (au ? au.sp.rich : 1));
       if (u.id === 'phenol' && this.T <= 7) this.azo(u);
       if (o && o.prod) this.product(o.prod, u);
     } else if (u.id === 'etoh' && o && o.by && o.by.sp.dehyd) {
-      const n = this.make('c2h4', 0, u.x, { mul: u.mul }); n.y = u.y; n.y0 = u.y; n.mode = 'trans'; this.react(RX2.dehyd, u.x, u.y, '*dehyd'); this.fx.product(n, u.sec, 0);
+      fly = false; const n = this.make('c2h4', 0, u.x, { mul: u.mul }); n.y = u.y; n.y0 = u.y; n.mode = 'trans'; this.react(RX2.dehyd, u.x, u.y, '*dehyd'); this.fx.product(n, u.sec, 0);
     }
     else if (u.id === 'nacl' && !u.prod) { // へき開：イオン結晶は決まった面で割れる
+      fly = false;
       if (u.half) { if (this.ions.filter(i => i.k === 'Cl').length < 3) this.ion('Cl', u.x); }
       else if (this.units.length < 70) for (const dx of [-.45, .45]) { const n = this.make('nacl', 0, u.x + dx, { mul: u.mul, sec: u.sec, hp: u.sp.hp * .38, atk: u.sp.atk * .5 }); n.half = 1; n.sp = { ...u.sp, size: u.sp.size * .68 }; n.y = n.y0 = this.yOf(n, n.sec); n.mode = 'walk'; n.inv = this.t + .25; n.pin = this.t + 1; }
     }
-    else if (u.sp.morph && !u.gone) this.morph(u, o);
-    else if (u.sp.wallOut && !u.gone) { this.react(RX2.aloh3, u.x, u.y, '*aloh3'); this.wall(u.sp.wallOut, u.x); }
+    else if (u.sp.morph && !u.gone) { fly = false; this.morph(u, o); }
+    else if (u.sp.wallOut && !u.gone) { fly = false; this.react(RX2.aloh3, u.x, u.y, '*aloh3'); this.wall(u.sp.wallOut, u.x); }
     else if (u.id === 'tnt' && !u.lit2) { this.boomT(u, .6); return; }
     else if (u.id === 'glucose' && !u.prod && !u.kid) {
+      fly = false;
       if (o && o.by && o.by.sp.dehyd) this.react(RX2.carbon, u.x, u.y, '*carbon');
       else { this.react(RX2.ferment, u.x, u.y, '*ferment'); for (const dx of [-.5, .5]) { const n = this.make('etoh', 0, u.x + dx, { mul: u.mul }); n.y = u.y; n.y0 = u.y; if (n.sec !== u.sec) { n.mode = 'trans'; n.mt = 0; } this.fx.product(n); } this.product(['co2'], { team: 1, x: u.x, y: u.y, max: u.max, atk: u.atk, sec: u.sec }); }
     }
-    this.fx.die(u);
+    this.fx.die(u, fly);
   }
   // 倒れると別の物質に変わる（加水分解、けん化、ATP→ADP→AMP）
   morph(u, o) {
@@ -144,7 +158,7 @@ export class Battle {
   // TNT：導火線 → 大爆発（m は威力の倍率）
   boomT(u, m = 1) {
     if (u.lit2) return; u.lit2 = 1; u.dead = true; u.hp = 0; this.react(RX2.tnt, u.x, u.y, '*tnt'); this.fx.tnt(u, m); const A = u.sp.area;
-    for (const e of [...this.units]) if (e.team === 1 && e.hp > 0 && Math.abs(e.x - u.x) < A + (e.sp.boss ? .8 : 0)) { const ds = Math.abs(e.sec - u.sec), k = (1 - .4 * Math.abs(e.x - u.x) / A) * (ds === 0 ? 1 : ds === 1 ? .75 : .55); e.heat = Math.max(e.heat, 4); this.damage(e, u.atk * m * k * Math.max(1, this.aff(u, e)), { chem: 1 }); if (e.hp > 0 && !e.sp.boss && e.mode !== 'trans') { e.mode = 'kb'; e.mt = -.25; } }
+    for (const e of [...this.units]) if (e.team === 1 && e.hp > 0 && Math.abs(e.x - u.x) < A + (e.sp.boss ? .8 : 0)) { const ds = Math.abs(e.sec - u.sec), k = (1 - .4 * Math.abs(e.x - u.x) / A) * (ds === 0 ? 1 : ds === 1 ? .75 : .55); e.heat = Math.max(e.heat, 4); this.damage(e, u.atk * m * k * Math.max(1, this.aff(u, e)), { chem: 1 }); if (!e.sp.boss) this.knock(e, 'hp'); }
     if (this.base[1].x - u.x < A) this.hitBase(1, u.atk * m * .8); this.product(['n2', 'h2o'], { team: 1, x: u.x, y: u.y, max: u.max, atk: u.atk * .1, sec: u.sec });
   }
   get bossUp() { for (const u of this.units) if (u.team === 1 && u.sp.boss && u.hp > 0 && !u.dead) return true; return false; }
@@ -163,12 +177,15 @@ export class Battle {
   inflict(src, u) {
     const e = EFF[src.id]; if (!e || !e.p || u.hp <= 0 || u.wall || !at(u.id).some(a => e.vs.includes(a)) || this.rnd() > e.p) return; const k = u.sp.boss ? .35 : 1;
     if (e.k === 'stop') u.stun = Math.max(u.stun, e.t * k); else if (e.k === 'slow') { u.slow = Math.max(u.slow, .5 * (k < 1 ? .5 : 1)); u.slowT = Math.max(u.slowT, e.t); } else if (e.k === 'weak') u.weakT = Math.max(u.weakT, e.t * (k < 1 ? .6 : 1));
-    else if (e.k === 'heat') u.heat = Math.max(u.heat, e.t); else if (e.k === 'kb') { if (u.sp.boss || u.mode === 'trans' || u.mode === 'kb') return; u.mode = 'kb'; u.mt = 0; }
-    this.fx.inflict(u, e.k, at(src.id)[0]);
+    else if (e.k === 'heat') u.heat = Math.max(u.heat, e.t); else if (e.k === 'kb' && u.sp.boss) return;
+    this.fx.inflict(u, e.k, at(src.id)[0]); return e.k === 'kb';
   }
   // 味方の攻撃が敵に当たったとき
   chem(u, re, dmg, src) {
-    const am = src ? this.aff(src, u) : 1, raw = dmg; if (src) this.inflict(src, u);
+    if (u.mode === 'kb') return; const push = src && u.mode !== 'trans' && this.inflict(src, u); this.chem1(u, re, dmg, src); if (push) this.knock(u, 'proc');
+  }
+  chem1(u, re, dmg, src) {
+    const am = src ? this.aff(src, u) : 1, raw = dmg;
     let rx = (RX[u.id] || {})[re], key = u.id + '+' + re;
     if (u.id === 'diamond' && re === 'O3' && u.heat > 0) { rx = RX2.burnO3; key = '*burnO3'; }
     if (u.id === 'i2' && re === 'OH' && this.units.some(a => a.team === 0 && a.id === 'etoh' && Math.abs(a.x - u.x) < 6)) { rx = RX2.iodoform; key = '*iodoform'; }
@@ -196,14 +213,15 @@ export class Battle {
     const hit = new Set([from]); let cur = from; const path = [[from.x, from.y, from.z]];
     for (let i = 0; i < n; i++) {
       let best = null, bd = 6.5;
-      for (const u of this.units) if (u.team === 1 && u.hp > 0 && !hit.has(u)) { const d = Math.hypot(u.x - cur.x, (u.y - cur.y) * 0.8); if (d < bd) { bd = d; best = u; } }
+      for (const u of this.units) if (u.team === 1 && u.hp > 0 && u.mode !== 'kb' && !hit.has(u)) { const d = Math.hypot(u.x - cur.x, (u.y - cur.y) * 0.8); if (d < bd) { bd = d; best = u; } }
       if (!best) break; hit.add(best); path.push([best.x, best.y, best.z]); this.damage(best, dmg, { chem: 1 }); best.stun = Math.max(best.stun, best.sp.boss ? 0.1 : 0.45); cur = best;
     }
     this.fx.chain(path);
   }
 
   land(s) {
-    const x = s.tx, tgt = s.tg && s.tg.hp > 0 && !s.tg.dead ? s.tg : null, re = s.re;
+    const x = s.tx, re = s.re; let tgt = s.tg && s.tg.hp > 0 && !s.tg.dead && s.tg.mode !== 'kb' ? s.tg : null;
+    if (!tgt && !s.base && !s.area) { let bd = 1.5; for (const u of this.units) if (u.team !== s.team && u.hp > 0 && !u.wall && u.sec === s.sec && u.mode !== 'kb' && u.mode !== 'trans') { const d = Math.abs(u.x - x); if (d < bd) { bd = d; tgt = u; } } } // 狙った相手が飛んでいたら、そばにいる敵に当たる
     this.fx.impact(s);
     if (s.team === 1) {
       if (s.base) return this.hitBase(0, s.dmg);
@@ -234,7 +252,7 @@ export class Battle {
     const sp = u.sp; let d = u.atk * (u.weakT > 0 ? .5 : 1) * (u.pw || 1);
     if (u.team === 0) { if (sp.enz) d *= enzK(this.T); if (u.form === 'cuso4w') d *= 1.5; if (sp.pay && !tg.isBase) { this.e = Math.min(this.cap, this.e + sp.pay); this.fx.pay(u, sp.pay); } if (u.id === 'ag2cro4') this.mohr(u, tg, d); }
     if (sp.beam) { // 狙った段をまっすぐ貫く光線
-      const sec = tg.sec, x1 = u.x + sp.rng + 1.5, hn = u.id === 'ne' && this.units.find(a => a.team === 0 && a.id === 'he' && a.hp > 0 && Math.abs(a.x - u.x) < 5), L = this.units.filter(e => e.team === 1 && e.hp > 0 && e.sec === sec && e.mode !== 'trans' && e.x > u.x - .6 && e.x < x1).sort((a, b) => a.x - b.x), end = this.base[1].x < x1; if (hn) { d *= 1.6; if (!(u.rest > this.t)) { u.rest = this.t + 8; this.react(RX2.hene, u.x, u.y, '*hene'); } } this.fx.beam(u, tg, L, end ? this.base[1].x : x1, hn); let k = 1;
+      const sec = tg.sec, x1 = u.x + sp.rng + 1.5, hn = u.id === 'ne' && this.units.find(a => a.team === 0 && a.id === 'he' && a.hp > 0 && Math.abs(a.x - u.x) < 5), L = this.units.filter(e => e.team === 1 && e.hp > 0 && e.sec === sec && e.mode !== 'trans' && e.mode !== 'kb' && e.x > u.x - .6 && e.x < x1).sort((a, b) => a.x - b.x), end = this.base[1].x < x1; if (hn) { d *= 1.6; if (!(u.rest > this.t)) { u.rest = this.t + 8; this.react(RX2.hene, u.x, u.y, '*hene'); } } this.fx.beam(u, tg, L, end ? this.base[1].x : x1, hn); let k = 1;
       for (const e of L) { this.chem(e, sp.re, d * k, u); k = Math.max(.5, k * .86); } if (end) this.hitBase(1, d * (tg.isBase ? 1 : .5)); return;
     }
     if (sp.shot || sp.role === 'shot') {
@@ -272,7 +290,7 @@ export class Battle {
     const cross = sp.cross || sp.shot && (sp.boss || u.team === 0);
     for (const e of this.units) {
       if (e.team === u.team || e.hp <= 0 || e.mode === 'spawn' && e.team === 1 && e.mt < 0.2) continue;
-      const ds = Math.abs(e.sec - u.sec); if (ds && !cross) continue; if (e.mode === 'trans') continue;
+      const ds = Math.abs(e.sec - u.sec); if (ds && !cross) continue; if (e.mode === 'trans' || e.mode === 'kb') continue;
       let dx = (e.x - u.x) * dir; if (dx < -1.6) continue; const half = (e.sp.size || 1.5) * 0.35;
       const d = Math.max(0, Math.abs(dx) - half) + (sp.role === 'bomb' ? 0 : ds * 1.3); if (d <= u.rng && d < bd) { bd = d; best = e; }
     }
@@ -319,7 +337,7 @@ export class Battle {
     const calm = !this.bossUp && this.t >= this.nextBoss, low = this.base[1].hp < this.base[1].max * .72;
     for (const w of this.waves) if (!w.tr && w.n < w.max && (w.boss ? this.t >= w.next || low && calm : this.t >= w.next && this.count(1) < this.cap1)) {
       if (w.boss && this.t < this.nextBoss) continue; w.n++; w.next = this.t + (w.every || 1e9) * (0.85 + this.rnd() * 0.3);
-      const u = this.make(w.id, 1, this.edge + 0.2, { mul: w.mag, v: w.o }); if (w.boss) { this.nextBoss = this.t + 5; this.bossOut = true; this.boss = u; this.fx.boss(u); for (const a of this.units) if (a.team === 0 && !a.wall && a.x > this.edge - 9.4) { a.mode = 'kb'; a.mt = -0.4; } break; } else this.fx.spawn(u);
+      const u = this.make(w.id, 1, this.edge + 0.2, { mul: w.mag, v: w.o }); if (w.boss) { this.nextBoss = this.t + 5; this.bossOut = true; this.boss = u; this.fx.boss(u); for (const a of this.units) if (a.team === 0 && !a.wall && a.x > this.edge - 9.4) this.knock(a, 'boss'); break; } else this.fx.spawn(u);
     }
     if (this.boss && (this.boss.dead || this.boss.hp <= 0)) { const n = this.units.find(u => u.team === 1 && u.sp.boss && u.hp > 0 && !u.dead); if (n) this.boss = n; }
     // 溶けた鉄の波
@@ -398,14 +416,17 @@ export class Battle {
       }
       // 状態変化
       const want = phaseAt(u.id, this.T);
-      if (want !== u.sec && u.sp.role !== 'bomb' && u.mode !== 'trans' && u.mode !== 'spawn' && !(u.pin && this.t < u.pin)) {
+      if (want !== u.sec && u.sp.role !== 'bomb' && u.mode !== 'trans' && u.mode !== 'spawn' && u.mode !== 'kb' && !(u.pin && this.t < u.pin)) {
         const from = u.sec; u.sec = want; u.mode = 'trans'; u.mt = 0; u.y0 = u.y; u.tr = 0; u.pin = this.t + 2; this.fx.phase(u, from, want);
       }
       if (u.mode === 'trans') {
         const k = Math.min(1, u.mt / 0.85), e = k * k * (3 - 2 * k), y1 = this.yOf(u, u.sec); u.y = u.y0 + (y1 - u.y0) * e; if (k >= 1) { u.mode = 'walk'; u.cd = 0.25; if (u.id === 'na' && u.sec === 1) this.sodium(u); } continue;
       }
       if (u.mode === 'spawn') { if (u.mt > 0.45) u.mode = 'walk'; else { u.x += (u.team ? -1 : 1) * dt * 2.2; continue; } }
-      if (u.mode === 'kb') { if (u.mt > 0.42) u.mode = 'walk'; else { u.x = clamp(u.x + (u.team ? 1 : -1) * dt * (u.sp.boss ? 2 : 4.2), -this.edge, this.edge); continue; } }
+      if (u.mode === 'kb') {
+        const [L, T] = KB[u.kk], k = Math.min(1, u.mt / T), q = hop(u.kk, k); u.x = clamp(u.x + (u.team ? 1 : -1) * (q.p - u.kp) * L, -this.edge, this.edge); u.kp = q.p; u.cd -= dt;
+        if (q.i > u.ki) { u.ki = q.i; this.fx.bound(u, q.i); } if (k >= 1) { u.mode = 'walk'; u.mt = 0; this.fx.bound(u, q.i + 1); } continue;
+      }
       if (u.stun > 0) { u.stun -= dt; continue; }
       if (idle || u.hold) continue;
       const dir = u.team ? -1 : 1; let as = byT * (1 - u.slow), ms = byT * (1 - u.slow) * (u.sec === 0 ? 1.12 : u.sec === 2 && u.home !== 2 ? 0.85 : 1);
@@ -418,7 +439,7 @@ export class Battle {
         if (!ahead && u.x < lead - 1.5 && u.x < this.edge - 1.4) u.x += dt * u.spd * ms; continue;
       }
       u.cd -= dt * as;
-      if (u.wind > 0) { u.wind -= dt * as; if (u.wind <= 0) { u.wind = 0; const tg = u.tgt && (u.tgt.isBase || u.tgt.hp > 0 && !u.tgt.dead) ? u.tgt : this.target(u); if (tg) this.strike(u, tg); u.tgt = null; } continue; }
+      if (u.wind > 0) { u.wind -= dt * as; if (u.wind <= 0) { u.wind = 0; const tg = u.tgt && (u.tgt.isBase || u.tgt.hp > 0 && !u.tgt.dead && u.tgt.mode !== 'kb') ? u.tgt : this.target(u); if (tg) this.strike(u, tg); u.tgt = null; } continue; }
       const tg = this.target(u);
       if (tg) {
         u.idle = 1; if (u.sp.role === 'bomb' && !tg.isBase && !u.sp.fuse) { u.sec = tg.sec; u.y += (tg.y - u.y) * Math.min(1, dt * 9); u.x += dt * 5; if (Math.abs(u.x - tg.x) > 1.1) continue; }

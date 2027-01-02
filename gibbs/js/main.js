@@ -1,5 +1,6 @@
 import { Gfx, EL, rgb, elCol } from './gfx.js';
 import { makeGacha } from './gacha.js';
+import { molFly } from './molfx.js';
 import { SIG } from './sig.js';
 import { View } from './view.js';
 import { sfx } from './sfx.js';
@@ -18,7 +19,7 @@ const SN = ['気', '液', '固'], ALLRX = allReactions(), SPD = { ...PRODUCTS, .
 const N0 = ['h2o', 'ch4', 'hcl', 'naoh', 'br2'], N8 = [...N0, 'nacl', 'he', 'n2'], N3 = ['nacl', 'he', 'n2', 'glyc'], N4 = ['baso4', 'co', 'urea', 'acetone'], wait = t => new Promise(r => setTimeout(r, t));
 
 // ---------- セーブ ----------
-const fresh = () => ({ v: 6, ts: 0, mol: 150, gem: 4, own: Object.fromEntries(N8.map(i => [i, { lv: 1, plus: 0 }])), deck: [...N8], sp: 'thermite', clear: {}, rx: {}, seen: {}, pity: 0, snd: 1, tv: 0, th: 0, nm: 1 });
+const fresh = () => ({ v: 6, ts: 0, mol: 150, gem: 4, own: Object.fromEntries(N8.map(i => [i, { lv: 1, plus: 0 }])), deck: [...N8], sp: 'thermite', clear: {}, rx: {}, seen: {}, up: 0, snd: 1, tv: 0, th: 0, nm: 1 });
 let S = fresh(), db = null, dbRef = null, dbOK = false, saveT = 0, saving = false;
 const KEY = 'santai-sensen-v1';
 // ボス報酬：ボスのいるステージを制圧していて、まだ持っていなければ渡す（値は [ステージ, 分子]）
@@ -122,7 +123,7 @@ const PAGE = {
   },
   deck(a) { DK.open(a); },
   gacha() {
-    screen('gacha', `<div class="hd"><button class="btn back" aria-label="戻る">戻る</button><h2>${ttl('Synthesis', '合成ガチャ')}</h2>${curr()}</div><div class="rt"><b>排出率　UR ${RATES[0][1]}%　SR ${RATES[1][1]}%　R ${RATES[2][1]}%</b><br>4回続けて新しい分子が出なければ、次は必ず新しい分子。重複すると「＋1」で能力が6%上がる。ゲーム内の結晶だけで引ける。N は出ない（ボスを倒すともらえる）。</div><div class="go"><button class="btn p" data-n="1" ${S.gem < 1 ? 'disabled' : ''}>1回合成　結晶 1</button><button class="btn p" data-n="5" ${S.gem < 5 ? 'disabled' : ''}>5回合成　結晶 5</button></div>`);
+const up = Math.min(CEIL - 1, S.up || 0), left = CEIL - up; screen('gacha', `<div class="hd"><button class="btn back" aria-label="戻る">戻る</button><h2>${ttl('Synthesis', '合成ガチャ')}</h2>${curr()}</div><div class="rt"><div class="ceil ${left === 1 ? 'on' : ''}"><p>${left === 1 ? '次は必ず<b class="u">UR</b>' : `UR確定まで あと<b>${left}</b>回`}</p><div>${Array.from({ length: CEIL }, (_, i) => `<i class="${i < up ? 'f' : ''}${i === CEIL - 1 ? ' u' : ''}" style="--i:${i}"></i>`).join('')}</div></div><b>排出率　UR ${RATES[0][1]}%　SR ${RATES[1][1]}%　R ${RATES[2][1]}%</b><br>${CEIL}回目までにURが出なければ、${CEIL}回目は必ずUR。途中で出たら数えなおし。重複は「＋1」で能力が6%上がる。いらない分子は、引いたあとモルに変えられる。N は出ない（ボスを倒すともらえる）。</div><div class="go">${pbtn(1)}${pbtn(10)}</div>`);
     cur.st = 'idle'; on(ui, '.back', () => { sfx.play('tap'); go('home'); }); on(ui, '[data-n]', e => pull(+e.dataset.n));
   },
   dex(a) {
@@ -177,24 +178,48 @@ function gaBg(v) { if (v && !GA.on) { GA.enter(); G.setTheme(THEMES.length); app
 function toast(t) { const o = $('#toast'); if (o) o.remove(); const e = el(`<div id="toast" class="glass lt hint" style="z-index:6${scr === 'battle' ? '' : ';top:auto;bottom:12px'}">${t}</div>`); ui.appendChild(e); setTimeout(() => e.remove(), t.length > 26 ? 4600 : 2600); }
 
 // ---------- ガチャ ----------
+const CEIL = 10, PRICE = 3, PULLS = n => n === 10 ? 11 : n; // 天井の回数、1回の結晶、10連は11回引ける
+const pbtn = (n, again) => `<button class="btn ${n === 10 ? 'g' : 'p'}" data-n="${n}" ${S.gem < n * PRICE ? 'disabled' : ''}>${again ? 'もう' : ''}${n === 10 ? '10連' : '1回'}合成<i class="gm"></i>${n * PRICE}${n === 10 ? '<em>＋1回おまけ</em>' : ''}</button>`;
+// モルに変えたときの量：制圧したステージが増えるほど多い（はじめ R 150・SR 500・UR 2000、全制圧で10倍）
+const molOf = id => Math.round({ R: 150, SR: 500, UR: 2000 }[UNITS[id].rar] * (1 + 9 * Math.min(1, Object.values(S.clear).filter(Boolean).length / STAGES.length)) / 10) * 10;
 function draw1() {
-  const PO = ORDER.filter(i => UNITS[i].rar !== 'N'), miss = PO.filter(i => !S.own[i]); let x = Math.random() * 100, rar = 'R'; for (const [r, p] of RATES) { if (x < p) { rar = r; break; } x -= p; }
-  let pool = PO.filter(i => UNITS[i].rar === rar); if (S.pity >= 4 && miss.length) { const m = miss.filter(i => UNITS[i].rar === rar); pool = m.length ? m : miss; } const id = pool[Math.random() * pool.length | 0], isNew = !S.own[id];
-  if (isNew) { S.own[id] = { lv: Math.max(1, Math.round(S.deck.reduce((s, i) => s + S.own[i].lv, 0) / S.deck.length) - 1), plus: 0 }; S.pity = 0; if (S.deck.length < 8) S.deck.push(id); } else { S.own[id].plus++; S.pity++; } return { id, isNew };
+  const sure = (S.up || 0) >= CEIL - 1; let x = Math.random() * 100, rar = 'R'; for (const [r, p] of RATES) { if (x < p) { rar = r; break; } x -= p; } if (sure) rar = 'UR'; S.up = rar === 'UR' ? 0 : (S.up || 0) + 1;
+  const pool = ORDER.filter(i => UNITS[i].rar === rar), id = pool[Math.random() * pool.length | 0], isNew = !S.own[id];
+  if (isNew) { S.own[id] = { lv: Math.max(1, Math.round(S.deck.reduce((s, i) => s + S.own[i].lv, 0) / S.deck.length) - 1), plus: 0 }; if (S.deck.length < 8) S.deck.push(id); } else S.own[id].plus++; return { id, isNew, sure, plus: S.own[id].plus };
 }
 function pull(n, pre) {
-  if (S.gem < n || cur.st !== 'idle') return; S.gem -= n; const list = pre || Array.from({ length: n }, () => { const q = draw1(); q.plus = S.own[q.id].plus; return q; }); save(); cur.list = list; cur.i = -1; next();
+  if (S.gem < n * PRICE || cur.st !== 'idle') return; S.gem -= n * PRICE; const list = pre || Array.from({ length: PULLS(n) }, draw1); save(); cur.list = list; cur.i = -1; next();
   function next() {
-    cur.i++; if (cur.i >= list.length) { if (list.length > 1) results(list); else go('gacha'); return; } const q = list[cur.i], u = UNITS[q.id], d = DEX[q.id]; cur.st = 'run';
+    cur.i++; if (cur.i >= list.length) { if (pre) go('gacha'); else results(list, n); return; } const q = list[cur.i], u = UNITS[q.id], d = DEX[q.id]; cur.st = 'run';
     const r = screen('gacha', `<div class="gin"></div><div class="nm ${u.rar}"><span class="tag">${u.rar}</span>${q.isNew ? '<span class="tag nw">新しい分子</span>' : `<span class="dup">重複　＋${q.plus}</span>`}<h3 style="font-size:${Math.min(40, 322 / [...d.name].reduce((n, c) => n + (c.charCodeAt(0) < 256 ? .72 : 1), 0) | 0)}px">${d.name}</h3><div class="f">${d.f}</div><div class="abr">${badges(q.id, 14)}</div><p>${u.job}。${u.skill}</p></div><div class="cnt">${list.length > 1 ? `${cur.i + 1} / ${list.length}` : ''}</div><div class="gtp"></div><button class="gall" aria-label="とばす"></button>${list.length > 1 ? '<button class="btn gsk2">すべてとばす</button>' : ''}`);
     Object.assign(gaUI, { chip(e, n, sk) { const b = el(`<span class="${sk ? '' : 'gi'}" style="--c:${ELC(e)}"><b>${e}</b>${n ? `<i>×${n}</i>` : ''}</span>`); r.querySelector('.gin').appendChild(b); }, boom() { r.querySelector('.gin').classList.add('out'); }, card() { r.querySelector('.nm').classList.add('on'); r.querySelector('.gtp').textContent = cur.i + 1 < list.length ? 'タップで次の分子' : 'タップで進む'; } });
-    r.querySelector('.gtp').textContent = 'タップでとばす'; GA.play(q); r.querySelector('.gall').onclick = () => { if (GA.shown4()) { sfx.play('tap'); next(); } else GA.skip(); }; on(r, '.gsk2', () => { sfx.play('tap'); results(list); });
+    r.querySelector('.gtp').textContent = 'タップでとばす'; GA.play(q); r.querySelector('.gall').onclick = () => { if (GA.shown4()) { sfx.play('tap'); next(); } else GA.skip(); }; on(r, '.gsk2', () => { sfx.play('tap'); results(list, n); });
   }
 }
-// 5連の結果一覧
-function results(list) {
-  cur.st = 'list'; GA.mode = 'list'; GA.hush(); const r = screen('gacha', `<div class="gls"><h2>${ttl('Result', '合成結果')}</h2><div class="gr">${list.map((q, i) => { const u = UNITS[q.id], d = DEX[q.id]; return `<button class="${u.rar}" data-r="${q.id}" style="--i:${i}"><span class="tag">${u.rar}</span><img src="${thumb(q.id)}" alt=""><b>${d.name}</b><span class="f">${d.f}</span><i class="fr"></i>${q.isNew ? '<em>新しい分子</em>' : `<em class="d">＋${q.plus}</em>`}</button>`; }).join('')}</div><div class="bt"><button class="btn" data-b>ガチャに戻る</button><button class="btn p" data-n="5" ${S.gem < 5 ? 'disabled' : ''}>もう5回合成　結晶 5</button></div></div>`);
-  sfx.play('win'); on(r, '[data-b]', () => { sfx.play('tap'); go('gacha'); }); on(r, '[data-r]', e => { sfx.play('tap'); go('dex', { id: e.dataset.r }); }); on(r, '[data-n]', () => { cur.st = 'idle'; pull(5); });
+// 結果の一覧。いらない分子を選んで、モルに変えられる
+function results(list, n) {
+  cur.st = 'list'; GA.mode = 'list'; GA.hush(); let see = null, busy = false; const sel = new Set(), num = v => v.toLocaleString('en-US');
+  const face = (q, i) => { const u = UNITS[q.id], d = DEX[q.id]; return `<button class="${u.rar}" data-c="${i}" style="--i:${i}" aria-pressed="false"><span class="tag">${u.rar}</span><em class="${q.isNew ? '' : 'd'}"></em><img src="${thumb(q.id)}" alt=""><b class="${[...d.name].length > 9 ? 'ln' : ''}">${d.name}</b><span class="f">${d.fs === d.name ? "" : d.fs || d.f}</span>${q.sure ? '<span class="sure">UR確定</span>' : ''}<i class="fr"></i><span class="mo"><i></i><b></b></span></button>`; };
+  const r = screen('gacha', `<div class="gls"><div class="hd"><h2>${ttl('Result', '合成結果')}</h2>${curr()}</div><div class="gr ${list.length === 1 ? 'one' : ''}">${list.map(face).join('')}</div><div class="gif"></div><div class="bt"><button class="btn" data-b>戻る</button>${list.length > 1 ? '<button class="btn" data-d></button>' : ''}<button class="btn p" data-m></button>${pbtn(n, 1)}</div></div>`), C = [...r.querySelectorAll('[data-c]')], mc = r.querySelector('.cur .m');
+  const own = id => S.own[id] ? S.own[id].plus + 1 : 0, left = id => list.filter((q, i) => q.id === id && sel.has(i)).length, dups = () => list.map((q, i) => i).filter(i => !list[i].mol && !list[i].isNew), sum = () => [...sel].reduce((s, i) => s + molOf(list[i].id), 0);
+  function draw() {
+    C.forEach((e, i) => { const q = list[i]; e.classList.toggle('sel', sel.has(i)); e.classList.toggle('see', see === i); e.setAttribute('aria-pressed', sel.has(i)); e.querySelector('em').textContent = q.isNew ? '新' : `＋${q.plus}`; e.querySelector('em').className = q.isNew ? '' : 'd'; e.querySelector('.mo b').textContent = num(q.mol || molOf(q.id)); });
+    const g = r.querySelector('.gif'), q = see == null ? null : list[see]; if (!q || q.mol) g.innerHTML = list.every(q => q.mol) ? '' : '<p class="ho">いらない分子はタップで選んで、モルに変えられる</p>'; else { const u = UNITS[q.id], d = DEX[q.id], o = S.own[q.id], k = left(q.id), a = own(q.id) - k; g.innerHTML = `<p><b>${d.name}</b>${u.job}。${u.skill}</p><span class="${a < 1 ? 'no' : ''}">Lv ${o.lv}<i></i>${!k ? `＋${o.plus}` : a < 1 ? '手放す' : `＋${o.plus} → ＋${a - 1}`}</span>`; }
+    const D = dups(), all = D.length && D.every(i => sel.has(i)), b = r.querySelector('[data-d]'), m = r.querySelector('[data-m]'); if (b) { b.textContent = all ? '選択を外す' : `重複をぜんぶ選ぶ`; b.disabled = busy || !D.length; } m.innerHTML = sel.size ? `モルに変える<i class="ml"></i>${num(sum())}` : 'モルに変える'; m.disabled = busy || !sel.size;
+  }
+  function conv() {
+    const L = [...sel].sort((a, b) => a - b), gain = sum(), from = S.mol; busy = true; for (const i of L) { const q = list[i], o = S.own[q.id]; q.mol = molOf(q.id); if (o.plus > 0) o.plus--; else { delete S.own[q.id]; S.deck = S.deck.filter(x => x !== q.id); } } if (!S.deck.length) S.deck = [ORDER.find(i => S.own[i])];
+    for (const id of new Set(list.map(q => q.id))) { const k = list.filter(q => q.id === id && !q.mol), lost = list.some(q => q.id === id && q.mol && q.isNew); if (lost && k.length) { list.forEach(q => { if (q.id === id && q.mol) q.isNew = false; }); k[0].isNew = true; } k.reverse().forEach((q, j) => q.plus = S.own[id].plus - j); } // 残ったカードの表示をつけなおす
+    S.mol += gain; save(); sel.clear(); see = null; const box = r.getBoundingClientRect(), at = e => { const b = e.getBoundingClientRect(), [x0, y0] = loc({ clientX: b.left, clientY: b.top }), [x1, y1] = loc({ clientX: b.right, clientY: b.bottom }); return { x: (x0 + x1) / 2, y: (y0 + y1) / 2, s: Math.abs(x1 - x0) }; }, to = at(mc.querySelector('i')); let tk = 0; mc.lastChild.textContent = from;
+    const items = L.map(i => { const im = C[i].querySelector('img'); return { img: im, ...at(im), v: list[i].mol }; }); L.forEach((i, j) => { C[i].style.setProperty('--d', j * .055 + 's'); C[i].classList.add('cv'); C[i].disabled = true; }); sfx.play('gsuck'); draw();
+    molFly(r, W, H, items, [to.x, to.y], (v, end) => { mc.lastChild.textContent = from + v; const t = performance.now(); if (t - tk > 70) { tk = t; sfx.play('tick'); mc.classList.remove('hit'); void mc.offsetWidth; mc.classList.add('hit'); } if (end) { mc.lastChild.textContent = S.mol; sfx.play('up'); busy = false; draw(); } });
+  }
+  function ask() {
+    const ids = [...new Set([...sel].map(i => list[i].id))], gone = ids.filter(i => own(i) - left(i) < 1), ur = ids.filter(i => UNITS[i].rar === 'UR' && !gone.includes(i)); sfx.play('tap'); if (!gone.length && !ur.length) return conv(); const nm = L => L.map(i => DEX[i].name).join('、');
+    const m = el(`<div class="modal"><div class="glass cvm"><h2>${ttl('Convert', 'モルに変える')}</h2>${gone.length ? `<p><b>${nm(gone)}</b> を手放す。図鑑では「未入手」に戻り、使うにはもう一度引く必要がある。</p>` : ''}${ur.length ? `<p>UR の <b>${nm(ur)}</b> の「＋」が減る。</p>` : ''}<div class="bt"><button class="btn" data-x>やめる</button><button class="btn p" data-y>変える<i class="ml"></i>${num(sum())}</button></div></div></div>`); ui.appendChild(m); m.querySelector('[data-x]').onclick = () => { sfx.play('tap'); m.remove(); }; m.querySelector('[data-y]').onclick = () => { m.remove(); conv(); };
+  }
+  draw(); sfx.play('win'); on(r, '[data-b]', () => { sfx.play('tap'); go('gacha'); }); on(r, '[data-n]', () => { if (busy) return; cur.st = 'idle'; pull(n); }); on(r, '[data-m]', () => { if (!busy && sel.size) ask(); });
+  on(r, '[data-c]', e => { const i = +e.dataset.c; if (busy || list[i].mol) return; sfx.play('tap'); sel.has(i) ? sel.delete(i) : sel.add(i); see = i; draw(); }); on(r, '[data-d]', () => { const D = dups(), all = D.every(i => sel.has(i)); sfx.play('tap'); D.forEach(i => all ? sel.delete(i) : sel.add(i)); draw(); });
 }
 
 // ---------- 戦闘 ----------
