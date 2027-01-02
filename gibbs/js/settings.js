@@ -4,13 +4,13 @@ import { bgm } from './bgm.js';
 import { mf } from './data.js';
 
 // 設定の初期値。S.op に、変えたものだけを入れる
-export const OPD = { mus: 1, bv: 60, sv: 60, shk: 2, fls: 2, q: 0, fps: 60, sp0: 1, pop: 2, vib: 0, mn: 0 };
+export const OPD = { mus: 1, bv: 60, sv: 60, shk: 2, fls: 2, q: 0, fps: 60, sp0: 1, pop: 2, vib: 0, mn: 0, cr: 0 };
 export function makeSettings(c) {
   const op = k => { const o = c.S.op || {}; return o[k] == null ? OPD[k] : o[k]; }, set = (k, v) => { c.S.op = { ...c.S.op, [k]: v }; };
   // 設定を、音・画面・戦闘へ反映する
   function apply() {
     bgm.set(op('bv'), op('mus')); sfx.vol(op('sv')); sfx.enable(!!c.S.snd); const G = c.G; if (!G) return;
-    G.kS = [0, .4, 1][op('shk')]; G.kF = [0, .35, 1][op('fls')]; const q = op('q'); G.auto = !q; const v = q === 1 ? .6 : 1; if (G.qs !== q) { G.qs = q; G.quality = v; G.slow = 0; if (G.W) G.resize(G.W, G.H); }
+    G.crystal(op('cr')); G.kS = [0, .4, 1][op('shk')]; G.kF = [0, .35, 1][op('fls')]; const q = op('q'); G.auto = !q; const v = q === 1 ? .6 : 1; if (G.qs !== q) { G.qs = q; G.quality = v; G.slow = 0; if (G.W) G.resize(G.W, G.H); }
   }
   const TAB = [['snd', '音'], ['scr', '画面'], ['bat', '戦闘'], ['num', '表記'], ['dat', 'データ']];
   const sw = (k, v) => `<button class="op-sw ${v ? 'on' : ''}" data-sw="${k}" role="switch" aria-checked="${!!v}"><i></i></button>`, seg = (k, L, v) => `<div class="op-seg">${L.map(([n, x]) => `<button data-sg="${k}" data-v="${x}" class="${x === v ? 'on' : ''}">${n}</button>`).join('')}</div>`, sld = (k, v) => `<div class="sld" data-sl="${k}"><i><u style="width:${v}%"></u></i><s style="left:${v}%"></s></div><em>${v}</em>`;
@@ -23,7 +23,7 @@ export function makeSettings(c) {
     const sub = f => { m.style.display = 'none'; f(() => { m.style.display = ''; draw(); }); };
     const body = {
       snd: () => row('BGM', '', `${sw('mus', op('mus'))}${sld('bv', op('bv'))}`, op('mus') ? 'w' : 'w off') + row('効果音', '', `${sw('snd', c.S.snd)}${sld('sv', op('sv'))}`, c.S.snd ? 'w' : 'w off') + `<h4>曲を聴く</h4><div class="op-j">${Object.entries(bgm.TRACKS).map(([k, t]) => `<button data-pv="${k}"><i></i><b>${t.n}</b><small>${t.d}</small></button>`).join('')}</div><p>曲は、パイプオルガンと合唱。戦闘とボスの曲には、中世の聖歌「怒りの日」の旋律が入っている。</p>`,
-      scr: () => row('背景', c.theme(), btn('bg', '選ぶ')) + row('分子の光', `まとう光 ${c.S.lg[0]}　反射 ${c.S.lg[1]}`, btn('lg', '調節')) + (c.app ? '' : row('全画面', '開いたときも、この設定で始まる', sw('fs', c.fsNow()))) + row('画面の揺れ', 'ボスの登場や爆発のとき', seg('shk', [['なし', 0], ['ひかえめ', 1], ['ふつう', 2]], op('shk'))) + row('画面の点滅', '大きな反応で画面が光るとき', seg('fls', [['なし', 0], ['ひかえめ', 1], ['ふつう', 2]], op('fls'))) + row('画質', '自動は、重いときだけ下げる', seg('q', [['自動', 0], ['軽い', 1], ['きれい', 2]], op('q'))) + row('なめらかさ', '30は電池が長もちする', seg('fps', [['60', 60], ['30', 30]], op('fps'))),
+      scr: () => row('背景', c.theme(), btn('bg', '選ぶ')) + row('分子の見た目', '戦闘中は、左上の宝石のボタンでも替わる', seg('cr', [['ふつう', 0], ['クリスタル', 1]], op('cr'))) + row('分子の光', `まとう光 ${c.S.lg[0]}　反射 ${c.S.lg[1]}`, btn('lg', '調節')) + (c.app ? '' : row('全画面', '開いたときも、この設定で始まる', sw('fs', c.fsNow()))) + row('画面の揺れ', 'ボスの登場や爆発のとき', seg('shk', [['なし', 0], ['ひかえめ', 1], ['ふつう', 2]], op('shk'))) + row('画面の点滅', '大きな反応で画面が光るとき', seg('fls', [['なし', 0], ['ひかえめ', 1], ['ふつう', 2]], op('fls'))) + row('画質', '自動は、重いときだけ下げる', seg('q', [['自動', 0], ['軽い', 1], ['きれい', 2]], op('q'))) + row('なめらかさ', '30は電池が長もちする', seg('fps', [['60', 60], ['30', 30]], op('fps'))),
       bat: () => row('はじめの速さ', '戦闘が始まったときの速さ', seg('sp0', [['×1', 1], ['×2', 2], ['×3', 3]], op('sp0'))) + row('分子の名前', '戦場の分子に化学式を付ける', sw('nm', c.S.nm)) + row('反応式の表示', '起きた反応の名前と式を画面に出す', seg('pop', [['すべて', 2], ['初めてだけ', 1], ['出さない', 0]], op('pop'))) + (navigator.vibrate ? row('振動', 'ボスの登場と、拠点への攻撃で震える', sw('vib', op('vib'))) : ''),
       num: () => row('mol の表記', `例：23,950 は <b class="f">${mf(23950)}</b>`, seg('mn', [['12,345', 0], ['1.2×10<sup>4</sup>', 2], ['1.23×10<sup>4</sup>', 3]], op('mn'))) + `<div class="op-ex"><b>科学的な表し方</b><p>大きな数は A×10<sup>n</sup>（1 ≦ A < 10）で書く。A の桁数が、有効数字の桁数になる。たとえば 150 mol は、有効数字3桁なら 1.50×10<sup>2</sup> mol。最後の 0 も、測った値として意味をもつ。</p></div><table class="op-t">${[['いま持っている mol', c.S.mol], ['0.1 倍', c.S.mol / 10], ['1000 倍', c.S.mol * 1000]].map(([t, v]) => `<tr><td>${t}</td><td class="f">${mf(Math.round(v))} mol</td></tr>`).join('')}</table>`,
       dat: () => row('遊び方の説明', '図解と実戦で、最初から教わる。3分ほど', btn('tut', '教わる')) + row('書き出す', '進み具合を文字にして、控えておく', btn('ex', '書き出す')) + row('読みこむ', '控えた文字から、進み具合を戻す', btn('im', '読みこむ')) + (c.bak() ? row('ひとつ前に戻す', '読みこみや、やり直しの前の状態', btn('bk', '戻す')) : '') + row('最初からやり直す', '分子もステージもすべて消える', btn('rs', 'やり直す')) + `<p>進み具合は、このブラウザの中に保存している。ブラウザのデータを消すと失われるので、ときどき書き出しておくと安心。</p>`,

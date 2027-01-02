@@ -60,6 +60,28 @@ vec3 glass(vec3 N, vec3 V, vec3 col, vec3 tint, float glow, float metal, vec3 ri
     vec3 gg=seen*mix(vec3(1.),col,.86)*.66+col*(.16+.30*d)+col*caus*.55+env(R,tint)*.14*fr*mix(.1,1.,uLr)+sp*.5; gg=mix(gg,flat_*1.05,mt*.45); gg*=mix(1.,.34,pow(1.-nv,1.9)); vec3 mm=env(R,tint)*(col*.86+.05)*.82+sp*.3; mm=mix(mm,flat_,mt*.7); mm*=mix(1.,.40,pow(1.-nv,2.));
     vec3 o=mix(gg,mm,metal*.85)+col*glow*.10*nv; float rk=max(rim.r,max(rim.g,rim.b)); return mix(o,rim/max(rk,.01)*.72,pow(1.-nv,2.4)*clamp(rk*1.2,0.,.85)); }
   return mix(g,m,metal>1.1?1.:metal*.85)+rim*(pow(1.-nv,metal>1.1?5.:2.6)*(metal>1.1?.7:1.25)); }
+uniform float uCr; // 1 なら、面を切った宝石をガラス玉に入れた見た目
+float hs(vec3 p){ p=fract(p*vec3(.1031,.1030,.0973)); p+=dot(p,p.yxz+33.33); return fract((p.x+p.y)*p.z); }
+// 不規則な26の面を、さらに真ん中から割った切子。向き n が当たる面の法線を返す（長い直線が通らないので、玉が半分に割れて見えない）
+const vec3 CUT[13]=vec3[13](vec3(0.592,-0.653,-0.473),vec3(-0.968,-0.012,0.252),vec3(0.086,0.426,0.900),vec3(-0.243,0.969,-0.042),vec3(0.322,0.850,0.417),vec3(0.322,-0.646,0.693),vec3(-0.755,-0.544,0.367),vec3(0.555,-0.123,0.823),vec3(0.856,0.404,0.324),vec3(-0.854,0.467,-0.230),vec3(0.600,0.065,-0.797),vec3(-0.242,-0.923,0.299),vec3(0.079,0.322,-0.944));
+vec3 facet(vec3 n){ float a=-1.,b=-1.; vec3 A=n,B=n; for(int i=0;i<13;i++){ float d=dot(n,CUT[i]), k=abs(d); vec3 q=d<0.?-CUT[i]:CUT[i]; if(k>a){ b=a; B=A; a=k; A=q; } else if(k>b){ b=k; B=q; } } return normalize(A*.70+B*.30); }
+float shine(vec3 N){ vec2 q=(N.xy-vec2(-.33,.42))*mat2(.97,-.24,.24,.97); q=abs(q); return smoothstep(.135,.095,max(q.x,q.y*1.15)); } // 左上の窓の映りこみ
+vec3 gem(vec3 N, vec3 V, vec3 col, vec3 tint, vec3 rim, vec3 sd, float t){
+  float nv=max(dot(N,V),0.), lg=mix(.72,1.,uLg); float a=sd.x*.9+sd.y*.7+t*.05, b=sd.z*.8-sd.x*.5+.6; // 動くと面が回って、きらめく
+  mat3 R1=mat3(cos(a),0.,sin(a),0.,1.,0.,-sin(a),0.,cos(a)), R2=mat3(1.,0.,0.,0.,cos(b),-sin(b),0.,sin(b),cos(b)); mat3 R=R1*R2; vec3 Q=normalize(N*.93+V*.07), f0=facet(transpose(R)*Q), M=R*f0;
+  float h=hs(floor(f0*40.+.5)+7.), mx=max(col.r,max(col.g,col.b)), L=dot(col,vec3(.21,.72,.07)); vec3 sat=max(col+(col-L)*.45,0.); vec3 hot=sat*(.20+.80*mx)/max(mx,.02)*1.25*(mx<.2?.7:1.)+.02*mx+.008;
+  float bk=pow(clamp(dot(M,normalize(vec3(.52,-.80,.30)))*.5+.5,0.,1.),3.), d=max(dot(M,normalize(vec3(-.45,.65,.6))),0.), tl=dot(tint,vec3(.33));
+  vec3 am=mix(vec3(tl),tint,.5)*.5+.5; // 場所の光の色を、少しだけ受ける
+  vec3 c=(sat*(.07+.16*d)+hot*(.17+.80*pow(h,1.8)+.66*bk)*.86*lg)*am; c*=.34+.80*pow(nv,1.3);
+  c+=hot*pow(max(0.,sin(t*1.5+h*90.)),26.)*step(.72,h)*1.1*lg; // ときどき光る面
+  c+=vec3(.55,.76,1.)*pow(1.-nv,4.5)*(.30+.45*clamp(N.x*.8+.3,0.,1.))*mix(.5,1.,uLg); // 縁の光
+  c+=vec3(1.,.98,.95)*shine(N)*mix(.45,1.,uLr)*1.5;
+  if(uTh>2.5) c*=mix(1.,.45,pow(1.-nv,2.)); float rk=max(rim.r,max(rim.g,rim.b)); return c+rim*mix(.28,1.,uLg)*pow(1.-nv,2.6)*1.25; }
+// 磨いた金属：上は明るく、地平線で暗く切れる
+vec3 chrome(vec3 N, vec3 V, vec3 col, vec3 tint, vec3 rim){
+  float nv=max(dot(N,V),0.), y=reflect(-V,N).y, L=dot(col,vec3(.21,.72,.07)); vec3 m=mix(vec3(L),col,.8)*1.1+.03;
+  float k=y>0.?mix(.17,.95,pow(y,1.15)):mix(.17,.44,smoothstep(0.,-.85,y)); vec3 c=m*k*(tint*.30+.70)+vec3(.45,.68,1.)*pow(1.-nv,3.5)*(.20+.40*clamp(N.x,0.,1.))+vec3(1.)*shine(N)*mix(.45,1.,uLr)*1.3;
+  return c+rim*pow(1.-nv,2.6); }
 float hash(vec3 p){p=fract(p*.3183099+.1);p*=17.;return fract(p.x*p.y*p.z*(p.x+p.y+p.z));}
 `;
 
@@ -75,7 +97,7 @@ class Batch { // 1回の描画にまとめるインスタンス群
 }
 
 const quad = new THREE.PlaneGeometry(2, 2);
-const U = { uT: { value: 0 }, uAtlas: { value: null }, uPh: { value: 585 }, uTh: { value: 0 }, uTg: { value: new V3(.2, .2, .3) }, uTl: { value: new V3(.2, .25, .3) }, uTs: { value: new V3(.25, .2, .2) }, uBg: { value: null }, uBgOn: { value: 0 }, uLg: { value: 1 }, uLr: { value: 1 }, uRes: { value: new THREE.Vector2(1, 1) } };
+const U = { uT: { value: 0 }, uAtlas: { value: null }, uPh: { value: 585 }, uTh: { value: 0 }, uTg: { value: new V3(.2, .2, .3) }, uTl: { value: new V3(.2, .25, .3) }, uTs: { value: new V3(.25, .2, .2) }, uBg: { value: null }, uBgOn: { value: 0 }, uLg: { value: 1 }, uLr: { value: 1 }, uCr: { value: 0 }, uRes: { value: new THREE.Vector2(1, 1) } };
 const BU = { uT: U.uT, uTemp: { value: 25 }, uR: { value: new THREE.Vector4() }, uPow: { value: new THREE.Vector4() } }; // 背景の板で共有
 
 const atomMat = new THREE.ShaderMaterial({
@@ -89,7 +111,7 @@ const atomMat = new THREE.ShaderMaterial({
     float a=clamp((vR-h)/fwidth(h)+.5,0.,1.); if(a<.02) discard;
     float t=b-sqrt(max(vR*vR-h*h,0.)); vec3 P=d*t, N=normalize(P-vC), V=-d;
     vec4 cl=projectionMatrix*vec4(P,1.); gl_FragDepth=cl.z/cl.w*.5+.5;
-    vec3 c=glass(N,V,vCol.rgb,envTint(vY),vCol.a,vM.x,vRim.rgb,uT);
+    vec3 c=uCr>.5?(vM.x<=.5?gem(N,V,vCol.rgb,envTint(vY),vRim.rgb,vC,uT):chrome(N,V,vCol.rgb,envTint(vY),vRim.rgb)):glass(N,V,vCol.rgb,envTint(vY),vCol.a,vM.x,vRim.rgb,uT);
     float nv=max(dot(N,V),0.);
     if(vM.y>0.){ float n=hash(floor(N*9.+vC*2.)); c=mix(c,vec3(3.2,.85,.12)*(.45+.9*nv+.4*sin(uT*9.+n*6.)),min(vM.y,1.)*.8); }
     if(vM.z>0.){ float n=hash(floor(N*14.)); c=mix(c,vec3(.75,.92,1.15)*(.35+.6*N.y*.5+.9*step(.86,n)),min(vM.z,1.)*.72)+vec3(.5,.8,1.)*pow(1.-nv,2.)*min(vM.z,1.)*mix(.35,1.,uLg); }
@@ -107,7 +129,7 @@ const bondMat = new THREE.ShaderMaterial({
   fragmentShader: `uniform float uT; varying vec3 vP,vN; varying vec4 vA,vB; varying float vS,vY,vPu;
   ${GLSL_ENV}
   void main(){ vec3 N=normalize(vN),V=normalize(-vP); if(dot(N,V)<0.) N=-N; float k=smoothstep(.44,.56,vS);
-    vec3 col=mix(vA.rgb,vB.rgb,k); vec3 c=glass(N,V,col,envTint(vY),vA.a,vB.a,vec3(0.),uT);
+    vec3 col=mix(vA.rgb,vB.rgb,k); vec3 c=uCr>.5?chrome(N,V,mix(col,vec3(.66,.78,1.),.9),envTint(vY),vec3(0.)):glass(N,V,col,envTint(vY),vA.a,vB.a,vec3(0.),uT);
     float f=fract(vS-uT*1.6); c+=(col+.35)*vPu*exp(-pow((f-.5)*7.,2.))*2.6*mix(.35,1.,uLg);
     gl_FragColor=vec4(c,1.); }`,
 });
@@ -267,6 +289,7 @@ export class Gfx {
   atom(x, y, z, r, c, o = {}) { const B = this.atoms; if (B.n >= B.cap) return; const k = B.n++ * 16, D = B.d, m = o.rim || [0, 0, 0]; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = r; D[k + 4] = c[0]; D[k + 5] = c[1]; D[k + 6] = c[2]; D[k + 7] = o.glow == null ? .6 : o.glow; D[k + 8] = m[0]; D[k + 9] = m[1]; D[k + 10] = m[2]; D[k + 11] = o.flash || 0; D[k + 12] = o.metal || 0; D[k + 13] = o.heat || 0; D[k + 14] = o.frost || 0; D[k + 15] = 1; }
   // 板を1枚描く
   rb(p, w, hd, tl, c, a, h, st = 0) { const B = this.rib; if (B.n >= B.cap || hd - tl < .002) return; const D = B.d, o = B.n++ * 24; for (let i = 0; i < 4; i++) { D[o + i * 4] = p[i][0]; D[o + i * 4 + 1] = p[i][1]; D[o + i * 4 + 2] = p[i][2] || 0; } D[o + 3] = w; D[o + 7] = hd; D[o + 11] = tl; D[o + 15] = st; D[o + 16] = c[0]; D[o + 17] = c[1]; D[o + 18] = c[2]; D[o + 19] = a; D[o + 20] = h ? h[0] : 0; D[o + 21] = h ? h[1] : 0; D[o + 22] = h ? h[2] : 0; D[o + 23] = h ? h[3] : 0; }
+  crystal(v) { U.uCr.value = v ? 1 : 0; } // 分子の見た目：0 ふつう　1 クリスタル
   light(a, r) { U.uLg.value = a; U.uLr.value = r; this.la = a; } // 分子がまとう光と、表面の反射
   sp(T, x, y, z, s, c, a, p = 0, rot = 0, add = 1, ex = 0, b = null, B = this.spr) { if (B.n >= B.cap) return; if (this.lm != null && T === 0 && add > 0) a *= this.lm; const k = B.n++ * 16, D = B.d; D[k] = x; D[k + 1] = y; D[k + 2] = z; D[k + 3] = s; if (b) { D[k + 4] = b[0]; D[k + 5] = b[1]; D[k + 6] = b[2]; } else D[k + 4] = D[k + 5] = D[k + 6] = 0; D[k + 7] = T; D[k + 8] = c[0]; D[k + 9] = c[1]; D[k + 10] = c[2]; D[k + 11] = a; D[k + 12] = p; D[k + 13] = rot; D[k + 14] = add; D[k + 15] = ex; }
   // ---- 文字のアトラス ----
@@ -381,13 +404,5 @@ export class Gfx {
     this.pass(this.fin, null);
     // 端末が重いときは解像度を下げる
     this.ms += (dt * 1000 - this.ms) * .04; if (this.auto !== false && this.t > 4) { if (this.ms > 27) { this.slow += dt; if (this.slow > 2 && this.quality > .5) { this.quality *= .82; this.slow = 0; this.ms = 16; this.resize(this.W, this.H); } } else this.slow = Math.max(0, this.slow - dt); }
-  }
-  // カード用の静止画
-  thumb(id, px = 176, o = {}) {
-    const r = this.r; if (!this.tr) { this.tr = new THREE.WebGLRenderTarget(px, px, { type: THREE.HalfFloatType, samples: 4 }); this.to8 = new THREE.WebGLRenderTarget(px, px, { depthBuffer: false }); this.ts = new THREE.Scene(); this.tc = new THREE.PerspectiveCamera(18, 1, 1, 60); }
-    const y = o.sec === 0 ? 3.3 : o.sec === 1 ? 0 : -3.4, th0 = U.uTh.value; U.uTh.value = 0; U.uBgOn.value = 0; this.begin(0); this.mol(id, 0, y, 0, { s: 2.0, ry: o.ry == null ? .45 : o.ry, rx: .25, glow: .5, vib: 0, rim: o.rim || [.12, .2, .26], ...o }); this.atoms.end(); this.bonds.end(); this.spr.end(); this.hud.end(); this.tc.position.set(0, y, 2.15 / 2 / Math.tan(9 * Math.PI / 180) + .4); this.tc.updateMatrixWorld();
-    this.ts.add(this.atoms.mesh, this.bonds.mesh); r.setRenderTarget(this.tr); r.setClearColor(0, 0); r.clear(); r.render(this.ts, this.tc); this.sc.add(this.atoms.mesh, this.bonds.mesh);
-    const f = this.fin.uniforms; f.tx.value = this.tr.texture; f.thumb.value = 1; for (const s of f.sh.value) s.w = 0; r.setRenderTarget(this.to8); this.pass(this.fin, this.to8, true); f.thumb.value = 0; const buf = new Uint8Array(px * px * 4); r.readRenderTargetPixels(this.to8, 0, 0, px, px, buf); r.setClearColor(0, 1);
-    const c = document.createElement('canvas'); c.width = c.height = px; const g = c.getContext('2d'), im = g.createImageData(px, px); for (let i = 0; i < px; i++) im.data.set(buf.subarray((px - 1 - i) * px * 4, (px - i) * px * 4), i * px * 4); g.putImageData(im, 0, 0); U.uTh.value = th0; return c.toDataURL('image/png');
   }
 }
