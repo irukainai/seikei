@@ -123,7 +123,7 @@ export function buildGacha(k) {
 
 
 // ---------- 進行 ----------
-const RI = { R: 0, SR: 1, UR: 2 }, mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, cl = x => Math.max(0, Math.min(1, x));
+const RI = { N: 0, R: 0, SR: 1, UR: 2 }, mixv = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k), ss = (a, b, x) => { const t = Math.max(0, Math.min(1, (x - a) / (b - a))); return t * t * (3 - 2 * t); }, cl = x => Math.max(0, Math.min(1, x));
 export function makeGacha({ G, V, sfx, UNITS, lin, elCol, ui, f }) {
   const A = G.ga, U = A.u, TC = TONE.map(a => a.map(lin)), RB = [.42, .40, 1], R = (a = 1, b) => b == null ? Math.random() * a : a + Math.random() * (b - a), W = [1, 1, 1];
   const RAIN = ['#ff4a5a', '#ff9a2a', '#ffe04a', '#4aff8a', '#3fd8ff', '#5a7aff', '#d05aff'].map(lin), pals = l => l === 2 ? RAIN : [...TC[l], W];
@@ -141,7 +141,7 @@ export function makeGacha({ G, V, sfx, UNITS, lin, elCol, ui, f }) {
   // 逆転：はじめは一部の元素だけを入れ、止まったあとに残りを足す
   const split = (id, els) => { if (id === 'pt') return [['H', 'O'], ['Pt']]; if (id === 'au') return [['H', 'O'], ['Au']]; const k = els.filter(e => 'HCO'.includes(e)); return k.length && k.length < els.length ? [k, els.filter(e => !k.includes(e))] : [els, els]; };
   g.play = q => {
-    const u = UNITS[q.id], lv = RI[u.rar], cnt = count(q.id), cm = cntM(q.id), els = Object.keys(cnt).sort((a, b) => 'CHNOPS'.indexOf(b) - 'CHNOPS'.indexOf(a)), x = Math.random(); let shown = lv, rev = false;
+    const u = UNITS[q.id], lv = RI[u.gr || u.rar], cnt = count(q.id), cm = cntM(q.id), els = Object.keys(cnt).sort((a, b) => 'CHNOPS'.indexOf(b) - 'CHNOPS'.indexOf(a)), x = Math.random(); let shown = lv, rev = false;
     if (lv === 1 && x < .34) { rev = true; shown = 0; } if (lv === 2 && x < .55) { rev = true; shown = x < .3 ? 0 : 1; } if (q.rev != null) { rev = q.rev >= 0 && q.rev < lv; shown = rev ? q.rev : lv; }
     const [first, rest] = rev ? split(q.id, els) : [els, []], t0 = .4, step = Math.min(.46, 1.7 / first.length), tb = Math.max(2.1, t0 + first.length * step + .4), ti = tb + 1.6, T = { t0, step, tb, ti, e1: ti + 1, e2: ti + 1.9 };
     if (rev) { T.c0 = ti + 1.3; T.fail = T.c0 + 1.6; T.re = T.fail + 1.4; T.c1 = T.re + .25; T.hold = T.c1 + 2.3; } else { T.c1 = ti + 2.4; T.hold = T.c1 + 2.4; } T.beam = T.hold + .32; T.thin = T.beam + 1.05; T.rel = T.beam + 2.05; T.card = T.rel + 1.6;
@@ -214,7 +214,7 @@ export function makeGacha({ G, V, sfx, UNITS, lin, elCol, ui, f }) {
       if (g.pop) {
         const e1 = rl - .06, n = g.aa.length, span = Math.min(1.0, .35 + n * .05); let dn = 0; for (let j = 0; j < n; j++) { const a = cl((e1 - .05 - j / n * span) / .42); g.aa[g.or[j]] = 1 - Math.pow(1 - a, 3); if (a >= 1) dn++; }
         if (dn > g.snap) { g.snap = dn; sfx.play('gbond'); if (Math.random() < .8) V.add({ T: 6, x: R(-.8, .8), y: R(-.7, .7), z: 1.2, s0: .8, s1: .1, c: pick(), l: .25 }); if (dn === n) { P.slice(0, 5).forEach((q, i) => V.ring(0, 0, 2.6 + i * .6, q, .55 + i * .1, 9, 1, { r: i * .3, vr: 2 })); V.star(0, 0, 3, W, .3); G.shake(.25); } }
-        const S = (g.u.rar === 'UR' ? 2.55 : 2.4) * ({ dna: 1.42, azo: 1.3, regia: 1.2, nylon: 1.5, atp: 1.4, chl: 1.25, aramid: 1.25, cnt: 1.35, fat: 1.3, starch: 1.15, rubber: 1.3, penoac: 1.25 }[g.q.id] || 1), rim = mixv(fc, C3[1], .5 + .5 * Math.sin(now * 1.4)).map(v => v * .75 + .08); G.mol(g.q.id, 0, 0, 0, { s: S, aa: g.aa, ry: g.q.id === 'dna' ? .35 + .25 * Math.sin(now * .7) : .5 + e * .75, rx: g.q.id === 'dna' ? now * 1.1 : .22 + .06 * Math.sin(now), rz: g.q.id === 'dna' ? .22 : 0, glow: .6, pulse: Math.max(0, 1.2 - rl), rim }); G.sp(0, 0, 0, -1.6, 3.3, fc, (.16 + .05 * Math.sin(now * 3)) * hl); G.sp(9, 0, 0, -1.4, 2.0, C3[1], .34 * hl, 0, now * .2);
+        const S = ((g.u.gr || g.u.rar) === 'UR' ? 2.55 : 2.4) * ({ dna: 1.42, azo: 1.3, regia: 1.2, nylon: 1.5, atp: 1.4, chl: 1.25, aramid: 1.25, cnt: 1.35, fat: 1.3, starch: 1.15, rubber: 1.3, penoac: 1.25 }[g.q.id] || 1), rim = mixv(fc, C3[1], .5 + .5 * Math.sin(now * 1.4)).map(v => v * .75 + .08); G.mol(g.q.id, 0, 0, 0, { s: S, aa: g.aa, ry: g.q.id === 'dna' ? .35 + .25 * Math.sin(now * .7) : .5 + e * .75, rx: g.q.id === 'dna' ? now * 1.1 : .22 + .06 * Math.sin(now), rz: g.q.id === 'dna' ? .22 : 0, glow: .6, pulse: Math.max(0, 1.2 - rl), rim }); G.sp(0, 0, 0, -1.6, 3.3, fc, (.16 + .05 * Math.sin(now * 3)) * hl); G.sp(9, 0, 0, -1.4, 2.0, C3[1], .34 * hl, 0, now * .2);
         // 色とりどりの光条
         const N = 14; for (let i = 0; i < N; i++) { const a = i / N * TAU + now * .16, L = 6 + Math.sin(i * 2.3 + now) * 1.2; G.sp(2, Math.cos(a) * L, Math.sin(a) * L, -1.9, .30 + .14 * Math.sin(i * 1.7 + now * 1.3), P[i % P.length], (.50 + lv * .10) * hl, 0, 0, 1, 0, [Math.cos(a) * 1.75, Math.sin(a) * 1.75, -1.9]); } G.sp(9, 0, 0, -1.5, 2.55, C3[2], .26 * hl, 0, -now * .14);
         if (rl > .5 && Math.random() < .25 + lv * .25) V.add({ T: 6, x: R(-2.8, 2.8), y: R(-2.2, 1.8), z: R(-.8, 1), s0: .40, s1: .02, c: pick(), l: 1.1, vy: .5 });

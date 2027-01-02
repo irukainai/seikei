@@ -1,6 +1,7 @@
 // 描画エンジン。原子はレイで球を切り出すガラス玉、結合はガラス棒、粒子と文字は1枚の板で描く
 import * as THREE from 'three';
 import { MOLS } from './mols.js';
+import { RxGL } from './rxgl.js';
 import { AT } from './attr.js';
 import { THEMES, GACHA_T, SCENES, sceneOf, sceneId, sceneTint, buildWorlds, makeScenes, drift } from './world.js';
 import { buildGacha } from './gacha.js';
@@ -216,7 +217,7 @@ export class Gfx {
     this.mols.cr2o7 = this.prep('cr2o7', { a: [['O', 0, .5, 0], ['Cr', 1.58, -.3, 0], ['Cr', -1.58, -.3, 0], ['O', 2.9, .5, .3], ['O', 1.8, -1.2, 1.3], ['O', 1.6, -1.1, -1.4], ['O', -2.9, .5, .3], ['O', -1.8, -1.2, 1.3], ['O', -1.6, -1.1, -1.4]], b: [[0, 1, 1], [0, 2, 1], [1, 3, 1.5], [1, 4, 1.5], [1, 5, 1.5], [2, 6, 1.5], [2, 7, 1.5], [2, 8, 1.5]] });
     this.mols.clo = this.prep('clo', { a: [['Cl', -.8, 0, 0], ['O', .9, 0, 0]], b: [[0, 1, 1]] });
     this.mols.oh = this.prep('oh', { a: [['O', -.3, 0, 0], ['H', .66, 0, 0]], b: [[0, 1, 1]] });
-    this.atlas(); this.env(); this.post(); this.resize();
+    this.atlas(); this.env(); this.post(); this.resize(); this.rx = new RxGL(this.sc, U); this.rx.warm(r, this.sc, this.cam);
   }
   // ---- 分子の前処理 ----
   prep(id, m) {
@@ -351,7 +352,7 @@ export class Gfx {
   shake(a) { this.shakeA = Math.min(1, Math.max(this.shakeA, a)); }
   flash(c, a) { this.flashC = c; this.flashA = Math.max(this.flashA, a); }
   project(x, y, z = 0) { const p = this._p || (this._p = new V3()); p.set(x, y, z).project(this.cam); return [(p.x * .5 + .5) * this.W, (.5 - p.y * .5) * this.H]; }
-  begin(dt) { this.t += dt; U.uT.value = this.t % 1000; this.atoms.n = this.bonds.n = this.spr.n = this.hud.n = this.rib.n = 0; }
+  begin(dt) { this.t += dt; U.uT.value = this.t % 1000; this.atoms.n = this.bonds.n = this.spr.n = this.hud.n = this.rib.n = 0; this.rx.clear(); }
   place(dt, snap) {
     if (this.free) { const f = this.free, c = this.cam, s = this.shakeA * .10, t = this.t; c.fov = f.f || 24; c.position.set(f.p[0] + s * Math.sin(t * 71), f.p[1] + s * Math.cos(t * 83), f.p[2]); c.up.set(Math.sin(f.r || 0), Math.cos(f.r || 0), 0); c.lookAt(f.q[0], f.q[1], f.q[2]); c.near = .5; c.far = 90; c.updateProjectionMatrix(); c.updateMatrixWorld(); return; }
     if (this.cam.fov !== 20) { this.cam.fov = 20; this.cam.up.set(0, 1, 0); }

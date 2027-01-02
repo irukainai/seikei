@@ -45,7 +45,7 @@ export const UNITS = {
   // 量産できる壁。tank: 出撃数を別に数える（16体まで）
   nacl:    { rar: 'N', role: 'melee', tank: 1, cost: 30, cd: .7, hp: 210, atk: 7, int: 1.3, rng: 1.5, spd: 2.3, kb: 0, size: 1.45, tint: '#dfe9ff', re: 'NaCl', job: '壁役 量産', skill: '30kJで次々に出せる固体の壁。倒されると決まった面で割れ、半分の大きさの2つになってもう一度だけ耐える。' },
   n2:      { rar: 'N', role: 'melee', tank: 1, cost: 30, cd: .7, hp: 260, atk: 6, int: 1.3, rng: 1.5, spd: 2.5, kb: 0, size: 1.35, tint: '#8fb0ff', re: 'N2', job: '壁役 量産', skill: '30kJで次々に出せる気体の壁。反応しにくく頑丈。150℃以上でH₂とそろうとNH₃が2体できる（実際は約500℃・高圧・鉄触媒）。' },
-  glyc:    { rar: 'N', role: 'melee', tank: 1, cost: 30, cd: .7, hp: 250, atk: 6, int: 1.2, rng: 1.5, spd: 2.1, kb: 0, size: 1.6, tint: '#ffb98a', re: 'Gly', job: '壁役 量産', org: 1, skill: '30kJで次々に出せる液体の壁。とろりと絡んで敵の足を遅くする。18℃未満では固体SECTORへ降りる。' },
+  glyc:    { rar: 'N', bs: 2, role: 'melee', tank: 1, cost: 30, cd: .7, hp: 250, atk: 6, int: 1.2, rng: 1.5, spd: 2.1, kb: 0, size: 1.6, tint: '#ffb98a', re: 'Gly', job: '壁役 量産', org: 1, skill: '30kJで次々に出せる液体の壁。とろりと絡んで敵の足を遅くする。18℃未満では固体SECTORへ降りる。' },
   // 速攻。fast: 走りの演出　siege: 敵拠点への倍率
   he:      { rar: 'N', role: 'melee', fast: 1, siege: 2, cost: 90, cd: 2.4, hp: 95, atk: 9, int: .5, rng: 1.5, spd: 5.4, kb: 2, size: 1.05, tint: '#ffb48a', re: 'He', job: '速攻', skill: '空気よりずっと軽い気体。敵拠点へ約5秒で着き、拠点には2倍のダメージ。温度を上げるほど速くなる。' },
   ch4:     { rar: 'N', role: 'melee', cost: 75, cd: 2.4, hp: 170, atk: 28, int: 1.0, rng: 1.6, spd: 2.3, kb: 2, size: 1.6, tint: '#9fd0ff', re: 'CH4', job: '近距離', org: 1, skill: '気体SECTORの主力。塩素には置換反応で大ダメージ。' },

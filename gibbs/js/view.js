@@ -40,14 +40,14 @@ export class View {
   mini(id, x, y, o = {}) { if (this.mm.length > 12) this.mm.shift(); this.mm.push({ id, x, y, z: .8, vx: 0, vy: 1, t: 0, l: 1, s: .6, r: R(6), ...o }); }
   // 1体ずつの攻撃。自分専用の形があればそれを、なければ属性の形を使う
   atk(u, x, y, sx, sy) {
-    this.dry = u.form === 'cuso4w'; const s = SIG[u.id], k = u.team === 0 ? RK[u.sp.rar] || 0 : u.sp.boss ? 3 : 0; if (!s) { sfx.play('hit'); this.hit(u.id, x, y, sx, sy, 1); return; }
+    this.dry = u.form === 'cuso4w'; const s = SIG[u.id], k = u.team === 0 ? RK[u.sp.gr || u.sp.rar] || 0 : u.sp.boss ? 3 : 0; if (!s) { sfx.play('hit'); this.hit(u.id, x, y, sx, sy, 1); return; }
     const busy = this.p.length > 900; if (busy && k < 2) { sfx.play('hit'); this.glow(x, y, 1.5, tint(u.sp), .22, .9); this.star(x, y, 1.4, W, .16); return; } sfx.play(s.s); this.am = this.dim(y, [.6, .9, 1.5, 2.2][k]); s.hit(this, x, y, sx, sy, Math.sign(x - sx) || (u.team ? -1 : 1)); this.am = 1;
   }
 
   // 反応ごとの見た目（輪を使わず、流体・光の帯・液体で描き分ける）
   kind(k, x, y, o = {}) {
     const g = this.g, sec = y > 1.6 ? 0 : y < -1.7 ? 2 : 1, B = o.big ? 1.6 : 1; if (k !== 'neutral' && (k !== 'redox' || eDir(o.key) == null)) sfx.play(k);
-    if (k === 'neutral') neutralFx(this, x, y, o.key);
+    if (k === 'neutral') neutralFx(this, x, y);
     else if (k === 'redox') { if (!redoxFx(this, x, y, o.key, k)) { for (let i = 0; i < 6; i++) { const a = R(TAU), q = R(1.8, 2.8); K.rib(this, x + Math.cos(a) * q, y + Math.sin(a) * q * .7, x, y, R(-1, 1), i % 2 ? YEL : VIO, { w: .10, l: R(.22, .34), len: .6 }); } this.at(.16, () => { this.star(x, y, 3.8, W); this.glow(x, y, 4, VIO, .3, .9); this.burst(24, x, y, { T: 2, cs: [YEL, W, VIO], v0: 4, v1: 11, d: 4, l: .45, s0: .07, st: .07 }); for (let i = 0; i < 4; i++) { const a = R(TAU); this.arc([[x, y, .6], [x + Math.cos(a) * 2, y + Math.sin(a) * 1.4, .4]], VIO, .28); } g.shake(.2); }); } }
     else if (k === 'gas' || k === 'dissolve') { const c = k === 'gas' ? [.72, .86, .98] : [1, .55, .2]; K.ink(this, x, y, 2.0, c, .9, { a: .65, vy: .9 }); this.burst(26, x, y - .3, { T: 3, c: ICE, ang: 1.57, sp: .5, v0: 1.5, v1: 5, d: .4, l: 1.5, s0: .2, s1: .34, jx: .9, jy: .4, r: .001 }); if (k === 'dissolve') K.drops(this, 12, x, y, ORG); }
     else if (k === 'precip') { const c = o.c || W; K.ink(this, x, y + .2, 2.5, c === W ? [.92, .94, .98] : c, 1.1); this.burst(34, x, y + .3, { T: 10, c, v0: .6, v1: 3, g: -6, l: 1.3, s0: .19, s1: .13, add: .2, vr: 5, jx: 1.1 }); this.burst(20, x, y + .6, { T: 0, c, v0: .2, v1: 1, g: -3, l: 1.2, s0: .22, s1: .14, jx: 1.3 }); }
@@ -78,11 +78,11 @@ export class View {
     const me = this, g = this.g; return {
       spawn(u) { if (u.team === 0) sfx.play('spawn'); me.glow(u.x, u.y, 2.6, u.team ? RED : tint(u.sp), .4, .7); },
       upgrade() { sfx.play('up'); for (let i = 0; i < 7; i++) me.at(i * .03, () => { const x = -14 - g.ex + R(-1.1, 1.1); me.rib([[x, -5.6, .9], [x + R(-.5, .5), -4, .9], [x + R(-.5, .5), -2.4, .9], [x + R(-.3, .3), R(-1, 1), .9]], i % 2 ? YEL : CY, { w: R(.08, .2), l: R(.4, .7), len: .55 }); }); me.glow(-14 - g.ex, -3.8, 4, YEL, .5, .7); }, ready() { sfx.play('ready'); me.onEvent('ready'); }, tempOut() { me.onEvent('tempOut'); },
-      shoot(u, s) { sfx.play('shoot'); if (u.team === 0) { me.am = me.dim(u.y, .2); charge(me, u, RK[u.sp.rar] || 0); me.am = 1; } const c = SHOT[s.re] || W; me.star(u.x + (u.team ? -.5 : .5), u.y, 1.1, c, .18); me.glow(u.x, u.y, 1.6, c, .22, .8); },
+      shoot(u, s) { sfx.play('shoot'); if (u.team === 0) { me.am = me.dim(u.y, .2); charge(me, u, RK[u.sp.gr || u.sp.rar] || 0); me.am = 1; } const c = SHOT[s.re] || W; me.star(u.x + (u.team ? -.5 : .5), u.y, 1.1, c, .18); me.glow(u.x, u.y, 1.6, c, .22, .8); },
       impact(s) { const c = SHOT[s.re] || W; me.am = me.dim(s.y, 0); me.glow(s.x, s.y, 1.4 + s.area * .5, c, .18, .7); me.atk(s.src, s.x, s.y, s.x0, s.y0); },
       aff(u, m) { if (u.team !== 1 || me.t - (u.af || -9) < .9) return; u.af = me.t; me.say('×' + Math.round(m * 10) / 10, u.x, u.y + u.sp.size * .35, m > 1 ? [1, .86, .25] : [.55, .58, .7], m > 1 ? .66 : .5); },
       inflict(u, k, a) { me.say(FXN[k], u.x, u.y + u.sp.size * .5 + .35, AC[a].map(v => v * .7 + .35), .6); },
-      melee(u, x, y) { if (u.team === 0 && RK[u.sp.rar] === 3) { me.am = me.dim(u.y, .2); charge(me, u, 3); me.am = 1; } me.atk(u, x, y, u.x, u.y); },
+      melee(u, x, y) { if (u.team === 0 && RK[u.sp.gr || u.sp.rar] === 3) { me.am = me.dim(u.y, .2); charge(me, u, 3); me.am = 1; } me.atk(u, x, y, u.x, u.y); },
       reaction(rx, x, y, key, first) { const c = { agcl: W, nh4cl: W, ag2s: rgb('#6a5a90'), cuoh2: rgb('#4aa8ff'), feoh3: rgb('#e06a2a'), chi3: YEL }[rx.w] || (key === 'hcho+Ag' ? rgb('#e8eefc') : key === '*fephenol' ? rgb('#a02bff') : key === '*pruss' ? rgb('#1230e0') : key === 'i2+Starch' ? rgb('#3a10c0') : { aloh3: W, zns: W, pbs: rgb('#3a3648'), cus: rgb('#2c2838'), cu2o: rgb('#e0401c'), ures: rgb('#f2ecd8') }[rx.w] || null); me.kind(rx.k, x, y, { c: c || undefined, big: key === '*knall' && Math.abs(x) > .1, key }); if (rx.cat === 'redox') redoxFx(me, x, y, key, rx.k); me.onReaction(rx, x, y, key, first); },
       chain(path) { if (path.length < 2) return; const d = me.rdl && me.rdl[0] === me.t ? me.rdl[1] : 0; me.at(d, () => me.arc(path, VIO, .4, .3)); path.slice(1).forEach((p, i) => me.at(d + .03 * i, () => { me.star(p[0], p[1], 2, W, .22); me.burst(8, p[0], p[1], { T: 2, cs: [YEL, VIO], v0: 3, v1: 8, d: 4, l: .3, s0: .06, st: .06 }); })); },
       die(u) { me.drop(u, u.sp.boss ? 35 : u.sp.tank ? 6 : 13, u.sp.boss ? 11 : 5); const c = u.team ? tint(u.sp) : CY; me.glow(u.x, u.y, 2.6, c, .3, .8); if (u.sp.boss) { sfx.play('explode'); me.slowT = 1.5; g.flash([1, .97, .9], .8); for (let i = 0; i < 7; i++) me.at(i * .09, () => { me.kind('explode', u.x + R(-2, 2), u.y + R(-1.4, 1.4), {}); }); me.onEvent('bossDown', u); } },

@@ -1,5 +1,5 @@
 // 追加した味方30体のデータ。data.js と attr.js が取りこむ
-// lim: その章（0から）の最後のステージを制圧するともらえる限定。ガチャには出ない
+// bs: このステージ（0から）のボスを倒すともらえる N。ガチャには出ない　gr: 光り方の格（レア度は N でも、見た目の豪華さは SR・UR のまま）
 export const P30 = {
   baso4: { mp: 9999, bp: 9999, note: '融点は約1580℃で、分解もともなう。水にも塩酸にもほとんど溶けない' }, co: { mp: -205, bp: -192 }, urea: { mp: 133, bp: 9999, note: '融けるころから分解が始まる' }, acetone: { mp: -95, bp: 56 },
   agnh3: { mp: -5, bp: 102, note: '水溶液の代表値。濃度で変わる' }, aloh4: { mp: -10, bp: 105, note: '強塩基の水溶液の代表値。濃度で変わる' }, znnh3: { mp: -5, bp: 102, note: '水溶液の代表値。濃度で変わる' }, ag2cro4: { mp: 9999, bp: 9999, note: '強熱すると分解する' }, penoac: { mp: -71, bp: 149 }, rubber: { mp: 9999, bp: 9999, note: '高分子なので、決まった融点はない。加熱すると軟らかくなる' }, vc: { mp: -154, bp: -13 },
@@ -9,10 +9,10 @@ export const P30 = {
 };
 export const U30 = {
   // ---- N ----
-  baso4:   { rar: 'N', role: 'melee', tank: 1, cost: 45, cd: .9, hp: 380, atk: 7, int: 1.3, rng: 1.5, spd: 1.8, kb: 0, size: 1.65, tint: '#eef3ff', re: 'BaSO4', job: '壁役 量産', skill: '45kJで出せる重い固体の壁。水にも強い酸にも溶けない白色沈殿なので、酸の攻撃をほとんど受けつけない。' },
-  co:      { rar: 'N', role: 'melee', cost: 85, cd: 2.5, hp: 170, atk: 34, int: 1.0, rng: 1.6, spd: 2.7, kb: 2, size: 1.3, tint: '#ffb39a', re: 'CO', job: '近距離 還元', skill: '気体の還元剤。高温で酸化鉄(III)や酸化銅(II)から酸素をうばい、金属にもどして味方にする。' },
-  urea:    { rar: 'N', role: 'melee', cost: 110, cd: 2.8, hp: 310, atk: 36, int: 1.2, rng: 1.7, spd: 1.6, kb: 2, size: 1.75, tint: '#bfe6ff', re: 'Urea', job: '近距離 足止め', org: 1, skill: '水に溶けるときに熱をうばう。冷やされた敵は動きが遅くなる。ホルムアルデヒドに当てると尿素樹脂の壁になる。' },
-  acetone: { rar: 'N', role: 'melee', cost: 95, cd: 2.5, hp: 200, atk: 37, int: .9, rng: 1.7, spd: 2.7, kb: 2, size: 1.8, tint: '#ffc9b0', re: 'Acetone', job: '近距離 高速', org: 1, skill: '足の速い液体。油をよく溶かし、敵の攻撃力を下げる。ヨウ素に当てると、塩基性でのヨードホルム反応が起きる。' },
+  baso4:   { rar: 'N', bs: 7, role: 'melee', tank: 1, cost: 45, cd: .9, hp: 380, atk: 7, int: 1.3, rng: 1.5, spd: 1.8, kb: 0, size: 1.65, tint: '#eef3ff', re: 'BaSO4', job: '壁役 量産', skill: '45kJで出せる重い固体の壁。水にも強い酸にも溶けない白色沈殿なので、酸の攻撃をほとんど受けつけない。' },
+  co:      { rar: 'N', bs: 5, role: 'melee', cost: 85, cd: 2.5, hp: 170, atk: 34, int: 1.0, rng: 1.6, spd: 2.7, kb: 2, size: 1.3, tint: '#ffb39a', re: 'CO', job: '近距離 還元', skill: '気体の還元剤。高温で酸化鉄(III)や酸化銅(II)から酸素をうばい、金属にもどして味方にする。' },
+  urea:    { rar: 'N', bs: 9, role: 'melee', cost: 110, cd: 2.8, hp: 310, atk: 36, int: 1.2, rng: 1.7, spd: 1.6, kb: 2, size: 1.75, tint: '#bfe6ff', re: 'Urea', job: '近距離 足止め', org: 1, skill: '水に溶けるときに熱をうばう。冷やされた敵は動きが遅くなる。ホルムアルデヒドに当てると尿素樹脂の壁になる。' },
+  acetone: { rar: 'N', bs: 8, role: 'melee', cost: 95, cd: 2.5, hp: 200, atk: 37, int: .9, rng: 1.7, spd: 2.7, kb: 2, size: 1.8, tint: '#ffc9b0', re: 'Acetone', job: '近距離 高速', org: 1, skill: '足の速い液体。油をよく溶かし、敵の攻撃力を下げる。ヨウ素に当てると、塩基性でのヨードホルム反応が起きる。' },
   // ---- R ----
   agnh3:   { rar: 'R', role: 'shot', cost: 280, cd: 7.5, hp: 270, atk: 86, int: 2.3, rng: 8, spd: 1.2, kb: 2, size: 1.9, tint: '#dfe8ff', re: 'AgNH3', cross: 1, job: '中距離 銀鏡', skill: 'アルデヒドやギ酸に当てると銀鏡反応。銀の膜でおおわれた敵は、しばらく動けない。' },
   aloh4:   { rar: 'R', role: 'melee', cost: 240, cd: 6.5, hp: 950, atk: 52, int: 1.4, rng: 1.8, spd: 1.4, kb: 1, size: 1.8, tint: '#9fc0ff', re: 'AlOH4', job: '盾役 塩基', wallOut: 'aloh3', skill: '酸と反応して中和する盾。倒れると、水酸化アルミニウムの白いゲル状沈殿の壁に変わる。' },
@@ -29,8 +29,8 @@ export const U30 = {
   fat:     { rar: 'SR', role: 'melee', cost: 440, cd: 11, hp: 2500, atk: 125, int: 1.4, rng: 2.1, spd: 1.1, kb: 1, size: 2.9, tint: '#ffd98a', re: 'Fat', job: '盾役 倒れると2体に', org: 1, morph: ['glyc', 'soap'], mk: 'sapon', mh: 1, skill: '倒れるとけん化し、グリセリンとセッケンになる。セッケンは泡で敵の攻撃力を下げる。' },
   aspirin: { rar: 'SR', role: 'shot', cost: 400, cd: 9.5, hp: 820, atk: 150, int: 2.2, rng: 6.5, spd: 1.4, kb: 2, size: 2.4, tint: '#e9f0ff', re: 'Asp', cross: 1, org: 1, area: 1.0, morph: ['sal', 'acoh'], mk: 'aspi', job: '中距離 攻撃力ダウン', skill: '痛みをしずめるように、敵の攻撃力を下げる。倒れると加水分解し、サリチル酸と酢酸になる。' },
   xe:      { rar: 'SR', role: 'shot', cost: 430, cd: 10.5, hp: 800, atk: 180, int: 2.9, rng: 6.5, spd: 1.4, kb: 2, size: 1.6, tint: '#a9c4ff', re: 'Xe', cross: 1, area: 2.6, job: '閃光で止める', skill: 'キセノンランプの閃光で、まわりの敵の動きを止める。貴ガスなのにフッ素とは反応し、F₂に大ダメージ。' },
-  ga:      { rar: 'SR', role: 'melee', lim: 0, cost: 400, cd: 9.5, hp: 1900, atk: 150, int: 1.4, rng: 2.0, spd: 1.5, kb: 2, size: 2.2, tint: '#c9d8ff', re: 'Ga', dual: 1, job: '固体で盾 液体で速攻', skill: '約30℃で融ける金属。固体のときは受けるダメージが35%減り、融けると1.6倍の速さで攻める。' },
-  d2o:     { rar: 'SR', role: 'melee', lim: 1, cost: 400, cd: 10, hp: 2200, atk: 105, int: 1.4, rng: 1.9, spd: 1.3, kb: 1, size: 1.9, tint: '#6fd8ff', re: 'H2O', slowAura: 4.6, job: '盾役 まわりを減速', skill: '原子炉で中性子を遅くする減速材。まわりにいる敵を、ずっと遅くしつづける。' },
+  ga:      { rar: 'N', gr: 'SR', bs: 11, role: 'melee', cost: 400, cd: 9.5, hp: 1900, atk: 150, int: 1.4, rng: 2.0, spd: 1.5, kb: 2, size: 2.2, tint: '#c9d8ff', re: 'Ga', dual: 1, job: '固体で盾 液体で速攻', skill: '約30℃で融ける金属。固体のときは受けるダメージが35%減り、融けると1.6倍の速さで攻める。' },
+  d2o:     { rar: 'N', gr: 'SR', bs: 21, role: 'melee', cost: 400, cd: 10, hp: 2200, atk: 105, int: 1.4, rng: 1.9, spd: 1.3, kb: 1, size: 1.9, tint: '#6fd8ff', re: 'H2O', slowAura: 4.6, job: '盾役 まわりを減速', skill: '原子炉で中性子を遅くする減速材。まわりにいる敵を、ずっと遅くしつづける。' },
   // ---- UR ----
   tnt:     { rar: 'UR', role: 'bomb', cost: 680, cd: 20, hp: 1500, atk: 2700, int: 1, rng: 1.6, spd: 2.1, kb: 0, size: 2.6, tint: '#ffcf5a', re: 'TNT', cross: 1, org: 1, area: 5.2, fuse: 1.15, job: '大爆発', skill: '敵に近づくと1秒あまりで爆発し、3つの段すべてを吹き飛ばす。途中で倒されても、その場で爆発する。' },
   no2:     { rar: 'UR', role: 'shot', beam: 1, jet: 1, cost: 680, cd: 18, hp: 1800, atk: 300, int: 2.9, rng: 7, spd: 1.5, kb: 2, size: 1.9, tint: '#ff6a2a', re: 'NO2', cross: 1, job: '噴射炎 酸化', skill: 'ロケットの噴射炎で段を焼きはらい、敵を白熱させる。21℃未満に冷やすと平衡がN₂O₄側へ移って色がうすくなり、受けるダメージが30%減る。' },
@@ -38,10 +38,10 @@ export const U30 = {
   cat:     { rar: 'UR', role: 'melee', cost: 720, cd: 20, hp: 3600, atk: 270, int: 1.15, rng: 2.6, spd: 1.6, kb: 2, size: 2.5, tint: '#7dffb0', re: 'Cat', area: 1.9, org: 1, enz: 1, job: '酵素 温度で変わる', skill: '37℃前後が最適温度で、攻撃力が1.5倍になる。60℃以上では変性して働けない。過酸化水素は一瞬で分解する。' },
   atp:     { rar: 'UR', role: 'melee', cost: 640, cd: 18, hp: 1500, atk: 215, int: 1.2, rng: 2.4, spd: 1.8, kb: 1, size: 2.9, tint: '#ffb23a', re: 'ATP', area: 1.4, org: 1, pay: 9, morph: ['adp'], mk: 'atp', mh: 1, job: 'kJを生む 3つの命', skill: '攻撃のたびに9kJを生む。倒れると30kJを出してADPに、さらにAMPになり、3回戦える。' },
   aramid:  { rar: 'UR', role: 'melee', cost: 760, cd: 21, hp: 7000, atk: 200, int: 1.6, rng: 2.6, spd: 1.0, kb: 1, size: 3.1, tint: '#ffd76a', re: 'Aramid', area: 1.6, def: .2, vest: 1, org: 1, job: '鉄壁 弾を防ぐ', skill: '防弾チョッキの繊維。受けるダメージが20%減り、飛んでくる攻撃はさらに半分になる。' },
-  chl:     { rar: 'UR', role: 'shot', beam: 1, lim: 2, cost: 700, cd: 19, hp: 1700, atk: 295, int: 3.2, rng: 13, spd: .9, kb: 1, size: 3.0, tint: '#4dff6a', re: 'Chl', cross: 1, org: 1, gain: 4.5, job: '貫通ビーム kJを生む', skill: '光を集め、葉の色の光線で段を貫く。戦場にいる間、毎秒4.5kJを生む。二酸化炭素に当てると光合成が起き、酸素が生まれる。' },
-  cuso4:   { rar: 'UR', role: 'shot', lim: 3, cost: 690, cd: 19, hp: 2600, atk: 340, int: 2.9, rng: 7.5, spd: 1.0, kb: 1, size: 2.6, tint: '#2f9bff', re: 'CuSO4', cross: 1, area: 2.4, leave: 'Cu', job: '青い結晶の刃', skill: '青い結晶の刃で切りさき、Cu²⁺を残す。150℃以上では水和水を失って白くなり、水をうばって攻撃力が1.5倍になる。' },
-  cnt:     { rar: 'UR', role: 'melee', lim: 4, cost: 800, cd: 21, hp: 4600, atk: 390, int: 1.6, rng: 4.8, spd: 1.5, kb: 2, size: 3.3, tint: '#8fa6ff', re: 'C', pierce: 1, job: '長い槍 貫通', skill: '鋼鉄よりずっと強い、炭素の筒の槍。前にいる敵をまとめて突き通す。熱い炭素は酸化物から酸素をうばう。' },
-  ne:      { rar: 'UR', role: 'shot', beam: 1, lim: 5, cost: 740, cd: 20, hp: 1900, atk: 310, int: 3.0, rng: 15, spd: 1.4, kb: 2, size: 1.8, tint: '#ff5a2a', re: 'Ne', cross: 1, job: '貫通レーザー', skill: '赤いレーザーが、いちばん遠くまで段を貫く。味方のヘリウムがそばにいると、He-Neレーザーになって威力が1.6倍。' },
+  chl:     { rar: 'N', gr: 'UR', bs: 31, role: 'shot', beam: 1, cost: 700, cd: 19, hp: 1700, atk: 295, int: 3.2, rng: 13, spd: .9, kb: 1, size: 3.0, tint: '#4dff6a', re: 'Chl', cross: 1, org: 1, gain: 4.5, job: '貫通ビーム kJを生む', skill: '光を集め、葉の色の光線で段を貫く。戦場にいる間、毎秒4.5kJを生む。二酸化炭素に当てると光合成が起き、酸素が生まれる。' },
+  cuso4:   { rar: 'N', gr: 'UR', bs: 41, role: 'shot', cost: 690, cd: 19, hp: 2600, atk: 340, int: 2.9, rng: 7.5, spd: 1.0, kb: 1, size: 2.6, tint: '#2f9bff', re: 'CuSO4', cross: 1, area: 2.4, leave: 'Cu', job: '青い結晶の刃', skill: '青い結晶の刃で切りさき、Cu²⁺を残す。150℃以上では水和水を失って白くなり、水をうばって攻撃力が1.5倍になる。' },
+  cnt:     { rar: 'N', gr: 'UR', bs: 51, role: 'melee', cost: 800, cd: 21, hp: 4600, atk: 390, int: 1.6, rng: 4.8, spd: 1.5, kb: 2, size: 3.3, tint: '#8fa6ff', re: 'C', pierce: 1, job: '長い槍 貫通', skill: '鋼鉄よりずっと強い、炭素の筒の槍。前にいる敵をまとめて突き通す。熱い炭素は酸化物から酸素をうばう。' },
+  ne:      { rar: 'N', gr: 'UR', bs: 61, role: 'shot', beam: 1, cost: 740, cd: 20, hp: 1900, atk: 310, int: 3.0, rng: 15, spd: 1.4, kb: 2, size: 1.8, tint: '#ff5a2a', re: 'Ne', cross: 1, job: '貫通レーザー', skill: '赤いレーザーが、いちばん遠くまで段を貫く。味方のヘリウムがそばにいると、He-Neレーザーになって威力が1.6倍。' },
 };
 // 反応で生まれる姿。図鑑にはのるが、編成はできない
 export const F30 = {

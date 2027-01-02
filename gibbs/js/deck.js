@@ -10,7 +10,7 @@ export function makeDeck(c) {
   const el = h => { const t = document.createElement('template'); t.innerHTML = h.trim(); return t.content.firstElementChild; };
   let D = null; const S = () => c.S, $ = s => c.ui.querySelector(s);
   const slotW = () => (c.W - PAD * 2 - GAP * (MAX - 1)) / MAX, slotAt = (x, y) => y < TOP + SH + 26 ? Math.max(0, Math.min(MAX - 1, Math.floor((x - PAD) / (slotW() + GAP)))) : -1;
-  const KIND = { tank: '壁役', fast: '速攻', ctl: '足止め', lim: '章の限定' }, isK = (i, t) => t === 'ctl' ? /stop|slow/.test((EFF[i] || {}).k) || UNITS[i].slowAura : t === 'lim' ? UNITS[i].lim != null : UNITS[i][t], TABS = ['N', 'R', 'SR', 'UR', '']; let last = null;
+  const KIND = { tank: '壁役', fast: '速攻', ctl: '足止め', boss: 'ボス報酬' }, isK = (i, t) => t === 'ctl' ? /stop|slow/.test((EFF[i] || {}).k) || UNITS[i].slowAura : t === 'boss' ? UNITS[i].bs != null : UNITS[i][t], TABS = ['N', 'R', 'SR', 'UR', '']; let last = null;
   const list = (r, t) => ORDER.filter(i => (!r || UNITS[i].rar === r) && (!t || (KIND[t] ? isK(i, t) : at(i).includes(t)))).sort((p, q) => (S().own[q] ? 1 : 0) - (S().own[p] ? 1 : 0));
 
   function open(a) {
@@ -35,7 +35,7 @@ export function makeDeck(c) {
   function tabTo(r, t, dir) { const keep = D.sel, k = dir || Math.sign(TABS.indexOf(r) - TABS.indexOf(D.r)); if (!list(r, t).length) r = ''; D.r = last = r; D.at = t; D.ids = list(r, t); head(); build(D.ids.includes(keep) ? keep : first(), k); }
   function roll(k) { let i = TABS.indexOf(D.r); do i = (i + k + TABS.length) % TABS.length; while (!list(TABS[i], D.at).length); sfx.play('tap'); tabTo(TABS[i], D.at, k); }
   function filter() {
-    const o = $('.fpop'); if (o) return o.remove(); const m = el(`<div class="fpop glass lt">${['', 'tank', 'fast', 'ctl', 'lim', ...ATK].map(k => `<button data-f="${k}" class="${k === D.at ? 'sel' : ''}">${KIND[k] || (k ? ico(k, 13) + AT[k].n : '絞り込まない')}</button>`).join('')}</div>`); $('#deck').appendChild(m);
+    const o = $('.fpop'); if (o) return o.remove(); const m = el(`<div class="fpop glass lt">${['', 'tank', 'fast', 'ctl', 'boss', ...ATK].map(k => `<button data-f="${k}" class="${k === D.at ? 'sel' : ''}">${KIND[k] || (k ? ico(k, 13) + AT[k].n : '絞り込まない')}</button>`).join('')}</div>`); $('#deck').appendChild(m);
     m.querySelectorAll('[data-f]').forEach(b => b.onclick = () => { sfx.play('tap'); m.remove(); tabTo(D.r, b.dataset.f); });
   }
   function build(id, dir = 0) { // 棚に並べ直す
@@ -47,7 +47,7 @@ export function makeDeck(c) {
   function info() {
     const id = D.sel, u = UNITS[id], o = S().own[id], d = DEX[id], inD = S().deck.includes(id), lv = o ? o.lv : 1, m = lvMul(lv, o ? o.plus : 0), cost = lvCost(lv), b = $('.din');
     b.className = 'din glass ' + u.rar; b.innerHTML = `<div class="dtx ${d.name.length > 13 ? 'nl' : ''}"><h3${d.name.length > 11 && d.name.length < 14 ? ' style="font-size:15px"' : ''}>${d.name}<span class="f">${d.f}</span></h3><div><span class="tag">${u.rar}</span>${badges(id, 13)}<small>${u.job}</small></div><p>${u.skill}</p><p class="ef">${effText(id)}</p></div>
-      <div class="dbt"><div class="stt"><span><b>体力</b>${Math.round(u.hp * m)}</span><span><b>攻撃</b>${Math.round(u.atk * m)}</span><span><b>射程</b>${u.rng}</span><span><b>出撃</b>${u.cost}kJ</span></div>${o ? `<button class="btn" data-d>${inD ? '編成から外す' : '編成に入れる'}</button><button class="btn p" data-l ${lv >= LVMAX || S().mol < cost ? 'disabled' : ''}>${lv >= LVMAX ? '最大レベル' : `強化 ${cost} mol`}</button>` : u.lim != null ? `<button class="btn" data-m>第${u.lim + 1}章でもらえる</button>` : '<button class="btn p" data-g>ガチャで手に入れる</button>'}</div>`;
+      <div class="dbt"><div class="stt"><span><b>体力</b>${Math.round(u.hp * m)}</span><span><b>攻撃</b>${Math.round(u.atk * m)}</span><span><b>射程</b>${u.rng}</span><span><b>出撃</b>${u.cost}kJ</span></div>${o ? `<button class="btn" data-d>${inD ? '編成から外す' : '編成に入れる'}</button><button class="btn p" data-l ${lv >= LVMAX || S().mol < cost ? 'disabled' : ''}>${lv >= LVMAX ? '最大レベル' : `強化 ${cost} mol`}</button>` : u.bs != null ? `<button class="btn" data-m>Stage ${u.bs + 1} の報酬</button>` : '<button class="btn p" data-g>ガチャで手に入れる</button>'}</div>`;
     { const t = b.querySelector('.dtx'), h = t.querySelector('h3'); if (h.scrollWidth > h.clientWidth + 1) t.classList.add('nl'); if (t.scrollHeight > t.clientHeight + 1) { t.classList.add('lg'); if (t.scrollHeight > t.clientHeight + 1) t.classList.add('xs'); } } // 欄からはみ出す長い説明は、字を少し小さくする
     const q = (k, f) => { const e = b.querySelector(k); if (e) e.onclick = f; }; q('[data-d]', () => toggle(id)); q('[data-g]', () => c.go('gacha')); q('[data-m]', () => { sfx.play('tap'); c.go('map'); }); q('[data-l]', () => { S().mol -= cost; o.lv++; sfx.play('up'); c.save(); c.burst(); head(); info(); const i = D.ids.indexOf(id); if (i >= 0) D.el[i].querySelector('.ct').textContent = 'Lv ' + o.lv + (o.plus ? '+' + o.plus : ''); });
   }
@@ -75,7 +75,7 @@ export function makeDeck(c) {
     if (card) D.m.lp = setTimeout(() => { if (D && D.m && !D.m.drag && !D.m.slide) grab(); }, 420);
   }
   function grab() {
-    const m = D.m; clearTimeout(m.lp); if (!m.id) return; if (!S().own[m.id]) { no(UNITS[m.id].lim != null ? `まだ持っていない分子。第${UNITS[m.id].lim + 1}章の最後のステージでもらえる` : 'まだ持っていない分子。ガチャで手に入る'); m.slide = m.dead = true; return; } m.drag = true; sfx.play('tick'); const u = UNITS[m.id];
+    const m = D.m; clearTimeout(m.lp); if (!m.id) return; if (!S().own[m.id]) { no(UNITS[m.id].bs != null ? `まだ持っていない分子。Stage ${UNITS[m.id].bs + 1} のボスを倒すともらえる` : 'まだ持っていない分子。ガチャで手に入る'); m.slide = m.dead = true; return; } m.drag = true; sfx.play('tick'); const u = UNITS[m.id];
     m.g = el(`<div class="ghost">${c.card(m.id, { ct: u.cost })}</div>`); m.r = 0; c.ui.appendChild(m.g); const src = m.from < 0 ? null : c.ui.querySelector(`.sl8[data-s="${m.from}"]`); if (src) src.classList.add('lift'); $('#deck').classList.add('dg'); if (m.from >= 0) $('#deck').classList.add('rm'); if (navigator.vibrate) try { navigator.vibrate(12); } catch (x) { } ghost(); place(true); hint();
   }
   function ghost() { const m = D.m; m.r += ((m.p[0] - m.lx) * 1.4 - m.r) * .25; m.lx = m.p[0]; m.g.style.transform = `translate(${m.p[0] - CW / 2}px,${m.p[1] - CH * .72}px) rotate(${Math.max(-16, Math.min(16, m.r))}deg) scale(1.16)`; const s = slotAt(...m.p), n = S().deck.length, was = S().deck.indexOf(m.id), t = s < 0 ? -1 : was >= 0 ? Math.min(s, n - 1) : Math.min(s, n); c.ui.querySelectorAll('.sl8').forEach((x, i) => x.classList.toggle('over', i === t)); $('#deck').classList.toggle('out', s < 0 && m.from >= 0); m.t2 = t; }
